@@ -1,9 +1,9 @@
 // Mondo: mappa, urti, telecamera, particelle, disegno dello sfondo.
-import { g, W, H, TILE, PAL, spr, sprPart, sprFeet, sprBody, rect, text, hasFrame, frameSize, clamp, rnd, overlap } from './core.js';
+import { g, W, H, TILE, PAL, spr, sprPart, sprFeet, sprBody, rect, text, hasFrame, frameSize, clamp, rnd, overlap, save } from './core.js';
 import { LEVEL_H } from './levels.js';
 
-const SOLID = new Set(['#', 'X', 'D']);
-const KEEP = new Set(['#', '=', '^', 'w', 'X', 'D', '?']);
+const SOLID = new Set(['#', 'X', 'D', 'v']);
+const KEEP = new Set(['#', '=', '^', 'w', 'X', 'D', '?', 'v']);
 
 export class World {
   constructor(def) {
@@ -11,7 +11,7 @@ export class World {
     this.grid = def.map.map(r => r.split(''));
     this.spawns = []; this.deco = []; this.dark = []; this.ents = []; this.parts = []; this.shots = []; this.bolts = [];
     this.cam = { x: 0, y: this.h * TILE - H, lock: null }; this.t = 0; this.shake = 0; this.reveal = 0; this.start = { x: 40, y: 160 };
-    this.darkA = 0; let sign = 0, page = 0;
+    this.darkA = 0; let sign = 0, page = 0, gui = 0;
     for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
       const c = this.grid[y][x]; if (KEEP.has(c) || c === '.') continue;
       this.grid[y][x] = '.'; if (c === '~' && def.map[y][x - 1] === '~') continue;
@@ -19,13 +19,18 @@ export class World {
     }
     // I cartelli si numerano da sinistra a destra.
     this.spawns.sort((a, b) => a.x - b.x);
-    for (const s of this.spawns) { if (s.c === 'i') s.sign = sign++; if (s.c === 'P') s.idx = page++; }
+    for (const s of this.spawns) { if (s.c === 'i') s.sign = sign++; if (s.c === 'P') s.idx = page++; if (s.c === 'A') s.gui = gui++; }
     const o = this.spawns.filter(s => s.c === '('), c = this.spawns.filter(s => s.c === ')');
     o.forEach((a, i) => this.dark.push([a.x, c[i] ? c[i].x : 1e9]));
     this.spawns = this.spawns.filter(s => s.c !== '(' && s.c !== ')');
   }
   at(tx, ty) { if (tx < 0 || tx >= this.w) return '#'; if (ty < 0 || ty >= this.h) return '.'; return this.grid[ty][tx]; }
   isSolid(tx, ty) { return SOLID.has(this.at(tx, ty)); }
+  // Lastra bassa 'v': occupa solo la metà alta della casella, sotto ci si passa strisciando.
+  low(tx, ty) { return this.at(tx, ty) === 'v'; }
+  hitBox(tx, ty, y0, y1) { return this.isSolid(tx, ty) && (!this.low(tx, ty) || (y0 < ty * TILE + 8 && y1 > ty * TILE)); }
+  // Un corpo largo w e alto h, coi piedi a feet, ci sta?
+  fits(x, feet, w, h) { for (let ty = Math.floor((feet - h + .01) / TILE); ty <= Math.floor((feet - .01) / TILE); ty++) for (let tx = Math.floor((x + .01) / TILE); tx <= Math.floor((x + w - .01) / TILE); tx++) if (this.hitBox(tx, ty, feet - h, feet)) return false; return true; }
   isOneWay(tx, ty) { const c = this.at(tx, ty); return c === '=' || (c === '?' && this.reveal > 0); }
   // Sposta un corpo {x,y,w,h,vx,vy}. x,y = angolo in alto a sinistra.
   move(e, dx, dy) {
@@ -33,18 +38,18 @@ export class World {
     if (dx) {
       e.x += dx; const y0 = Math.floor((e.y + .01) / TILE), y1 = Math.floor((e.y + e.h - .01) / TILE);
       const tx = Math.floor((dx > 0 ? e.x + e.w - .001 : e.x) / TILE);
-      for (let ty = y0; ty <= y1; ty++) if (this.isSolid(tx, ty)) { e.x = dx > 0 ? tx * TILE - e.w : (tx + 1) * TILE; e.hitX = Math.sign(dx); break; }
+      for (let ty = y0; ty <= y1; ty++) if (this.hitBox(tx, ty, e.y + .01, e.y + e.h - .01)) { e.x = dx > 0 ? tx * TILE - e.w : (tx + 1) * TILE; e.hitX = Math.sign(dx); break; }
     }
     const oldB = e.y + e.h; e.y += dy;
     if (dy < 0) {
       const ty = Math.floor(e.y / TILE), a = Math.floor((e.x + .01) / TILE), b = Math.floor((e.x + e.w - .01) / TILE);
-      let hits = []; for (let tx = a; tx <= b; tx++) if (this.isSolid(tx, ty)) hits.push(tx);
+      let hits = [], bot = ty * TILE; for (let tx = a; tx <= b; tx++) if (this.hitBox(tx, ty, e.y, e.y + 1)) { hits.push(tx); bot = Math.max(bot, ty * TILE + (this.low(tx, ty) ? 8 : TILE)); }
       if (hits.length) {
         // Spigolo preso per pochi pixel: si scivola di lato invece di sbattere.
         const l = (hits[0]) * TILE, r = (hits[hits.length - 1] + 1) * TILE;
         if (e.nudge && e.x + e.w - l <= 5 && !this.isSolid(hits[0] - 1, ty)) e.x = l - e.w - .01;
         else if (e.nudge && r - e.x <= 5 && !this.isSolid(hits[hits.length - 1] + 1, ty)) e.x = r + .01;
-        else { e.y = (ty + 1) * TILE; e.head = true; }
+        else { e.y = bot; e.head = true; }
       }
     } else {
       const B = e.y + e.h, ty = Math.floor(B / TILE), a = Math.floor((e.x + .01) / TILE), b = Math.floor((e.x + e.w - .01) / TILE);
@@ -53,7 +58,7 @@ export class World {
         if (s || (!e.drop && !e.noPlat && this.isOneWay(tx, ty) && oldB <= top + .5)) { if (B >= top) { e.y = top - e.h; e.ground = true; } }
       }
       if (!e.noPlat) for (const p of this.ents) {
-        if (!p.plat || p.gone) continue;
+        if (!p.plat || p.gone || e.drop || p === e) continue;
         if (e.x + e.w > p.x && e.x < p.x + p.w && oldB <= p.y + 3 + Math.max(0, -(p.dy || 0)) && e.y + e.h >= p.y - (wasGround ? 2 : 0) && dy >= 0) { e.y = p.y - e.h; e.ground = true; e.ride = p; }
       }
     }
@@ -82,7 +87,7 @@ export class World {
     if (this.shake > 0) this.shake--;
   }
   view() {
-    const s = this.shake > 0 ? ((this.shake >> 1) & 1 ? 2 : -2) : 0;
+    const s = this.shake > 0 && !save.still ? ((this.shake >> 1) & 1 ? 2 : -2) : 0;
     return { cx: Math.round(this.cam.x), cy: Math.round(this.cam.y) + s };
   }
   drawBack() {
@@ -103,7 +108,10 @@ export class World {
         const e = up ? 4 : 0;
         if (tx > 0 && this.at(tx - 1, ty) !== '#') rect(X, Y + e, 1, 16 - e, 'k');
         if (tx < this.w - 1 && this.at(tx + 1, ty) !== '#') rect(X + 15, Y + e, 1, 16 - e, 'k');
-        if (ty < this.h - 1 && this.at(tx, ty + 1) !== '#') rect(X, Y + 15, 16, 1, 'k');
+        if (ty < this.h - 1 && this.at(tx, ty + 1) !== '#' && this.at(tx, ty + 1) !== 'v') rect(X, Y + 15, 16, 1, 'k');
+      } else if (c === 'v') {
+        sprPart(d.biome + '_fill', (tx & 1) * 16, 0, 16, 8, X, Y); rect(X, Y + 7, 16, 1, 'k'); for (let k = 0; k < 16; k += 4) { rect(X + k, Y + 8, 3, 1, 'k'); rect(X + k + 1, Y + 9, 1, 1 + ((tx * 7 + k) & 3) % 2, 'k'); }
+        if (tx > 0 && !this.isSolid(tx - 1, ty)) rect(X, Y, 1, 8, 'k'); if (!this.isSolid(tx + 1, ty)) rect(X + 15, Y, 1, 8, 'k');
       } else if (c === '=' || c === '?') {
         const vis = c === '=' || this.reveal > 40 || (this.reveal > 0 && (this.t >> 2) & 1);
         if (!vis) { if ((this.t + tx * 9) % 70 < 6) spr('scintilla0', X + 4, Y, false); continue; }

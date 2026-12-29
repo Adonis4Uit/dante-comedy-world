@@ -2,26 +2,31 @@
 
 Platform comico in stile 8 bit. Beatrice, chitarrista punk, evade dal Paradiso perché ci si annoia, si intrufola nell'Inferno e viene catturata da Lucifero. Tocca a Dante, che sviene per un nonnulla, scendere a riprenderla con un Virgilio che ha fatto questo tour troppe volte.
 
-**Per giocare:** apri `index.html` in un browser. È un file unico: niente da installare, funziona anche senza rete.
+![Dante Comedy World](docs/copertina.png)
 
-![Gli sprite del gioco](assets/_foglio_completo.png)
+© 2026 AdoniS4U (Adonis Gagliardi) · tutti i diritti riservati ([COPYRIGHT.md](COPYRIGHT.md))
+
+## Come si gioca
+
+Nelle [Release](https://github.com/Adonis4Uit/dante-comedy-world/releases) ci sono le app: **APK** per Android, **Windows**, **Linux** e **Mac**. Quale scegliere e come installarla: [docs/INSTALLARE.md](docs/INSTALLARE.md).
+Oppure apri `index.html` in un browser: è un file unico, funziona anche senza rete.
 
 ## Comandi
 
-| Azione | Telefono | Tastiera |
-| --- | --- | --- |
-| Muoversi | ◀ ▶ | Frecce oppure A D |
-| Saltare (Beatrice: doppio salto) | Tasto grande ⬆ | Spazio, Z |
-| Verso di Dante / aureola di Beatrice | Tasto penna o aureola | X |
-| Terzina e chitarra | Tieni premuto lo stesso tasto, poi lascia | X tenuto |
-| Chiamare Virgilio | Il suo ritratto | C |
-| Pausa, salta scena | II | Invio |
-
-Funziona anche con un gamepad.
+| Azione | Telefono | Tastiera | Gamepad |
+| --- | --- | --- | --- |
+| Muoversi, guardare in alto, abbassarsi e strisciare | Croce | Frecce oppure WASD | Croce o levetta |
+| Saltare (Beatrice: doppio salto; Virgilio, tenendo premuto: plana) | **A** | Spazio, Z | A |
+| Attaccare: parole, aureola, lanterna | **B** | X | X |
+| Scambiare Dante e Virgilio | **C** | C | Y |
+| Potere: terzina, chitarra, scudo di luce | **D** | V, Maiusc | B |
+| Scendere da una passerella | Giù + A | Giù + Spazio | Giù + A |
+| Pausa, salta scena | II | Invio, Esc | Start |
+| Schermo intero | Opzioni | F, F11 | |
 
 ## La chitarra di Beatrice
 
-Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto, più ne usi:
+Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**, più ne usi:
 
 1. **Elettrica classica** (una terzina): onda sonora tutt'intorno.
 2. **Infernale** (due terzine): onda e colonne di fuoco.
@@ -29,11 +34,12 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto, più
 
 ## Cosa c'è nella prima parte
 
-- Schermata di caricamento, introduzione a fumetti in sei vignette, filmati con dialoghi
+- Sigla d'apertura con tutti i personaggi, caricamento, introduzione a fumetti in sei vignette, filmati con dialoghi
 - Livello 0, Paradiso: nuvole che svaniscono, arpe a molla, inseguimento di San Pietro
-- Livello 1, Selva oscura: rovi, buio, lanterna di Virgilio, passaggi segreti, le tre fiere
+- Livello 1, Selva oscura: rovi, buio, ponti che vede solo Virgilio, le tre fiere
 - Livello 2, Acheronte: zattere, pesci, obolo da trovare, Caronte in sciopero
-- Nove pagine perdute, tre toppe punk, bottega di Caronte, mappa, galleria di tutti gli sprite
+- Cunicoli, libri volanti, guide che spiegano le mosse, facce che commentano, combo in rima
+- Nove pagine perdute, tre toppe punk, 16 trofei, bottega di Caronte, mappa, galleria di tutti gli sprite
 - Finita la prima parte, si rigioca con Beatrice
 
 Sprite, sfondi, mattonelle e ritratti dei livelli 3–9 sono già pronti in `assets/`: si vedono nella Galleria del gioco.
@@ -49,24 +55,35 @@ Sprite, sfondi, mattonelle e ritratti dei livelli 3–9 sono già pronti in `ass
 
 ```
 index.html      il gioco pronto (generato)
-src/            codice: motore, livelli, personaggi, boss, scene, audio
-assets/         sprite, mattonelle, sfondi, ritratti (PNG) e foglio completo
-tools/          pixel.py disegna mattonelle e font, build.py crea index.html
+src/            codice: motore, livelli, testi, personaggi, boss, scene, sigla, cornice, audio
+assets/         sprite, mattonelle, sfondi, ritratti, cornice da sala giochi (PNG) e foglio completo
+android/        app Android (una sola schermata, senza librerie)
+desktop/        app per Windows, Linux e Mac (Electron) e installatore per Windows
+linux/          pacchetti AppImage, .deb, .rpm, .tar.gz e PKGBUILD
+tools/          pixel.py disegna mattonelle e font, icone.py le icone, build.py crea index.html
 tests/          prove automatiche
-docs/           piano del gioco e bozze
+docs/           come installare e bozze
 ```
 
-Dopo una modifica: `python3 tools/build.py` (serve Python con Pillow).
+Dopo una modifica: `python3 tools/pixel.py && python3 tools/ritocchi.py && python3 tools/build.py` (serve Python con Pillow).
+
+## Nuova versione
+
+1. Cambia `VERSIONE` in `src/core.js` (sempre di 0.0.1) e scrivi le novità in `CHANGELOG.md`
+2. `python3 tools/build.py`, prove, commit e push
+3. GitHub Actions (`crea-app.yml`) compila tutto e pubblica la Release
+
+Finché nei Secrets del repository non c'è la firma definitiva, l'APK è una versione di prova con un nome a parte.
 
 ## Prove
 
 Servono Node e Playwright.
 
 - `node tests/percorso.mjs` controlla che uscite e oggetti di ogni livello siano raggiungibili
-- `node tests/partita.mjs` gioca una partita intera, dal caricamento al finale
-- `node tests/telefono.mjs` prova i tasti a sfioramento in orizzontale e in verticale
+- `node tests/partita.mjs` gioca una partita intera, dalla sigla al finale
+- `node tests/telefono.mjs` prova croce e tasti a sfioramento su telefono (in piedi e sdraiato), telefono piccolo e tablet
 
 ## Crediti
 
-Idea e direzione: Adonis4Uit. Codice, livelli, musica e testi: Claude. Illustrazioni di partenza generate con Higgsfield e riportate sulla griglia di pixel con i nostri script.
+Un gioco di **AdoniS4U (Adonis Gagliardi)**: idea, storia e direzione. Codice, livelli, musica e testi: Claude. Illustrazioni di partenza generate con Higgsfield e riportate sulla griglia di pixel con i nostri script.
 Personaggi e versi vengono dalla *Commedia* di Dante Alighieri.

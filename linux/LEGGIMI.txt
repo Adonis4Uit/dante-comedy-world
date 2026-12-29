@@ -1,0 +1,12 @@
+DANTE COMEDY WORLD per Linux
+© 2026 AdoniS4U (Adonis Gagliardi)
+
+AppImage (tutte le distribuzioni): rendila eseguibile e aprila.
+    chmod +x Dante-Comedy-World-*-x86_64.AppImage && ./Dante-Comedy-World-*-x86_64.AppImage
+
+Ubuntu, Debian, Mint, Pop!_OS, Zorin, Kali:   sudo apt install ./dante-comedy-world_*_amd64.deb
+Fedora, openSUSE, Nobara, RHEL, Rocky, Alma:  sudo dnf install ./dante-comedy-world-*.x86_64.rpm   (openSUSE: zypper)
+Arch, CachyOS, Manjaro, EndeavourOS, Garuda:  estrai il .tar.gz, entra nella cartella e scrivi  makepkg -si
+Tutte le altre:                               estrai il .tar.gz e avvia  ./install.sh   (per togliere: ./uninstall.sh)
+
+F11 o F: schermo intero o finestra. Frecce, SPAZIO, X, C, V, INVIO: comandi. Funzionano anche i gamepad.

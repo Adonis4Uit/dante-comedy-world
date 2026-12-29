@@ -1,6 +1,7 @@
 // Nucleo: schermo, colori, comandi, disegno. Risoluzione vera 320x180, 60 passi al secondo.
 import { ATLAS_SRC, FRAMES } from './atlas.js';
 
+export const VERSIONE = '0.1.1';
 export const W = 320, H = 180, TILE = 16;
 
 export const PAL = {
@@ -61,7 +62,7 @@ export function sprFeet(name, x, y, flip, tint) {
 export function rect(x, y, w, h, c) { g.fillStyle = PAL[c] || c; g.fillRect(x | 0, y | 0, w | 0, h | 0); }
 
 // ---------- testo ----------
-export const FONT_ORDER = " !\"'(),-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWXYZÀÈÉÌÒÙ«»…*♥+%_#@&";
+export const FONT_ORDER = " !\"'(),-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWXYZÀÈÉÌÒÙ«»…*♥+%_#@&©";
 const fontCache = {};
 export function fontCanvas(color) {
   if (fontCache[color]) return fontCache[color];
@@ -103,25 +104,27 @@ export function fade(t) {
 }
 
 // ---------- comandi ----------
-export const KEYS = ['left', 'right', 'up', 'down', 'a', 'b', 'c', 'start'];
+export const KEYS = ['left', 'right', 'up', 'down', 'a', 'b', 'c', 'd', 'start'];
+// Ultimo comando usato: le guide mostrano i tasti giusti (tocco, tastiera o gamepad).
+export const dev = { k: 'tasti' };
 const raw = {}, touch = {};
 export const pad = {}, hit = {}, rel = {};
 for (const k of KEYS) raw[k] = touch[k] = pad[k] = hit[k] = rel[k] = false;
 const MAP = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
   KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down',
-  Space: 'a', KeyZ: 'a', KeyK: 'a', KeyX: 'b', KeyJ: 'b', KeyC: 'c', KeyL: 'c',
+  Space: 'a', KeyZ: 'a', KeyK: 'a', KeyX: 'b', KeyJ: 'b', KeyC: 'c', KeyL: 'c', KeyV: 'd', KeyI: 'd', ShiftLeft: 'd', ShiftRight: 'd',
   Enter: 'start', Escape: 'start', KeyP: 'start',
 };
 // Gli eventi più corti di un fotogramma non vanno persi: restano in coda per un passo.
 const queued = {};
 export function press(k) { raw[k] = true; queued[k] = true; }
 export function release(k) { raw[k] = false; }
-export function setTouch(k, on) { if (on && !touch[k]) queued[k] = true; touch[k] = on; }
+export function setTouch(k, on) { if (on && !touch[k]) { queued[k] = true; dev.k = 'tocco'; } touch[k] = on; }
 export function clearInput() { for (const k of KEYS) { raw[k] = touch[k] = pad[k] = hit[k] = rel[k] = false; queued[k] = false; } }
 addEventListener('keydown', e => {
   const k = MAP[e.code]; if (!k) return;
-  e.preventDefault(); if (!e.repeat) press(k);
+  e.preventDefault(); if (!e.repeat) { dev.k = 'tasti'; press(k); }
 });
 addEventListener('keyup', e => { const k = MAP[e.code]; if (k) { e.preventDefault(); release(k); } });
 addEventListener('blur', clearInput);
@@ -133,7 +136,8 @@ function pollPad() {
     const b = i => gp.buttons[i] && gp.buttons[i].pressed;
     if (b(14) || gp.axes[0] < -.4) p.left = 1; if (b(15) || gp.axes[0] > .4) p.right = 1;
     if (b(12) || gp.axes[1] < -.5) p.up = 1; if (b(13) || gp.axes[1] > .5) p.down = 1;
-    if (b(0)) p.a = 1; if (b(2) || b(1)) p.b = 1; if (b(3) || b(5)) p.c = 1; if (b(9)) p.start = 1;
+    if (b(0)) p.a = 1; if (b(2)) p.b = 1; if (b(3) || b(4)) p.c = 1; if (b(1) || b(5)) p.d = 1; if (b(9)) p.start = 1;
+    for (const k in p) if (p[k]) { dev.k = 'pad'; break; }
   }
   return p;
 }
@@ -152,7 +156,7 @@ export function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 export function sign(v) { return v < 0 ? -1 : v > 0 ? 1 : 0; }
 export function overlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
 
-export const save = { level: 0, faints: 0, florins: 0, pages: {}, patches: {}, best: {}, scan: false, easy: false, mute: false };
+export const save = { v: 2, trofei: {}, score: {}, stat: {}, mus: 4, fx: 4, fill: false, frame: true, still: false, vib: true, seen: {}, level: 0, faints: 0, florins: 0, pages: {}, patches: {}, best: {}, scan: false, easy: false, mute: false };
 export function loadSave() { try { Object.assign(save, JSON.parse(localStorage.getItem('dcw1') || '{}')); } catch (e) { /* senza memoria */ } }
 export function storeSave() { try { localStorage.setItem('dcw1', JSON.stringify(save)); } catch (e) { /* senza memoria */ } }
 // Disegna solo un pezzo di un fotogramma (per le mattonelle).

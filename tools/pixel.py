@@ -31,10 +31,10 @@ G = {
  'S': '78ccc07c06c67c', 'T': '7e181818181818', 'U': 'c6c6c6c6c6c67c', 'V': 'c6c6c6ee7c3810', 'W': 'c6c6d6fefeeec6', 'X': 'c6ee7c387ceec6',
  'Y': '6666663c181818', 'Z': 'fe0e1c3870e0fe',
  '«': '00003366cc6633', '»': '0000cc663366cc', '…': '0000000000dbdb', '*': '10107c38386c44', '♥': '006cfefe7c3810', '+': '0018187e181800',
- '%': '62640c18306646', '#': '6cfe6c6cfe6c00', '@': '7cc6dedcc07c00', '&': '386c3876dccc76', '_': '000000000000fe',
+ '%': '62640c18306646', '#': '6cfe6c6cfe6c00', '@': '7cc6dedcc07c00', '&': '386c3876dccc76', '©': '3c429da1a19d423c', '_': '000000000000fe',
 }
 G['À'] = '3000386cc6fec6c6'; G['È'] = '3000fec0fcc0c0fe'; G['É'] = '1800fec0fcc0c0fe'; G['Ì'] = '30007e181818187e'; G['Ò'] = '30007cc6c6c6c67c'; G['Ù'] = '3000c6c6c6c6c67c'
-ORDER = " !\"'(),-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWXYZÀÈÉÌÒÙ«»…*♥+%_#@&"
+ORDER = " !\"'(),-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWXYZÀÈÉÌÒÙ«»…*♥+%_#@&©"
 f = img(128, 40)
 for i, c in enumerate(ORDER):
     h = G.get(c)
@@ -368,3 +368,53 @@ kyyyyyyk
 ..kyyk..
 ...kk..."""))
 print('ok')
+
+# ---------------------------------------------------------------- libri volanti: due battiti d'ali e quello già aperto
+def libro(ala):
+    im = img(24, 18)
+    corpo = art("""
+.kkkkkkkkkkkk.
+kRrrrrrrrrrRkk
+kRryrrrrrryrkw
+kRrrryyyyrrrkw
+kRrryrrrryrrkw
+kRryrryyrryrkw
+kRryrryyrryrkw
+kRrryrrrryrrkw
+kRrrryyyyrrrkw
+kRryrrrrrryrkw
+kRrrrrrrrrrRkk
+.kkkkkkkkkkkk.""")
+    su = art("""
+.kk.....
+kwwk....
+kwwwk...
+.kwwwk..
+kwwwwwk.
+.kwwwwwk
+..kwllwk
+...kkkk.""")
+    giu = art("""
+...kkkk.
+..kwllwk
+.kwwwwwk
+kwwwwwk.
+.kwwwk..
+kwwwk...
+kwwk....
+.kk.....""")
+    a = su if ala else giu; y = 0 if ala else 7
+    im.paste(a, (0, y), a); b = a.transpose(Image.FLIP_LEFT_RIGHT); im.paste(b, (16, y), b); im.paste(corpo, (5, 3), corpo)
+    return im
+out('fx/libro0', libro(1)); out('fx/libro1', libro(0))
+out('fx/libro2', art("""
+.kkkkkkkk.kkkkkkkk..
+keeeeeeeekeeeeeeeek.
+kellllleekeellllle k
+keeeeeeeekeeeeeeeek.
+kelllleeekellllleek.
+keeeeeeeekeeeeeeeek.
+kellllleekeelllleek.
+keeeeeeeekeeeeeeeek.
+kRRRRRRRRkRRRRRRRRk.
+.kkkkkkkkkkkkkkkkk..""".replace('e k', 'ek.')))

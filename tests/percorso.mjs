@@ -4,38 +4,42 @@ const { b, pg, err } = await apri(); let ok = true;
 for (const i of [0, 1, 2]) {
   const r = await pg.evaluate(async i => {
     const { Play, app, pad, hit } = DCW; const gm = new Play(i); app.scene = { step() { }, draw() { } };
-    const wd = gm.wd, p = gm.p; p.hasVirgil = false; gm.control = true;
+    const wd = gm.wd, p = gm.p; p.partner = null; gm.control = true; gm.comment = gm.trofeo = gm.stat = () => { };
     // Tutto aperto: cancelli, muri crepati e passaggi di Virgilio si provano a parte.
     for (const row of wd.grid) for (let x = 0; x < row.length; x++) if (row[x] === 'X') row[x] = '.';
     wd.part = wd.burst = () => { }; gm.pop = () => { };
-    const items = wd.spawns.filter(s => 'PTO+LNH$oElGV!'.includes(s.c)).map(s => ({ c: s.c, x: s.x, y: s.y - 8, got: false }));
-    const tutte = []; for (const s of wd.spawns) if ('Zz~h'.includes(s.c)) { gm.wd.cam.x = s.x - 160; const save = wd.spawns; wd.spawns = [s]; wd.ents = []; gm.spawnNear(true); tutte.push(...wd.ents); wd.spawns = save; } wd.ents = tutte;
+    const items = wd.spawns.filter(s => 'PTO+LNH$oElGV!AQUM'.includes(s.c)).map(s => ({ c: s.c, x: s.x, y: s.y - 8, got: false }));
+    const tutte = []; for (const s of wd.spawns) if ('Zz~hQUM'.includes(s.c)) { gm.wd.cam.x = s.x - 160; const save = wd.spawns; wd.spawns = [s]; wd.ents = []; gm.spawnNear(true); tutte.push(...wd.ents); wd.spawns = save; } wd.ents = tutte;
+    for (const e of wd.ents) if (e.libro) { const it = items.find(z => z.x === e.s.x && z.y === e.s.y - 8); it.libro = true; e.bump = () => { it.got = true; }; }
     const plats = wd.ents.filter(e => e.plat), harps = wd.ents.filter(e => e.k === 'h');
     let bad = false; p.hurt = () => { bad = true; }; p.fall = () => { bad = true; };
-    const F = ['x', 'y', 'vx', 'vy', 'face', 'coyote', 'buf', 'jumps', 'spin', 'ground', 'bounced', 'hitX', 'head', 'ride'];
+    const F = ['x', 'y', 'vx', 'vy', 'face', 'coyote', 'buf', 'jumps', 'spin', 'ground', 'bounced', 'hitX', 'head', 'ride', 'low', 'h', 'who', 'partner', 'drop'];
     const snap = () => ({ p: F.map(f => p[f]), t: wd.t, v: plats.map(q => q.t === undefined ? 0 : q.t) });
-    const load = s => { F.forEach((f, k) => { p[f] = s.p[k]; }); wd.t = s.t; plats.forEach((q, k) => { if (q.constructor.name === 'Vanish' || q.onRide) { q.t = s.v[k]; q.gone = q.t >= 46; } else { q.step(gm); q.step(gm); } }); };
-    const ACT = [['right', 0], ['right', 1], ['left', 0], ['left', 1], ['', 0], ['', 1]];
-    const cols = []; let seen = new Set(), q = [snap()]; let n = 0, sorts = 0, maxX = 0; wd.reveal = 1e9;
+    const load = s => { F.forEach((f, k) => { p[f] = s.p[k]; }); p.trail = []; p.swapT = p.inv = 0; wd.reveal = p.who === 'virgilio' ? 99 : 0; { const H = { dante: [1.5, .1, .14, .3], virgilio: [1.35, .09, .13, .28], bea: [1.85, .14, .16, .3] }[p.who]; [p.max, p.acc, p.fric, p.down] = H; } wd.t = s.t; plats.forEach((q, k) => { if (q.constructor.name === 'Vanish' || q.onRide) { q.t = s.v[k]; q.gone = q.t >= 46; } else { q.step(gm); q.step(gm); } }); };
+    const ACT = [['right', 0], ['right', 1], ['left', 0], ['left', 1], ['', 0], ['', 1], ['right', 0, 1], ['left', 0, 1], ['', 1, 1], ['', 0, 0, 1]];
+    const cols = []; let seen = new Set(), q = [snap()]; let n = 0, sorts = 0, maxX = 0; 
     const period = Math.round(2 * Math.PI / .017);
     const cerca = (limite, meta) => {
     while (q.length && n < limite && !(meta && meta.got)) {
       const s = q.pop(); 
-      for (const [d, a] of ACT) {
-        load(s); bad = false; const wasA = s.a;
+      for (const [d, a, giu, cam] of ACT) {
+        load(s); if (cam && (!p.partner || !p.ground)) continue; if (giu && !p.ground) continue; bad = false; const wasA = s.a;
         for (let k = 0; k < 7 && !bad; k++) {
-          for (const z in pad) { pad[z] = hit[z] = false; } if (d) pad[d] = true; if (a) { pad.a = true; if (k === 0 && !wasA) hit.a = true; }
+          for (const z in pad) { pad[z] = hit[z] = false; } if (d) pad[d] = true; if (giu) pad.down = true; if (cam && k === 0) hit.c = true; if (a) { pad.a = true; if (k === 0 && !wasA) hit.a = true; }
           wd.t++; for (const e of plats) e.step(gm); p.step(); for (const h of harps) h.step(gm);
-          for (const it of items) if (!it.got && Math.abs(p.cx - it.x) < 12 && p.y < it.y + 8 && p.feet > it.y - 8) it.got = true;
+          for (const it of items) if (!it.got && !it.libro && Math.abs(p.cx - it.x) < 12 && p.y < it.y + 8 && p.feet > it.y - 8) it.got = true;
         }
-        if (bad || (meta && Math.abs(p.x - meta.x) > 340)) continue; n++; maxX = Math.max(maxX, p.x);
+        if (bad || (meta && !meta.libera && Math.abs(p.x - meta.x) > 340)) continue; n++; maxX = Math.max(maxX, p.x);
         if (p.ground && !cols[p.cx >> 4]) cols[p.cx >> 4] = snap(); const near = plats.some(e => Math.abs(e.x + 24 - p.cx) < 110);
-        const key = [p.x >> 3, p.y >> 3, Math.round(p.vx * .9), Math.round(p.vy * .45), p.jumps, a, p.ground ? 1 : 0, near ? Math.floor((wd.t % period) / 30) : 0, plats.filter(e => e.onRide && Math.abs(e.x + 16 - p.cx) < 60).map(e => (e.t < 0 ? -1 : e.t >> 4)).join('/')].join();
+        const key = [p.low ? (p.x >> 2) + 9000 : p.x >> 3, p.y >> 3, Math.round(p.vx * .9), Math.round(p.vy * .45), p.jumps, a, p.ground ? 1 : 0, p.low ? 1 : 0, p.who[0], near ? Math.floor((wd.t % period) / 30) : 0, plats.filter(e => e.onRide && Math.abs(e.x + 16 - p.cx) < 60).map(e => (e.t < 0 ? -1 : e.t >> 4)).join('/')].join();
         if (seen.has(key)) continue; seen.add(key); const z = snap(); z.a = a; q.push(z);
       }
-      if (!(++sorts % (meta ? 700 : 4000))) q.sort(meta ? (u, v) => Math.abs(v.p[0] - meta.x) + Math.abs(v.p[1] + 14 - meta.y) - Math.abs(u.p[0] - meta.x) - Math.abs(u.p[1] + 14 - meta.y) : (u, v) => u.p[0] - v.p[0]);
+      if (!(++sorts % (meta && !meta.libera ? 700 : 4000))) q.sort(meta && !meta.libera ? (u, v) => Math.abs(v.p[0] - meta.x) + Math.abs(v.p[1] + 14 - meta.y) - Math.abs(u.p[0] - meta.x) - Math.abs(u.p[1] + 14 - meta.y) : (u, v) => u.p[0] - v.p[0]);
     }
     };
+    // In Selva, Dante arriva da solo fino a Virgilio; da lì in poi sono in due.
+    if (i === 1) { const v = items.find(z => z.c === 'V'); cerca(2500000, { get got() { return v.got; }, x: 0, y: 0, libera: true }); if (!v.got) return { id: gm.def.id, aperto: false, n, maxX: Math.round(maxX / 16), w: wd.w, manca: ['V non raggiunto'], tot: items.length }; for (let c = 0; c < cols.length; c++) if (cols[c]) cols[c].p[F.indexOf('partner')] = 'virgilio'; q = cols.filter(Boolean).slice(-6); seen = new Set(); n = 0; }
+    if (i === 2) { p.partner = 'virgilio'; q = [snap()]; }
     cerca(2500000);
     // I cancelli restano chiusi finché non si arriva alla leva (a tiro) o all'obolo.
     const chiave = items.find(z => z.c === (gm.def.needObol ? 'O' : 'l')), chiusi = wd.grid.some(r => r.includes('D')); let aperto = !chiusi;

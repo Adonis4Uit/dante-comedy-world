@@ -1,3 +1,17 @@
 node_modules/
 __pycache__/
 .DS_Store
+android/.gradle/
+android/app/build/
+android/build/
+android/app/src/main/assets/
+android/local.properties
+chiave-prova/
+*.jks
+*.keystore
+keystore.properties
+corpo/
+uscita/
+uscita-linux/
+*.apk
+*.zip

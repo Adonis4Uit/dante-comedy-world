@@ -1,0 +1,153 @@
+name: Crea le app
+
+# A ogni nuova versione compila APK, Windows, Linux, Mac e web e li mette in una Release «v<versione>».
+# La versione sta in src/core.js (VERSIONE); le note arrivano da CHANGELOG.md. Si può avviare anche a mano da Actions.
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'android/**', 'desktop/**', 'linux/**', 'tools/pacchetto_web.py', '.github/workflows/crea-app.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app
+  cancel-in-progress: true
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  ELECTRON: '45.8.2'
+
+jobs:
+  prepara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      v: ${{ steps.v.outputs.v }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: v
+        run: |
+          V=$(sed -n "s/.*VERSIONE = '\([0-9.]*\)'.*/\1/p" src/core.js | head -1); test -n "$V"
+          grep -q "VERSIONE = '$V'" index.html || { echo "::error::index.html non è aggiornato: lancia python3 tools/build.py"; exit 1; }
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+      - name: Nuova Release
+        run: |
+          V=${{ steps.v.outputs.v }}
+          awk "/^## $V/{f=1;next} /^## /{f=0} f" CHANGELOG.md > note.md; [ -s note.md ] || echo "Dante Comedy World $V" > note.md
+          gh release delete "v$V" -y --cleanup-tag 2>/dev/null || true; sleep 4
+          for i in 1 2 3; do gh release create "v$V" --prerelease --title "Dante Comedy World $V" --notes-file note.md --target "$GITHUB_SHA" && exit 0; sleep $((i*15)); done; exit 1
+
+  web:
+    needs: prepara
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          V=${{ needs.prepara.outputs.v }}; pip install --quiet pillow || pip install --quiet --break-system-packages pillow
+          python3 tools/pacchetto_web.py "Dante-Comedy-World-$V-web.zip" && gh release upload "v$V" "Dante-Comedy-World-$V-web.zip" --clobber
+
+  android:
+    needs: prepara
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      # Firma definitiva: solo dai Secrets del repository. Senza, si usa una chiave di prova che resta nella cache.
+      - name: Chiave di prova
+        id: prova
+        uses: actions/cache@v4
+        with: { path: chiave-prova, key: chiave-prova-1 }
+      - name: Firma
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SP: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          AL: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/k.jks"
+            { echo "DCW_KEYSTORE=$RUNNER_TEMP/k.jks"; echo "DCW_STOREPASS=$SP"; echo "DCW_ALIAS=$AL"; echo "DCW_KEYPASS=$KP"; echo "DCW_DEFINITIVA=si"; } >> "$GITHUB_ENV"
+          else
+            mkdir -p chiave-prova; [ -f chiave-prova/prova.jks ] || keytool -genkeypair -keystore chiave-prova/prova.jks -storepass android -keypass android -alias prova -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Dante Comedy World prova"
+            { echo "DCW_KEYSTORE=$PWD/chiave-prova/prova.jks"; echo "DCW_STOREPASS=android"; echo "DCW_ALIAS=prova"; echo "DCW_KEYPASS=android"; } >> "$GITHUB_ENV"
+          fi
+      - name: APK
+        run: |
+          set -o pipefail; V=${{ needs.prepara.outputs.v }}; yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          chmod +x android/gradlew; cd android
+          { ./gradlew assembleRelease --no-daemon --stacktrace || { sleep 20; ./gradlew assembleRelease --no-daemon --stacktrace; }; } 2>&1 | tee ../registro-android.txt
+          cp app/build/outputs/apk/release/app-release.apk "../Dante-Comedy-World-$V.apk"; cd ..
+          AS=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1); "$AS/apksigner" verify --print-certs "Dante-Comedy-World-$V.apk" | grep -m1 SHA-256; "$AS/aapt2" dump badging "Dante-Comedy-World-$V.apk" | head -5
+          for i in 1 2 3; do gh release upload "v$V" "Dante-Comedy-World-$V.apk" --clobber && break; sleep 10; done
+      - name: Registro in caso di errore
+        if: failure()
+        run: tail -c 60000 registro-android.txt > errore-android.txt; gh release upload "v${{ needs.prepara.outputs.v }}" errore-android.txt --clobber || true
+
+  computer:
+    needs: prepara
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Windows e Linux
+        run: |
+          exec > >(tee registro-computer.txt) 2>&1
+          V=${{ needs.prepara.outputs.v }}; sudo apt-get update -qq && sudo apt-get install -y -qq nsis rpm zip >/dev/null
+          mkdir -p corpo && cp desktop/main.js desktop/preload.js desktop/icona.png index.html corpo/ && sed "s/\"version\": \"[0-9.]*\"/\"version\": \"$V\"/" desktop/package.json > corpo/package.json
+          su(){ for i in 1 2 3; do gh release upload "v$V" "$1" --clobber && return 0; sleep $((i*10)); done; echo "::warning::$1 non caricato"; }
+          P="npx -y @electron/packager@20 corpo"
+          echo "== Windows"
+          $P "Dante Comedy World" --platform=win32 --arch=x64 --electron-version=$ELECTRON --out uscita --overwrite --asar --app-version="$V" --icon=desktop/icona.ico --win32metadata.CompanyName="AdoniS4U (Adonis Gagliardi)" --win32metadata.ProductName="Dante Comedy World" --app-copyright="(c) 2026 AdoniS4U (Adonis Gagliardi)" \
+            || $P "Dante Comedy World" --platform=win32 --arch=x64 --electron-version=$ELECTRON --out uscita --overwrite --asar
+          D="uscita/Dante Comedy World-win32-x64"; test -d "$D"
+          makensis -V2 -DVER="$V" "-DSRC=$PWD/$D" "-DOUT=$PWD/Dante-Comedy-World-$V-Windows-installa.exe" desktop/installa.nsi && su "Dante-Comedy-World-$V-Windows-installa.exe" || echo "::warning::installatore di Windows non creato"
+          (cd uscita && zip -q -r -9 "../Dante-Comedy-World-$V-Windows-portatile.zip" "Dante Comedy World-win32-x64"); su "Dante-Comedy-World-$V-Windows-portatile.zip"
+          echo "== Linux"
+          $P "Dante Comedy World" --platform=linux --arch=x64 --electron-version=$ELECTRON --out uscita --overwrite --asar --app-version="$V" --executable-name=dante-comedy-world
+          bash linux/build-linux.sh "$V" "uscita/Dante Comedy World-linux-x64" uscita-linux; for f in uscita-linux/*; do su "$f"; done
+          test "$(ls uscita-linux | wc -l)" -ge 4 && test -f "Dante-Comedy-World-$V-Windows-installa.exe"
+      - name: Registro in caso di errore
+        if: failure()
+        run: sleep 2; tail -c 60000 registro-computer.txt > errore-computer.txt; gh release upload "v${{ needs.prepara.outputs.v }}" errore-computer.txt --clobber || true
+
+  mac:
+    needs: prepara
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Mac (Apple Silicon e Intel)
+        run: |
+          exec > >(tee registro-mac.txt) 2>&1
+          V=${{ needs.prepara.outputs.v }}; mkdir -p corpo && cp desktop/main.js desktop/preload.js desktop/icona.png index.html corpo/ && sed "s/\"version\": \"[0-9.]*\"/\"version\": \"$V\"/" desktop/package.json > corpo/package.json
+          for A in arm64 x64; do
+            npx -y @electron/packager@20 corpo "Dante Comedy World" --platform=darwin --arch=$A --electron-version=$ELECTRON --out uscita --overwrite --asar --app-version="$V" --icon=desktop/icona.icns --app-bundle-id=com.adonis4u.dantecomedyworld --app-category-type=public.app-category.games
+            B="uscita/Dante Comedy World-darwin-$A/Dante Comedy World.app"; codesign --force --deep --sign - "$B"
+            N="Dante-Comedy-World-$V-Mac-$([ $A = arm64 ] && echo AppleSilicon || echo Intel).zip"; ditto -c -k --keepParent "$B" "$N"
+            for i in 1 2 3; do gh release upload "v$V" "$N" --clobber && break; sleep 10; done
+          done
+      - name: Registro in caso di errore
+        if: failure()
+        run: sleep 2; tail -c 60000 registro-mac.txt > errore-mac.txt; gh release upload "v${{ needs.prepara.outputs.v }}" errore-mac.txt --clobber || true
+
+  prova-linux:
+    # Apre davvero l'app per Linux in uno schermo finto e controlla che il gioco parta.
+    needs: [prepara, computer]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - run: |
+          V=${{ needs.prepara.outputs.v }}; gh release download "v$V" -p '*.deb' && sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick ./dante-comedy-world_*_amd64.deb >/dev/null
+          (xvfb-run -s "-screen 0 1280x720x24" bash -c 'dante-comedy-world --no-sandbox >registro.txt 2>&1 & sleep 14; import -window root prova-linux.png; kill %1' ) || true
+          ls -la; [ -s prova-linux.png ] && gh release upload "v$V" prova-linux.png --clobber

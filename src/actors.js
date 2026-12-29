@@ -4,104 +4,149 @@ import { sfx, play } from './audio.js';
 import { VERSE, FAINT_LINES, FAINT_BEA } from './levels.js';
 
 const HERO = {
-  dante: { w: 10, h: 27, max: 1.5, acc: .1, fric: .14, jump: -4.4, up: .19, down: .3, cut: .5 },
+  dante: { w: 10, h: 27, max: 1.5, acc: .1, fric: .14, jump: -4.4, up: .19, down: .3, cut: .5, dbl: 0 },
   bea: { w: 10, h: 28, max: 1.85, acc: .14, fric: .16, jump: -4.4, up: .19, down: .3, cut: .5, dbl: -3.9 },
+  virgilio: { w: 10, h: 27, max: 1.35, acc: .09, fric: .13, jump: -4.4, up: .19, down: .28, cut: .5, dbl: 0 },
 };
+const LOW = 19; // altezza di chi striscia: passa sotto una lastra bassa (24 pixel)
 export class Player {
   constructor(gm, who) {
-    Object.assign(this, HERO[who]); this.gm = gm; this.who = who; this.x = 0; this.y = 0; this.vx = 0; this.vy = 0; this.face = 1; this.nudge = true;
-    this.maxHp = 3; this.hp = 3; this.inv = 0; this.hurtT = 0; this.coyote = 0; this.buf = 0; this.anim = 0; this.throwT = 0; this.charge = 0; this.chargeOk = false;
-    this.shield = false; this.pen = 0; this.rime = 0; this.terz = 0; this.dead = 0; this.jumps = 0; this.spin = 0; this.idle = 0; this.letter = 0; this.safe = null; this.auto = null; this.pose = null; this.bub = '';
-    this.virgil = null; this.vCool = 0; this.hasVirgil = false; this.haloOut = false; this.ground = false; this.riffT = 0; this.angel = 0; this.trans = 0; this.riffPose = 'elettrica';
+    Object.assign(this, HERO[who]); this.gm = gm; this.who = who; this.partner = null; this.x = 0; this.y = 0; this.vx = 0; this.vy = 0; this.face = 1; this.nudge = true;
+    this.maxHp = 3; this.hp = 3; this.inv = 0; this.hurtT = 0; this.coyote = 0; this.buf = 0; this.anim = 0; this.throwT = 0; this.charge = 0;
+    this.shield = false; this.pen = 0; this.rime = 0; this.terz = 0; this.dead = 0; this.jumps = 0; this.spin = 0; this.idle = 0; this.letter = 0; this.safe = null; this.auto = null; this.pose = null;
+    this.haloOut = false; this.ground = false; this.riffT = 0; this.angel = 0; this.trans = 0; this.riffPose = 'elettrica';
+    this.low = false; this.drop = 0; this.look = false; this.guard = 0; this.guardT = 0; this.trail = []; this.swapT = 0; this.waitB = 0; this.gliding = false;
   }
-  place(x, y) { this.x = x - this.w / 2; this.y = y - this.h; this.vx = this.vy = 0; this.safe = { x: this.x, y: this.y }; }
+  place(x, y) { this.x = x - this.w / 2; this.y = y - this.h; this.vx = this.vy = 0; this.safe = { x: this.x, y: this.y }; this.trail = []; }
   get cx() { return this.x + this.w / 2; } get cy() { return this.y + this.h / 2; } get feet() { return this.y + this.h; }
+  get hasVirgil() { return !!this.partner; }
+  setLow(on) { const h = on ? LOW : HERO[this.who].h; this.y += this.h - h; this.h = h; this.low = on; }
+  canStand() { return this.gm.wd.fits(this.x, this.feet, this.w, HERO[this.who].h); }
+
   step() {
     const gm = this.gm, wd = gm.wd; this.anim++;
-    if (this.inv > 0) this.inv--; if (this.throwT > 0) this.throwT--; if (this.vCool > 0) this.vCool--; if (this.riffT > 0) this.riffT--; if (this.pen > 0) this.pen--;
+    for (const k of ['inv', 'throwT', 'riffT', 'pen', 'drop', 'swapT', 'waitB']) if (this[k] > 0) this[k]--;
+    if (this.guardT > 0 && --this.guardT === 0) this.guard = 0;
     if (this.angel > 0) this.stepAngel();
     if (this.dead) { this.dead++; this.vy = Math.min(this.vy + .3, 5); if (this.y < wd.h * 16 + 60) wd.move(this, 0, this.vy); return; }
     const free = gm.control && !this.auto, L = free ? pad.left : this.auto === 'left', R = free ? pad.right : this.auto === 'right';
-    const A = free && hit.a, AH = free && pad.a;
+    const A = free && hit.a, AH = free && pad.a, D = free && pad.down;
+    this.look = false;
     if (this.hurtT > 0) { this.hurtT--; } else {
-      const dir = (R ? 1 : 0) - (L ? 1 : 0), m = this.max * (this.auto ? .8 : 1);
+      // Accovacciarsi e rialzarsi, solo se c'è spazio sopra la testa.
+      if (D && this.ground && !this.low && !this.angel) { this.setLow(true); this.idle = 0; }
+      else if (this.low && (!D || !this.ground) && this.canStand()) this.setLow(false);
+      let dir = (R ? 1 : 0) - (L ? 1 : 0), m = this.max * (this.auto ? .8 : 1);
+      if (this.low) { m = .72; if (this.who === 'virgilio' && dir) { this.face = dir; dir = 0; gm.comment('striscia'); } else if (dir) { if (this.anim % 16 === 0) sfx('struscia'); if (!gm.tunnel && wd.low(Math.floor(this.cx / 16), Math.floor((this.feet - 20) / 16))) { gm.tunnel = true; gm.stat('cunicoli'); gm.comment('cunicolo'); } } }
       if (dir) { this.face = dir; this.vx += dir * this.acc * (this.vx * dir < 0 ? 2 : 1); this.vx = clamp(this.vx, -m, m); this.idle = 0; }
       else { this.vx = Math.abs(this.vx) < this.fric ? 0 : this.vx - sign(this.vx) * this.fric * (this.ground ? 1 : .5); this.idle++; }
+      if (free && pad.up && this.ground && !dir && !this.low) { this.look = true; this.idle = 0; }
       if (A) this.buf = 7; else if (this.buf > 0) this.buf--;
       if (this.ground) { this.coyote = 7; this.jumps = 0; this.spin = 0; } else if (this.coyote > 0) this.coyote--;
       if (this.angel > 0) { this.buf = 0; if (AH) this.vy = Math.max(this.vy - .42, -2.3); this.jumps = 0; }
       else if (this.buf > 0) {
-        if (this.coyote > 0) { this.vy = this.jump; this.coyote = 0; this.buf = 0; this.idle = 0; sfx('salto'); wd.part(this.cx, this.feet, 0, 0, 12, { f: 'fumo' }); }
-        else if (this.dbl && this.jumps < 1) { this.vy = this.dbl; this.jumps++; this.buf = 0; this.spin = 24; sfx('doppio'); for (let i = 0; i < 5; i++) wd.part(this.cx + rnd(10) - 5, this.feet, rnd(1) - .5, .6 + rnd(1), 18, { f: 'piuma' }); }
+        if (this.coyote > 0) {
+          // Giù + salto: si scende dalla passerella. Sotto un soffitto basso non si salta.
+          if (this.low && this.onThin()) { this.drop = 10; this.buf = 0; this.coyote = 0; this.y += 2; sfx('verso'); }
+          else if (!this.low || this.canStand()) { if (this.low) this.setLow(false); this.vy = this.jump; this.coyote = 0; this.buf = 0; this.idle = 0; sfx('salto'); wd.part(this.cx, this.feet, 0, 0, 12, { f: 'fumo' }); }
+          else this.buf = 0;
+        } else if (this.dbl && this.jumps < 1) { this.vy = this.dbl; this.jumps++; this.buf = 0; this.spin = 24; sfx('doppio'); for (let i = 0; i < 5; i++) wd.part(this.cx + rnd(10) - 5, this.feet, rnd(1) - .5, .6 + rnd(1), 18, { f: 'piuma' }); }
       }
       if (this.vy < -1 && !AH && !this.bounced && free) this.vy *= this.cut;
-      if (free) this.attack();
+      if (free) { this.attack(); if (hit.c) this.swap(); }
     }
     if (this.vy >= 0) this.bounced = false;
     if (this.spin > 0) this.spin--;
-    this.vy = this.angel > 0 ? Math.min(this.vy + .12, 1.1) : Math.min(this.vy + (this.vy < 0 ? this.up : this.down), 4.6);
+    // Virgilio apre la toga e scende piano.
+    const wasG = this.gliding; this.gliding = this.who === 'virgilio' && AH && this.vy > .3 && !this.ground && !this.hurtT; if (this.gliding && !wasG) sfx('plana');
+    this.vy = this.angel > 0 ? Math.min(this.vy + .12, 1.1) : Math.min(this.vy + (this.vy < 0 ? this.up : this.down), this.gliding ? .85 : 4.6);
     if (this.angel > 0 && this.y < 26) { this.y = 26; this.vy = Math.max(0, this.vy); }
     if (this.ride) this.x += this.ride.dx || 0;
     const was = this.ground, vy = this.vy;
     wd.move(this, this.vx, this.vy);
     if (this.hitX) this.vx = 0;
+    if (this.vy < 0) for (const e of wd.ents) if (e.libro && !e.gone && this.x + this.w > e.x + 1 && this.x < e.x + e.w - 1 && this.y < e.y + e.h + 1 && this.y > e.y + e.h - 8) { this.vy = .5; this.y = e.y + e.h + 1; e.bump(gm); break; }
     if (this.head && this.vy < 0) this.vy = 0;
     if (this.ground) {
       if (!was && vy > 2.5) { sfx('atterra'); wd.part(this.cx - 5, this.feet, -.4, 0, 12, { f: 'fumo' }); wd.part(this.cx + 5, this.feet, .4, 0, 12, { f: 'fumo' }); }
       this.vy = 0;
       if (this.ride && this.ride.onRide) this.ride.onRide();
       const tx = Math.floor(this.cx / 16), ty = Math.floor((this.feet + 2) / 16);
-      if (!this.ride && wd.at(tx, ty) === '#' && wd.at(tx - 1, ty) === '#' && wd.at(tx + 1, ty) === '#' && wd.at(tx, ty - 1) === '.' && wd.at(tx - 1, ty - 1) !== '^' && wd.at(tx + 1, ty - 1) !== '^') this.safe = { x: this.x, y: this.y };
+      if (!this.ride && !this.low && wd.at(tx, ty) === '#' && wd.at(tx - 1, ty) === '#' && wd.at(tx + 1, ty) === '#' && wd.at(tx, ty - 1) === '.' && wd.at(tx - 1, ty - 1) !== '^' && wd.at(tx + 1, ty - 1) !== '^') this.safe = { x: this.x, y: this.y };
     }
     this.x = clamp(this.x, wd.cam.lock !== null ? wd.cam.lock + 2 : 2, (wd.cam.lock !== null ? wd.cam.lock + W : wd.w * 16) - this.w - 2);
     if (wd.touching(this, '^')) this.hurt(1, 0, true);
     if (wd.touching(this, 'w') || this.y > wd.h * 16 + 8) this.fall();
-    if (this.virgil) this.stepVirgil(); else if (free && hit.c) this.callVirgil();
+    if (this.idle === 420) gm.comment('fermo');
+    // Il compagno ripete i passi con un attimo di ritardo.
+    if (this.partner) {
+      this.trail.push({ x: this.cx, y: this.feet, face: this.face, g: this.ground, vx: Math.abs(this.vx), vy: this.vy, low: this.low, i: this.idle }); if (this.trail.length > 17) this.trail.shift();
+      wd.reveal = this.who === 'virgilio' ? 99 : Math.min(wd.reveal, 40);
+    }
   }
+  onThin() { const wd = this.gm.wd, ty = Math.floor((this.feet + 2) / 16); if (this.ride) return true; let thin = false; for (let tx = Math.floor((this.x + .01) / 16); tx <= Math.floor((this.x + this.w - .01) / 16); tx++) { if (wd.isSolid(tx, ty)) return false; if (wd.isOneWay(tx, ty)) thin = true; } return thin; }
+
+  // ---------- cambio di protagonista ----------
+  swap() {
+    if (!this.partner || this.angel || this.trans) { if (!this.partner) sfx('no'); return; }
+    if (this.low && !this.canStand()) { sfx('no'); this.gm.comment('stretto'); return; }
+    if (this.low) this.setLow(false);
+    const old = this.who, f = this.feet; this.who = this.partner; this.partner = old; Object.assign(this, HERO[this.who]); this.y = f - this.h; this.swapT = 22; this.haloOut = false; this.charge = 0;
+    this.inv = Math.max(this.inv, 24); this.gm.wd.shots = this.gm.wd.shots.filter(s => s.kind !== 'aureola'); sfx('cinque'); this.gm.wd.burst(this.cx, this.cy, 6); save.stat.cambi = (save.stat.cambi || 0) + 1;
+    if (this.who === 'virgilio') this.gm.wd.reveal = 99; if (save.stat.cambi === 1) this.gm.trofeo('squadra'); if (save.stat.cambi % 4 === 1) this.gm.comment('cambio');
+  }
+
+  // ---------- attacchi ----------
   attack() {
-    const wd = this.gm.wd;
+    const wd = this.gm.wd, sy = this.low ? 4 : 9;
     if (hit.b && this.throwT <= 4) {
+      this.idle = 0;
       if (this.who === 'dante') {
         if (wd.shots.filter(s => s.kind === 'verso').length < 3) {
-          const ch = VERSE[this.letter++ % VERSE.length]; this.throwT = 14; this.idle = 0; sfx('verso');
-          wd.shots.push({ kind: 'verso', ch, x: this.cx + this.face * 10 - 4, y: this.y + 9, w: 8, h: 8, vx: this.face * 3.6 + this.vx * .3, vy: 0, life: 42, dmg: 1, pierce: this.pen > 0, gold: this.pen > 0, from: 'p' });
+          const ch = VERSE[this.letter++ % VERSE.length]; this.throwT = 14; sfx('verso');
+          wd.shots.push({ kind: 'verso', ch, x: this.cx + this.face * 10 - 4, y: this.y + sy, w: 8, h: 8, vx: this.face * 3.6 + this.vx * .3, vy: 0, life: 42, dmg: 1, pierce: this.pen > 0, gold: this.pen > 0, from: 'p' });
         }
+      } else if (this.who === 'virgilio') {
+        this.throwT = 18; sfx('remo');
+        wd.shots.push({ kind: 'lume', x: this.cx + (this.face > 0 ? 4 : -34), y: this.y - 2, w: 30, h: 28, vx: 0, vy: 0, life: 10, dmg: 2, pierce: true, from: 'p', face: this.face, hits: new Map() });
       } else if (this.angel > 0) {
         this.throwT = 8; sfx('corda'); for (const v of [-.7, 0, .7]) wd.shots.push({ kind: 'corda', f: 'plettro', noflip: true, x: this.cx + this.face * 14 - 4, y: this.y + 12, w: 8, h: 8, vx: this.face * 4.6, vy: v, life: 60, dmg: 2, pierce: false, from: 'p' });
       } else if (!this.haloOut) {
-        this.haloOut = true; this.throwT = 14; this.idle = 0; sfx('aureola');
-        wd.shots.push({ kind: 'aureola', x: this.cx + this.face * 8 - 7, y: this.y + 8, w: 14, h: 9, vx: this.face * 4.4, vy: 0, life: 200, back: 0, dmg: 1, pierce: true, from: 'p', hits: new Map() });
+        this.haloOut = true; this.throwT = 14; sfx('aureola');
+        wd.shots.push({ kind: 'aureola', x: this.cx + this.face * 8 - 7, y: this.y + sy - 1, w: 14, h: 9, vx: this.face * 4.4, vy: 0, life: 200, back: 0, dmg: 1, pierce: true, from: 'p', hits: new Map() });
       }
     }
-    // Terzina: si carica tenendo premuto, parte al rilascio.
-    if (pad.b && this.terz > 0 && !this.angel) { const top = this.who === 'bea' ? this.terz * 34 : 34; if (this.charge < top) { this.charge++; if (this.charge % 34 === 0) sfx('luce'); } } else {
-      if (this.charge >= 34 && this.terz > 0) this.unleash(Math.floor(this.charge / 34));
-      this.charge = 0;
-    }
+    // Tasto potere: un tocco usa una terzina. Beatrice, tenendo premuto, ne usa due o tre.
+    if (pad.d && !this.angel) {
+      if (hit.d && !this.terz) { sfx('vuoto'); this.gm.comment('vuoto', 1); }
+      if (this.terz > 0) { const top = this.who === 'bea' ? this.terz * 30 : 30; if (this.charge < top) { this.charge++; if (this.charge % 30 === 0) sfx('luce'); } }
+    } else { if (this.charge > 0 && this.terz > 0) this.unleash(this.level()); this.charge = 0; }
   }
+  // Livello di chitarra raggiunto con la carica attuale.
+  level() { return this.who === 'bea' ? clamp(1 + Math.floor((this.charge - 1) / 30), 1, this.terz) : 1; }
   unleash(lv = 1) {
-    const wd = this.gm.wd; this.terz -= lv; this.throwT = this.who === 'dante' ? 20 : 0;
+    const wd = this.gm.wd, gm = this.gm; this.terz -= lv; this.throwT = this.who === 'dante' ? 20 : 0; gm.stat('poteri');
+    const ring = d => wd.shots.push({ kind: 'riff', x: this.cx, y: this.cy, w: 0, h: 0, vx: 0, vy: 0, r: 6, life: 28, dmg: d, pierce: true, from: 'p', hits: new Map() });
     if (this.who === 'dante') {
-      sfx('boom'); wd.shake = 14;
-      for (const a of [-.5, 0, .5]) wd.shots.push({ kind: 'onda', x: this.cx + this.face * 10 - 5, y: this.y + 8, w: 10, h: 10, vx: this.face * 4.2, vy: a, life: 60, dmg: 3, pierce: true, from: 'p', hits: new Map() });
+      sfx('boom'); wd.shake = 14; gm.pop(this.cx, this.y - 14, 'TERZINA!', 'y');
+      for (const a of [-.5, 0, .5]) wd.shots.push({ kind: 'onda', x: this.cx + this.face * 10 - 5, y: this.y + 6, w: 10, h: 10, vx: this.face * 4.2, vy: a, life: 60, dmg: 3, pierce: true, from: 'p', hits: new Map() });
       for (let i = 0; i < 14; i++) wd.part(this.cx, this.cy, rnd(5) - 2.5, -rnd(3), 40, { ch: VERSE[i], c: 'yrwp'[i & 3], g: .12 });
+    } else if (this.who === 'virgilio') {
+      sfx('scudo'); this.riffT = 34; this.guard = 3; this.guardT = 720; gm.pop(this.cx, this.y - 14, 'FIAT LUX!', 'c'); ring(2); gm.flash = 6;
     } else if (lv === 1) {
-      // Elettrica classica: un'onda sonora tutt'intorno.
-      sfx('riff'); wd.shake = 16; this.riffT = 34; this.riffPose = 'elettrica'; this.gm.pop(this.cx, this.y - 14, 'DRAAANG!', 'r');
-      wd.shots.push({ kind: 'riff', x: this.cx, y: this.cy, w: 0, h: 0, vx: 0, vy: 0, r: 6, life: 28, dmg: 3, pierce: true, from: 'p', hits: new Map() });
+      sfx('riff'); wd.shake = 16; this.riffT = 34; this.riffPose = 'elettrica'; gm.pop(this.cx, this.y - 14, 'DRAAANG!', 'r'); ring(3);
     } else if (lv === 2) {
-      // Infernale: l'onda più colonne di fuoco che corrono davanti a lei.
-      sfx('boom'); wd.shake = 26; this.riffT = 44; this.riffPose = 'infernale'; this.gm.pop(this.cx, this.y - 14, 'SKREEEOOOW!', 'o');
-      wd.shots.push({ kind: 'riff', x: this.cx, y: this.cy, w: 0, h: 0, vx: 0, vy: 0, r: 6, life: 28, dmg: 3, pierce: true, from: 'p', hits: new Map() });
+      sfx('boom'); wd.shake = 26; this.riffT = 44; this.riffPose = 'infernale'; gm.pop(this.cx, this.y - 14, 'SKREEEOOOW!', 'o'); ring(3);
       for (let i = 0; i < 6; i++) wd.shots.push({ kind: 'fuoco', x: this.cx + this.face * (26 + i * 30) - 9, y: this.feet - 46, w: 18, h: 48, vx: 0, vy: 0, wait: i * 5, life: 40 + i * 5, dmg: 4, pierce: true, from: 'p', hits: new Map() });
     } else this.transform();
+    if (lv < 3) gm.comment('potere');
   }
   // Angelica: chitarra al cielo, fulmine, ali. Durante la trasformazione il mondo resta fermo.
-  transform() { this.trans = 1; this.gm.trans = this; this.vx = 0; sfx('menu'); }
+  transform() { if (this.low) { if (!this.canStand()) { this.terz += 3; sfx('no'); return; } this.setLow(false); } this.trans = 1; this.gm.trans = this; this.vx = 0; sfx('menu'); this.gm.trofeo('angelo'); }
   stepTrans() {
     const t = ++this.trans, wd = this.gm.wd;
     if (t === 22) sfx('eroe');
-    if (t === 70) { sfx('tuono'); wd.shake = 30; }
+    if (t === 70) { sfx('tuono'); wd.shake = 30; this.gm.buzz(120); }
     if (t > 70 && t < 110 && t % 4 === 0) wd.burst(this.cx + 12 * this.face + rnd(20) - 10, this.y - 10 + rnd(30), 5);
     if (t === 132) { this.trans = 0; this.gm.trans = null; this.angel = 660; this.angelSong = this.gm.chase ? 'punk' : this.gm.boss ? 'boss' : this.gm.def.music; play('angelica'); for (const e of wd.ents) if (e.enemy && !e.gone && e.x > wd.cam.x - 20 && e.x < wd.cam.x + W + 20) { this.bolt(e.x + e.w / 2, e.y + e.h); e.hurt(9, 1, this.gm); } if (this.gm.boss && this.gm.boss.vuln) { this.bolt(this.gm.boss.x + this.gm.boss.w / 2, this.gm.boss.y + this.gm.boss.h); this.gm.boss.hurt(4, this.gm); } wd.breakAt(this.cx, this.cy, 90); }
   }
@@ -113,70 +158,78 @@ export class Player {
     for (const e of wd.ents) if (e.enemy && !e.gone && !e.ghost && overlap(e, { x: this.x - 8, y: this.y - 6, w: this.w + 16, h: this.h + 8 })) e.hurt(5, this.face, gm);
     if (this.angel === 0) { this.inv = 90; wd.burst(this.cx, this.cy, 10, 'piuma'); sfx('svanisce'); play(this.angelSong); }
   }
-  addRima() { this.rime++; save.florins += 0; if (this.rime % 3 === 0) { if (this.terz < 3) this.terz++; sfx('terzina'); this.gm.pop(this.cx, this.y - 6, 'TERZINA!', 'y'); } else sfx('rima'); }
+  addRima() { this.rime++; this.gm.add(50); if (this.rime % 3 === 0) { if (this.terz < 3) this.terz++; sfx('terzina'); this.gm.pop(this.cx, this.y - 6, 'TERZINA!', 'y'); this.gm.seenPower(); } else sfx('rima'); }
+
+  // ---------- danni ----------
   hurt(n, dir, spike) {
     if (this.inv > 0 || this.dead || this.gm.over) return;
     if (this.shield) { this.shield = false; this.inv = 70; sfx('svanisce'); this.gm.wd.burst(this.cx, this.cy, 8, 'foglia'); return; }
-    if (this.virgil && this.virgil.guard) { this.virgil.guard = false; this.inv = 60; sfx('luce'); this.gm.wd.burst(this.cx, this.cy, 8); return; }
+    if (this.guard > 0) { this.guard--; if (!this.guard) this.guardT = 0; this.inv = 60; sfx('luce'); this.gm.wd.burst(this.cx, this.cy, 8); return; }
     this.gm.hits++; if (!save.easy) this.hp -= n;
-    this.inv = 90; this.hurtT = 20; this.vy = -2.8; this.vx = (dir || -this.face) * 1.6; this.charge = 0; this.gm.wd.shake = 8; this.gm.stop = 5; sfx('ahi');
-    if (this.hp <= 0) this.faint();
+    this.inv = 90; this.hurtT = 20; this.vy = -2.8; this.vx = (dir || -this.face) * 1.6; this.charge = 0; this.gm.wd.shake = 8; this.gm.stop = 5; this.gm.buzz(60); sfx('ahi');
+    if (this.low && this.canStand()) this.setLow(false); if (this.low) this.vy = 0;
+    if (this.hp <= 0) this.faint(); else this.gm.comment(this.hp === 1 ? 'pocaVita' : 'colpito', 1);
   }
   fall() {
-    if (this.dead) return; const wd = this.gm.wd; if (this.angel > 0) { this.y = wd.h * 16 - 70; this.vy = -2.3; return; } sfx('splash'); this.gm.hits++;
+    if (this.dead) return; const wd = this.gm.wd; if (this.angel > 0) { this.y = wd.h * 16 - 70; this.vy = -2.3; return; }
+    sfx('splash'); this.gm.hits++; this.gm.buzz(60);
     for (let i = 0; i < 8; i++) wd.part(this.cx, wd.h * 16 - 20, rnd(3) - 1.5, -2 - rnd(2), 40, { f: 'goccia', g: .18 });
     if (!save.easy) this.hp--;
+    if (this.low) this.setLow(false);
     if (this.hp <= 0) { this.faint(); return; }
-    this.x = this.safe.x; this.y = this.safe.y; this.vx = this.vy = 0; this.inv = 110; this.gm.flash = 10; sfx('ahi');
+    this.x = this.safe.x; this.y = this.safe.y; this.vx = this.vy = 0; this.inv = 110; this.gm.flash = 10; sfx('ahi'); this.trail = []; this.gm.comment('cade', 1);
     if (this.haloOut) { this.haloOut = false; wd.shots = wd.shots.filter(s => s.kind !== 'aureola'); }
     if (this.gm.chase) this.gm.chase.x = Math.min(this.gm.chase.x, this.x - 120);
   }
   faint() {
-    if (this.dead) return; this.dead = 1; this.hp = 0; save.faints++; this.vx = 0; this.virgil = null; play('svenuto');
-    this.gm.onFaint((this.who === 'dante' ? FAINT_LINES : FAINT_BEA)[save.faints % (this.who === 'dante' ? FAINT_LINES : FAINT_BEA).length]);
+    if (this.dead) return; if (this.low) this.setLow(false); this.dead = 1; this.hp = 0; save.faints++; this.vx = 0; play('svenuto'); if (save.faints >= 10) this.gm.trofeo('corpomorto');
+    const L = this.who === 'bea' ? FAINT_BEA : FAINT_LINES; this.gm.onFaint(L[save.faints % L.length]);
   }
-  callVirgil() {
-    if (!this.hasVirgil) return;
-    if (this.vCool > 0) { sfx('no'); return; }
-    this.virgil = { t: 0, x: this.cx - this.face * 20, y: this.feet, guard: true, face: this.face }; this.gm.wd.reveal = 420; sfx('luce'); this.gm.wd.burst(this.virgil.x, this.virgil.y - 16, 8);
-    this.gm.pop(this.virgil.x, this.y - 12, ['DI NUOVO?', 'ECCOMI. PURTROPPO.', 'TE L\'AVEVO DETTO.', 'GUARDA AVANTI.', 'STAVO LEGGENDO.'][Math.floor(rnd(5))], 'w');
-  }
-  stepVirgil() {
-    const v = this.virgil; v.t++; const tx = this.cx - this.face * 20; v.moving = Math.abs(tx - v.x) > 1; v.x += clamp(tx - v.x, -2, 2); v.y += clamp(this.feet - v.y, -4, 4); v.face = this.face;
-    this.gm.wd.reveal = Math.max(this.gm.wd.reveal, 420 - v.t);
-    if (v.t > 420) { this.gm.wd.burst(v.x, v.y - 16, 8); this.virgil = null; this.vCool = 420; }
-  }
+
+  // ---------- disegno ----------
   frame() {
-    const w = this.who + '/';
-    if (this.pose) return w + this.pose;
-    if (this.dead) return this.dead < 26 || !this.ground ? w + 'colpito' : w + (this.who === 'dante' ? 'svenuto' : 'colpito');
-    if (this.hurtT > 0) return w + 'colpito';
+    const w = this.who + '/', V = this.who === 'virgilio', B = this.who === 'bea';
+    if (this.pose) return w + (V && this.pose === 'vittoria' ? 'boh' : this.pose);
+    if (this.dead) return this.dead < 26 || !this.ground ? w + 'colpito' : w + (B ? 'colpito' : 'svenuto');
     if (this.trans) return w + (this.trans < 22 ? 'piega' : 'alza');
+    if (this.hurtT > 0) return w + 'colpito';
     if (this.angel > 0) return w + (this.angel < 90 && (this.angel >> 2) & 1 ? 'salto' : this.throwT > 0 ? 'strimpella' : Math.abs(this.vx) > 1.2 && !this.ground ? 'sfreccia' : 'vola' + ((this.anim >> 3) & 1));
-    if (this.riffT > 0) return w + this.riffPose;
+    if (this.riffT > 0) return w + (V ? 'lanterna' : this.riffPose);
+    if (this.low) return w + (Math.abs(this.vx) > .1 ? 'striscia' + ((this.anim >> 3) & 1) : 'abbassa');
     if (this.throwT > 4) return w + 'lancia';
     if (this.spin > 0) return w + 'gira';
-    if (!this.ground) return w + (this.vy < .4 ? 'salto' : this.who === 'dante' ? 'cade' : 'salto');
-    if (Math.abs(this.vx) > .25) return w + 'corsa' + (Math.floor(this.x / (this.who === 'dante' ? 9 : 11)) & 3);
-    return w + 'fermo' + (this.idle > 110 && (this.idle % 220) > 150 ? 1 : 0);
+    if (!this.ground) return w + (V ? (this.gliding ? 'plana' : 'salto') : this.vy < .4 ? 'salto' : B ? 'salto' : 'cade');
+    if (this.charge > 4 && B) return w + 'piega';
+    if (Math.abs(this.vx) > .25) return w + 'corsa' + (V ? Math.floor(this.x / 11) & 1 : Math.floor(this.x / (B ? 11 : 9)) & 3);
+    if (this.look) return w + 'guarda';
+    const i = this.idle;
+    if (B) return w + (i > 420 ? 'scuote' + ((i >> 3) & 1) : i > 240 ? 'aspetta' : i > 120 ? 'fermo1' : 'fermo0');
+    if (V) return w + (i > 420 ? 'svenuto' : i > 150 && i % 200 > 120 ? 'clessidra' : 'fermo0');
+    return w + 'fermo' + (i > 110 && i % 220 > 150 ? 1 : 0);
+  }
+  // Compagno di squadra che segue.
+  drawPartner(cx, cy) {
+    if (!this.partner || this.dead || !this.trail.length) return; const q = this.trail[0], w = this.partner + '/', V = this.partner === 'virgilio';
+    if (this.swapT > 12) { spr('scena/cinque', this.cx - cx - 22, this.feet - cy - 32); return; }
+    if (q.low && V) { if ((this.anim >> 4) & 1) text('…', q.x - cx - 4, q.y - cy - 24, 'w', 'k'); return; }
+    let f, x = q.x, still = q.vx < .25 && q.g; if (still) { const side = this.cx - q.face * 17; x += clamp(side - x, -17, 17) * Math.min(1, q.i / 14); }
+    if (q.low) f = 'striscia' + ((this.anim >> 3) & 1); else if (!q.g) f = V ? (q.vy > .6 ? 'plana' : 'salto') : q.vy < .4 || w === 'bea/' ? 'salto' : 'cade'; else if (!still) f = 'corsa' + (V ? Math.floor(q.x / 11) & 1 : Math.floor(q.x / 9) & 3); else f = V && this.idle > 300 ? 'clessidra' : 'fermo0';
+    sprBody(w + f, x - cx, q.y - cy + 1, q.face < 0);
   }
   draw(cx, cy) {
-    if (this.virgil) {
-      const v = this.virgil, k = v.t < 10 || v.t > 380;
-      if (!k || (v.t >> 1) & 1) sprBody('virgilio/' + (v.t < 40 || v.t % 160 > 130 ? 'lanterna' : v.moving ? 'corsa' + ((v.t >> 3) & 1) : v.t > 330 ? 'clessidra' : 'fermo0'), v.x - cx, v.y - cy, v.face < 0);
-    }
-    if (this.inv > 0 && !this.dead && !this.angel && (this.inv >> 1) & 1 && !this.hurtT) return;
-    let f = this.frame(), flip = this.face < 0, X = this.cx - cx, Y = this.feet - cy + 1;
-    const lv = Math.floor(this.charge / 34), tint = lv && (this.anim >> 2) & 1 ? (lv === 1 ? PAL.y : lv === 2 ? PAL.o : PAL.w) : this.hurtT > 16 && !this.dead ? PAL.w : null;
-    if (f.endsWith('/gira')) { const k = (this.spin >> 2) & 3; const [a, b] = frameSize(f); spr(f, X - (a >> 1), Y - 30, k === 1 || k === 2 ? !flip : flip, tint, k >= 2); }
+    this.drawPartner(cx, cy);
+    if (this.inv > 0 && !this.dead && !this.angel && this.swapT === 0 && (this.inv >> 1) & 1 && !this.hurtT) return;
+    if (this.swapT > 12) return;
+    const f = this.frame(), flip = this.face < 0, X = this.cx - cx, Y = this.feet - cy + 1, B = this.who === 'bea';
+    const lv = this.charge > 0 ? this.level() : 0, tint = lv && (this.anim >> 2) & 1 ? (B ? [PAL.y, PAL.o, PAL.w][lv - 1] : this.charge >= 30 ? PAL.y : null) : this.hurtT > 16 && !this.dead ? PAL.w : null;
+    if (f.endsWith('/gira')) { const k = (this.spin >> 2) & 3; const [a] = frameSize(f); spr(f, X - (a >> 1), Y - 30, k === 1 || k === 2 ? !flip : flip, tint, k >= 2); }
     else sprBody(f, X, Y, flip, tint);
-    // L'aureola è disegnata nei fotogrammi: quando è in volo la si toglie.
     if (this.shield) { const a = this.anim * .08; for (let i = 0; i < 4; i++) spr('foglia', X + Math.cos(a + i * 1.57) * 17 - 2, Y - 15 + Math.sin(a + i * 1.57) * 15 - 2); }
-    if (this.virgil && this.virgil.guard && (this.anim >> 2) & 1) { g.strokeStyle = PAL.c; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + this.anim * .05; rect(X + Math.cos(a) * 20, Y - 16 + Math.sin(a) * 20, 2, 2, 'c'); } }
-    if (this.charge > 6) {
-      const n = this.who === 'bea' ? this.terz : 1, wT = n * 16; rect(X - wT / 2 - 1, Y - 48, wT + 1, 5, 'k');
-      for (let i = 0; i < n; i++) rect(X - wT / 2 + i * 16, Y - 47, clamp((this.charge - i * 34) / 34, 0, 1) * 15, 3, 'yow'[i]);
-      if (this.who === 'bea' && lv) { const ic = 'scena/chitarra' + ['r', 'f', 'a'][lv - 1], [q, h] = frameSize(ic); spr(ic, X - (q >> 1), Y - 52 - h + ((this.anim >> 3) & 1)); }
+    if (this.guard > 0 && (this.guardT > 120 || (this.guardT >> 2) & 1)) for (let i = 0; i < 6 * this.guard; i++) { const a = i / (6 * this.guard) * 6.283 + this.anim * .05; rect(X + Math.cos(a) * 21, Y - 15 + Math.sin(a) * 21, 2, 2, 'cw'[i & 1]); }
+    if (this.charge > 3) {
+      const n = B ? this.terz : 1, wT = n * 16; rect(X - wT / 2 - 1, Y - 48, wT + 1, 5, 'k');
+      for (let i = 0; i < n; i++) rect(X - wT / 2 + i * 16, Y - 47, clamp((this.charge - i * 30) / 30, 0, 1) * 15, 3, 'yow'[i]);
+      if (B) { const ic = 'scena/chitarra' + ['r', 'f', 'a'][lv - 1], [q, h] = frameSize(ic); spr(ic, X - (q >> 1), Y - 52 - h + ((this.anim >> 3) & 1)); }
     }
     if (this.angel > 0) { rect(X - 17, Y - 52, 34, 4, 'k'); rect(X - 16, Y - 51, 32 * this.angel / 660, 2, (this.anim >> 2) & 1 ? 'y' : 'w'); }
   }
@@ -188,21 +241,23 @@ export function stepShots(gm) {
   for (const s of wd.shots) {
     s.life--; s.t = (s.t || 0) + 1; s.x += s.vx; s.y += s.vy; if (s.g) s.vy += s.g;
     if (s.kind === 'verso') s.y += Math.sin(s.t * .5) * .5;
+    if (s.kind === 'lume') { s.x = p.cx + (s.face > 0 ? 4 : -34); s.y = p.y - 2; }
     if (s.wait > 0) { s.wait--; if (s.wait === 0) { sfx('colpo'); if (wd.breakAt(s.x + 9, s.y + 24, 20)) sfx('botta'); } continue; }
     if (s.kind === 'aureola') {
       if (s.t > 13 || (Math.sign(s.vx) !== 0 && wd.isSolid(Math.floor((s.x + (s.vx > 0 ? s.w : 0)) / 16), Math.floor((s.y + 4) / 16)))) s.back = 1;
       if (s.back) { const ax = p.cx - s.x - 7, ay = p.y + 4 - s.y, d = Math.hypot(ax, ay) || 1, v = Math.min(5.2, 1 + (s.t - 10) * .3); s.vx = ax / d * v; s.vy = ay / d * v; if (d < 12) { s.life = 0; p.haloOut = false; } if (s.life <= 1) p.haloOut = false; }
       if (!(s.t % 14)) s.hits.clear();
-      for (const e of wd.ents) if (e.item && overlap(s, e)) e.take(gm);
+      for (const e of wd.ents) if (e.item && !(e.ph && e.t < 16) && overlap(s, e)) e.take(gm);
     }
     if (s.kind === 'riff') { s.r += 3.4; s.x = p.cx - s.r; s.y = p.cy - s.r; s.w = s.h = s.r * 2; wd.breakAt(p.cx, p.cy, s.r * .8) && sfx('botta'); }
     if (s.kind === 'onda') { if (wd.breakAt(s.x + 5, s.y + 5, 10)) sfx('botta'); }
     else if (s.from === 'p' && s.kind === 'verso' && wd.isSolid(Math.floor((s.x + 4) / 16), Math.floor((s.y + 4) / 16))) { s.life = 0; wd.part(s.x + 4, s.y + 4, 0, 0, 8, { f: 'scintilla' }); if (wd.at(Math.floor((s.x + 4) / 16), Math.floor((s.y + 4) / 16)) === 'X') sfx('no'); }
     if (s.from === 'e' && s.solid && wd.isSolid(Math.floor((s.x + s.w / 2) / 16), Math.floor((s.y + s.h) / 16))) { if (s.bounce) { s.y = Math.floor((s.y + s.h) / 16) * 16 - s.h; s.vy = -s.bounce; } else { s.life = 0; wd.part(s.x + 4, s.y + 4, 0, 0, 10, { f: 'fumo' }); } }
     if (s.from === 'p') {
+      for (const e of wd.ents) if (e.libro && !e.open && !e.nasc && e.wait <= 0 && overlap(s, e) && !(s.hits && s.hits.has(e))) { if (s.hits) s.hits.set(e, 1); e.bump(gm); if (!s.pierce) { s.life = 0; break; } }
       for (const e of wd.ents) if (e.enemy && !e.gone && !e.ghost && overlap(s, e) && !(s.hits && s.hits.has(e))) { if (s.hits) s.hits.set(e, 1); e.hurt(s.dmg * (s.gold ? 2 : 1), sign(s.vx) || sign(e.x - p.x), gm); if (!s.pierce) { s.life = 0; break; } }
       if (gm.boss && !gm.boss.gone && gm.boss.vuln && overlap(s, gm.boss) && !(s.hits && s.hits.has(gm.boss))) { if (s.hits) s.hits.set(gm.boss, 1); gm.boss.hurt(s.dmg, gm); if (!s.pierce) s.life = 0; }
-      if (s.kind !== 'riff') for (const q of wd.shots) if (q.from === 'e' && !q.hard && overlap(s, q)) { q.life = 0; if (!s.pierce) s.life = 0; wd.part(q.x + 4, q.y + 4, 0, 0, 10, { f: 'scintilla' }); sfx('colpo'); }
+      if (s.kind !== 'riff') for (const q of wd.shots) if (q.from === 'e' && !q.hard && overlap(s, q)) { q.life = 0; gm.add(20); if (!s.pierce) s.life = 0; wd.part(q.x + 4, q.y + 4, 0, 0, 10, { f: 'scintilla' }); sfx('colpo'); }
     } else if (overlap(s, { x: p.x + 1, y: p.y + 3, w: p.w - 2, h: p.h - 4 })) { p.hurt(1, sign(s.vx)); if (!s.hard) s.life = 0; }
   }
   wd.shots = wd.shots.filter(s => s.life > 0 && s.x > wd.cam.x - 90 && s.x < wd.cam.x + W + 90 && s.y < wd.h * 16 + 40);
@@ -212,6 +267,7 @@ export function drawShots(gm, cx, cy) {
   for (const s of gm.wd.shots) {
     const X = s.x - cx, Y = s.y - cy, f = ((s.t || 0) >> 2) & 1;
     if (s.wait > 0) continue;
+    if (s.kind === 'lume') { const k = s.t / 10; for (let i = 0; i < 9; i++) { const a = -1.5 + k * 1.6 + i * .16, R = 24; rect(X + (s.face > 0 ? 0 : 30) + Math.cos(a) * R * s.face, Y + 15 + Math.sin(a) * R, 4, 4, i > 6 ? 'w' : i > 3 ? 'y' : 'o'); } continue; }
     if (s.kind === 'fuoco') { const [q, h] = frameSize('scena/fuoco'); spr('scena/fuoco', X + 9 - q / 2, Y + 50 - h, f); continue; }
     if (s.kind === 'verso') { rect(X - 1, Y - 1, 10, 9, 'k'); text(s.ch, X + .5, Y, s.gold ? (f ? 'w' : 'y') : f ? 'y' : 'w'); }
     else if (s.kind === 'aureola') { if (f) spr('aureola0', X, Y); else spr('aureola1', X + 4, Y - 1); }
@@ -226,15 +282,19 @@ export function drawShots(gm, cx, cy) {
 // ---------- oggetti ----------
 const ITEM = { o: 'icone/rima', $: 'icone/fiorino', P: 'icone/pagina', T: 'icone/toppa', '+': 'icone/schiacciata', L: 'icone/alloro', N: 'icone/penna', H: 'icone/cuore', O: 'icone/fiorino' };
 class Item {
-  constructor(s, f) { this.item = true; this.s = s; this.c = s.c; this.f = f; this.x = s.x - 7; this.y = s.y - 15; this.w = 14; this.h = 14; this.t = Math.floor(s.x / 7); this.by = this.y; }
-  step(gm) { this.t++; if (overlap(this, gm.p) && !gm.p.dead) this.take(gm); }
+  constructor(s, f, ph) { this.ph = ph; if (ph) { this.vx = ph[0]; this.vy = ph[1]; this.noPlat = false; } this.item = true; this.s = s; this.c = s.c; this.f = f; this.x = s.x - 7; this.y = s.y - 15; this.w = 14; this.h = 14; this.t = ph ? 0 : Math.floor(s.x / 7); this.by = this.y; }
+  step(gm) {
+    this.t++;
+    if (this.ph) { this.vy = Math.min(this.vy + .2, 4); gm.wd.move(this, this.vx, this.vy); if (this.ground) { this.vy = this.vy > 1.5 ? -this.vy * .45 : 0; this.vx *= .7; if (this.vy === 0) this.vx = 0; } if (this.hitX) this.vx *= -1; this.by = this.y; if (this.y > gm.wd.h * 16) this.gone = true; if (this.t < 16) return; }
+    if (overlap(this, gm.p) && !gm.p.dead) this.take(gm);
+  }
   take(gm) {
     if (this.gone) return; this.gone = true; this.s.dead = true; const p = gm.p, wd = gm.wd; wd.part(this.x + 7, this.y + 7, 0, 0, 14, { f: 'scintilla' });
     switch (this.c) {
       case 'o': p.addRima(); break;
-      case '$': save.florins++; sfx('fiorino'); break;
-      case 'P': { const k = gm.def.id; save.pages[k] = (save.pages[k] || 0) | (1 << this.s.idx); sfx('pagina'); gm.pop(p.cx, p.y - 8, 'PAGINA PERDUTA!', 'e'); break; }
-      case 'T': save.patches[gm.def.id] = 1; sfx('pagina'); gm.pop(p.cx, p.y - 8, 'TOPPA PUNK!', 'p'); break;
+      case '$': save.florins++; gm.add(10); gm.stat('fiorini'); sfx('fiorino'); break;
+      case 'P': { const k = gm.def.id; save.pages[k] = (save.pages[k] || 0) | (1 << this.s.idx); sfx('pagina'); gm.add(500); gm.pop(p.cx, p.y - 8, 'PAGINA PERDUTA!', 'e'); gm.comment('pagina', 1); gm.checkPages(); break; }
+      case 'T': save.patches[gm.def.id] = 1; sfx('pagina'); gm.add(500); gm.pop(p.cx, p.y - 8, 'TOPPA PUNK!', 'p'); gm.comment('toppa', 1); gm.checkPages(); break;
       case '+': p.hp = Math.min(p.maxHp, p.hp + 1); sfx('cura'); gm.pop(p.cx, p.y - 8, '+ CORAGGIO', 'r'); break;
       case 'L': p.shield = true; sfx('cura'); gm.pop(p.cx, p.y - 8, 'ALLORO: UN COLPO GRATIS', 'g'); break;
       case 'N': p.pen = 1200; sfx('cura'); gm.pop(p.cx, p.y - 8, 'PENNA D\'ORO!', 'y'); break;
@@ -243,10 +303,27 @@ class Item {
     }
   }
   draw(gm, cx, cy) {
-    const y = this.y + Math.round(Math.sin(this.t * .07) * 2) - cy, x = this.x - 1 - cx;
+    const y = this.y + (this.ph ? 0 : Math.round(Math.sin(this.t * .07) * 2)) - cy, x = this.x - 1 - cx;
     if (this.c === '$' || this.c === 'O') { const k = (this.t >> 3) & 3; if (k === 0) spr(this.f, x, y); else { const w = k === 2 ? 3 : 8; rect(x + 8 - w / 2 - 1, y + 1, w + 2, 14, 'k'); rect(x + 8 - w / 2, y + 2, w, 12, 'y'); rect(x + 8 + w / 2 - 1, y + 2, 1, 12, 'o'); } if (this.c === 'O' && this.t % 30 < 8) spr('scintilla0', x + 10, y - 2); return; }
     spr(this.f, x, y); if (this.t % 90 < 8) spr('scintilla' + ((this.t >> 2) & 1), x + 9, y);
   }
+}
+// ---------- libri volanti: si aprono con una testata o con un attacco ----------
+class Libro {
+  constructor(s) { this.libro = true; this.plat = true; this.s = s; this.c = s.c; this.w = 20; this.h = 13; this.x = s.x - 10; this.y0 = this.y = s.y - 14; this.dx = this.dy = 0; this.t = Math.floor(rnd(60)); this.open = !!s.used; this.nasc = s.c === 'J' && !s.used; this.gone = this.nasc; this.urto = 0; this.n = 0; this.left = 0; this.wait = 0; }
+  step(gm) { this.t++; if (this.wait > 0) this.wait--; if (this.urto > 0) this.urto--; const oy = this.y; this.y = this.y0 - (this.urto > 6 ? 12 - this.urto : this.urto) + (this.open ? 0 : Math.round(Math.sin(this.t * .06) * 1.4)); this.dy = this.y - oy; if (this.left > 0 && --this.left === 0) this.shut(); if (this.nasc) { const p = gm.p; if (p.vy < 0 && p.x + p.w > this.x + 2 && p.x < this.x + this.w - 2 && Math.abs(p.y - this.y - this.h) < 6) { this.nasc = this.gone = false; p.vy = .5; this.bump(gm); gm.comment('segreto', 1); gm.stat('nascosti'); } } }
+  shut() { this.open = true; this.s.used = true; }
+  bump(gm) {
+    if (this.open || this.wait > 0) return; this.urto = 12; this.wait = 9; const wd = gm.wd, x = this.x + 10, y = this.y - 2; sfx('libro'); gm.stat('libri');
+    for (let i = 0; i < 4; i++) wd.part(x + rnd(16) - 8, y + 8, rnd(2) - 1, -1 - rnd(1), 30, { ch: VERSE[Math.floor(rnd(50))], c: 'e', g: .06 });
+    const out = (c, vx, vy) => { const it = new Item({ c, x, y, temp: true }, ITEM[c], [vx, vy]); wd.ents.push(it); };
+    if (this.c === 'M') { if (!this.left) this.left = 230; this.n++; out('$', rnd(2) - 1, -3.2 - rnd(1)); if (this.n >= 8) this.shut(); }
+    else if (this.c === 'Q') { for (const v of [-1, 0, 1]) out(v ? '$' : 'o', v, -3.4); this.shut(); }
+    else { const p = gm.p; out(p.hp < p.maxHp ? '+' : !p.shield ? 'L' : p.who === 'dante' && !p.pen ? 'N' : 'o', p.face * .7, -3.6); this.shut(); }
+    // Chi sta sopra il libro prende un colpo.
+    for (const e of wd.ents) if (e.enemy && !e.gone && Math.abs(e.x + e.w / 2 - x) < 16 && Math.abs(e.y + e.h - this.y0) < 8) e.hurt(9, 1, gm);
+  }
+  draw(gm, cx, cy) { if (this.nasc) return; const X = this.x - cx, Y = this.y - cy; if (this.open) { spr('libro2', X, Y + 2); return; } spr('libro' + ((this.t >> 3) & 1), X - 2, Y - 2); if (this.t % 80 < 10) spr('scintilla0', X + 12, Y - 3); }
 }
 // ---------- piattaforme mobili ----------
 class Plat {
@@ -271,7 +348,7 @@ class Prop {
   step(gm) {
     const p = gm.p, d = Math.abs(p.cx - this.x), near = d < 14 && Math.abs(p.feet - this.y) < 26; this.t++;
     if (this.k === 'i') { if (near && !p.dead) gm.hint = gm.def.signs[this.s.sign] || ''; }
-    else if (this.k === 'G') { if (near && !this.on && !p.dead) { for (const e of gm.wd.ents) if (e.k === 'G') e.on = false; this.on = true; this.t = 0; gm.check = { x: this.x, y: this.y }; p.hp = p.maxHp; sfx('spray'); gm.pop(this.x, this.y - 40, 'SALVATO', 'p'); } }
+    else if (this.k === 'G') { if (near && !this.on && !p.dead) { for (const e of gm.wd.ents) if (e.k === 'G') e.on = false; this.on = true; this.t = 0; gm.check = { x: this.x, y: this.y }; p.hp = p.maxHp; sfx('spray'); gm.comment('salvo'); gm.pop(this.x, this.y - 40, 'SALVATO', 'p'); } }
     else if (this.k === 'h') { if (d < 13 && p.vy > .5 && p.feet > this.y - 18 && p.feet < this.y) { p.vy = -6.6; p.bounced = true; p.jumps = 0; p.ground = false; this.t = 0; this.on = true; sfx('molla'); for (let i = 0; i < 3; i++) gm.wd.part(this.x, this.y - 16, rnd(2) - 1, -1, 30, { f: 'nota' }); } if (this.on && this.t > 16) this.on = false; }
     else if (this.k === 'l') { if (!this.on) for (const s of gm.wd.shots) if (s.from === 'p' && overlap(s, { x: this.x - 8, y: this.y - 20, w: 16, h: 20 })) { this.on = true; sfx('leva'); gm.wd.openDoor(); gm.wd.shake = 10; gm.pop(this.x, this.y - 26, 'CLANG!', 'y'); break; } }
   }
@@ -289,6 +366,16 @@ class Prop {
   }
 }
 const DECO = { C: 'scena/colonna', k: 'scena/cespuglio', a: 'scena/albero', R: 'scena/braciere', Y: 'scena/lampione', q: 'scena/lapide' };
+// ---------- guide: chi spiega i comandi ----------
+class Guida {
+  constructor(s, gm) { this.k = 'A'; this.s = s; this.x = s.x; this.y = s.y; this.w = 1; this.h = 1; this.t = Math.floor(s.x); this.info = (gm.def.guide || [])[s.gui] || null; }
+  step(gm) { this.t++; const p = gm.p, d = Math.abs(p.cx - this.x); this.near = d < 30 && !p.dead && p.feet > this.y - 60; if (this.near && this.info) { gm.guida = this.info; if (!this.s.letta) { this.s.letta = true; sfx('faccia'); gm.stat('guide'); } } }
+  draw(gm, cx, cy) {
+    const b = Math.round(Math.sin(this.t * .06) * 3), X = this.x - cx, Y = this.y - cy - 30 + b; if (X < -40 || X > W + 40) return;
+    spr('nuvola', X - 16, Y + 1); sprFeet(gm.def.guidaSpr + ((this.t >> 4) & 1), X, Y + 5, gm.p.cx > this.x);
+    if (!this.s.letta) { rect(X - 5, Y - 34 + ((this.t >> 3) & 1), 10, 11, 'k'); rect(X - 4, Y - 33 + ((this.t >> 3) & 1), 8, 9, 'y'); text('?', X - 4, Y - 32 + ((this.t >> 3) & 1), 'k'); }
+  }
+}
 class Deco { constructor(s) { this.s = s; this.x = s.x; this.y = s.y; this.w = 1; this.h = 1; this.f = DECO[s.c]; this.deco = true; } step() { } draw(gm, cx, cy) { sprFeet(this.f, this.x - cx, this.y - cy + 1); if (this.s.c === 'R' && !(gm.wd.t % 9)) gm.wd.part(this.x + rnd(8) - 4, this.y - 20, 0, -.6, 20, { c: 'y', s: 1 }); } }
 
 // ---------- nemici ----------
@@ -296,7 +383,7 @@ class Enemy {
   constructor(s, o) { Object.assign(this, { enemy: true, s, vx: 0, vy: 0, t: Math.floor(rnd(60)), face: -1, hp: 1, flash: 0, dmg: 1, stomp: true }, o); this.x = s.x - this.w / 2; this.y = s.y - this.h; this.x0 = this.x; this.y0 = this.y; }
   hurt(n, dir, gm) {
     this.hp -= n; this.flash = 6; gm.stop = 3;
-    if (this.hp <= 0) { this.gone = true; this.s.dead = true; sfx('colpo'); gm.wd.part(this.x + this.w / 2, this.y + this.h / 2, 0, 0, 20, { f: 'fumo' }); gm.wd.burst(this.x + this.w / 2, this.y + this.h / 2, 5); if (rnd() < .3) gm.wd.ents.push(new Item({ c: rnd() < .22 ? '+' : '$', x: this.x + this.w / 2, y: this.y + this.h }, 0)); const it = gm.wd.ents[gm.wd.ents.length - 1]; if (it.item && !it.f) { it.f = ITEM[it.c]; it.s.temp = true; } gm.kills++; }
+    if (this.hp <= 0) { this.gone = true; this.s.dead = true; sfx('colpo'); gm.wd.part(this.x + this.w / 2, this.y + this.h / 2, 0, 0, 20, { f: 'fumo' }); gm.wd.burst(this.x + this.w / 2, this.y + this.h / 2, 5); if (rnd() < .3) gm.wd.ents.push(new Item({ c: rnd() < .22 ? '+' : '$', x: this.x + this.w / 2, y: this.y + this.h }, 0)); const it = gm.wd.ents[gm.wd.ents.length - 1]; if (it.item && !it.f) { it.f = ITEM[it.c]; it.s.temp = true; } gm.kill(this); }
     else { sfx('colpo'); this.x += dir * 3; }
   }
   touch(gm) {
@@ -328,6 +415,8 @@ export function makeEntity(s, gm) {
   if (s.c === 'Z') return new Plat(s, gm, false);
   if (s.c === 'z') return new Plat(s, gm, true);
   if ('iGhl'.includes(s.c)) return new Prop(s, s.c);
+  if (s.c === 'A') return new Guida(s, gm);
+  if ('QUMJ'.includes(s.c)) return new Libro(s);
   if (DECO[s.c]) return new Deco(s);
   return null;
 }

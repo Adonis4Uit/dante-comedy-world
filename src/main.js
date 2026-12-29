@@ -1,65 +1,105 @@
-// Avvio: ciclo a passo fisso, adattamento allo schermo, tasti a sfioramento.
-import { buf, g, W, H, atlas, loadAtlas, loadSave, save, storeSave, stepInput, setTouch, clearInput, spr, rect, PAL, press, release, pad, hit } from './core.js';
-import { initAudio, setMute, audioRunning } from './audio.js';
-import { app, stepApp, drawApp, Title, Play, Loading, applySkins, startLevel, cutGate, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutFall, Gallery } from './scenes.js';
+// Avvio: ciclo a passo fisso, adattamento a telefono, tablet e computer, tasti a sfioramento, schermo intero.
+import { buf, g, W, H, loadAtlas, loadSave, save, storeSave, stepInput, setTouch, clearInput, press, release, pad, hit, dev } from './core.js';
+import { initAudio } from './audio.js';
+import { app, stepApp, drawApp, Title, Play, Loading, applySkins, applyOpz, startLevel, cutGate, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutFall, Gallery, Options } from './scenes.js';
+import { Gettone, Sigla } from './sigla.js';
+import { caricaPelle, insegna, pannello, bottone, croce, el } from './pelle.js';
 import { LEVELS } from './levels.js';
 
-const cv = document.getElementById('schermo'), cx2 = cv.getContext('2d'), root = document.getElementById('gioco');
+const cv = el('schermo'), cx2 = cv.getContext('2d'), root = el('gioco');
+// Nelle app (APK, Windows, Linux, Mac) il contenitore mette a disposizione DCWApp.
+const NATIVO = window.DCWApp || null;
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-if (isTouch) root.classList.add('tocco');
+root.classList.toggle('tocco', isTouch); if (isTouch) dev.k = 'tocco';
 
+// ---------- disposizione ----------
+let ritto = false, luci = 0;
+const metti = (id, x, y, w, h, on = true) => { const s = el(id).style; s.display = on ? 'block' : 'none'; s.left = Math.round(x) + 'px'; s.top = Math.round(y) + 'px'; s.width = Math.round(w) + 'px'; s.height = Math.round(h) + 'px'; };
+let misure = null;
 function fit() {
-  const w = innerWidth, h = innerHeight, d = devicePixelRatio || 1, port = h > w * 1.05; root.classList.toggle('ritto', port);
-  const aw = w, ah = port && isTouch ? h * .58 : h; const raw = Math.min(aw * d / W, ah * d / H);
+  const w = innerWidth, h = innerHeight, d = devicePixelRatio || 1, z = getComputedStyle(el('bordi')), S = k => parseFloat(z['padding' + k]) || 0, st = S('Top'), sb = S('Bottom'), sl = S('Left'), sr = S('Right');
+  ritto = h > w * 1.05; const cab = ritto && isTouch; root.classList.toggle('ritto', ritto); root.classList.toggle('cabinato', cab); let gw, gh, gx, gy;
+  if (cab) {
+    // In verticale: insegna in alto, schermo al centro, pannello coi comandi sotto.
+    const b = 6; gw = w - b * 2; gh = gw * H / W; const libero = h - st - gh - b * 2, pan = Math.max(Math.min(230 + sb, libero), libero - w * 203 / 360), ins = libero - pan; gx = b; gy = st + ins + b;
+    metti('insegna', 0, st, w, ins, ins > 30); metti('pannello', 0, gy + gh + b, w, h - gy - gh - b); metti('latoS', 0, 0, 0, 0, false); metti('latoD', 0, 0, 0, 0, false);
+    const py = gy + gh + b, ph = h - py - sb, cy = py + ph * .45, dim = Math.min(w * .42, ph * .66, 250), tb = Math.min(w * .185, ph * .3, 104), of = tb * .8; misure = { ins, w, pan: h - py };
+    metti('croce', w * .275 - dim / 2, cy - dim / 2, dim, dim); const X = w * .735 - tb / 2, Y = cy - tb / 2; metti('ta', X, Y + of, tb, tb); metti('tb', X - of, Y, tb, tb); metti('tc', X, Y - of, tb, tb); metti('td', X + of, Y, tb, tb);
+    const pw = 58, yy = py + ph * .93 - 22; metti('ts', w / 2 + 6, yy, pw, 26); metti('pieno', w / 2 - pw - 6, yy, pw, 26, !!app.full);
+  } else {
+    const k = save.fill ? Math.min(w / W, 9e9) : Math.min(w / W, h / H); gw = save.fill ? w : W * k; gh = save.fill ? h : H * k; gx = (w - gw) / 2; gy = (h - gh) / 2; const lato = gx, cor = save.frame && lato >= 40;
+    metti('latoS', 0, 0, lato, h, cor); metti('latoD', w - lato, 0, lato, h, cor); metti('insegna', 0, 0, 0, 0, false); metti('pannello', 0, 0, 0, 0, false); misure = null;
+    const on = isTouch, dim = Math.min(168, h * .44, w * .27), tb = Math.min(70, h * .185, w * .11), of = tb * .84, bx = Math.max(10, sl + 4), by = Math.max(8, sb + 4);
+    metti('croce', bx, h - by - dim, dim, dim, on); const X = w - Math.max(10, sr + 4) - of - tb, Y = h - by - of - tb; metti('ta', X, Y + of, tb, tb, on); metti('tb', X - of, Y, tb, tb, on); metti('tc', X, Y - of, tb, tb, on); metti('td', X + of, Y, tb, tb, on);
+    metti('ts', w - Math.max(8, sr + 4) - 46, Math.max(8, st + 4), 46, 26, on); metti('pieno', Math.max(8, sl + 4), Math.max(8, st + 4), 46, 26, on && !!app.full);
+  }
   // Multipli interi quando si può; altrimenti si disegna più grande e si riduce appena.
-  let k = Math.max(1, Math.floor(raw)), css = k / d; if (k / raw < .9) { k = Math.ceil(raw); css = raw / d; }
-  cv.width = W * k; cv.height = H * k; cv.style.width = W * css + 'px'; cv.style.height = H * css + 'px'; cx2.imageSmoothingEnabled = false;
-  const lato = (w - W * css) / 2; root.style.setProperty('--lato', Math.max(0, lato) + 'px');
+  const k = Math.max(1, Math.ceil(gw * d / W - .02)); cv.width = W * Math.min(k, 8); cv.height = H * Math.min(k, 8); cx2.imageSmoothingEnabled = false; metti('schermo', gx, gy, gw, gh); metti('vetro', gx, gy, gw, gh);
+  root.classList.toggle('linee', !!save.scan); vesti(true);
 }
-addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200));
+addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200)); document.addEventListener('fullscreenchange', () => setTimeout(fit, 60));
+
+// ---------- schermo intero, vibrazione, uscita ----------
+app.isFull = () => !!document.fullscreenElement;
+if (NATIVO && NATIVO.schermo) { app.isFull = () => NATIVO.pieno(); app.full = () => NATIVO.schermo(); }
+const puoPieno = !(NATIVO && NATIVO.schermo) && document.fullscreenEnabled && !(NATIVO && NATIVO.fisso);
+if (puoPieno) app.full = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } } catch (e) { /* non consentito qui */ } };
+app.buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* senza vibrazione */ } };
+if (NATIVO && NATIVO.esci) app.esci = () => { storeSave(); NATIVO.esci(); };
+app.fit = fit; app.sigla = () => new Sigla(() => new Title());
+el('pieno').addEventListener('click', () => { if (app.full) app.full(); });
+addEventListener('keydown', e => { initAudio(); if ((e.code === 'KeyF' || e.code === 'F11') && !e.repeat && app.full) { e.preventDefault(); app.full(); } });
 
 // ---------- tasti a sfioramento: contano la posizione del dito, anche se scivola ----------
-const BT = {}; for (const el of document.querySelectorAll('[data-t]')) BT[el.dataset.t] = el;
-const fingers = new Map();
-function keyAt(x, y) {
-  let best = null, bd = 1e9;
-  for (const k in BT) { const r = BT[k].getBoundingClientRect(); if (!r.width) continue; const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = k; } }
-  return bd < (best === 'start' ? 6 : 26) ? best : null;
+const TASTI = ['a', 'b', 'c', 'd'], dita = new Map();
+const centro = id => { const r = el(id).getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 } : null; };
+function versi(x, y) { const c = centro('croce'); if (!c) return []; const a = x - c.x, b = y - c.y, m = Math.hypot(a, b), K = []; if (m < c.r * .16) return K; if (Math.abs(a) > Math.abs(b) * .42) K.push(a < 0 ? 'left' : 'right'); if (Math.abs(b) > Math.abs(a) * .62) K.push(b < 0 ? 'up' : 'down'); return K; }
+function qualeTasto(x, y, largo) { let best = null, bd = 1e9; for (const k of TASTI) { const c = centro('t' + k); if (!c) continue; const q = Math.hypot(x - c.x, y - c.y) - c.r; if (q < bd) { bd = q; best = k; } } return bd < largo ? best : null; }
+function sync() {
+  const on = new Set(); for (const f of dita.values()) for (const k of f.k) on.add(k);
+  for (const k of ['left', 'right', 'up', 'down', ...TASTI, 'start']) { if (on.has(k) && !pad[k] && save.vib && k.length === 1) app.buzz(8); setTouch(k, on.has(k)); }
+  croce(['left', 'right', 'up', 'down'].filter(k => on.has(k))); el('ts').classList.toggle('giu', on.has('start')); premuti = on; vesti(true);
 }
-function sync() { const on = new Set([...fingers.values()].filter(Boolean)); for (const k in BT) { setTouch(k, on.has(k)); BT[k].classList.toggle('giu', on.has(k)); } }
-function tapScreen(x, y) {
-  const r = cv.getBoundingClientRect(); if (!app.scene || (!app.scene.cinema && (x < r.left || x > r.right || y < r.top || y > r.bottom))) return;
-  const px = (x - r.left) / r.width * W, py = (y - r.top) / r.height * H; const s = app.scene;
-  if (!s.tap || s.tap(px, py)) { press('a'); setTimeout(() => release('a'), 60); }
+let premuti = new Set();
+function toccaSchermo(x, y) {
+  const r = cv.getBoundingClientRect(), s = app.scene; if (!s || (!s.cinema && (x < r.left || x > r.right || y < r.top || y > r.bottom))) return;
+  const px = (x - r.left) / r.width * W, py = (y - r.top) / r.height * H; if (!s.tap || s.tap(px, py)) { press('a'); setTimeout(() => release('a'), 60); }
 }
 root.addEventListener('pointerdown', e => {
-  initAudio(); if (e.target.closest('#pieno')) return; const k = e.pointerType === 'mouse' && !root.classList.contains('tocco') ? null : keyAt(e.clientX, e.clientY);
-  if (k) { fingers.set(e.pointerId, k); sync(); } else tapScreen(e.clientX, e.clientY); e.preventDefault();
+  initAudio(); if (e.target.closest('#pieno')) return; e.preventDefault(); const x = e.clientX, y = e.clientY;
+  if (isTouch && e.pointerType !== 'mouse') {
+    if (e.target.closest('#ts')) { dita.set(e.pointerId, { t: 's', k: ['start'] }); sync(); return; }
+    const c = centro('croce'), t = qualeTasto(x, y, 20); if (t && !visNascosti()) { dita.set(e.pointerId, { t: 'b', k: [t] }); sync(); return; }
+    if (c && !visNascosti() && Math.hypot(x - c.x, y - c.y) < c.r * 1.45) { dita.set(e.pointerId, { t: 'c', k: versi(x, y) }); sync(); return; }
+    if (ritto && y > centro('schermo').y + centro('schermo').r) return;
+  }
+  toccaSchermo(x, y);
 });
-root.addEventListener('pointermove', e => { if (fingers.has(e.pointerId)) { fingers.set(e.pointerId, keyAt(e.clientX, e.clientY)); sync(); } });
-for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (fingers.delete(e.pointerId)) sync(); });
+const visNascosti = () => !ritto && root.classList.contains('cinema');
+root.addEventListener('pointermove', e => { const f = dita.get(e.pointerId); if (!f || f.t === 's') return; if (f.t === 'c') f.k = versi(e.clientX, e.clientY); else { const t = qualeTasto(e.clientX, e.clientY, 34); f.k = t ? [t] : []; } sync(); });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (dita.delete(e.pointerId)) sync(); });
 root.addEventListener('contextmenu', e => e.preventDefault()); root.addEventListener('touchstart', e => { if (!e.target.closest('#pieno')) e.preventDefault(); }, { passive: false });
-addEventListener('keydown', () => initAudio());
-document.getElementById('pieno').addEventListener('click', async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else { await document.documentElement.requestFullscreen(); if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } } catch (e) { /* non consentito qui */ } });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { clearInput(); const s = app.scene; if (s instanceof Play && !s.pause && !s.talk && !s.win && !s.p.dead) s.pause = { i: 0 }; storeSave(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { clearInput(); dita.clear(); const s = app.scene; if (s instanceof Play && !s.pause && !s.talk && !s.win && !s.p.dead) s.pause = { i: 0 }; storeSave(); } });
+// Il tasto «indietro» di Android vale come pausa.
+window.DCWIndietro = () => { press('start'); setTimeout(() => release('start'), 60); };
 
-// Disegni sui tasti, presi dallo stesso foglio di sprite.
-function icon(k, name) { const c = BT[k] && BT[k].querySelector('canvas'); if (!c) return; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.clearRect(0, 0, 32, 32); g.clearRect(0, 0, 40, 40); spr(name, 0, 0); q.drawImage(buf, 0, 0, c.width, c.height, 0, 0, c.width, c.height); g.clearRect(0, 0, 40, 40); }
-let lastHero = '';
-function dressButtons() {
-  const s = app.scene, inPlay = s instanceof Play; root.classList.toggle('cinema', !!s.cinema); const hero = inPlay ? s.def.hero : 'menu'; if (hero !== lastHero) { lastHero = hero; icon('b', hero === 'bea' ? 'icone/aureola' : 'icone/penna'); }
-  const v = BT.c, q = inPlay ? app.virgil : -1; v.style.visibility = q === undefined || q < 0 ? 'hidden' : 'visible'; if (q >= 0) { v.style.setProperty('--q', Math.round(q * 100) + '%'); v.classList.toggle('pronto', q >= 1); }
+// Disegni sui tasti: cambiano con chi guida.
+function vesti(subito) {
+  const s = app.scene; if (!s) return; const gioco = s instanceof Play, p = gioco ? s.p : null, w = p ? p.who : 'dante'; root.classList.toggle('cinema', !!s.cinema); if (!isTouch) return;
+  bottone('a', premuti.has('a'), false, 'freccia'); bottone('b', premuti.has('b'), false, w === 'bea' ? 'icone/aureola' : w === 'dante' ? 'icone/penna' : 'icone/lanterna');
+  bottone('c', premuti.has('c'), gioco && !p.partner, 'ritratti/' + (p && p.partner ? p.partner : w === 'dante' ? 'virgilio' : 'dante') + '0', [7, 6, 18, 15]); bottone('d', premuti.has('d'), gioco && !p.terz, w === 'bea' ? 'icone/chitarra' : w === 'dante' ? 'icone/rima' : 'icone/cristallo');
+  if (subito) croce(['left', 'right', 'up', 'down'].filter(k => premuti.has(k))); if (misure) { if (misure.ins > 30) insegna(misure.w, misure.ins, luci); pannello(misure.w, misure.pan); }
 }
 
 let last = 0, acc = 0; const STEP = 1000 / 60;
-function tick2(t) {
-  requestAnimationFrame(tick2); if (window.DCW && DCW.ferma) return; let dt = t - last; last = t; if (dt > 120) dt = STEP; acc += dt; let n = 0;
+function giro(t) {
+  requestAnimationFrame(giro); if (window.DCW && DCW.ferma) return; let dt = t - last; last = t; if (dt > 120) dt = STEP; acc += dt; let n = 0;
   while (acc >= STEP - .5 && n < 5) { stepInput(); stepApp(); acc -= STEP; n++; } if (n === 5) acc = 0;
-  if (n) { drawApp(); cx2.drawImage(buf, 0, 0, cv.width, cv.height); root.classList.toggle('linee', !!save.scan); if (!(app.t % 6)) dressButtons(); }
+  if (n) { drawApp(); cx2.drawImage(buf, 0, 0, cv.width, cv.height); if (!(app.t % 6)) { luci = Math.floor(app.t / 18) % 3; vesti(); } }
 }
 async function start() {
-  loadSave(); await loadAtlas(); setMute(save.mute); await applySkins(); fit(); icon('c', 'ritratti/virgilio0'); app.scene = new Loading();
-  if (location.hash === '#prova') window.DCW = { app, cut: { cutGate, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutFall }, Gallery, pad, hit, startLevel, LEVELS, save, Play, stepInput, stepApp, drawApp, press, release, cv, disegna() { drawApp(); cx2.drawImage(buf, 0, 0, cv.width, cv.height); } };
-  document.getElementById('attesa').remove(); requestAnimationFrame(t => { last = t; tick2(t); });
+  loadSave(); await loadAtlas(); await caricaPelle(); await applySkins(); applyOpz(); app.scene = NATIVO ? new Sigla(() => new Loading()) : new Gettone(); if (NATIVO) initAudio(); fit();
+  if (location.hash === '#prova') window.DCW = { app, cut: { cutGate, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutFall }, Gallery, Options, Title, Sigla, Loading, pad, hit, dev, startLevel, LEVELS, save, Play, stepInput, stepApp, drawApp, press, release, cv, fit, disegna() { drawApp(); cx2.drawImage(buf, 0, 0, cv.width, cv.height); vesti(true); } };
+  el('attesa').remove(); requestAnimationFrame(t => { last = t; giro(t); });
 }
 start();

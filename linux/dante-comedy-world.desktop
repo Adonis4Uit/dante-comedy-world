@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Dante Comedy World
+GenericName=Gioco a piattaforme
+Comment=Gioco a piattaforme a 8 bit: Dante e Virgilio vanno a riprendersi Beatrice
+Comment[en]=8-bit platformer: Dante and Virgil go to hell to get Beatrice back
+Exec=@EXEC@
+Icon=dante-comedy-world
+Terminal=false
+Categories=Game;ArcadeGame;
+Keywords=dante;inferno;platform;retro;8bit;
+StartupNotify=true

@@ -3,7 +3,7 @@ import base64, glob, io, json, os, re
 from PIL import Image
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); A = os.path.join(R, 'assets')
 anc = json.load(open(A + '/ancore.json'))
-files = [f for f in glob.glob(A + '/**/*.png', recursive=True) if not os.path.basename(f).startswith('_')]
+files = [f for f in glob.glob(A + '/**/*.png', recursive=True) if not os.path.basename(f).startswith('_') and os.sep + 'pelle' + os.sep not in f]
 items = [(os.path.relpath(f, A)[:-4].replace(os.sep, '/'), Image.open(f).convert('RGBA')) for f in files]
 items.sort(key=lambda t: (-t[1].height, -t[1].width, t[0]))
 W = 1024; x = y = h = 0; pos = {}
@@ -25,8 +25,10 @@ if len(cols) < 256:
 else: sheet.save(b, 'PNG', optimize=True)
 open(A + '/_foglio_completo.png', 'wb').write(b.getvalue())
 src = 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
-open(R + '/src/atlas.js', 'w').write('// Generato da tools/build.py: non modificare a mano.\nexport const FRAMES = ' + json.dumps(frames, separators=(',', ':')) + ';\nexport const ATLAS_SRC = "' + src + '";\n')
-order = ['atlas', 'core', 'audio', 'levels', 'world', 'actors', 'bosses', 'scenes', 'main']
+# La cornice da sala giochi (insegna, pannello, fiancate) resta fuori dal foglio: serve solo alla pagina.
+pelle = {os.path.basename(f)[:-4]: 'data:image/png;base64,' + base64.b64encode(open(f, 'rb').read()).decode() for f in sorted(glob.glob(A + '/pelle/*.png'))}
+open(R + '/src/atlas.js', 'w').write('// Generato da tools/build.py: non modificare a mano.\nexport const FRAMES = ' + json.dumps(frames, separators=(',', ':')) + ';\nexport const ATLAS_SRC = "' + src + '";\nexport const PELLE = ' + json.dumps(pelle) + ';\n')
+order = ['atlas', 'core', 'audio', 'levels', 'voci', 'world', 'quadri', 'actors', 'bosses', 'scenes', 'sigla', 'pelle', 'main']
 js = []
 for m in order:
     p = f'{R}/src/{m}.js'

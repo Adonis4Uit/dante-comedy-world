@@ -1,0 +1,39 @@
+# PKGBUILD per Arch Linux, CachyOS, Manjaro, EndeavourOS, Garuda.
+# Estrai Dante-Comedy-World-<versione>-linux-x64.tar.gz, entra nella cartella e scrivi:   makepkg -si
+# (va bene anche mettere questo PKGBUILD accanto al file .tar.gz senza estrarlo)
+pkgname=dante-comedy-world
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc="Dante Comedy World - gioco a piattaforme a 8 bit"
+arch=('x86_64')
+url="https://github.com/Adonis4Uit/dante-comedy-world"
+license=('custom')
+depends=('gtk3' 'nss' 'alsa-lib' 'libxss' 'mesa' 'xdg-utils')
+options=('!strip' '!debug')
+source=()
+package() {
+  local SRC="$startdir"
+  if [ ! -d "$SRC/app" ]; then
+    tar -xzf "$startdir/Dante-Comedy-World-${pkgver}-linux-x64.tar.gz" -C "$srcdir"
+    SRC="$srcdir/Dante-Comedy-World-${pkgver}-linux-x64"
+  fi
+  install -dm755 "$pkgdir/opt/dante-comedy-world" "$pkgdir/usr/bin"
+  cp -a "$SRC/app/." "$pkgdir/opt/dante-comedy-world/"
+  chmod 755 "$pkgdir/opt/dante-comedy-world"
+  chmod -R u+rwX,go+rX,go-w "$pkgdir/opt/dante-comedy-world"
+  chmod 755 "$pkgdir/opt/dante-comedy-world/dante-comedy-world"
+  chmod 4755 "$pkgdir/opt/dante-comedy-world/chrome-sandbox"
+  ln -s /opt/dante-comedy-world/dante-comedy-world "$pkgdir/usr/bin/dante-comedy-world"
+  install -Dm644 "$SRC/dante-comedy-world.png" "$pkgdir/usr/share/icons/hicolor/512x512/apps/dante-comedy-world.png"
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/dante-comedy-world.desktop" <<D
+[Desktop Entry]
+Type=Application
+Name=Dante Comedy World
+Comment=Gioco a piattaforme a 8 bit: Dante e Virgilio vanno a riprendersi Beatrice
+Exec=/opt/dante-comedy-world/dante-comedy-world %U
+Icon=dante-comedy-world
+Terminal=false
+Categories=Game;ArcadeGame;
+StartupWMClass=Dante Comedy World
+D
+}

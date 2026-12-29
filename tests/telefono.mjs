@@ -1,13 +1,15 @@
-// Schermate con comandi touch, in orizzontale e in verticale, e prova dei tasti veri col dito.
+// Schermate coi comandi a sfioramento, in orizzontale e in verticale, e prova dei tasti veri col dito.
 import { apri } from './comune.mjs';
-const out = process.argv[2] || '/tmp/shots';
-for (const [nome, vp] of [['oriz', { width: 873, height: 393 }], ['vert', { width: 393, height: 780 }]]) {
-  const { b, pg, err } = await apri(vp, { hasTouch: true, isMobile: true, deviceScaleFactor: 2.75 });
-  await pg.waitForTimeout(3600); await pg.screenshot({ path: `${out}/${nome}_1.png` }); await pg.touchscreen.tap(vp.width / 2, nome === 'vert' ? 150 : 190); await pg.waitForTimeout(1700); await pg.screenshot({ path: `${out}/${nome}_2.png` });
-  await pg.evaluate(() => { DCW.save.level = 3; DCW.app.scene = new DCW.Play(1); DCW.app.out = 0; DCW.app.next = null; DCW.app.scene.p.hasVirgil = true; }); await pg.waitForTimeout(400);
-  const x0 = await pg.evaluate(() => DCW.app.scene.p.x); const box = await pg.locator('#tr').boundingBox(); const ja = await pg.locator('#ta').boundingBox();
-  const cdp = await pg.context().newCDPSession(pg); const P = (bx, id) => ({ x: bx.x + bx.width / 2, y: bx.y + bx.height / 2, id });
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [P(box, 1)] }); await pg.waitForTimeout(350); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [P(box, 1), P(ja, 2)] }); await pg.waitForTimeout(250); await pg.screenshot({ path: `${out}/${nome}_3.png` });
-  const st = await pg.evaluate(() => ({ x: DCW.app.scene.p.x, y: DCW.app.scene.p.y, g: DCW.app.scene.p.ground })); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pg.waitForTimeout(300); const vx = await pg.evaluate(() => DCW.pad.right);
-  console.log(nome, 'camminata', Math.round(st.x - x0), 'px, in aria', !st.g, ', tasto rilasciato', !vx, err.slice(0, 3)); await b.close();
+const out = process.argv[2] || '/tmp/shots'; let ok = true;
+for (const [nome, vp] of [['oriz', { width: 873, height: 393 }], ['vert', { width: 393, height: 780 }], ['piccolo', { width: 360, height: 600 }], ['tablet', { width: 800, height: 1180 }]]) {
+  const { b, pg, err } = await apri(vp, { hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  const cdp = await pg.context().newCDPSession(pg), tocca = (t, P) => cdp.send('Input.dispatchTouchEvent', { type: t, touchPoints: P }), box = id => pg.evaluate(id => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }, id);
+  const s = await box('schermo'); await tocca('touchStart', [{ x: s.x + s.w / 2, y: s.y + s.h / 2, id: 9 }]); await tocca('touchEnd', []); await pg.waitForTimeout(1300); const sc = await pg.evaluate(() => DCW.app.scene.constructor.name); await pg.waitForTimeout(2600); await pg.screenshot({ path: `${out}/${nome}_1.png` });
+  await pg.evaluate(() => { DCW.save.level = 3; const g = DCW.app.scene = new DCW.Play(1); DCW.app.out = 0; DCW.app.next = null; g.p.partner = 'virgilio'; g.p.terz = 2; }); await pg.waitForTimeout(400);
+  const c = await box('croce'), C = (dx, dy, id = 1) => ({ x: c.x + c.w * (.5 + dx), y: c.y + c.h * (.5 + dy), id }), T = async (k, id = 2) => { const r = await box('t' + k); return { x: r.x + r.w / 2, y: r.y + r.h / 2, id }; }; const st = () => pg.evaluate(() => { const p = DCW.app.scene.p; return { x: p.x, g: p.ground, low: p.low, who: p.who, look: p.look, sh: DCW.app.scene.wd.shots.length, k: Object.keys(DCW.pad).filter(k => DCW.pad[k]).join('+'), t: p.terz }; });
+  const a = await st(); await tocca('touchStart', [C(.33, 0)]); await pg.waitForTimeout(350); await tocca('touchStart', [C(.33, 0), await T('a')]); await pg.waitForTimeout(220); const d = await st(); await pg.screenshot({ path: `${out}/${nome}_2.png` });
+  await tocca('touchEnd', []); await pg.waitForTimeout(700); await tocca('touchStart', [C(0, .33)]); await pg.waitForTimeout(200); const e = await st(); await tocca('touchMove', [C(.28, .28)]); await pg.waitForTimeout(260); const f = await st(); await tocca('touchEnd', []); await pg.waitForTimeout(300);
+  await tocca('touchStart', [C(0, -.33)]); await pg.waitForTimeout(160); const u = await st(); await tocca('touchEnd', []); await tocca('touchStart', [await T('c')]); await pg.waitForTimeout(90); await tocca('touchEnd', []); await pg.waitForTimeout(600); const h = await st(); await tocca('touchStart', [await T('b')]); await pg.waitForTimeout(80); const l = await st(); await tocca('touchEnd', []); await tocca('touchStart', [await T('d')]); await pg.waitForTimeout(120); await tocca('touchEnd', []); await pg.waitForTimeout(120); const m = await st(); await pg.screenshot({ path: `${out}/${nome}_3.png` });
+  const R = { gettone: sc === 'Sigla', cammina: d.x - a.x > 15, salta: !d.g, abbassa: e.low, striscia: f.low && f.x > e.x && f.k === 'right+down', guarda: u.look, cambia: h.who === 'virgilio', attacca: l.sh > 0, potere: m.t === 1, rilascia: m.k === '' }; const no = Object.keys(R).filter(k => !R[k]); if (no.length || err.length) ok = false; console.log(nome, no.length ? 'NON VA: ' + no : 'tutti i comandi a posto', err.slice(0, 3)); await b.close();
 }
+process.exit(ok ? 0 : 1);
