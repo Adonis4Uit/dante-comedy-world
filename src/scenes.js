@@ -675,7 +675,7 @@ export class FineDemo {
   draw() {
     rect(0, 0, W, H, 'k'); const S = ['acheronte', 'limbo', 'lussuria', 'gola'], B = ['boss/caronte0', 'boss/minosse1', 'boss/amanti1', 'boss/cerbero0'], N = ['CARONTE', 'MINOSSE', 'AMANTI', 'CERBERO'];
     S.forEach((s, i) => { const x = 6 + i * 78, y = 40 + Math.max(0, 40 + i * 14 - this.t) * 4; rect(x, y, 74, 84, 'y'); g.save(); g.beginPath(); g.rect(x + 1, y + 1, 72, 82); g.clip(); sprPart('sfondi/' + s, 90, 60, 72, 82, x + 1, y + 1); sprFeet(B[i], x + 37, y + 76 - ((this.t >> 4) + i & 1)); g.restore(); textC(N[i].slice(0, 9), y + 88, 'l', null, x + 37); });
-    textC('FINE DELLA DEMO. L\'INFERNO CONTINUA!', 12, 'y'); textC('ALTRI OTTO CERCHI, I PLUS E SEDICI BOSS', 24, 'w'); this.o.forEach((s, i) => { const x = i ? 236 : 84; textC(s, 152, i === this.i ? 'w' : 'l', null, x); if (i === this.i) spr('cursore', x - s.length * 4 - 12, 152); }); textC('LA TUA PARTITA RIPRENDE DA QUI', 168, 'c');
+    textC('FINE DELLA DEMO. L\'INFERNO CONTINUA!', 12, 'y'); textC('ALTRI OTTO CERCHI, I PLUS E TREDICI BOSS', 24, 'w'); this.o.forEach((s, i) => { const x = i ? 236 : 84; textC(s, 152, i === this.i ? 'w' : 'l', null, x); if (i === this.i) spr('cursore', x - s.length * 4 - 12, 152); }); textC('LA TUA PARTITA RIPRENDE DA QUI', 168, 'c');
   }
 }
 // Prima partita: chi vuole prova i comandi in palestra, chi non vuole salta.

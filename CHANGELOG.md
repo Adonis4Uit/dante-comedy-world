@@ -1,5 +1,28 @@
 # Novità
 
+## 0.1.6
+**L'Inferno è completo: quattro cerchi nuovi, otto boss in più e dieci livelli Plus.** È una versione di prova.
+
+### La storia arriva in fondo
+- **Avarizia e Stige**, **Città di Dite**, **Malebolge** e **Cocito**, con filmati, nemici, musiche e pagine da trovare.
+- Il finale vero: si libera Beatrice, si suona in coppia e si esce a riveder le stelle.
+
+### Boss
+- **Pluto banchiere**: la sua vita è il conto in banca, gliela svuoti raccogliendo le monete.
+- **Le tre Furie**: un trio pop. Guardi i passi e li rifai.
+- **Il Minotauro** in un labirinto che cambia: si perde più di te. Poi **Gerione**, in volo, tre corsie e il pedaggio.
+- **Anteo**: non si combatte, gli si gratta la schiena. E in fondo **Lucifero**, tre voci e zero intonazione.
+- Nei Plus: **il Correttore di Bozze** e **la Macchina del Caffè dell'Inferno**.
+
+### Livelli Plus
+- **Il ritorno** (dal traguardo alla partenza, con tutto che crolla), **il teatro**, **la biblioteca verticale**, **l'autogrill**, **le fognature di Dite**, **il treno per il Purgatorio**.
+- **Disegnato da me (6 anni)**, **la ballata per batteria** (passerelle a tempo), **la stanza dello sviluppatore**.
+- **La porta del calendario**, nella Selva: si apre il 25 marzo, a Halloween e a Natale (dal 24 dicembre al 6 gennaio).
+
+### Sotto il cofano
+- Livelli in verticale, scale che si spostano, correnti, ghiaccio, quinte di cartone, riflettori.
+- Dieci musiche nuove nel juke-box.
+
 ## 0.1.5
 **Quattordici nemici e dieci personaggi nuovi, dentro ai livelli che ci sono già.** È una versione di prova.
 

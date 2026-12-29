@@ -73,7 +73,7 @@ export class Sfidante {
 // ---------- livelli PLUS e livelli dei pacchetti ----------
 export class Plus {
   constructor() { this.t = 0; this.i = 0; play('mappa'); app.ui = 'menu'; this.L = [...PLUS.map(d => ({ d, ok: d.serve(save) && !(DEMO && d.id !== 'prove'), come: DEMO && d.id !== 'prove' ? 'GIOCO COMPLETO' : d.come, n: d.name })), ...attivi().flatMap(p => p.livelli.map(d => ({ d, ok: true, n: d.name, da: p.nome }))), { d: { id: '', sub: 'CONTENUTI EXTRA' }, ok: true, n: 'PACCHETTI: MOD E DLC', pac: 1 }]; }
-  tap(x, y) { if (y < 18 && x > 220) { go(() => new MapScene()); return false; } const k = Math.floor((y - 26) / 12); if (k >= 0 && k < this.L.length) { if (this.i === k) return true; this.i = k; sfx('menu'); } return false; }
+  tap(x, y) { if (y < 18 && x > 220) { go(() => new MapScene()); return false; } const k = Math.floor((y - 26) / 12) + Math.max(0, this.i - 8); if (y >= 26 && k >= 0 && k < this.L.length && y < 134) { if (this.i === k) return true; this.i = k; sfx('menu'); } return false; }
   step() { this.t++; const n = this.L.length; if (hit.down) { this.i = (this.i + 1) % n; sfx('menu'); } if (hit.up) { this.i = (this.i + n - 1) % n; sfx('menu'); } if (hit.b || hit.start) { sfx('menu'); go(() => new MapScene()); return; } if (hit.a) { const q = this.L[this.i]; if (!q.ok) { sfx('no'); this.no = 40; return; } sfx('ok'); if (q.pac) go(() => new Officina(() => new Plus(), 'pacchi')); else apri(q.d); } }
   draw() {
     rect(0, 0, W, H, 'n'); for (let i = 0; i < 50; i++) rect((i * 53 + (this.t >> 2)) % W, (i * 37) % H, 1, 1, 'v'); text('LIVELLI PLUS', 10, 6, 'y'); { const w = tastoW('b'); tasto('b', W - 38 - w, 3); text('ESCI', W - 34, 6, 'l'); }
