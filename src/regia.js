@@ -76,7 +76,7 @@ Object.assign(Play.prototype, {
   },
   posaFesta() { const b = Math.floor((this.win - 14) / 13) % 8; return b < 2 ? 'vittoria' : b & 1 ? 'balla0' : 'balla1'; },
   // ---------- quello che finisce sul giornale ----------
-  resoconto() { const p = this.p; return { id: this.def.id, nome: this.def.name, who: p.who, punti: this.score, colpi: this.hits, nemici: this.kills, cadute: this.cadute, poteri: this.poteri, svenuti: save.faints - this.t0, foto: this.foto, boss: this.def.boss, balla: this.def.balla, record: this.record, sfida: this.sfida, i: this.i, voto: this.voto, bara: barando(), pagine: save.pages[this.def.id] | 0 }; },
+  resoconto() { const p = this.p; return { id: this.def.id, nome: this.def.name, who: p.who, punti: this.score, colpi: this.hits, nemici: this.kills, cadute: this.cadute, poteri: this.poteri, svenuti: save.faints - this.t0, foto: this.foto, boss: this.def.boss, balla: this.def.balla, record: this.record, sfida: this.sfida, i: this.i, voto: this.voto, bara: barando(), chi: this.ultimo, pagine: save.pages[this.def.id] | 0 }; },
   finish() {
     const p = this.p, D = this.base, fine = this.arena || !D.arena, gia = save.level > this.i + 1, i = this.i; if (this.finito) return; this.finito = true;
     if (D.palestra) { save.visti.palestra = 1; trofeo('ginnasta'); storeSave(); go(() => cutIntro(() => startLevel(0))); return; }

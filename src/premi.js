@@ -9,6 +9,7 @@ import { attivi } from './pacchi.js';
 import { app, go, Play, Title, MapScene, Shop, startLevel, bigText, trofeo, SKINS, Card } from './scenes.js';
 import { Duello } from './duello.js';
 import { Officina } from './officina.js';
+import { Intervista } from './scenette.js';
 
 const Q = (L, k) => L[Math.abs(k | 0) % L.length];
 const CHI = { dante: 'DANTE', bea: 'BEATRICE', virgilio: 'VIRGILIO' };
@@ -19,11 +20,11 @@ function titolo(r) {
 }
 const BREVI = ['CERCASI STAGISTA PER GIRONE. MAX 700 ANNI.', 'VENDESI AUREOLA USATA, POCHI MIRACOLI.', 'OROSCOPO: GIORNATA INFERNALE. ANCHE DOMANI.', 'METEO: FUOCO, CON SCHIARITE DI FUOCO.', 'SMARRITA DIRITTA VIA. LAUTA RICOMPENSA.', 'AFFITTASI TOMBA LUMINOSA, VICINO TRANQUILLO.', 'CORSO DI SBANDIERATORI PER ANIME PIGRE.', 'IL PESCE DELL\'ACHERONTE: NON FRESCO.', 'RICETTA: ZUPPA DI NIENTE, PER QUATTRO.', 'SI CERCA CAPPUCCIO ROSSO, TAGLIA POETA.'];
 export class Giornale {
-  constructor(r, poi) { this.cinema = true; this.r = r; this.poi = poi; this.t = 0; this.i = 0; this.titolo = titolo(r); this.n = save.stat.giornali = (save.stat.giornali || 0) + 1; storeSave(); play('fumetto'); app.ui = 'menu'; this.br = [Q(BREVI, this.n * 3), Q(BREVI, this.n * 3 + 1)]; this.voci = ['AVANTI', 'CARTOLINA']; if (r.i >= 0 && !r.bara) this.voci.push('SFIDA UN AMICO'); }
+  constructor(r, poi) { this.cinema = true; this.r = r; this.poi = poi; this.t = 0; this.i = 0; this.titolo = titolo(r); this.n = save.stat.giornali = (save.stat.giornali || 0) + 1; storeSave(); play('fumetto'); app.ui = 'menu'; this.br = [Q(BREVI, this.n * 3), Q(BREVI, this.n * 3 + 1)]; this.voci = ['AVANTI', 'CARTOLINA']; if (r.i >= 0 && !r.bara) this.voci.push('SFIDA'); this.voci.push('INTERVISTA'); }
   tap(x, y) { if (y > 158) { let a = (W - this.voci.reduce((z, q) => z + q.length * 8 + 26, -26)) >> 1; this.voci.forEach((q, i) => { if (x > a - 14) this.i = i; a += q.length * 8 + 26; }); return true; } return this.t < 40; }
   step() {
     this.t++; if (this.t === 8) sfx('pagina2'); if (this.t < 30) return; if (hit.right) { this.i = (this.i + 1) % this.voci.length; sfx('menu'); } if (hit.left) { this.i = (this.i + this.voci.length - 1) % this.voci.length; sfx('menu'); }
-    if (hit.start) { go(this.poi); return; } if (hit.a) { sfx('ok'); if (!this.i) go(this.poi); else if (this.i === 1) cartolina(this.r); else sfida(this.r); }
+    if (hit.start) { go(this.poi); return; } if (hit.a) { sfx('ok'); if (!this.i) go(this.poi); else if (this.i === 1) cartolina(this.r); else if (this.voci[this.i] === 'SFIDA') sfida(this.r); else go(() => new Intervista(() => { play('fumetto'); app.ui = 'menu'; return this; }, this.r.chi)); }
   }
   draw() {
     const r = this.r, t = this.t, s = t < 26 ? 26 - t : 0; rect(0, 0, W, H, 'n'); for (let i = 0; i < 40; i++) rect((i * 53) % W, (i * 37 + (t >> 1)) % H, 1, 1, 'u'); g.save(); if (s) { g.translate(W / 2, H / 2); g.rotate(s * .5); g.scale(1 - s / 27, 1 - s / 27); g.translate(-W / 2, -H / 2); }

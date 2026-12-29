@@ -1,12 +1,15 @@
 // Avvio: ciclo a passo fisso, adattamento a telefono, tablet e computer, tasti a sfioramento, schermo intero.
 import { buf, g, W, H, loadAtlas, loadSave, save, storeSave, stepInput, setTouch, clearInput, press, release, pad, hit, dev, textC, text, rect, spr, sprBody, sprFeet, sprPart } from './core.js';
 import { initAudio, play, sfx, nota, fissaMusica } from './audio.js';
-import { app, stepApp, drawApp, Title, Play, Loading, applySkins, applyOpz, startLevel, cutGate, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutFall, Gallery, Options, FineDemo, big, bigText } from './scenes.js';
+import { app, go, stepApp, drawApp, Title, Play, Loading, applySkins, applyOpz, startLevel, cutGate, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutFall, Gallery, Options, FineDemo, big, bigText } from './scenes.js';
 import { Gettone, Sigla } from './sigla.js';
 import { leggiArchivio, prepara, rifai, MODI, daSito, DI_CASA, installa, scegli, indietro, attivi } from './pacchi.js';
 import { segreto, effetti, Officina } from './officina.js';
 import { Album, Plus, Jukebox, Giornale, leggiSfida, Sfidante, ALBUM, firma } from './premi.js';
 import { Duello } from './duello.js';
+import { MAKE, Item } from './actors.js';
+import { Borsa } from './armi.js';
+import { Oroscopo, Classifica, Intervista, Titoli } from './scenette.js';
 import { PLUS, STANZE, PALESTRA } from './cerchi.js';
 import { ganci } from './core.js';
 import { caricaPelle, insegna, pannello, bottone, croce, el } from './pelle.js';
@@ -109,7 +112,7 @@ async function start() {
   const sf = leggiSfida(location.hash); if (sf) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* file locale */ } } app.dopoSigla = sf ? () => new Sfidante(sf) : null;
   app.scene = NATIVO ? new Sigla(() => new Loading()) : new Gettone(); if (NATIVO) initAudio(); fit();
   avviaNube();
-  if (location.hash === '#prova') window.DCW = { app, nube, Salvataggio, Officina, Album, Plus, Jukebox, Giornale, Duello, PLUS, STANZE, PALESTRA, DI_CASA, installa, scegli, indietro, attivi, ALBUM, MODI, rifai, effetti, FineDemo, nota, disegni: { big, bigText, textC, text, rect, spr, sprBody, sprFeet, sprPart }, play, sfx, fissaMusica, initAudio, segreto, leggiSfida, firma, cut: { cutGate, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutFall }, Gallery, Options, Title, Sigla, Loading, pad, hit, dev, startLevel, LEVELS, save, Play, stepInput, stepApp, drawApp, press, release, cv, fit, disegna() { drawApp(); effetti(); cx2.drawImage(buf, 0, 0, cv.width, cv.height); vesti(true); } };
+  if (location.hash === '#prova') window.DCW = { app, nube, Salvataggio, Officina, Album, Plus, Jukebox, Giornale, Duello, PLUS, STANZE, PALESTRA, DI_CASA, installa, scegli, indietro, attivi, ALBUM, Borsa, Oroscopo, Classifica, Intervista, Titoli, go, MODI, rifai, effetti, FineDemo, nota, disegni: { big, bigText, textC, text, rect, spr, sprBody, sprFeet, sprPart }, play, sfx, fissaMusica, initAudio, MAKE, Item, segreto, leggiSfida, firma, cut: { cutGate, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutFall }, Gallery, Options, Title, Sigla, Loading, pad, hit, dev, startLevel, LEVELS, save, Play, stepInput, stepApp, drawApp, press, release, cv, fit, disegna() { drawApp(); effetti(); cx2.drawImage(buf, 0, 0, cv.width, cv.height); vesti(true); } };
   el('attesa').remove(); requestAnimationFrame(t => { last = t; giro(t); });
 }
 start();

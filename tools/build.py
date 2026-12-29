@@ -28,7 +28,7 @@ src = 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
 # La cornice da sala giochi (insegna, pannello, fiancate) resta fuori dal foglio: serve solo alla pagina.
 pelle = {os.path.basename(f)[:-4]: 'data:image/png;base64,' + base64.b64encode(open(f, 'rb').read()).decode() for f in sorted(glob.glob(A + '/pelle/*.png'))}
 open(R + '/src/atlas.js', 'w').write('// Generato da tools/build.py: non modificare a mano.\nexport const FRAMES = ' + json.dumps(frames, separators=(',', ':')) + ';\nexport const ATLAS_SRC = "' + src + '";\nexport const PELLE = ' + json.dumps(pelle) + ';\nexport const CASA = ' + json.dumps([json.load(open(f)) for f in sorted(glob.glob(R + '/dlc/*.dcw'))], ensure_ascii=False, separators=(',', ':')) + ';\n')
-order = ['atlas', 'core', 'pacchi', 'audio', 'levels', 'cerchi', 'voci', 'world', 'quadri', 'actors', 'gente', 'compagni', 'mostri', 'bosses', 'capi', 'scenes', 'duello', 'premi', 'regia', 'sigla', 'nuvola', 'officina', 'pelle', 'main']
+order = ['atlas', 'core', 'pacchi', 'audio', 'levels', 'cerchi', 'voci', 'world', 'quadri', 'actors', 'gente', 'compagni', 'mostri', 'bosses', 'capi', 'scenes', 'armi', 'scenette', 'duello', 'premi', 'regia', 'sigla', 'nuvola', 'officina', 'pelle', 'main']
 js = []
 for m in order:
     p = f'{R}/src/{m}.js'

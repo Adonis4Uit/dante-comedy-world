@@ -1,5 +1,25 @@
 # Novità
 
+## 0.1.4
+**Quindici armi, nove oggetti da tasca e una valanga di scenette.** È una versione di prova.
+
+### La borsa
+- In pausa, dalla bottega o dopo un acquisto: **quindici armi e mosse** da comprare coi fiorini e cambiare quando vuoi.
+  - Dante: penna-fioretto, punto esclamativo (martello), virgole boomerang, puntini di sospensione, punto interrogativo (rampino), macchina per scrivere.
+  - Beatrice: basso, asta del microfono, plettri a ventaglio, amplificatore da appoggiare (giù + B), lancio nel pubblico (in aria giù + B).
+  - Virgilio: Eneide rilegata, bastone da guida, megafono, toga a vortice.
+- **Nove oggetti**, si usano con **su + D**: cantuccio invisibile, specchio, gomma, segnalibro, clessidra, aeroplanino, fischietto per piccioni, tappo, collana d'aglio. Si comprano o escono dai libri volanti.
+
+### Animazioni
+- Un'entrata in scena diversa per ogni livello, combo finale in coppia sull'ultimo colpo del boss, pagina strappata quando si ricomincia.
+- Frenata, tuffo di testa nel terreno, occhi che schizzano fuori davanti ai boss, ciocca di Beatrice che segue vento e salti, sbadigli contagiosi, nuvoletta da litigio, nemici che festeggiano.
+- Dopo il finale, **titoli di coda da giocare**.
+
+### Per ridere
+- Oroscopo infernale del giorno (con un piccolo effetto vero), gare di sguardi, interviste ai nemici, assicurazione di viaggio, bugiardino dei poteri, cartelli che si correggono, classifica degli svenimenti con telecronaca, cappello da giullare dopo dieci sconfitte.
+- Chi insiste coi poteri senza rime diventa una gallina.
+- Sedici trofei nuovi.
+
 ## 0.1.3
 **Tre cerchi in più, cinquanta idee e un'officina segreta.** È una versione di prova.
 

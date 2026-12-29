@@ -22,6 +22,8 @@ Presentazione, trailer e libretto: **https://adonisgagliardi.com/dantecomedyworl
 | Attaccare: parole, aureola, lanterna | **B** | X | X |
 | Scambiare Dante e Virgilio | **C** | C | Y |
 | Potere: terzina, chitarra, scudo di luce | **D** | V, Maiusc | B |
+| Usare l'oggetto in tasca | Su + D | Su + V | Su + B |
+| Beatrice: amplificatore, lancio nel pubblico (in aria) | Giù + B | Giù + X | Giù + X |
 | Scendere da una passerella | Giù + A | Giù + Spazio | Giù + A |
 | Pausa, salta scena | II | Invio, Esc | Start |
 | Schermo intero | Opzioni | F, F11 | |
@@ -44,6 +46,7 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - Livello 4, Lussuria: vento, nuvola a cuore, i due amanti nella bufera
 - Livello 5, Gola: budini, cuochi, brodo, Cerbero
 - Cinque livelli Plus, album di figurine, juke-box, giornale del gufo, più di 50 trofei, 18 pagine perdute
+- Quindici armi e mosse, nove oggetti da tasca: si scelgono nella borsa, dalla pausa o dalla bottega
 - Officina segreta, gestore degli asset, mod e DLC: [docs/MOD.md](docs/MOD.md)
 
 Sprite, sfondi, mattonelle e ritratti dei livelli 6–9 sono già pronti in `assets/`: si vedono nella Galleria del gioco.
@@ -89,6 +92,7 @@ Servono Node e Playwright.
 
 - `node tests/percorso.mjs` controlla che uscite e oggetti di ogni livello siano raggiungibili
 - `node tests/partita.mjs` gioca una partita intera, dalla sigla al finale
+- `node tests/armi.mjs` prova ogni arma, ogni oggetto e le scenette
 - `node tests/meccaniche.mjs` prova portoni a due, vento, inchiostro, libri, officina, pacchetti e sfide
 - `node tests/sito.mjs` prova server, salvataggi, pubblicazione dei pacchetti e pagine
 - `node tests/telefono.mjs` prova croce e tasti a sfioramento su telefono (in piedi e sdraiato), telefono piccolo e tablet

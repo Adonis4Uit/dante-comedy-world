@@ -131,6 +131,22 @@ export const TROFEI = [
   ['postino', 'SALUTI DALL\'INFERNO', 'CREA UNA CARTOLINA', 'icone/cartolina'],
   ['duellante', 'GUANTO DI SFIDA', 'SFIDA UN AMICO', 'icone/aeroplanino'],
   ['edizione2', 'OPERA OMNIA', 'TUTTE LE 18 PAGINE', 'icone/pagina'],
+  ['arsenale', 'ARMATO FINO AI VERSI', 'PRENDI OTTO ARMI O MOSSE', 'icone/esclamativo'],
+  ['tascapane', 'TASCHE PROFONDE', 'USA DIECI OGGETTI', 'icone/segnalibro'],
+  ['annuncio', 'SI PREGA DI SBADIGLIARE', 'FERMA QUATTRO NEMICI COL MEGAFONO', 'icone/megafono'],
+  ['gitanti', 'GITA SCOLASTICA', 'TRE NEMICI IN FILA ALLA BANDIERINA', 'icone/bandierina'],
+  ['pogo', 'POGO CELESTE', 'QUATTRO TESTE DI FILA NEL LANCIO', 'icone/asta'],
+  ['coppia', 'COLPO DI SCENA', 'CHIUDI UN BOSS CON LA COMBO FINALE', 'icone/chitarra'],
+  ['piantato', 'POETA DA GIARDINO', 'PIANTATI NEL TERRENO', 'icone/stivali'],
+  ['gallina', 'COCCODÈ', 'INSISTI COL POTERE SENZA RIME', 'icone/ala'],
+  ['litigio', 'VECCHIA COPPIA', 'FAI LITIGARE DANTE E VIRGILIO', 'icone/mod'],
+  ['contagio', 'UAAAH', 'FAI SBADIGLIARE UN NEMICO', 'icone/clessidra'],
+  ['sguardo', 'OCCHI ASCIUTTI', 'VINCI UNA GARA DI SGUARDI', 'icone/specchio'],
+  ['rimborso', 'MIRACOLO BUROCRATICO', 'RICEVI UN RIMBORSO', 'icone/fiorino'],
+  ['refuso', 'ERRATA CORRIGE', 'RILEGGI UN CARTELLO', 'icone/gomma'],
+  ['intervista', 'DOPO PARTITA', 'LEGGI UN\'INTERVISTA', 'icone/giornale'],
+  ['astrologo', 'STELLE STORTE', 'LEGGI L\'OROSCOPO', 'icone/cristallo'],
+  ['coda', 'RESTA FINO ALLA FINE', 'GIOCA I TITOLI DI CODA', 'icone/pagina'],
 ];
 // Virgilio racconta i colpi di scena in anticipo. Quasi tutti.
 export const SPOILER = [[6, 'SPOILER: ALLA FINE USCIAMO A RIVEDER LE STELLE.'], [1, 'SPOILER: LUCIFERO HA TRE FACCE. E NESSUNA SORRIDE.'], [0, 'SPOILER: NEL PURGATORIO MI SOSTITUISCONO.'], [6, 'SPOILER: IL BOSS DOPO È PIÙ GROSSO DI QUESTO.'], [1, 'SPOILER: BEATRICE SI SALVA DA SOLA. TU ARRIVI DOPO.'], [0, 'SPOILER: SVIENI. ANCORA. MOLTO PRESTO.'], [2, 'SPOILER: ENEA PARTE. DIDONE LA PRENDE MALE.'], [6, 'SPOILER: IL LIBRO FINISCE CON LA PAROLA «STELLE».']];

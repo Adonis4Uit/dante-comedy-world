@@ -28,7 +28,7 @@ const r = await pg.evaluate(() => {
       if (camp) { if (Math.abs(d) > 8) k.push(d > 0 ? 'right' : 'left'); if (n % 50 < 24 || (n % 50 > 27 && n % 50 < 40)) k.push('a'); if (n % 9 < 2) k.push('b'); } else { if (Math.abs(d) > 14) k.push(d > 0 ? 'right' : 'left'); else if (Math.sign(B.x + B.w / 2 - p.cx) !== p.face) k.push(B.x + B.w / 2 > p.cx ? 'right' : 'left'); if (n % 9 < 2) k.push('b'); if (B.y + B.h < p.y + 4 && B.vuln && n % 60 < 20) k.push('a'); }
       if (sh) { if (sh.y + sh.h < p.y + 14 && p.ground) k.push('down'); else if (n % 40 < 26) k.push('a'); } return k; }); log.push('boss battuto in ' + Math.round(n / 60) + ' s'); }
   }
-  cut(); log.push('arrivo: ' + nome()); if (nome() !== 'Fine') throw new Error('dopo la Gola manca il finale'); for (let k = 0; k < 200; k++) passo(); finche(() => nome() === 'MapScene', 600, tap); log.push('mappa, livello salvato ' + D.save.level + ', trofei ' + Object.keys(D.save.trofei).join(' '));
+  cut(); log.push('arrivo: ' + nome()); if (nome() !== 'Fine') throw new Error('dopo la Gola manca il finale'); for (let k = 0; k < 200; k++) passo(); finche(() => nome() === 'Titoli', 600, tap); { const t = D.app.scene; finche(() => t.fine, 4000, n => [n % 160 < 80 ? 'right' : 'left', ...tap(n)]); log.push('titoli di coda, incasso ' + t.n); } finche(() => nome() === 'MapScene', 900, tap); log.push('mappa, livello salvato ' + D.save.level + ', trofei ' + Object.keys(D.save.trofei).join(' '));
   return log;
 }).catch(async e => [...await pg.evaluate(() => registro), 'ERRORE ' + e.message.slice(0, 600)]);
 console.log(r.join('\n')); console.log('errori console:', err.slice(0, 5)); await b.close(); process.exit(r.some(x => x.startsWith('ERRORE')) || err.length ? 1 : 0);

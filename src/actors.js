@@ -6,12 +6,16 @@ import { VERSE, FAINT_LINES, FAINT_BEA } from './levels.js';
 import { drawBollo } from './gente.js';
 import { MODI, quanti, varia } from './pacchi.js';
 import { nPezzi } from './compagni.js';
+import { inMano, dopoPasso, primaDiAttacco, amplifica, pesoBorsa, sottoEroe, sopraEroe, regalo, quantaRoba } from './armi.js';
+import { primaDelPasso, caduta, inAria, frenata, potereVuoto, litigio, posaBuffa, capelli, drawLite, festaNemici, bugiardino, sinistro, segnaSvenimento, cartello, stelle } from './scenette.js';
 
 const HERO = {
   dante: { w: 10, h: 27, max: 1.5, acc: .1, fric: .14, jump: -4.4, up: .19, down: .3, cut: .5, dbl: 0 },
   bea: { w: 10, h: 28, max: 1.85, acc: .14, fric: .16, jump: -4.4, up: .19, down: .3, cut: .5, dbl: -3.9 },
   virgilio: { w: 10, h: 27, max: 1.35, acc: .09, fric: .13, jump: -4.4, up: .19, down: .28, cut: .5, dbl: 0 },
 };
+// Cosa fa ogni arma quando si preme B: le riempie armi.js.
+export const USA = {};
 const LOW = 19; // altezza di chi striscia: passa sotto una lastra bassa (24 pixel)
 export class Player {
   constructor(gm, who) {
@@ -32,7 +36,8 @@ export class Player {
     for (const k of ['inv', 'throwT', 'riffT', 'pen', 'drop', 'swapT', 'waitB']) if (this[k] > 0) this[k]--;
     if (this.guardT > 0 && --this.guardT === 0) this.guard = 0;
     if (this.angel > 0) this.stepAngel();
-    if (this.dead) { this.dead++; this.vy = Math.min(this.vy + .3, 5); if (this.y < wd.h * 16 + 60) wd.move(this, 0, this.vy); return; }
+    if (!this.dead && primaDelPasso(this, gm)) { this.vy = Math.min(this.vy + .3, 4.6); wd.move(this, 0, this.vy); if (this.ground) this.vy = 0; dopoPasso(this, gm); return; }
+    if (this.dead) { this.dead++; dopoPasso(this, gm); this.vy = Math.min(this.vy + .3, 5); if (this.y < wd.h * 16 + 60) wd.move(this, 0, this.vy); return; }
     const free = gm.control && !this.auto, L = free ? pad.left : this.auto === 'left', R = free ? pad.right : this.auto === 'right';
     const A = free && hit.a, AH = free && pad.a, D = free && pad.down;
     this.look = false;
@@ -43,9 +48,9 @@ export class Player {
       // Accovacciarsi e rialzarsi, solo se c'è spazio sopra la testa.
       if (D && this.ground && !this.low && !this.angel) { this.setLow(true); this.idle = 0; }
       else if (this.low && (!D || !this.ground) && this.canStand()) this.setLow(false);
-      let dir = (R ? 1 : 0) - (L ? 1 : 0), m = this.max * (this.auto ? .8 : 1) * MODI.corsa;
+      let dir = (R ? 1 : 0) - (L ? 1 : 0), m = this.max * (this.auto ? .8 : 1) * MODI.corsa * (this.gallina > 0 ? 1.15 : 1);
       if (this.low) { m = .72; if (this.who === 'virgilio' && dir) { this.face = dir; dir = 0; gm.comment('striscia'); } else if (dir) { if (this.anim % 16 === 0) sfx('struscia'); if (!gm.tunnel && wd.low(Math.floor(this.cx / 16), Math.floor((this.feet - 20) / 16))) { gm.tunnel = true; gm.stat('cunicoli'); gm.comment('cunicolo'); } } }
-      if (dir) { this.face = dir; this.vx += dir * this.acc * (this.vx * dir < 0 ? 2 : 1); this.vx = clamp(this.vx, -m, m); this.idle = 0; }
+      if (dir) { frenata(this, gm, dir); this.face = dir; this.vx += dir * this.acc * (this.vx * dir < 0 ? 2 : 1); this.vx = clamp(this.vx, -m, m); this.idle = 0; }
       else { this.vx = Math.abs(this.vx) < this.fric ? 0 : this.vx - sign(this.vx) * this.fric * (this.ground ? 1 : .5); this.idle++; }
       if (free && pad.up && this.ground && !dir && !this.low) { this.look = true; this.idle = 0; }
       if (A) this.buf = 7; else if (this.buf > 0) this.buf--;
@@ -55,7 +60,7 @@ export class Player {
         if (this.coyote > 0) {
           // Giù + salto: si scende dalla passerella. Sotto un soffitto basso non si salta.
           if (this.low && this.onThin()) { this.drop = 10; this.buf = 0; this.coyote = 0; this.y += 2; sfx('verso'); }
-          else if (!this.low || this.canStand()) { if (this.low) this.setLow(false); this.vy = this.jump * MODI.salto; this.coyote = 0; this.buf = 0; this.idle = 0; sfx('salto'); wd.part(this.cx, this.feet, 0, 0, 12, { f: 'fumo' }); }
+          else if (!this.low || this.canStand()) { if (this.low) this.setLow(false); this.vy = this.jump * MODI.salto * (1 - pesoBorsa()) * (stelle('salto') ? 1.05 : 1); this.coyote = 0; this.buf = 0; this.idle = 0; sfx('salto'); wd.part(this.cx, this.feet, 0, 0, 12, { f: 'fumo' }); }
           else this.buf = 0;
         } else if ((this.dbl && this.jumps < 1) || T.salti) { this.vy = (this.dbl || -3.9) * MODI.salto; this.jumps++; this.buf = 0; this.spin = 24; sfx('doppio'); for (let i = 0; i < 5; i++) wd.part(this.cx + rnd(10) - 5, this.feet, rnd(1) - .5, .6 + rnd(1), 18, { f: 'piuma' }); }
       }
@@ -65,7 +70,7 @@ export class Player {
     if (this.vy >= 0) this.bounced = false;
     if (this.spin > 0) this.spin--;
     // Virgilio apre la toga e scende piano.
-    const wasG = this.gliding; this.gliding = this.who === 'virgilio' && AH && this.vy > .3 && !this.ground && !this.hurtT; if (this.gliding && !wasG) sfx('plana');
+    const wasG = this.gliding; this.gliding = (this.who === 'virgilio' || this.gallina > 0) && AH && this.vy > .3 && !this.ground && !this.hurtT; if (this.gliding && !wasG) sfx('plana');
     this.vy = this.angel > 0 ? Math.min(this.vy + .12, 1.1) : Math.min(this.vy + (this.vy < 0 ? this.up : this.down) * MODI.gravita, this.gliding ? .85 : 4.6);
     if (this.angel > 0 && this.y < 26) { this.y = 26; this.vy = Math.max(0, this.vy); }
     if (this.ride) this.x += this.ride.dx || 0; if (this.ride && this.ride.spinge && !this.dead) this.ride.spinge(this, gm);
@@ -76,12 +81,13 @@ export class Player {
     if (this.vy < 0) for (const e of wd.ents) if (e.libro && !e.gone && this.x + this.w > e.x + 1 && this.x < e.x + e.w - 1 && this.y < e.y + e.h + 1 && this.y > e.y + e.h - 8) { this.vy = .5; this.y = e.y + e.h + 1; e.bump(gm); break; }
     if (this.head && this.vy < 0) this.vy = 0;
     if (this.ground) {
-      if (!was && vy > 2.5) { sfx('atterra'); wd.part(this.cx - 5, this.feet, -.4, 0, 12, { f: 'fumo' }); wd.part(this.cx + 5, this.feet, .4, 0, 12, { f: 'fumo' }); }
+      if (!was) caduta(this, gm, vy); if (!was && vy > 2.5) { sfx('atterra'); wd.part(this.cx - 5, this.feet, -.4, 0, 12, { f: 'fumo' }); wd.part(this.cx + 5, this.feet, .4, 0, 12, { f: 'fumo' }); }
       this.vy = 0;
       if (this.ride && this.ride.onRide) this.ride.onRide();
       const tx = Math.floor(this.cx / 16), ty = Math.floor((this.feet + 2) / 16); if (wd.at(tx, ty) === '_') { wd.calpesta(tx, ty); if (!(this.anim % 12)) sfx('inchiostro'); }
       if (!this.ride && !this.low && wd.at(tx, ty) === '#' && wd.at(tx - 1, ty) === '#' && wd.at(tx + 1, ty) === '#' && wd.at(tx, ty - 1) === '.' && wd.at(tx - 1, ty - 1) !== '^' && wd.at(tx + 1, ty - 1) !== '^') this.safe = { x: this.x, y: this.y };
     }
+    inAria(this); dopoPasso(this, gm); this.zaino = quantaRoba() > 8;
     this.x = clamp(this.x, wd.cam.lock !== null ? wd.cam.lock + 2 : 2, (wd.cam.lock !== null ? wd.cam.lock + W : wd.w * 16) - this.w - 2);
     if (wd.touching(this, '^')) this.hurt(1, 0, true);
     if (wd.touching(this, 'w') || this.y > wd.h * 16 + 8) this.fall();
@@ -100,7 +106,7 @@ export class Player {
     if (this.partner && !this.angel && !this.trans && (this.resta || this.sopra)) { this.dividi(); return; }
     if (!this.partner || this.angel || this.trans) { if (!this.partner) sfx('no'); return; }
     if (this.low && !this.canStand()) { sfx('no'); this.gm.comment('stretto'); return; }
-    if (this.low) this.setLow(false);
+    if (this.low) this.setLow(false); if (this.gallina > 0 || this.gancio || this.aereo > 0 || this.martello) return; if (litigio(this, this.gm)) return;
     const old = this.who, f = this.feet; this.who = this.partner; this.partner = old; Object.assign(this, HERO[this.who]); this.y = f - this.h; this.swapT = 22; this.haloOut = false; this.charge = 0;
     this.inv = Math.max(this.inv, 24); this.gm.wd.shots = this.gm.wd.shots.filter(s => s.kind !== 'aureola'); sfx('cinque'); this.gm.wd.burst(this.cx, this.cy, 6); save.stat.cambi = (save.stat.cambi || 0) + 1;
     if (this.who === 'virgilio') this.gm.wd.reveal = 99; if (save.stat.cambi === 1) this.gm.trofeo('squadra'); if (save.stat.cambi % 4 === 1) this.gm.comment('cambio');
@@ -118,8 +124,9 @@ export class Player {
 
   // ---------- attacchi ----------
   attack() {
-    const wd = this.gm.wd, sy = this.low ? 4 : 9;
-    if (hit.b && this.throwT <= 4) {
+    const wd = this.gm.wd, sy = this.low ? 4 : 9; if (primaDiAttacco(this, this.gm)) return; const n0 = wd.shots.length, arma = this.angel > 0 ? '' : inMano(this.who);
+    if (arma && USA[arma]) USA[arma](this, this.gm);
+    else if (hit.b && this.throwT <= 4) {
       this.idle = 0;
       if (this.who === 'dante') {
         if (wd.shots.filter(s => s.kind === 'verso').length < 3) {
@@ -136,16 +143,17 @@ export class Player {
         wd.shots.push({ kind: 'aureola', x: this.cx + this.face * 8 - 7, y: this.y + sy - 1, w: 14, h: 9, vx: this.face * 4.4, vy: 0, life: 200, back: 0, dmg: 1, pierce: true, from: 'p', hits: new Map() });
       }
     }
+    amplifica(this, this.gm, n0);
     // Tasto potere: un tocco usa una terzina. Beatrice, tenendo premuto, ne usa due o tre.
     if (pad.d && !this.angel) {
-      if (hit.d && !this.terz) { sfx('vuoto'); this.gm.comment('vuoto', 1); }
+      if (hit.d && !this.terz) { sfx('vuoto'); this.gm.comment('vuoto', 1); potereVuoto(this, this.gm); }
       if (this.terz > 0) { const top = this.who === 'bea' ? this.terz * 30 : 30; if (this.charge < top) { this.charge++; if (this.charge % 30 === 0) sfx('luce'); } }
     } else { if (this.charge > 0 && this.terz > 0) this.unleash(this.level()); this.charge = 0; }
   }
   // Livello di chitarra raggiunto con la carica attuale.
   level() { return this.who === 'bea' ? clamp(1 + Math.floor((this.charge - 1) / 30), 1, this.terz) : 1; }
   unleash(lv = 1) {
-    const wd = this.gm.wd, gm = this.gm; this.terz -= lv; this.throwT = this.who === 'dante' ? 20 : 0; gm.stat('poteri'); gm.poteri++; if (lv < 3) gm.primoPiano(this.who);
+    const wd = this.gm.wd, gm = this.gm; this.terz -= lv; this.throwT = this.who === 'dante' ? 20 : 0; gm.stat('poteri'); gm.poteri++; if (lv < 3) gm.primoPiano(this.who); bugiardino(gm);
     const ring = d => wd.shots.push({ kind: 'riff', x: this.cx, y: this.cy, w: 0, h: 0, vx: 0, vy: 0, r: 6, life: 28 + (this.who === 'bea' ? nPezzi() * 4 : 0), dmg: d, pierce: true, from: 'p', hits: new Map() });
     if (this.who === 'dante') {
       sfx('boom'); wd.shake = 14; gm.pop(this.cx, this.y - 14, 'TERZINA!', 'y');
@@ -186,7 +194,7 @@ export class Player {
     if (this.shield) { this.shield = false; this.inv = 70; sfx('svanisce'); this.gm.wd.burst(this.cx, this.cy, 8, 'foglia'); return; }
     if (this.guard > 0) { this.guard--; if (!this.guard) this.guardT = 0; this.inv = 60; sfx('luce'); this.gm.wd.burst(this.cx, this.cy, 8); return; }
     this.gm.hits++; this.gm.dannoT = this.gm.t; if (!save.easy && !save.trucchi.cuori) this.hp -= n;
-    this.inv = 90; this.hurtT = 20; this.vy = -2.8; this.vx = (dir || -this.face) * 1.6; this.charge = 0; this.gm.wd.shake = 8; this.gm.stop = 5; this.gm.buzz(60); sfx('ahi');
+    this.inv = 90; this.hurtT = 20; this.vy = -2.8; this.vx = (dir || -this.face) * 1.6; this.charge = 0; this.gm.wd.shake = 8; this.gm.stop = 5; this.gm.buzz(60); sfx('ahi'); this.gancio = null; this.aereo = 0; this.vort = 0; this.martello = 0; sinistro(this.gm);
     if (this.low && this.canStand()) this.setLow(false); if (this.low) this.vy = 0;
     if (this.hp <= 0) this.faint(); else { if (this.who === 'dante' && this.hp === 1 && !this.nudo) this.gm.perdePezzi(); if (this.who === 'dante' && this.gm.impreca()) return; this.gm.comment(this.hp === 1 ? 'pocaVita' : 'colpito', 1); }
   }
@@ -202,13 +210,14 @@ export class Player {
     if (this.gm.chase) this.gm.chase.x = Math.min(this.gm.chase.x, this.x - 120);
   }
   faint() {
-    if (this.dead) return; if (this.low) this.setLow(false); this.dead = 1; this.hp = 0; save.faints++; this.vx = 0; play('svenuto'); if (save.faints >= 10) this.gm.trofeo('corpomorto');
+    if (this.dead) return; if (this.low) this.setLow(false); this.dead = 1; this.hp = 0; save.faints++; segnaSvenimento(this.gm.chi); this.vx = 0; play('svenuto'); if (save.faints >= 10) this.gm.trofeo('corpomorto');
     const L = this.who === 'bea' ? FAINT_BEA : FAINT_LINES; this.gm.onFaint(L[save.faints % L.length]);
   }
 
   // ---------- disegno ----------
   frame() {
     const w = this.who + '/', V = this.who === 'virgilio', B = this.who === 'bea';
+    if (this.lite > 0 || this.piantato > 0) return w + (this.piantato > 0 ? 'piantato' : 'fermo0'); if (!this.dead && !this.pose && this.hurtT <= 0) { const q = posaBuffa(this, this.gm); if (q) return q; }
     if (this.pose) return w + (V && this.pose === 'vittoria' ? 'boh' : this.pose);
     if (this.dead) return this.dead < 26 || !this.ground ? w + 'colpito' : w + (B ? 'colpito' : 'svenuto');
     if (this.trans) return w + (this.trans < 22 ? 'piega' : 'alza');
@@ -231,6 +240,7 @@ export class Player {
   // Compagno di squadra che segue.
   drawPartner(cx, cy) {
     if (this.partner && this.gm.win > 14 && this.ground) { const b = (this.gm.win >> 4) & 1; sprBody(this.partner + '/balla' + b, this.cx - cx - 24, this.feet - cy + 1 - b, false); return; }
+    if (this.lite > 0) return; if (this.partner && this.piantato > 0) { const k = this.piantato; sprBody(this.partner + '/' + (this.partner === 'virgilio' ? (k < 50 ? 'tira' : 'vergogna') : 'spinge'), this.cx - cx - 22 - (k < 50 ? (k >> 2 & 1) : 0), this.feet - cy + 1); return; } if (this.partner && this.occhi > 0 && this.trail.length) { sprBody(this.partner + '/occhi', this.trail[0].x - cx, this.trail[0].y - cy + 1, this.face < 0); return; } if (this.partner === 'virgilio' && this.aglio > 0 && this.trail.length && !this.resta) { const q = this.trail[0]; sprBody('virgilio/' + (q.vx > .25 || !q.g ? 'corsa' + (Math.floor(q.x / 11) & 1) : 'schifo'), q.x - cx - q.face * 26, q.y - cy + 1, q.face < 0); return; }
     if (this.partner && this.gm.scenaV && this.partner === 'virgilio' && !this.resta && this.trail.length) { sprBody(this.gm.scenaV.f, this.trail[0].x - cx - 16, this.trail[0].y - cy + 1, this.face < 0); return; }
     if (this.resta) { const r = this.resta, f = this.partner + '/' + (this.partner === 'virgilio' && this.anim % 400 > 260 ? 'clessidra' : 'fermo0'); sprBody(f, r.x - cx, r.y - cy + 1, r.face < 0); if ((this.anim >> 5) & 1) spr('cursore', r.x - cx - 3, r.y - cy - 44, false); return; }
     if (!this.partner || this.dead || !this.trail.length) return; const q = this.trail[0], w = this.partner + '/', V = this.partner === 'virgilio';
@@ -244,11 +254,12 @@ export class Player {
     this.drawPartner(cx, cy);
     if (this.inv > 0 && !this.dead && !this.angel && this.swapT === 0 && (this.inv >> 1) & 1 && !this.hurtT) return;
     if (this.swapT > 12) return;
-    const f = this.frame(), flip = this.face < 0, X = this.cx - cx, Y = this.feet - cy + 1, B = this.who === 'bea';
+    const f = this.frame(), flip = (this.frena > 0 && this.ground ? this.frenaF : this.face) < 0, X = this.cx - cx, Y = this.feet - cy + 1, B = this.who === 'bea';
+    if (this.lite > 0) { drawLite(this, X - 8, Y); return; } if (this.invis > 0 && !this.dead) { if (this.invis < 90 && (this.invis >> 2) & 1) { /* sta per finire */ } else g.globalAlpha = .38; } sottoEroe(this, X, Y); capelli(this, this.gm, X, Y, flip);
     const lv = this.charge > 0 ? this.level() : 0, tint = lv && (this.anim >> 2) & 1 ? (B ? [PAL.y, PAL.o, PAL.w][lv - 1] : this.charge >= 30 ? PAL.y : null) : this.hurtT > 16 && !this.dead ? PAL.w : null;
     if (f.endsWith('/gira')) { const k = (this.spin >> 2) & 3; const [a] = frameSize(f); spr(f, X - (a >> 1), Y - 30, k === 1 || k === 2 ? !flip : flip, tint, k >= 2); }
     else if (this.nudo && this.who === 'dante' && !tint) spoglio(f, X, Y, flip); else sprBody(f, X, Y, flip, tint);
-    if (MODI.testa > 1) testona(f, X, Y, flip, tint); drawBollo(this, X, Y);
+    if (MODI.testa > 1) testona(f, X, Y, flip, tint); drawBollo(this, X, Y); g.globalAlpha = 1; if (this.gm.cappello && !this.low && !this.dead) spr('icone/giullare', X - 10, Y - (B ? 42 : 38) + ((this.anim >> 3) & 1 && Math.abs(this.vx) > .3 ? 1 : 0), flip); sopraEroe(this, X, Y);
     if (this.shield) { const a = this.anim * .08; for (let i = 0; i < 4; i++) spr('foglia', X + Math.cos(a + i * 1.57) * 17 - 2, Y - 15 + Math.sin(a + i * 1.57) * 15 - 2); }
     if (this.guard > 0 && (this.guardT > 120 || (this.guardT >> 2) & 1)) for (let i = 0; i < 6 * this.guard; i++) { const a = i / (6 * this.guard) * 6.283 + this.anim * .05; rect(X + Math.cos(a) * 21, Y - 15 + Math.sin(a) * 21, 2, 2, 'cw'[i & 1]); }
     if (this.charge > 3) {
@@ -282,7 +293,7 @@ export function stepShots(gm) {
       for (const e of wd.ents) if (e.colpo && !e.gone && overlap(s, e.zona || e) && !(s.hits && s.hits.has(e))) { if (s.hits) s.hits.set(e, 1); e.colpo(gm, s); if (!s.pierce) { s.life = 0; break; } }
       for (const e of wd.ents) if (e.libro && !e.open && !e.nasc && e.wait <= 0 && overlap(s, e) && !(s.hits && s.hits.has(e))) { if (s.hits) s.hits.set(e, 1); e.bump(gm); if (!s.pierce) { s.life = 0; break; } }
       for (const e of wd.ents) if (e.enemy && !e.gone && !e.ghost && overlap(s, e) && !(s.hits && s.hits.has(e))) { if (s.hits) s.hits.set(e, 1); e.hurt(s.dmg * (s.gold ? 2 : 1), sign(s.vx) || sign(e.x - p.x), gm, s.kind); if (!s.pierce) { s.life = 0; break; } }
-      if (gm.boss) for (const B of gm.boss.parti || [gm.boss]) if (!B.gone && B.vuln && overlap(s, B) && !(s.hits && s.hits.has(B)) && s.life > 0) { if (s.hits) s.hits.set(B, 1); B.hurt(save.trucchi.uncolpo ? 99 : s.dmg, gm, s); if (!s.pierce) s.life = 0; }
+      if (gm.boss) for (const B of gm.boss.parti || [gm.boss]) if (!B.gone && B.vuln && overlap(s, B) && !(s.hits && s.hits.has(B)) && s.life > 0) { if (s.hits) s.hits.set(B, 1); if (gm.vuoleFinale(B, s.dmg)) { s.life = 0; continue; } B.hurt(save.trucchi.uncolpo ? 99 : s.dmg, gm, s); if (!s.pierce) s.life = 0; }
       if (s.kind !== 'riff') for (const q of wd.shots) if (q.from === 'e' && !q.hard && overlap(s, q)) { q.life = 0; gm.add(20); if (!s.pierce) s.life = 0; wd.part(q.x + 4, q.y + 4, 0, 0, 10, { f: 'scintilla' }); sfx('colpo'); }
     } else if (overlap(s, { x: p.x + 1, y: p.y + 3, w: p.w - 2, h: p.h - 4 })) { if (s.tocca) { s.tocca(gm, p, s); continue; } if (p.inv <= 0) gm.chi = s.chi || s.kind; p.hurt(1, sign(s.vx)); if (!s.hard) s.life = 0; }
   }
@@ -331,7 +342,7 @@ export class Item {
     if (this.gone) return; this.gone = true; this.s.dead = true; const p = gm.p, wd = gm.wd; wd.part(this.x + 7, this.y + 7, 0, 0, 14, { f: 'scintilla' });
     switch (this.c) {
       case 'o': p.addRima(); break;
-      case '$': save.florins++; gm.add(10); gm.stat('fiorini'); sfx('fiorino'); break;
+      case '$': save.florins += stelle('soldi') && rnd() < .3 ? 2 : 1; gm.add(10); gm.stat('fiorini'); sfx('fiorino'); break;
       case 'P': { const k = gm.def.id; save.pages[k] = (save.pages[k] || 0) | (1 << this.s.idx); sfx('pagina'); gm.add(500); gm.pop(p.cx, p.y - 8, 'PAGINA PERDUTA!', 'e'); gm.comment('pagina', 1); gm.checkPages(); break; }
       case 'T': save.patches[gm.def.id] = 1; sfx('pagina'); gm.add(500); gm.pop(p.cx, p.y - 8, 'TOPPA PUNK!', 'p'); gm.comment('toppa', 1); gm.checkPages(); break;
       case '+': p.hp = Math.min(p.maxHp, p.hp + 1); sfx('cura'); gm.pop(p.cx, p.y - 8, '+ CORAGGIO', 'r'); break;
@@ -354,12 +365,12 @@ class Libro {
   step(gm) { this.t++; if (this.wait > 0) this.wait--; if (this.urto > 0) this.urto--; const oy = this.y; this.y = this.y0 - (this.urto > 6 ? 12 - this.urto : this.urto) + (this.open ? 0 : Math.round(Math.sin(this.t * .06) * 1.4)); this.dy = this.y - oy; if (this.left > 0 && --this.left === 0) this.shut(); if (this.nasc) { const p = gm.p; if (p.vy < 0 && p.x + p.w > this.x + 2 && p.x < this.x + this.w - 2 && Math.abs(p.y - this.y - this.h) < 6) { this.nasc = this.gone = false; p.vy = .5; this.bump(gm); gm.comment('segreto', 1); gm.stat('nascosti'); } } }
   shut() { this.open = true; this.s.used = true; }
   bump(gm) {
-    if (this.open || this.wait > 0) return; this.urto = 12; this.wait = 9; const wd = gm.wd, x = this.x + 10, y = this.y - 2; sfx('libro'); gm.stat('libri');
+    if (this.open || this.wait > 0) return; const p = gm.p; this.urto = 12; this.wait = 9; const wd = gm.wd, x = this.x + 10, y = this.y - 2; sfx('libro'); gm.stat('libri');
     for (let i = 0; i < 4; i++) wd.part(x + rnd(16) - 8, y + 8, rnd(2) - 1, -1 - rnd(1), 30, { ch: VERSE[Math.floor(rnd(50))], c: 'e', g: .06 });
     const out = (c, vx, vy) => { const it = new Item({ c, x, y, temp: true }, ITEM[c], [vx, vy]); wd.ents.push(it); };
     if (this.c === 'M') { if (!this.left) this.left = 230; this.n++; out('$', rnd(2) - 1, -3.2 - rnd(1)); if (this.n >= 8) this.shut(); }
     else if (this.c === 'Q') { for (const v of [-1, 0, 1]) out(v ? '$' : 'o', v, -3.4); this.shut(); }
-    else { const p = gm.p; out(p.hp < p.maxHp ? '+' : !p.shield ? 'L' : p.who === 'dante' && !p.pen ? 'N' : 'o', p.face * .7, -3.6); this.shut(); }
+    else if (p.hp === p.maxHp && rnd() < (stelle('libri') ? .8 : .45)) { regalo(gm, x, y); this.shut(); } else { out(p.hp < p.maxHp ? '+' : !p.shield ? 'L' : p.who === 'dante' && !p.pen ? 'N' : 'o', p.face * .7, -3.6); this.shut(); }
     // Chi sta sopra il libro prende un colpo.
     for (const e of wd.ents) if (e.enemy && !e.gone && Math.abs(e.x + e.w / 2 - x) < 16 && Math.abs(e.y + e.h - this.y0) < 8) e.hurt(9, 1, gm);
   }
@@ -387,7 +398,7 @@ class Prop {
   constructor(s, k) { this.s = s; this.k = k; this.x = s.x; this.y = s.y; this.w = 1; this.h = 1; this.on = false; this.t = 0; }
   step(gm) {
     const p = gm.p, d = Math.abs(p.cx - this.x), near = d < 14 && Math.abs(p.feet - this.y) < 26; this.t++;
-    if (this.k === 'i') { if (near && !p.dead) gm.hint = gm.def.signs[this.s.sign] || ''; }
+    if (this.k === 'i') { const s = cartello(this, gm, near && !p.dead); if (near && !p.dead) gm.hint = s; }
     else if (this.k === 'G') { if (near && !this.on && !p.dead) { for (const e of gm.wd.ents) if (e.k === 'G') e.on = false; this.on = true; this.t = 0; gm.check = { x: this.x, y: this.y }; p.hp = p.maxHp; sfx('spray'); gm.comment('salvo'); gm.pop(this.x, this.y - 40, 'SALVATO', 'p'); } }
     else if (this.k === 'h') { if (d < 13 && p.vy > .5 && p.feet > this.y - 18 && p.feet < this.y) { p.vy = -6.6; p.bounced = true; p.jumps = 0; p.ground = false; this.t = 0; this.on = true; sfx('molla'); for (let i = 0; i < 3; i++) gm.wd.part(this.x, this.y - 16, rnd(2) - 1, -1, 30, { f: 'nota' }); } if (this.on && this.t > 16) this.on = false; }
     else if (this.k === 'l') { if (!this.on) for (const s of gm.wd.shots) if (s.from === 'p' && overlap(s, { x: this.x - 8, y: this.y - 20, w: 16, h: 20 })) { this.on = true; sfx('leva'); gm.wd.openDoor(); gm.wd.shake = 10; gm.pop(this.x, this.y - 26, 'CLANG!', 'y'); break; } }
@@ -434,8 +445,14 @@ export class Enemy {
     if (p.inv <= 0) gm.chi = this.s.c; p.hurt(this.dmg, sign(p.cx - this.x - this.w / 2) || 1);
   }
   // La velocità dei nemici segue i pacchetti e la difficoltà che si adatta.
-  step(gm) { this.t++; if (this.flash > 0) this.flash--; this.giri = (this.giri || 0) + MODI.nemici * gm.ritmo; while (this.giri >= 1 && !this.gone) { this.giri--; this.ai(gm); } this.touch(gm); }
-  draw(gm, cx, cy) { if (this.sotto) this.sotto(gm, cx, cy); if (MODI.testa > 1) { const f = this.fr + (this.fi ? this.fi() : (this.t >> 3) & 1); sprFeet(f, this.x + this.w / 2 - cx, this.y + this.h - cy + 1, this.face > 0); testona(f, this.x + this.w / 2 - cx, this.y + this.h - cy + 1, this.face > 0); return; } sprFeet(this.fr + (this.fi ? this.fi() : (this.t >> 3) & 1), this.x + this.w / 2 - cx, this.y + this.h - cy + 1, this.face > 0, this.flash & 2 ? PAL.w : null); }
+  step(gm) {
+    this.t++; if (this.flash > 0) this.flash--; if (festaNemici(this, gm)) return; this.festaY = 0; if (this.guardato && gm.sguardi) return;
+    if (this.tappo > 0) { if (++this.tappo % 12 === 0) this.gonfia = (this.gonfia || 0) + 1; if (this.tappo > 130) { this.stomp = true; this.para = null; this.hurt(99, 0, gm); sfx('boom'); gm.pop(this.x + this.w / 2, this.y - 6, 'POP!', 'y'); return; } this.touch(gm); return; }
+    if (this.fermo > 0) { this.fermo--; if (overlap(this, gm.p) && gm.p.vy > .6) this.touch(gm); return; }
+    if (this.segue && this.segue.t > 0) { this.segue.t--; const d = this.segue.x - this.x - this.w / 2; if (Math.abs(d) > 3) { this.face = sign(d); gm.wd.move(this, sign(d) * .9, this.vy ? 1 : 0); } else this.face = -1; return; }
+    const vero = gm.p; if (vero.invis > 0) gm.p = Object.create(vero, { x: { value: -9000, writable: true }, y: { value: 0, writable: true } }); this.giri = (this.giri || 0) + MODI.nemici * gm.ritmo * (stelle('lenti') ? .85 : 1); while (this.giri >= 1 && !this.gone) { this.giri--; this.ai(gm); } gm.p = vero; if (!(vero.invis > 0) || (vero.vy > .6 && overlap(this, vero))) this.touch(gm);
+  }
+  draw(gm, cx, cy) { if (this.sotto) this.sotto(gm, cx, cy); if (MODI.testa > 1) { const f = this.fr + (this.fi ? this.fi() : (this.t >> 3) & 1); sprFeet(f, this.x + this.w / 2 - cx, this.y + this.h - cy + 1, this.face > 0); testona(f, this.x + this.w / 2 - cx, this.y + this.h - cy + 1, this.face > 0); return; } const X = this.x + this.w / 2 - cx, Y = this.y + this.h - cy + 1 - (this.festaY || 0), f = this.fr + (this.fi ? this.fi() : (this.fermo > 0 ? 0 : this.t >> 3) & 1); if (this.tappo > 0) { const k = 1 + Math.min(.6, this.tappo / 200) + (this.tappo > 90 ? (this.t & 2) * .03 : 0); g.save(); g.translate(Math.round(X), Math.round(Y)); g.scale(k, k); sprFeet(f, 0, 0, this.face > 0, this.t & 4 ? PAL.r : null); g.restore(); spr('icone/tappo', X + this.face * 8 - 5, Y - this.h * .7 - 5); return; } sprFeet(f, X, Y, this.face > 0, this.flash & 2 ? PAL.w : null); if (this.fermo > 0 && (this.t >> 4) & 1) text(this.sbad ? 'Z' : '…', X - 4, Y - this.h - 10, 'w', 'k'); }
 }
 // Battuto a colpi di versi, il nemico si scioglie nelle sue lettere, coi suoi colori.
 function sciogli(e, gm, dir) {

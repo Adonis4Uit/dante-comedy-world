@@ -1,7 +1,7 @@
 // Nucleo: schermo, colori, comandi, disegno. Risoluzione vera 320x180, 60 passi al secondo.
 import { ATLAS_SRC, FRAMES } from './atlas.js';
 
-export const VERSIONE = '0.1.3';
+export const VERSIONE = '0.1.4';
 // Versione dimostrativa: Paradiso e Selva, il resto nel gioco completo. La partita resta la stessa e continua di là.
 export const DEMO = !!window.DCWDemo || /[?&]demo\b/.test(location.search);
 export const W = 320, H = 180, TILE = 16;
@@ -163,7 +163,7 @@ export function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 export function sign(v) { return v < 0 ? -1 : v > 0 ? 1 : 0; }
 export function overlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
 
-export const save = { v: 2, trofei: {}, score: {}, stat: {}, mus: 4, fx: 4, fill: false, frame: true, still: false, vib: true, seen: {}, level: 0, faints: 0, florins: 0, pages: {}, patches: {}, best: {}, varia: {}, pacchi: {}, storia: [], poi: [], trucchi: {}, dischi: {}, gatti: {}, album: {}, visti: {}, scan: false, easy: false, mute: false };
+export const save = { v: 2, trofei: {}, score: {}, stat: {}, mus: 4, fx: 4, fill: false, frame: true, still: false, vib: true, seen: {}, level: 0, faints: 0, florins: 0, pages: {}, patches: {}, best: {}, varia: {}, pacchi: {}, storia: [], poi: [], trucchi: {}, dischi: {}, gatti: {}, album: {}, visti: {}, arma: {}, armi: {}, borsa: {}, tasca: '', svieni: {}, scan: false, easy: false, mute: false };
 export function loadSave() { try { Object.assign(save, JSON.parse(localStorage.getItem('dcw1') || '{}')); } catch (e) { /* senza memoria */ } }
 // Chi vuole sapere quando la partita è stata salvata (la versione web coi salvataggi sul sito).
 export const ganci = { salvato: null, aspetto: null };

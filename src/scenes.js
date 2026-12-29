@@ -17,13 +17,16 @@ import { Album, Plus, Jukebox, leggiSfida, Sfidante } from './premi.js';
 import { Officina, riquadri } from './officina.js';
 import { FAINT_LINES } from './levels.js';
 import { nube, scaricaNuova } from './nuvola.js';
+import { Borsa, hudArmi } from './armi.js';
+import { vivoBuffo, nasoLungo, drawFoglio, drawStrappo, fotoStrappo, Classifica, Oroscopo, oroscopo, stelle, Titoli } from './scenette.js';
 
 export const app = { scene: null, next: null, t: 0, out: 0, ui: 'menu' };
 // Ogni passaggio ha il suo sipario: piume in Paradiso, fiamme all'Inferno, pagina che si gira fuori dai livelli.
 function sipario() { const s = app.scene, d = s && s.def; if (!d) return s && s.cinema ? 'buio' : 'pagina'; return d.biome === 'paradiso' ? 'piume' : d.penna || d.biome === 'limbo' ? 'pagina' : d.biome === 'lussuria' ? 'cuori' : 'fiamme'; }
-export function go(make, tipo) { if (app.next) return; app.next = make; app.out = 1; app.tipo = tipo || sipario(); if (app.tipo === 'pagina') sfx('pagina2'); }
+export function go(make, tipo) { if (app.next) return; app.next = make; app.out = 1; app.tipo = tipo || sipario(); if (app.tipo === 'pagina') sfx('pagina2'); if (app.tipo === 'strappo') { fotoStrappo(); sfx('struscia'); } }
 function drawSipario(q, t) {
   // q va da 0 (aperto) a 1 (chiuso).
+  if (app.tipo === 'strappo') { drawStrappo(q, !!app.next); return; }
   if (app.tipo === 'pagina') { const x = W - q * (W + 26); rect(x, 0, W + 40, H, 'k'); rect(x + 1, 0, W + 40, H, 'e'); for (let y = 14; y < H; y += 10) rect(x + 22, y, Math.max(0, W - x - 40), 1, '#c0b080'); for (let i = 0; i < 12; i++) rect(x + i, 0, 1, H, i < 3 ? 'w' : i < 7 ? 'B' : 'S'); return; }
   if (app.tipo === 'fiamme') { const h = q * (H + 40); for (let x = 0; x < W; x += 8) { const a = h + Math.sin(x * .13 + t * .4) * 13 + Math.sin(x * .31 - t * .3) * 7; if (a <= 0) continue; rect(x, H - a, 8, a + 2, 'r'); rect(x + 1, H - a + 9, 6, a, 'o'); rect(x + 2, H - a + 18, 4, a, 'y'); rect(x, H - a + 30, 8, a, 'k'); } return; }
   if (app.tipo === 'piume' || app.tipo === 'cuori') { fade(q * q); const c = app.tipo === 'cuori'; for (let i = 0; i < 46; i++) { const x = (i * 71) % W, y = ((i * 47) % 90) + q * 210 - 100 + Math.sin(t * .1 + i) * 6; if (c) spr('cuore1', x, y); else { rect(x, y, 9, 3, 'w'); rect(x + 2, y + 3, 6, 2, 'c'); rect(x + 7, y - 1, 3, 2, 'w'); } } return; }
@@ -212,7 +215,7 @@ export class Play {
     this.faintMsg = null; this.fac = null; this.combo = 0; this.coda = null; this.domanda = null; this.taglio = null; this.ciacco = null; this.noia = 0; this.fanT = 0; if (old) this.aiutino(); if (pr && pr.ciacco) portaCiacco(this, this.check.x - 24, this.check.y);
     if (this.arena) { wd.cam.lock = 0; this.control = false; this.bossStart(); } else play(this.def.music);
   }
-  tap(x, y) { if (this.domanda) return this.domanda.tap(x, y); if (this.pause) { const k = Math.floor((y - 66) / 14); if (k >= 0 && k < 4 && x > 74 && x < 246) { this.pause.i = k; return true; } return false; } return !!(this.talk || (this.p.dead && this.p.dead > 60) || this.win > 60); }
+  tap(x, y) { if (this.domanda) return this.domanda.tap(x, y); if (this.pause) { const k = Math.floor((y - 62) / 14); if (k >= 0 && k < 5 && x > 74 && x < 246) { this.pause.i = k; return true; } return false; } return !!(this.talk || (this.p.dead && this.p.dead > 60) || this.win > 60); }
   // ---------- punti, combo, trofei, commenti ----------
   add(n) { this.score = Math.min(999999, this.score + n); }
   stat(k) { const v = save.stat[k] = (save.stat[k] || 0) + 1; if (k === 'libri' && v >= 10) trofeo('testata'); if (k === 'fiorini' && v >= 100) trofeo('banchiere'); if (k === 'nascosti') trofeo('proibita'); if (k === 'guide' && v >= 10) trofeo('studente'); if (k === 'cunicoli') trofeo('verme'); if (k === 'campane' && v >= 20) trofeo('campanaro'); if (k === 'rimbalzi' && v >= 25) trofeo('gomma'); }
@@ -221,7 +224,7 @@ export class Play {
   seenPower() { if (!save.seen.potere) { save.seen.potere = 1; } }
   checkPages() { if (nPagine(this.def.id) === 3) trofeo('topo'); if (sbloccato('edizione')) trofeo('edizione'); if (sbloccato('toppe')) trofeo('toppe'); if (sbloccato('edizione2')) trofeo('edizione2'); storeSave(); }
   kill(e, c) {
-    if (c === 'r') trofeo('critico');
+    if (c === 'r') trofeo('critico'); if (e.fr) this.ultimo = hasFrame(e.fr + '0') ? e.fr + '0' : e.fr;
     this.kills++; this.combo = this.comboT > 0 ? this.combo + 1 : 1; this.comboT = 110; const n = 100 * this.combo, x = e.x + e.w / 2, y = e.y - 4; this.add(n); this.stat('nemici');
     if (this.combo > 1) { this.pop(x, y, COMBO[Math.min(this.combo, 8)] + ' ' + n, 'yorp'[Math.min(3, this.combo - 2)]); sfx('moneta'); } else this.pop(x, y, '100', 'w');
     if (this.combo === 3) this.comment('combo'); if (this.combo === 4) trofeo('quartina');
@@ -260,7 +263,7 @@ export class Play {
   }
   nextBoss() {
     const L = BOSSES[this.def.boss], n = this.bossI++;
-    const spawn = () => { this.boss = new L[n](this); this.control = true; play('boss'); this.p.haloOut = false; if (n === 0) this.comment('boss', 1); };
+    const spawn = () => { this.boss = new L[n](this); this.control = true; play('boss'); this.p.haloOut = false; if (n === 0) { this.comment('boss', 1); this.p.occhi = 70; sfx('faccia'); } };
     this.boss = null; this.wd.ents = this.wd.ents.filter(e => !e.enemy);
     if (n < L.length) {
       if (n === 0 || this.def.alt) spawn();
@@ -269,7 +272,7 @@ export class Play {
     }
     this.over = true; this.control = false; this.p.vx = 0; play('vittoria'); this.win = 1; this.add(3000); trofeo(this.def.boss); save.battuti = save.battuti || {}; save.battuti[this.def.boss] = 1;
   }
-  onFaint(msg) { this.faintMsg = msg; this.control = false; this.svenuto++; this.voto = recensione(this.chi); }
+  onFaint(msg) { this.faintMsg = msg; this.control = false; this.svenuto++; this.trombe = 0; if (this.svenuto === 10) this.cappello = true; this.voto = recensione(this.chi); }
   spawnNear(all) {
     const wd = this.wd, a = wd.cam.x - 48, b = wd.cam.x + W + 48;
     for (const s of wd.spawns) {
@@ -297,7 +300,7 @@ export class Play {
     }
   }
   step() {
-    if (this.pause) { this.stepPause(); return; } if (this.domanda) { this.wd.t++; this.t++; this.domanda.step(); return; } if (this.sospeso) return;
+    if (this.pause) { this.stepPause(); return; } if (this.entrata) { this.t++; this.wd.step(); this.stepEntrata(); return; } if (this.finale) { this.stepFinale(); return; } if (this.sguardi) { this.stepSguardi(); return; } if (this.domanda) { this.wd.t++; this.t++; this.domanda.step(); return; } if (this.sospeso) return;
     if (this.taglio) { if (++this.taglio.t > 42) this.taglio = null; return; }
     if (hit.start && !this.talk && !this.win && !this.p.dead) { this.pause = { i: 0 }; sfx('ok'); return; }
     this.t++; if (this.flash > 0) this.flash--; if (this.comboT > 0) this.comboT--; if (this.facT > 0) this.facT--; if (this.imp > 0) this.imp--; if (this.fac && !this.fac.step()) { this.fac = null; if (this.coda) { const c = this.coda.shift(); if (!this.coda.length) this.coda = null; if (!this.p.dead) this.fac = new Faccia(...c); } }
@@ -305,7 +308,7 @@ export class Play {
     if (this.talk) { this.talk.step(); this.wd.t++; return; }
     if (this.trans) { this.trans.stepTrans(); this.wd.step(); if (this.wd.shake > 0) this.wd.shake--; return; }
     if (this.stop > 0) { this.stop--; return; }
-    const wd = this.wd, p = this.p; wd.step(); this.hint = ''; this.guida = null; stile(p.who === 'bea' && !save.nopunk); this.soffio(); this.vivo(); if (this.def.palestra) this.lezione();
+    const wd = this.wd, p = this.p; wd.step(); this.hint = ''; this.guida = null; stile(p.who === 'bea' && !save.nopunk); this.soffio(); this.vivo(); vivoBuffo(this); if (this.def.palestra) this.lezione();
     if (this.def.stanza && !this.uscito) { this.tempoS--; const resto = wd.spawns.some(s => '$oPζ'.includes(s.c) && !s.dead); if (!resto) this.tutto = true; if (this.tempoS === 180) sfx('telefono'); if (this.tempoS <= 0 || !resto) { this.uscito = true; this.pop(p.cx, p.y - 14, resto ? 'TEMPO!' : 'TUTTO PRESO!', 'y'); sfx('trofeo'); this.esceLibro(); } }
     if (this.obol) this.obolSaved = true;
     // Cancello del traghetto: si apre toccandolo con l'obolo in tasca.
@@ -321,13 +324,13 @@ export class Play {
     stepShots(this); this.spawnNear(); wd.updateCam(p);
     this.hintT = this.hint ? Math.min(20, this.hintT + 1) : 0; this.guidaT = this.guida ? this.guidaT + 1 : 0; if (this.guida && this.fac && !this.fac.prio) this.fac = null;
     wd.darkA += ((wd.inDark(p.cx) || MODI.buio ? 1 : 0) - wd.darkA) * .06;
-    if (p.dead && p.dead > 150) { if (hit.a || hit.b || hit.start || p.dead > 330) { this.prev = p; if (this.ciacco) p.ciacco = 1; storeSave(); go(() => { this.build(this.arena ? null : this.check); return this; }); p.dead = 20000; } }
-    if (this.win) { this.win++; p.pose = this.win > 14 && p.ground ? this.posaFesta() : null; if (this.win === 40) { const id = this.def.id, v = save.score[id] || 0; this.record = this.score > v; if (barando()) this.record = false; if (this.record) save.score[id] = this.score; if (!this.hits) this.add(2000); } if (this.win === 330 || (this.win > 70 && this.win < 330 && (hit.a || hit.start) && (this.win = 330))) this.finish(); }
+    if (p.dead && p.dead > 150) { if (hit.a || hit.b || hit.start || p.dead > 330) { this.prev = p; if (this.ciacco) p.ciacco = 1; storeSave(); go(() => { this.build(this.arena ? null : this.check); return this; }, 'strappo'); p.dead = 20000; } }
+    if (this.win) { this.win++; p.pose = this.win > 14 && p.ground ? (nasoLungo(this) ? 'naso' : this.posaFesta()) : null; if (this.win === 90 && nasoLungo(this)) this.pop(p.cx, p.y - 18, 'HO FATTO TUTTO DA SOLO!', 'w'); if (this.win === 40) { const id = this.def.id, v = save.score[id] || 0; this.record = this.score > v; if (barando()) this.record = false; if (this.record) save.score[id] = this.score; if (!this.hits) this.add(2000); } if (this.win === 330 || (this.win > 70 && this.win < 330 && (hit.a || hit.start) && (this.win = 330))) this.finish(); }
   }
   stepPause() {
-    const q = this.pause, n = 4; if (hit.start || hit.b) { this.pause = null; sfx('menu'); return; }
+    const q = this.pause, n = 5; if (hit.start || hit.b) { this.pause = null; sfx('menu'); return; }
     if (hit.down || hit.right) { q.i = (q.i + 1) % n; sfx('menu'); } if (hit.up || hit.left) { q.i = (q.i + n - 1) % n; sfx('menu'); }
-    if (hit.a) { sfx('ok'); if (q.i === 0) this.pause = null; else if (q.i === 1) go(() => new Options(() => this)); else if (q.i === 2) { this.pause = null; this.prev = this.p; go(() => { this.build(this.arena ? null : this.check); return this; }); } else if (this.def.palestra) { this.pause = null; this.finish(); } else { this.pause = null; storeSave(); go(() => new MapScene()); } }
+    if (hit.a) { sfx('ok'); if (q.i === 0) this.pause = null; else if (q.i === 1) go(() => new Borsa(() => this)); else if (q.i === 2) go(() => new Options(() => this)); else if (q.i === 3) { this.pause = null; this.prev = this.p; go(() => { this.build(this.arena ? null : this.check); return this; }); } else if (this.def.palestra) { this.pause = null; this.finish(); } else { this.pause = null; storeSave(); go(() => new MapScene()); } }
   }
   draw() {
     const wd = this.wd, p = this.p, { cx, cy } = wd.view();
@@ -338,13 +341,13 @@ export class Play {
     for (const e of wd.ents) if (!(e.deco || e.k || e.trig) && !e.gone) e.draw(this, cx, cy);
     if (this.boss && !this.boss.pass) this.boss.draw(cx, cy);
     if (this.vis) sprBody('virgilio/lanterna', this.vis.x - cx, this.vis.y - cy + 1, true);
-    if (this.trans) this.drawTrans(cx, cy); else p.draw(cx, cy);
+    if (this.trans) this.drawTrans(cx, cy); else if (this.entrata) this.drawEntrata(cx, cy); else p.draw(cx, cy);
     drawShots(this, cx, cy); wd.drawParts(); aria(this.def.id, wd.t, cx, cy, true);
     if (wd.darkA > .1) { const V = p.who === 'virgilio', L = [[p.cx - cx, p.cy - cy, V ? 104 : 44]]; if (p.partner === 'virgilio' && p.trail[0]) L.push([p.trail[0].x - cx, p.trail[0].y - 20 - cy, 40]); for (const s of wd.shots) L.push([s.x + 5 - cx, s.y + 5 - cy, 14]); darkness(L, wd.darkA); }
     for (const q of this.pops) if (q.t < 60 || (q.t >> 2) & 1) text(q.s, clamp(q.x - cx - q.s.length * 4, 4, W - q.s.length * 8 - 4), q.y - cy, q.c, 'k');
     if (this.imp > 0 && !p.dead) this.drawImpreca(cx, cy); if (this.flash > 0) fade(this.flash / 10); if (MODI.neve) neve(this.t, cx); if (this.win > 14) this.festa();
     if (this.fumo2) { const f = this.fumo2; if (--f.t < 0 || f.e.gone) this.fumo2 = null; else { f.n += 1; this.fumo = { x: f.e.x + 8 - cx, y: f.e.y - 6 - cy, s: f.s, n: f.n }; } }
-    this.hud(); if (this.taglio) { this.drawTaglio(); return; }
+    this.hud(); if (this.finale) { this.drawFinale(cx, cy); return; } if (this.sguardi) { this.drawSguardi(); return; } if (this.taglio) { this.drawTaglio(); return; } if (!this.talk && !this.win && !p.dead) hudArmi(p, this); drawFoglio(this);
     if (!this.talk && !this.trans && !p.dead && !this.win) {
       if (this.guida && this.guidaT > 2) drawGuida(this.guida, this.guidaT, this, p.y - cy < 92);
       else if (this.hintT > 3) { const l = wrap(this.hint, 34); panel(16, 22, W - 32, 12 + l.length * 10, 'B'); l.forEach((s, i) => textC(s, 28 + i * 10, 'e')); }
@@ -395,10 +398,10 @@ export class Play {
     if (t < 104) p.draw(cx, cy); else { const f = 'bea/vola' + ((t >> 3) & 1); sprBody(f, X, Y - Math.min(10, (t - 104) / 2), p.face < 0, t < 112 ? PAL.w : null); }
     if (t > 30 && t < 124) { const l = ['PER LE CORDE', 'DEL CIELO!']; const n = (t - 30) >> 1; l.forEach((s, i) => { const k = s.slice(0, Math.max(0, n - i * 12)); bigText(k, W / 2 - s.length * 8, 24 + i * 18, t > 70 && t & 2 ? 'w' : 'y'); }); }
   }
-  drawPause() { fade(.5); panel(74, 44, 172, 92); textC('PAUSA', 54, 'y'); const o = ['RIPRENDI', 'OPZIONI', 'DAL GRAFFITO', this.def.palestra ? 'SALTA LA PROVA' : 'VAI ALLA MAPPA']; if (this.arena) o[2] = 'RICOMINCIA'; o.forEach((s, i) => { text(s, 100, 70 + i * 14, i === this.pause.i ? 'w' : 'l'); if (i === this.pause.i) spr('cursore', 88, 70 + i * 14); }); }
+  drawPause() { fade(.5); panel(74, 40, 172, 104); textC('PAUSA', 50, 'y'); const o = ['RIPRENDI', 'BORSA', 'OPZIONI', 'DAL GRAFFITO', this.def.palestra ? 'SALTA LA PROVA' : 'VAI ALLA MAPPA']; if (this.arena) o[3] = 'RICOMINCIA'; o.forEach((s, i) => { text(s, 100, 66 + i * 14, i === this.pause.i ? 'w' : 'l'); if (i === this.pause.i) spr('cursore', 88, 66 + i * 14); }); }
 }
 
-export function startLevel(i) { const d = LEVELS[i]; return new Card(d, () => new Play(i)); }
+export function startLevel(i) { const d = LEVELS[i]; return new Card(d, () => { const g2 = new Play(i); g2.entra(); if (stelle('terzina')) g2.p.terz = Math.max(1, g2.p.terz); if (stelle('alloro')) g2.p.shield = true; return g2; }); }
 
 // ---------- caricamento ----------
 export const CREDITO = '© 2026 ADONIS4U (ADONIS GAGLIARDI)';
@@ -486,13 +489,13 @@ export class Title {
   constructor() { this.t = 0; this.i = 0; this.menu = false; app.ui = 'menu'; play('titolo'); this.stars = Array.from({ length: 40 }, () => [rnd(W), rnd(110), rnd(3) | 0]); }
   tap(x, y) { if (this.menu) { const k = Math.floor((y - this.my() - 3) / this.mh()); if (x > 92 && x < 228 && k >= 0 && k < this.opts().length) this.i = k; else return false; } return true; }
   mh() { return this.opts().length > 7 ? 10 : 12; } my() { return Math.min(82, 168 - 12 - this.opts().length * this.mh()); }
-  opts() { const o = save.level > 0 ? ['CONTINUA', this.sure ? 'DAVVERO?' : 'NUOVA PARTITA'] : ['GIOCA']; o.push('TROFEI', 'ALBUM', 'GALLERIA', 'OPZIONI'); if (save.officina) o.push('OFFICINA'); if (app.nube) o.push('SALVATAGGIO'); if (nube.nuova) o.push('NOVITÀ ' + nube.nuova); if (app.esci) o.push('ESCI'); return o; }
+  opts() { const o = save.level > 0 ? ['CONTINUA', this.sure ? 'DAVVERO?' : 'NUOVA PARTITA'] : ['GIOCA']; o.push('TROFEI', 'ALBUM', 'GALLERIA', 'OROSCOPO', 'OPZIONI'); if (save.officina) o.push('OFFICINA'); if (app.nube) o.push('SALVATAGGIO'); if (nube.nuova) o.push('NOVITÀ ' + nube.nuova); if (app.esci) o.push('ESCI'); return o; }
   step() {
     this.t++; if (!this.menu && this.t > 1300) { this.t = 0; go(() => app.sigla ? app.sigla() : new Fumetto()); return; }
     if (!this.menu) { if (hit.a || hit.start || hit.b) { initAudio(); this.menu = true; sfx('riff'); } return; }
     if (hit.down || hit.right || hit.up || hit.left) this.sure = false; const o = this.opts(); if (hit.down || hit.right) { this.i = (this.i + 1) % o.length; sfx('menu'); } if (hit.up || hit.left) { this.i = (this.i + o.length - 1) % o.length; sfx('menu'); }
     if (hit.a || hit.start) { sfx('ok'); const s = o[this.i];
-      if (s === 'CONTINUA') go(() => new MapScene()); else if (s === 'GALLERIA') go(() => new Gallery()); else if (s === 'OPZIONI') go(() => new Options()); else if (s === 'TROFEI') go(() => new Trofei()); else if (s === 'ALBUM') go(() => new Album()); else if (s === 'OFFICINA') go(() => new Officina()); else if (s === 'SALVATAGGIO') go(() => app.nube()); else if (s === 'ESCI') app.esci(); else if (s.startsWith('NOVITÀ')) scaricaNuova(); else if (s === 'NUOVA PARTITA') this.sure = true;
+      if (s === 'CONTINUA') go(() => new MapScene()); else if (s === 'GALLERIA') go(() => new Gallery()); else if (s === 'OPZIONI') go(() => new Options()); else if (s === 'TROFEI') go(() => new Trofei()); else if (s === 'ALBUM') go(() => new Album()); else if (s === 'OROSCOPO') go(() => new Oroscopo()); else if (s === 'OFFICINA') go(() => new Officina()); else if (s === 'SALVATAGGIO') go(() => app.nube()); else if (s === 'ESCI') app.esci(); else if (s.startsWith('NOVITÀ')) scaricaNuova(); else if (s === 'NUOVA PARTITA') this.sure = true;
       else { Object.assign(save, { level: 0, faints: 0, florins: 0, pages: {}, patches: {}, score: {}, dischi: {}, gatti: {}, pezzi: 0, plus: {}, battuti: {}, hero: 'dante' }); storeSave(); go(() => new Scelta()); } }
   }
   // Lo sfondo segue i progressi: si parte dalla Selva e si arriva al palco di Beatrice.
@@ -577,15 +580,15 @@ export const SKINS = [
 ];
 export class Shop {
   constructor() { this.t = 0; this.i = 0; save.own = save.own || {}; save.wear = save.wear || {}; play('dolce'); app.ui = 'menu'; this.msg = 'MERCE USATA POCHISSIMO. DA GENTE MOLTO MORTA.'; }
-  tap(x, y) { if (x < 60 && y > 60 && y < 126) { go(() => new Jukebox()); return false; } const k = Math.floor((y - 17) / 10); if (x > 146 && k >= 0 && k < SKINS.length) { if (this.i === k) return true; this.i = k; sfx('menu'); return false; } if (y > 154 && x > 200) go(() => new MapScene()); return false; }
+  tap(x, y) { if (x < 60 && y > 60 && y < 126) { go(() => new Jukebox()); return false; } if (x < 140 && y > 16 && y < 44) { go(() => new Borsa(() => new Shop())); return false; } const k = Math.floor((y - 17) / 10); if (x > 146 && k >= 0 && k < SKINS.length) { if (this.i === k) return true; this.i = k; sfx('menu'); return false; } if (y > 154 && x > 200) go(() => new MapScene()); return false; }
   step() {
-    this.t++; if (hit.b || hit.start) { sfx('menu'); go(() => new MapScene()); return; } if (hit.c) { sfx('ok'); go(() => new Jukebox()); return; }
+    this.t++; if (hit.b || hit.start) { sfx('menu'); go(() => new MapScene()); return; } if (hit.c) { sfx('ok'); go(() => new Jukebox()); return; } if (hit.d) { sfx('ok'); go(() => new Borsa(() => new Shop())); return; }
     if (hit.down || hit.right) { this.i = (this.i + 1) % SKINS.length; sfx('menu'); } if (hit.up || hit.left) { this.i = (this.i + SKINS.length - 1) % SKINS.length; sfx('menu'); }
     if (hit.a) { const s = SKINS[this.i]; if (s.lock && !sbloccato(s.lock)) { this.msg = 'NON È IN VENDITA. ' + s.come; sfx('no'); } else if (s.id === 'base') { save.wear = {}; this.msg = 'TORNATO NORMALE. CHE NOIA.'; sfx('ok'); } else if (save.own[s.id]) { save.wear[s.w] = save.wear[s.w] === s.id ? null : s.id; this.msg = save.wear[s.w] ? 'TI STA A PENNELLO. CIOÈ A PIXEL.' : 'TOLTO. NIENTE RIMBORSO.'; sfx('ok'); } else if (save.florins >= s.c) { save.florins -= s.c; save.own[s.id] = 1; save.wear[s.w] = s.id; this.msg = 'VENDUTO! LO SCONTRINO NON LO FACCIO.'; sfx('fiorino'); } else { this.msg = 'MANCANO I FIORINI. IO NON FACCIO CREDITO AI VIVI.'; sfx('no'); } storeSave(); applySkins(); }
   }
   draw() {
     spr('sfondi/acheronte', 0, 0); for (let x = 0; x < W; x += 32) { sprPart('acheronte_top', 0, 0, 32, 16, x, 120); sprPart('acheronte_fill', 0, 0, 32, 32, x, 136); sprPart('acheronte_fill', 0, 0, 32, 32, x, 168); }
-    sprFeet('scena/bottega', 74, 121); spr('boss/caronte0', 100, 76); sprFeet('scena/jukebox', 22, 121 - ((this.t >> 4) & 1)); { const k = tasto('c', 4, 60); text('MUSICA', 6 + k, 62, 'y', 'k'); } const s = SKINS[this.i]; const w = s.id === 'base' ? 'dante' : s.w; sprBody(w + '/' + (w === 'virgilio' ? 'corsa' + ((this.t >> 4) & 1) : 'corsa' + ((this.t >> 3) & 3)), 24, 158, false);
+    sprFeet('scena/bottega', 74, 121); spr('boss/caronte0', 100, 76); sprFeet('scena/jukebox', 22, 121 - ((this.t >> 4) & 1)); { const k = tasto('c', 4, 60); text('MUSICA', 6 + k, 62, 'y', 'k'); } { const k = tasto('d', 4, 24); text('ARMI E OGGETTI', 6 + k, 26, 'c', 'k'); } const s = SKINS[this.i]; const w = s.id === 'base' ? 'dante' : s.w; sprBody(w + '/' + (w === 'virgilio' ? 'corsa' + ((this.t >> 4) & 1) : 'corsa' + ((this.t >> 3) & 3)), 24, 158, false);
     panel(146, 8, 168, 118, 'y'); SKINS.forEach((q, i) => { const no = q.lock && !sbloccato(q.lock), own = !no && (q.c === 0 || save.own[q.id]), on = save.wear[q.w] === q.id; text(no ? '???' : q.n.slice(0, 15), 162, 15 + i * 10, i === this.i ? 'w' : own ? 'c' : 'l'); if (no) text('-', 290, 15 + i * 10, 'r'); else if (!own) text(String(q.c), 290, 15 + i * 10, 'y'); else if (on) text('*', 290, 15 + i * 10, 'g'); if (i === this.i) spr('cursore', 151, 15 + i * 10); });
     panel(50, 128, 264, 46); wrap(this.msg, 30).forEach((l, i) => text(l, 60, 136 + i * 10, 'w')); text('FIORINI: ' + save.florins, 60, 160, 'y'); { const w = tastoW('b'); text('ESCI', 306 - 32, 160, 'l'); tasto('b', 306 - 36 - w, 158); }
   }
@@ -629,9 +632,10 @@ export class Trofei {
   constructor() { this.t = 0; this.i = 0; play('dolce'); }
   get pg() { return Math.floor(this.i / 20); }
   tap(x, y) { if (y < 18) { go(() => new Title()); return false; } if (y > 154) { this.i = ((this.pg + (x < W / 2 ? -1 : 1) + Math.ceil(TROFEI.length / 20)) % Math.ceil(TROFEI.length / 20)) * 20; sfx('menu'); return false; } const k = this.pg * 20 + Math.floor((x - 5) / 31) + Math.floor((y - 24) / 34) * 10; if (y < 94 && k >= 0 && k < TROFEI.length) { this.i = k; sfx('menu'); } return false; }
-  step() { this.t++; const n = TROFEI.length, d = (hit.right ? 1 : 0) - (hit.left ? 1 : 0) + (hit.down ? 10 : 0) - (hit.up ? 10 : 0); if (d) { this.i = (this.i + d + n) % n; sfx('menu'); } if (hit.b || hit.start || hit.a) { sfx('menu'); go(() => new Title()); } }
+  step() { this.t++; const n = TROFEI.length, d = (hit.right ? 1 : 0) - (hit.left ? 1 : 0) + (hit.down ? 10 : 0) - (hit.up ? 10 : 0); if (d) { this.i = (this.i + d + n) % n; sfx('menu'); } if (hit.c) { sfx('ok'); go(() => new Classifica(() => new Trofei())); return; } if (hit.b || hit.start || hit.a) { sfx('menu'); go(() => new Title()); } }
   draw() {
     const N = Math.ceil(TROFEI.length / 20), p0 = this.pg * 20; rect(0, 0, W, H, 'n'); const c = TROFEI.filter(q => save.trofei[q[0]]).length; text('TROFEI ' + c + '/' + TROFEI.length + '  PAGINA ' + (this.pg + 1) + '/' + N, 8, 5, 'y'); { const w = tastoW('b'); tasto('b', W - 38 - w, 2); text('ESCI', W - 34, 5, 'l'); }
+    { const w = tastoW('c'); tasto('c', 62, 158); text('SVENIMENTI PIÙ STUPIDI', 66 + w, 161, 'c'); }
     TROFEI.slice(p0, p0 + 20).forEach((q, k) => { const i = p0 + k, x = 6 + (k % 10) * 31, y = 26 + Math.floor(k / 10) * 34, ok = save.trofei[q[0]], sel = i === this.i; rect(x, y, 30, 30, sel ? 'w' : 'k'); rect(x + 1, y + 1, 28, 28, sel ? 'y' : ok ? 'o' : 'd'); rect(x + 3, y + 3, 24, 24, ok ? 'e' : 'k'); spr(q[3], x + 7, y + 7, false, ok ? null : PAL.d); });
     const q = TROFEI[this.i], ok = save.trofei[q[0]]; panel(8, 100, W - 16, 50, ok ? 'y' : 'l'); textC(ok ? q[1] : '? ? ?', 110, ok ? 'y' : 'l'); textC(q[2], 124, 'w'); textC(ok ? 'CONQUISTATO' : 'DA CONQUISTARE', 137, ok ? 'g' : 'l'); const s = save.stat; textC('NEMICI ' + (s.nemici || 0) + '  LIBRI ' + (s.libri || 0) + '  PANINI ' + (s.panini || 0), 160, 'l');
   }
@@ -656,7 +660,7 @@ export class Gallery {
 // ---------- fine seconda parte ----------
 export class Fine {
   constructor() { this.t = 0; play('stelle'); app.ui = 'menu'; }
-  step() { this.t++; if (this.t > 90 && (hit.a || hit.start)) go(() => new MapScene()); }
+  step() { this.t++; if (this.t > 90 && (hit.a || hit.start)) go(() => new Titoli(() => new MapScene())); }
   draw() { spr('sfondi/stelle', 0, 0); sprFeet('dante/svenuto', 100, 168); sprBody('virgilio/' + (this.t % 240 > 170 ? 'sbadiglia' : 'picnic'), 176, 168, true); sprFeet('nemici/ciacco' + ((this.t >> 5) & 1), 250, 168); sprFeet('comparse/gatto0', 46, 168); textC('FINE DELLA SECONDA PARTE', 24, 'y', 'k'); const n = Object.values(save.pages).reduce((a, b) => a + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0); if (this.t > 40) textC('SVENIMENTI: ' + save.faints, 44, 'w', 'k'); if (this.t > 60) textC('PAGINE PERDUTE: ' + n + ' SU 18', 56, 'w', 'k'); if (this.t > 80) textC('TOPPE ' + Object.keys(save.patches).length + ' SU 6, GATTI ' + Object.keys(save.gatti).length + ' SU 6', 68, 'w', 'k'); if (this.t > 110) textC('PROSSIMA FERMATA: AVARIZIA', 86, 'c', 'k'); if (this.t > 140) textC('SULLA MAPPA CI SONO I LIVELLI PLUS', 100, 'p', 'k'); textC(CREDITO, 172, 'l', 'k'); }
 }
 // Fine della dimostrazione: si vede cosa c'è dopo, e la partita continua nel gioco completo.
