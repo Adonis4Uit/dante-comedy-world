@@ -5,7 +5,7 @@ name: Crea le app
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'android/**', 'desktop/**', 'linux/**', 'tools/pacchetto_web.py', '.github/workflows/crea-app.yml']
+    paths: ['index.html', 'gestore.html', 'android/**', 'desktop/**', 'linux/**', 'tools/pacchetto_web.py', '.github/workflows/crea-app.yml']
   workflow_dispatch:
 
 permissions:
@@ -101,7 +101,7 @@ jobs:
         run: |
           exec > >(tee registro-computer.txt) 2>&1
           V=${{ needs.prepara.outputs.v }}; sudo apt-get update -qq && sudo apt-get install -y -qq nsis rpm zip >/dev/null
-          mkdir -p corpo && cp desktop/main.js desktop/preload.js desktop/icona.png index.html corpo/ && sed "s/\"version\": \"[0-9.]*\"/\"version\": \"$V\"/" desktop/package.json > corpo/package.json
+          mkdir -p corpo && cp desktop/main.js desktop/preload.js desktop/icona.png index.html gestore.html corpo/ && sed "s/\"version\": \"[0-9.]*\"/\"version\": \"$V\"/" desktop/package.json > corpo/package.json
           su(){ for i in 1 2 3 4 5; do gh release upload "v$V" "$1" --clobber && return 0; sleep $((i*15)); done; echo "::warning::$1 non caricato"; }
           P="npx -y @electron/packager@20 corpo"
           echo "== Windows"
@@ -129,7 +129,7 @@ jobs:
       - name: Mac (Apple Silicon e Intel)
         run: |
           exec > >(tee registro-mac.txt) 2>&1
-          V=${{ needs.prepara.outputs.v }}; mkdir -p corpo && cp desktop/main.js desktop/preload.js desktop/icona.png index.html corpo/ && sed "s/\"version\": \"[0-9.]*\"/\"version\": \"$V\"/" desktop/package.json > corpo/package.json
+          V=${{ needs.prepara.outputs.v }}; mkdir -p corpo && cp desktop/main.js desktop/preload.js desktop/icona.png index.html gestore.html corpo/ && sed "s/\"version\": \"[0-9.]*\"/\"version\": \"$V\"/" desktop/package.json > corpo/package.json
           for A in arm64 x64; do
             npx -y @electron/packager@20 corpo "Dante Comedy World" --platform=darwin --arch=$A --electron-version=$ELECTRON --out uscita --overwrite --asar --app-version="$V" --icon=desktop/icona.icns --app-bundle-id=com.adonis4u.dantecomedyworld --app-category-type=public.app-category.games
             B="uscita/Dante Comedy World-darwin-$A/Dante Comedy World.app"; codesign --force --deep --sign - "$B"

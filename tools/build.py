@@ -28,7 +28,7 @@ src = 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
 # La cornice da sala giochi (insegna, pannello, fiancate) resta fuori dal foglio: serve solo alla pagina.
 pelle = {os.path.basename(f)[:-4]: 'data:image/png;base64,' + base64.b64encode(open(f, 'rb').read()).decode() for f in sorted(glob.glob(A + '/pelle/*.png'))}
 open(R + '/src/atlas.js', 'w').write('// Generato da tools/build.py: non modificare a mano.\nexport const FRAMES = ' + json.dumps(frames, separators=(',', ':')) + ';\nexport const ATLAS_SRC = "' + src + '";\nexport const PELLE = ' + json.dumps(pelle) + ';\n')
-order = ['atlas', 'core', 'audio', 'levels', 'voci', 'world', 'quadri', 'actors', 'gente', 'bosses', 'scenes', 'sigla', 'nuvola', 'pelle', 'main']
+order = ['atlas', 'core', 'pacchi', 'audio', 'levels', 'cerchi', 'voci', 'world', 'quadri', 'actors', 'gente', 'compagni', 'mostri', 'bosses', 'capi', 'scenes', 'duello', 'premi', 'regia', 'sigla', 'nuvola', 'officina', 'pelle', 'main']
 js = []
 for m in order:
     p = f'{R}/src/{m}.js'
@@ -40,3 +40,8 @@ if html:
     body = '(() => {\n"use strict";\n' + '\n'.join(js) + '\n})();'
     open(R + '/index.html', 'w').write(html.split('/*GIOCO*/')[0] + body + html.split('/*GIOCO*/')[1])
 print(len(items), 'fotogrammi, foglio', sheet.size, len(b.getvalue()) // 1024, 'KB, colori', len(cols))
+# Il gestore esterno: una pagina a parte, con lo stesso foglio e lo stesso archivio del gioco.
+def modulo(m):
+    s = open(f'{R}/src/{m}.js').read(); s = re.sub(r"^import .*?;\s*$", '', s, flags=re.M | re.S); return re.sub(r'^export (?=const|let|function|class|async)', '', s, flags=re.M)
+ges = open(R + '/src/gestore.html').read().split('/*GESTORE*/')
+open(R + '/gestore.html', 'w').write(ges[0] + '(() => {\n"use strict";\n' + '\n'.join(modulo(m) for m in ('atlas', 'core', 'pacchi', 'gestore')) + '\n})();' + ges[1])

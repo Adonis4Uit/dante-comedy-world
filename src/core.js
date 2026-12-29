@@ -1,7 +1,7 @@
 // Nucleo: schermo, colori, comandi, disegno. Risoluzione vera 320x180, 60 passi al secondo.
 import { ATLAS_SRC, FRAMES } from './atlas.js';
 
-export const VERSIONE = '0.1.2';
+export const VERSIONE = '0.1.3';
 export const W = 320, H = 180, TILE = 16;
 
 export const PAL = {
@@ -17,10 +17,14 @@ buf.width = W; buf.height = H;
 export const g = buf.getContext('2d');
 g.imageSmoothingEnabled = false;
 
-export const atlas = new Image();
+// base = il foglio originale; atlas = quello in uso, con varianti, pacchetti e abiti (lo prepara pacchi.js).
+export const base = new Image();
+export let atlas = base;
 export function loadAtlas() {
-  return new Promise((ok, no) => { atlas.onload = ok; atlas.onerror = no; atlas.src = ATLAS_SRC; });
+  return new Promise((ok, no) => { base.onload = ok; base.onerror = no; base.src = ATLAS_SRC; });
 }
+export function setAtlas(c) { atlas = c; for (const k in tintCache) delete tintCache[k]; for (const k in fontCache) delete fontCache[k]; for (const f of svuota) f(); }
+export const svuota = []; // chi tiene copie di disegni si iscrive qui per rifarle
 
 // Varianti ricolorate (lampo bianco, sagoma scura), create una volta sola.
 const tintCache = {};
@@ -123,10 +127,11 @@ export function release(k) { raw[k] = false; }
 export function setTouch(k, on) { if (on && !touch[k]) { queued[k] = true; dev.k = 'tocco'; } touch[k] = on; }
 export function clearInput() { for (const k of KEYS) { raw[k] = touch[k] = pad[k] = hit[k] = rel[k] = false; queued[k] = false; } }
 addEventListener('keydown', e => {
+  if (window.DCWGestore) return; // nel gestore la tastiera serve per scrivere
   const k = MAP[e.code]; if (!k) return;
   e.preventDefault(); if (!e.repeat) { dev.k = 'tasti'; press(k); }
 });
-addEventListener('keyup', e => { const k = MAP[e.code]; if (k) { e.preventDefault(); release(k); } });
+addEventListener('keyup', e => { if (window.DCWGestore) return; const k = MAP[e.code]; if (k) { e.preventDefault(); release(k); } });
 addEventListener('blur', clearInput);
 
 function pollPad() {
@@ -156,10 +161,10 @@ export function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 export function sign(v) { return v < 0 ? -1 : v > 0 ? 1 : 0; }
 export function overlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
 
-export const save = { v: 2, trofei: {}, score: {}, stat: {}, mus: 4, fx: 4, fill: false, frame: true, still: false, vib: true, seen: {}, level: 0, faints: 0, florins: 0, pages: {}, patches: {}, best: {}, scan: false, easy: false, mute: false };
+export const save = { v: 2, trofei: {}, score: {}, stat: {}, mus: 4, fx: 4, fill: false, frame: true, still: false, vib: true, seen: {}, level: 0, faints: 0, florins: 0, pages: {}, patches: {}, best: {}, varia: {}, pacchi: {}, storia: [], poi: [], trucchi: {}, dischi: {}, gatti: {}, album: {}, visti: {}, scan: false, easy: false, mute: false };
 export function loadSave() { try { Object.assign(save, JSON.parse(localStorage.getItem('dcw1') || '{}')); } catch (e) { /* senza memoria */ } }
 // Chi vuole sapere quando la partita è stata salvata (la versione web coi salvataggi sul sito).
-export const ganci = { salvato: null };
+export const ganci = { salvato: null, aspetto: null };
 export function storeSave() { try { localStorage.setItem('dcw1', JSON.stringify(save)); } catch (e) { /* senza memoria */ } if (ganci.salvato) ganci.salvato(); }
 // Disegna solo un pezzo di un fotogramma (per le mattonelle).
 export function sprPart(name, sx, sy, w, h, x, y) {

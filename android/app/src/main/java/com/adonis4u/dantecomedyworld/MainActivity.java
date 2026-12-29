@@ -2,16 +2,24 @@ package com.adonis4u.dantecomedyworld;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -21,18 +29,47 @@ import android.window.OnBackInvokedDispatcher;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 
-/** Il gioco a tutto schermo. Le pagine arrivano solo dai file dell'app: niente Internet. */
+/** Il gioco a tutto schermo. Le pagine arrivano solo dai file dell'app; in rete si va solo all'indirizzo dei salvataggi. */
 public class MainActivity extends Activity {
     // Dominio riservato da Google alle risorse dentro le app: serve per avere un'origine sicura e salvataggi stabili.
     private static final String CASA = "appassets.androidplatform.net";
+    private static final String SITO = "https://adonisgagliardi.com/dantecomedyworld/";
+    private static final int SCEGLI = 11, SALVA = 12;
     private WebView web;
+    private ValueCallback<Uri[]> attesaFile;
+    private byte[] daSalvare;
 
     /** Quello che il gioco può chiedere al telefono. */
     private class Ponte {
         @JavascriptInterface public void esci() { runOnUiThread(() -> finishAndRemoveTask()); }
         @JavascriptInterface public boolean fisso() { return true; }
+        @JavascriptInterface public boolean rete() { return true; }
+        @JavascriptInterface public void apri(String l) { if (l != null && l.startsWith(SITO)) runOnUiThread(() -> avvia(new Intent(Intent.ACTION_VIEW, Uri.parse(l)))); }
+        @JavascriptInterface public void testo(String s) { runOnUiThread(() -> avvia(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, s), null))); }
+        /** Cartolina: si salva fra le immagini e si apre il menu Condividi. */
+        @JavascriptInterface public boolean condividi(String dati, String nome, String frase) {
+            if (Build.VERSION.SDK_INT < 29) { testo(frase); return true; }
+            try {
+                byte[] b = Base64.decode(dati, Base64.DEFAULT); ContentResolver r = getContentResolver(); ContentValues v = new ContentValues();
+                v.put(MediaStore.Images.Media.DISPLAY_NAME, pulito(nome)); v.put(MediaStore.Images.Media.MIME_TYPE, "image/png"); v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Dante Comedy World");
+                Uri u = r.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v); if (u == null) return false;
+                try (OutputStream o = r.openOutputStream(u)) { if (o == null) return false; o.write(b); }
+                Intent i = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_TEXT, frase).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> avvia(Intent.createChooser(i, null))); return true;
+            } catch (Exception e) { return false; }
+        }
+        /** Pacchetti e fogli di sprite: si sceglie dove salvarli. */
+        @JavascriptInterface public void salvaFile(String dati, String nome, String tipo) {
+            daSalvare = Base64.decode(dati, Base64.DEFAULT);
+            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/png".equals(tipo) ? "image/png" : "application/octet-stream").putExtra(Intent.EXTRA_TITLE, pulito(nome));
+            runOnUiThread(() -> { try { startActivityForResult(i, SALVA); } catch (Exception e) { daSalvare = null; } });
+        }
     }
+
+    private static String pulito(String n) { String s = String.valueOf(n).replaceAll("[^A-Za-z0-9._-]", "-"); return s.length() > 80 ? s.substring(0, 80) : s; }
+    private void avvia(Intent i) { try { startActivity(i); } catch (Exception e) { /* nessuna app adatta */ } }
 
     private static WebResourceResponse vuoto() {
         return new WebResourceResponse("text/plain", "utf-8", 404, "Assente", null, new ByteArrayInputStream(new byte[0]));
@@ -70,13 +107,27 @@ public class MainActivity extends Activity {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
-                if (CASA.equals(u.getHost()) && "/index.html".equals(u.getPath())) {
-                    try { return new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html")); } catch (IOException e) { return vuoto(); }
+                if (nostra(u)) {
+                    try { return new WebResourceResponse("text/html", "utf-8", getAssets().open(u.getPath().substring(1))); } catch (IOException e) { return vuoto(); }
                 }
+                // Unica porta aperta: l'indirizzo dei salvataggi e dei pacchetti.
+                if ("https".equals(u.getScheme()) && u.toString().startsWith(SITO + "api/")) return null;
                 return vuoto();
             }
             @Override
-            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !nostra(r.getUrl()); }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            // «Carica un file»: pacchetti nel gioco, immagini nel gestore.
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (attesaFile != null) attesaFile.onReceiveValue(null);
+                attesaFile = cb; boolean piu = p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE, img = false;
+                if (p.getAcceptTypes() != null) for (String t : p.getAcceptTypes()) if (t != null && t.startsWith("image/")) img = true;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(img ? "image/*" : "*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, piu);
+                try { startActivityForResult(i, SCEGLI); } catch (Exception e) { attesaFile = null; return false; }
+                return true;
+            }
         });
         setContentView(web);
         nascondiBarre();
@@ -86,7 +137,25 @@ public class MainActivity extends Activity {
         web.requestFocus();
     }
 
-    private void indietro() { if (web != null) web.evaluateJavascript("window.DCWIndietro && DCWIndietro()", null); }
+    private static boolean nostra(Uri u) { return CASA.equals(u.getHost()) && ("/index.html".equals(u.getPath()) || "/gestore.html".equals(u.getPath())); }
+
+    @Override
+    protected void onActivityResult(int cosa, int esito, Intent d) {
+        if (cosa == SCEGLI && attesaFile != null) {
+            Uri[] u = null;
+            if (esito == RESULT_OK && d != null) {
+                if (d.getClipData() != null) { u = new Uri[d.getClipData().getItemCount()]; for (int i = 0; i < u.length; i++) u[i] = d.getClipData().getItemAt(i).getUri(); }
+                else if (d.getData() != null) u = new Uri[] { d.getData() };
+            }
+            attesaFile.onReceiveValue(u); attesaFile = null;
+        } else if (cosa == SALVA) {
+            if (esito == RESULT_OK && d != null && d.getData() != null && daSalvare != null) try (OutputStream o = getContentResolver().openOutputStream(d.getData())) { if (o != null) o.write(daSalvare); } catch (Exception e) { /* cartella non scrivibile */ }
+            daSalvare = null;
+        } else super.onActivityResult(cosa, esito, d);
+    }
+
+    /** Nel gestore «indietro» torna al gioco; nel gioco mette in pausa. */
+    private void indietro() { if (web == null) return; String u = web.getUrl(); if (u != null && u.contains("/gestore.html")) web.loadUrl("https://" + CASA + "/index.html"); else web.evaluateJavascript("window.DCWIndietro && DCWIndietro()", null); }
 
     @SuppressLint("GestureBackNavigation")
     @Override

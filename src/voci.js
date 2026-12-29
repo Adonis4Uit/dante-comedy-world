@@ -2,6 +2,11 @@
 // Ogni battuta è [espressione del ritratto, testo]. Espressioni: 0-3 normali, 4-7 buffe.
 export const VOCI = {
   dante: {
+    resta: [[3, 'IO RESTO QUI. DA SOLO. NEL BUIO. TRANQUILLO.'], [2, 'FACCIO IL PESO. FINALMENTE SERVO A QUALCOSA.']],
+    gatto: [[6, 'UN GATTO! ALL\'INFERNO! ALLORA NON È TUTTO PERDUTO.'], [1, 'DORME MEGLIO DI ME.']],
+    furto: [[5, 'IL MIO CUORE! QUELLO ERA DI BEATRICE!']], spenta: [[4, 'LA MIA TERZINA! ERA ANCORA CALDA!']],
+    statua: [[7, 'QUELLA STATUA ERA PIÙ LONTANA. VERO? VERO?!']], scoop: [[5, 'NO! NON IN PRIMA PAGINA! NON STRISCIANDO!']],
+    nudo: [[5, 'IL CAPPUCCIO! L\'ALLORO! LA MIA DIGNITÀ!'], [7, 'NON GUARDATE! HO I CAPELLI IN DISORDINE!']], fan: [[2, 'UN FAN! PROPRIO ADESSO?!'], [6, 'MI HA RICONOSCIUTO! VEDI, VIRGILIO?']],
     colpito: [[4, 'AHI! QUESTO LO SCRIVO!'], [5, 'MAMMA! MAESTRO! QUALCUNO!'], [7, 'NON IL NASO! NON IL NASO!'], [4, 'VEDO DOPPIO. DUE INFERNI!'], [3, 'SONO UN POETA, NON UN PUNGIBALL!']],
     pocaVita: [[5, 'SONO TROPPO FAMOSO PER SVENIRE!'], [7, 'UN PANINO! IL MIO REGNO PER UN PANINO!'], [5, 'VEDO LA LUCE. AH NO, È VIRGILIO.']],
     cade: [[7, 'LA GRAVITÀ NON FA SCONTI AI POETI.'], [4, 'ERA UN TUFFO. SINCRONIZZATO.'], [5, 'C\'ERA UN BUCO! NON ERA IN RIMA!']],
@@ -23,6 +28,8 @@ export const VOCI = {
     stroncato: [[5, '«DERIVATIVO»?! DERIVATIVO A CHI?!'], [3, 'I CRITICI! SI COLPISCONO SOLO ALLE SPALLE.']],
   },
   bea: {
+    resta: [[3, 'TENGO IO. MA VI CRONOMETRO.']], gatto: [[1, 'MICIO! VIENI IN TOUR CON ME.']], furto: [[7, 'EHI! RIDAMMELO, GALLINA!']], spenta: [[2, 'MI HAI BAGNATO L\'AMPLIFICATORE!']],
+    statua: [[7, 'OK. LE STATUE SI MUOVONO. FANTASTICO.']], scoop: [[4, 'ALMENO PRENDI IL PROFILO BUONO.']], nudo: [[3, 'BRRR.']], fan: [[4, 'FIRMO DOPO IL CONCERTO!']],
     colpito: [[7, 'OH, MA SEI SERIO?!'], [2, 'LA GIACCA È NUOVA!'], [7, 'VEDO LE STELLE. IN SENSO STRETTO.'], [2, 'QUESTA ME LA SEGNO.']],
     pocaVita: [[3, 'OK. FORSE UN PO\' MI STO FACENDO MALE.'], [7, 'TUTTO SOTTO CONTROLLO. PIÙ O MENO.']],
     cade: [[4, 'STAGE DIVING! PECCATO PER IL PUBBLICO.'], [7, 'CHI HA SPOSTATO LA NUVOLA?']],
@@ -45,6 +52,8 @@ export const VOCI = {
     inseguimento: [[5, 'CORRI, CORRI, CORRI!'], [4, 'NON MI PRENDERÀ MAI. HA I SANDALI.']],
   },
   virgilio: {
+    resta: [[0, 'VADO IO. TU NON TOCCARE NIENTE.']], ombra: [[1, 'SONO UN\'OMBRA: PESO ZERO. INVIDIA, EH?'], [6, 'NON SI MUOVE. DIETA DI TREDICI SECOLI.']], gatto: [[1, 'I GATTI ENTRANO OVUNQUE. ANCHE SENZA INVITO.']],
+    furto: [[2, 'MI HA RUBATO UN CUORE. NON SAPEVO DI AVERNE.']], spenta: [[6, 'ACQUA SULLA LANTERNA. CHE GENIO.']], statua: [[0, 'NON VOLTARTI. LO DICO SEMPRE ALLE COMITIVE.']], scoop: [[4, 'IO, STRISCIARE? FOTOMONTAGGIO.']], fan: [[6, 'NESSUNO CHIEDE MAI IL MIO, DI AUTOGRAFO.']],
     colpito: [[4, 'TREDICI SECOLI SENZA UN GRAFFIO. E ORA QUESTO.'], [6, 'BENISSIMO. LA TOGA ERA PULITA.'], [2, 'SONO GIÀ MORTO. PERCHÉ FA MALE?']],
     pocaVita: [[2, 'SE SVENGO IO, CHI PORTA A CASA LUI?']],
     cade: [[4, 'NELL\'ENEIDE QUESTO NON SUCCEDEVA.'], [6, 'SÌ, SÌ, RIDETE PURE.']],
@@ -83,11 +92,54 @@ export const TROFEI = [
   ['studente', 'STUDENTE MODELLO', 'ASCOLTA 10 GUIDE', 'icone/mappa'],
   ['banchiere', 'BANCHIERE FIORENTINO', 'RACCOGLI 100 FIORINI', 'icone/fiorino'],
   ['topo', 'TOPO DI BIBLIOTECA', 'TUTTE LE PAGINE DI UN LIVELLO', 'icone/pagina'],
-  ['edizione', 'EDIZIONE COMPLETA', 'TUTTE LE 9 PAGINE', 'icone/campana'],
-  ['toppe', 'GIACCA DA ROCKSTAR', 'TUTTE LE 3 TOPPE', 'icone/toppa'],
+  ['edizione', 'EDIZIONE COMPLETA', 'LE 9 PAGINE DEI PRIMI TRE', 'icone/campana'],
+  ['toppe', 'GIACCA DA ROCKSTAR', 'LE 3 TOPPE DEI PRIMI TRE', 'icone/toppa'],
   ['spia', 'OCCHIO NON VEDE', 'STRISCIA SOTTO LA TORCIA', 'icone/lanterna'],
   ['critico', 'RECENSIONE POSITIVA', 'BATTI UN CRITICO', 'icone/cristallo'],
   ['bollo', 'PRATICA SBRIGATA', 'FINISCI UN MODULO 33/B', 'icone/aeroplanino'],
   ['lettore', 'MORDI E FUGGI', 'BATTI UN LIBRO CATTIVO', 'icone/panino'],
   ['corpomorto', 'CORPO MORTO', 'SVIENI 10 VOLTE', 'icone/clessidra'],
+  ['pietro', 'CAMPANE A FESTA', 'BATTI SAN PIETRO', 'icone/campana'],
+  ['minosse', 'AVANTI IL PROSSIMO', 'BATTI MINOSSE', 'icone/calamaio'],
+  ['amanti', 'TERZO INCOMODO', 'BATTI LA BUFERA', 'icone/cuore'],
+  ['cerbero', 'BRAVO CANE', 'BATTI CERBERO', 'icone/panino'],
+  ['ginnasta', 'IN FORMA ETERNA', 'FINISCI LA PALESTRA', 'icone/stivali'],
+  ['divisi', 'DIVISI MA UNITI', 'LASCIA UN COMPAGNO SU UNA PEDANA', 'icone/specchio'],
+  ['panino', 'SOCIO DI CIACCO', 'COMPRA UN PANINO', 'icone/panino'],
+  ['liutaia', 'PEZZI DI RICAMBIO', 'INCONTRA MATELDA', 'icone/chitarra'],
+  ['secchione', 'SETTE PIÙ', 'RISPONDI GIUSTO A BRUNETTO', 'icone/pagina'],
+  ['pettegolo', 'LINGUA LUNGA', 'FATTI DARE UN INDIZIO DA FARINATA', 'icone/ombrello'],
+  ['autografo', 'COMMEDIA TOUR 1300', 'FIRMA UN AUTOGRAFO', 'icone/penna'],
+  ['gattaro', 'SETTE VITE, SEI GATTI', 'TROVA TUTTI I GATTI', 'icone/zampa'],
+  ['dj', 'MUSICA, CARONTE!', 'TROVA UN DISCO', 'icone/disco'],
+  ['maestro', 'DIRETTORE DEL CORO', 'ACCORDA IL CORO STONATO', 'icone/campana'],
+  ['ripreso', 'CUORE DI CORSA', 'RIPRENDI UN CUORE RUBATO', 'icone/cuore'],
+  ['domino', 'EFFETTO DOMINO', 'FAI CADERE UNA FILA INTERA', 'icone/clessidra'],
+  ['marmista', 'MARMISTA', 'ROMPI UNA STATUA', 'icone/cristallo'],
+  ['privacy', 'DIRITTO ALL\'OBLIO', 'DISTRUGGI IL RULLINO', 'icone/cartolina'],
+  ['campanaro', 'CAMPANARO', 'SUONA 20 CAMPANE', 'icone/campana'],
+  ['gomma', 'STOMACO DI GOMMA', 'RIMBALZA 25 VOLTE', 'icone/gelato'],
+  ['segnalibro', 'DENTRO LA TRAMA', 'ENTRA IN UN LIBRO', 'icone/mappa'],
+  ['divoratore', 'DIVORATORE DI LIBRI', 'SVUOTA UNA STANZA A PENNA', 'icone/calamaio'],
+  ['alloro', 'DIGNITÀ RIPRESA', 'RINCORRI IL TUO ALLORO', 'icone/alloro'],
+  ['spoiler', 'ATTENZIONE: SPOILER', 'FATTI ROVINARE IL FINALE', 'icone/giornale'],
+  ['noia', 'TREDICI SECOLI DI NOIA', 'FAI STUFARE VIRGILIO', 'icone/clessidra'],
+  ['plus', 'CONTENUTO EXTRA', 'FINISCI UN LIVELLO PLUS', 'icone/mod'],
+  ['direttore', 'RECLAMO ACCOLTO', 'BATTI IL DIRETTORE', 'icone/aeroplanino'],
+  ['trio', 'FIERE A TRE', 'BATTILE TUTTE INSIEME', 'icone/ala'],
+  ['duello', 'PLETTRO D\'ORO', 'VINCI IL DUELLO', 'icone/chitarra'],
+  ['postino', 'SALUTI DALL\'INFERNO', 'CREA UNA CARTOLINA', 'icone/cartolina'],
+  ['duellante', 'GUANTO DI SFIDA', 'SFIDA UN AMICO', 'icone/aeroplanino'],
+  ['edizione2', 'OPERA OMNIA', 'TUTTE LE 18 PAGINE', 'icone/pagina'],
 ];
+// Virgilio racconta i colpi di scena in anticipo. Quasi tutti.
+export const SPOILER = [[6, 'SPOILER: ALLA FINE USCIAMO A RIVEDER LE STELLE.'], [1, 'SPOILER: LUCIFERO HA TRE FACCE. E NESSUNA SORRIDE.'], [0, 'SPOILER: NEL PURGATORIO MI SOSTITUISCONO.'], [6, 'SPOILER: IL BOSS DOPO È PIÙ GROSSO DI QUESTO.'], [1, 'SPOILER: BEATRICE SI SALVA DA SOLA. TU ARRIVI DOPO.'], [0, 'SPOILER: SVIENI. ANCORA. MOLTO PRESTO.'], [2, 'SPOILER: ENEA PARTE. DIDONE LA PRENDE MALE.'], [6, 'SPOILER: IL LIBRO FINISCE CON LA PAROLA «STELLE».']];
+// Ogni tanto i sottotitoli arrivano da un altro film.
+export const DOPPIAGGIO = ['NO, LUKRETIA, NON SONO IO IL PADRE DEL NOTAIO.', 'IL TRENO PER VIENNA PARTE A MEZZANOTTE.', 'AGGIUNGERE IL BURRO E MESCOLARE PER DIECI MINUTI.', 'PER L\'INTERNO PREMERE UNO. PER L\'INFERNO, DUE.', 'E ORA IL METEO: NEBBIA IN VAL PADANA.', 'IL BALENOTTERO DORME IN PIEDI, SIGNORA MARCHESA.'];
+// Recensioni di chi ti ha battuto: [stelle, testo]. Il codice è quello del nemico.
+export const RECENSIONI = {
+  tutti: [[4, 'BEN COTTO FUORI, MORBIDO DENTRO. TORNEREI.'], [2, 'URLA TROPPO. SPAVENTA I BAMBINI. DANNATI.'], [5, 'CADUTA DA MANUALE. CONSIGLIATO A TUTTI.'], [1, 'MI ASPETTAVO UN EROE. È ARRIVATO UN POETA.'], [3, 'CARINO, MA IL LIBRO ERA MEGLIO.']],
+  buco: [[5, 'È VENUTO DA SOLO. CLIENTE IDEALE.'], [4, 'SONO UN BURRONE. FACCIO IL MIO LAVORO.']], spine: [[4, 'CI SI È SEDUTO SOPRA. UN AMORE.'], [5, 'PUNGENTE L\'ATMOSFERA. OTTIMO L\'ARRIVO.']],
+  b: [[2, 'NON L\'HO NEMMENO VISTO. SONO UN PIPISTRELLO.']], r: [[1, 'DERIVATIVO. GIÀ VISTO CADERE MEGLIO.']], s: [[5, 'TANTE FOTO! PERSONALE GENTILE! TORNEREMO!']], u: [[3, 'MANCAVA LA MARCA DA BOLLO. PER IL RESTO BENE.']], f: [[3, 'SAPEVA DI PERGAMENA. TROPPE LISCHE.']],
+  π: [[4, 'SPENTO IN UN ATTIMO. INTERVENTO PULITO.']], α: [[5, 'HO PRESO IL CUORE E ANCHE LA MANCIA.']], σ: [[2, 'CONTINUAVA A FISSARMI. IMBARAZZANTE.']], ρ: [[5, 'FOTOGENICO SOPRATTUTTO SDRAIATO.']], ω: [[1, 'RUMOROSO ANCHE DA SVENUTO. SHHH.']], ι: [[4, 'SERVITO AL PIATTO CON CONTORNO DI RIME.']], boss: [[3, 'MI HA FATTO SUDARE. UNA GOCCIA.'], [5, 'OSPITE EDUCATO. È CADUTO SUBITO.']],
+};

@@ -1,7 +1,7 @@
 // Suono a quattro canali come una console 8 bit: due onde quadre, una triangolare, un rumore.
 // Il sequencer lavora a 60 scatti al secondo, in anticipo sull'orologio audio.
 let ac = null, master, musicBus, fxBus, volM = 4, volF = 4, ch = {}, sfxCh = {}, muted = false;
-let song = null, songName = '', tick = 0, nextT = 0, timer = null, duckUntil = 0;
+let song = null, songName = '', nextT = 0, timer = null, duckUntil = 0, punk = false, passo = 0;
 
 const SEMI = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
 const midi = n => { const m = /^([A-G][#b]?)(\d)$/.exec(n); return SEMI[m[1]] + 12 * (+m[2] + 1); };
@@ -58,7 +58,7 @@ const CH = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 10], 5: [0, 7, 12], dim: [0,
 function chord(c) { const m = /^([A-G][#b]?)(.*)$/.exec(c); return { root: SEMI[m[1]], iv: CH[m[2]] }; }
 // Figure d'accompagnamento: pat contiene l'indice della nota dell'accordo per ogni sedicesimo.
 function arp(chords, bar, pat, oct) {
-  const out = [];
+  const out = []; out.ac = { c: chords.split(' ').map(chord), bar, s: chords };
   for (const c of chords.split(' ')) {
     const { root, iv } = chord(c);
     for (let i = 0; i < bar;) {
@@ -148,52 +148,119 @@ const S = {};
     p1: line('A4/2 A4/2 C5/2 E5/4 D5/2 C5/4 | E5/2 E5/2 G5/2 A5/4 G5/2 E5/4 | F5/4 C5/2 F5/4 A5/2 G5/2 F5/2 | G5/4 D5/2 G5/4 B5/2 A5/2 G5/2 | A5/6 E5/2 C5/4 E5/4 | G5/6 E5/2 C5/4 G4/4 | F#5/4 A5/4 D6/4 A5/4 | G#5/4 B5/4 E6/8 | A4/2 A4/2 C5/2 E5/4 D5/2 C5/4 | E5/2 E5/2 G5/2 A5/4 C6/2 B5/4 | A5/4 F5/2 A5/4 C6/2 A5/4 | B5/4 G5/2 B5/4 D6/2 B5/4 | D6/4 C6/2 A5/2 F5/4 D5/4 | E5/2 G#5/2 B5/2 D6/2 C6/2 B5/2 G#5/4 | A5/4 E5/4 C5/4 E5/4 | A5/12 ./4'),
     p2: arp(cI, 16, '0120121301201213', 4), tr: arp(cI, 16, '0-000-0-0-002-1-', 2), no: drums('k.h.s.hhk.k.s.hs', 16),
   };
+  // Limbo: minuetto da castello, con un clavicembalo un po' scordato.
+  const cL = 'Dm A Dm Gm Dm A Bb A Dm Gm C F Bb Gm A Dm';
+  S.limbo = {
+    t: 7, d1: .125, d2: .125,
+    p1: line('D5/4 A4/2 D5/2 F5/2 E5/2 | E5/4 C#5/2 E5/2 A4/4 | F5/4 D5/2 F5/2 A5/4 | G5/2 F5/2 D5/2 A#4/2 G4/4 | A4/4 D5/4 F5/4 | E5/2 F5/2 E5/2 D5/2 C#5/4 | D5/4 F5/4 A#5/4 | A5/8 ./4 | A5/2 G5/2 F5/2 E5/2 D5/4 | A#5/4 G5/4 D5/4 | G5/2 F5/2 E5/2 D5/2 C5/4 | A5/4 F5/4 C5/4 | D5/2 C5/2 A#4/2 D5/2 F5/4 | G5/4 F5/2 E5/2 D5/4 | C#5/2 D5/2 E5/2 C#5/2 A4/4 | D5/10 ./2'),
+    p2: arp(cL, 12, '0.1.2.1.0.1.', 4), tr: arp(cL, 12, '0---..2---..', 2), no: drums('h...h...h.h.', 16),
+  };
+  // Lussuria: tango nella tempesta.
+  const cU = 'Am Am Dm Dm E E Am Am F G C F Dm E Am E';
+  S.lussuria = {
+    t: 7, d1: .25, d2: .125,
+    p1: line('E5/6 D#5/2 E5/4 C5/4 | A4/12 ./4 | F5/6 E5/2 F5/4 D5/4 | A4/12 ./4 | G#4/4 B4/4 D5/4 F5/4 | E5/6 D5/2 B4/8 | C5/4 E5/4 A5/4 G#5/4 | A5/12 ./4 | A5/6 G5/2 F5/4 C5/4 | B5/6 A5/2 G5/4 D5/4 | C6/4 G5/4 E5/4 G5/4 | A5/6 G5/2 F5/8 | D5/4 F5/4 A5/4 F5/4 | E5/4 G#5/4 B5/4 D6/4 | C6/4 B5/2 A5/2 E5/8 | E5/4 F5/2 E5/2 D#5/4 E5/4'),
+    p2: arp(cU, 16, '..1...2.1...2...', 4), tr: arp(cU, 16, '0-----2-0---2---', 2), no: drums('k.....h.s...h.h.', 16),
+  };
+  // Gola: polca della digestione.
+  const cGo = 'F F C7 F F Bb C F Dm Gm C7 F Bb F C7 F';
+  S.gola = {
+    t: 6, d1: .5, d2: .25,
+    p1: line('C5/2 F5/2 A5/2 F5/2 C5/4 A4/4 | C5/2 F5/2 A5/2 C6/2 A5/8 | A#5/2 G5/2 E5/2 C5/2 G5/4 E5/4 | F5/4 A5/4 F5/8 | C5/2 F5/2 A5/2 F5/2 C5/4 A4/4 | D5/2 F5/2 A#5/2 F5/2 D5/8 | E5/2 G5/2 C6/2 G5/2 E5/4 G5/4 | F5/8 ./8 | D5/4 ./2 D5/2 F5/4 A5/4 | G5/4 ./2 G5/2 A#5/4 D6/4 | C6/2 A#5/2 G5/2 E5/2 C5/4 E5/4 | A5/4 F5/4 C5/8 | A#5/2 A5/2 G5/2 F5/2 D5/4 F5/4 | A5/2 G5/2 F5/2 E5/2 C5/4 F5/4 | E5/2 F5/2 G5/2 A5/2 A#5/4 C6/4 | F5/4 C5/4 F5/8'),
+    p2: arp(cGo, 16, '..1...2...1...2.', 4), tr: arp(cGo, 16, '0---2---0---2---', 2), no: drums('k..hs..hk..hs.hh', 16),
+  };
+  // Stanza a penna: ragtime di corsa.
+  const cR = 'C A7 D7 G7 C A7 D7 G7';
+  S.penna = {
+    t: 4, d1: .25, d2: .125,
+    p1: line('E5/2 C5/2 E5/2 G5/4 E5/2 C5/4 | C#5/2 E5/2 G5/2 A5/4 G5/2 E5/4 | F#5/2 A5/2 D6/2 C6/4 A5/2 F#5/4 | G5/2 B5/2 D6/2 F5/4 D5/2 B4/4 | E5/2 G5/2 C6/2 E6/4 C6/2 G5/4 | A5/2 G5/2 E5/2 C#5/4 E5/2 G5/4 | F#5/2 D5/2 F#5/2 A5/4 C6/2 A5/4 | G5/4 B5/4 G5/8'),
+    p2: arp(cR, 16, '..1...2...1...2.', 4), tr: arp(cR, 16, '0---2---0---2---', 2), no: drums('h.h.s.h.h.h.s.hh', 8),
+  };
+  // Duello col plettro d'oro: metallo a otto bit.
+  const cX = 'E5 E5 F5 E5 G5 F#5 B5 E5';
+  S.duello = {
+    t: 4, d1: .5, d2: .5, noPunk: 1,
+    p1: line('E4/2 E4/1 E4/1 E4/2 G4/2 E4/2 A4/2 E4/2 A#4/2 | E4/2 E4/1 E4/1 E4/2 B4/2 A4/2 G4/2 F4/4 | F4/2 F4/1 F4/1 F4/2 A4/2 F4/2 C5/2 B4/4 | E5/4 D5/2 B4/2 G4/4 E4/4 | G4/2 B4/2 D5/2 G5/4 F#5/2 D5/4 | F#4/2 A#4/2 C#5/2 F#5/4 E5/2 C#5/4 | B4/2 D#5/2 F#5/2 B5/4 A5/2 F#5/4 | E5/8 ./8'),
+    p2: arp(cX, 16, '1-1-1-1-1-1-1-1-', 3), tr: arp(cX, 16, '0-000-000-000-00', 2), no: drums('k.hhs.hkk.hhs.hh', 8),
+  };
+  const cO = 'C G Am F C G C C';
+  S.coro = {
+    t: 8, d1: .5, d2: .5, soft: 1,
+    p1: line('E5/8 G5/8 | D5/8 B4/8 | C5/8 E5/8 | A5/8 F5/8 | G5/4 E5/4 C5/8 | D5/8 G5/4 F5/4 | E5/16 | C5/12 ./4'),
+    p2: arp(cO, 16, '0-------1-------', 4), tr: arp(cO, 16, '0---------------', 3), no: [{ n: null, len: 16 }],
+  };
+  // Tarantella dell'ombra: il disco segreto.
+  const cTa = 'Am Am E Am Dm Am E Am';
+  S.tarantella = {
+    t: 5, d1: .25, d2: .125,
+    p1: line('A4/2 C5/2 E5/2 A5/2 E5/2 C5/2 | A5/2 G#5/2 A5/2 B5/2 A5/2 E5/2 | G#5/2 E5/2 B4/2 E5/2 G#5/2 B5/2 | A5/6 E5/6 | F5/2 D5/2 F5/2 A5/2 F5/2 D5/2 | E5/2 C5/2 E5/2 A5/2 E5/2 C5/2 | B4/2 E5/2 G#5/2 D6/2 B5/2 G#5/2 | A5/10 ./2'),
+    p2: arp(cTa, 12, '..1..2..1..2', 4), tr: arp(cTa, 12, '0--...2--...', 2), no: drums('k.hs.hk.hs.h', 8),
+  };
   const once = o => Object.assign(o, { once: 1 });
   S.vittoria = once({ t: 5, d1: .25, d2: .25, p1: line('D5/2 D5/2 D5/2 F#5/4 A5/2 F#5/2 A5/2 D5/1 F#5/1 A5/12 ./4'), p2: line('A4/2 A4/2 A4/2 D5/4 F#5/2 D5/2 F#5/2 A4/1 D5/1 F#5/12 ./4'), tr: line('D3/6 D3/4 A2/6 D3/2 D3/12 ./4'), no: drums('k.k.k.s...k.s.kks...........', 1) });
   S.svenuto = once({ t: 7, d1: .125, d2: .125, p1: line('A4/3 G#4/3 G4/3 F#4/3 F4/2 E4/2 D#4/2 D4/10'), p2: line('F4/3 E4/3 D#4/3 D4/3 C#4/2 C4/2 B3/2 A3/10'), tr: line('D3/6 C#3/6 C3/4 A2/10'), no: drums('............s..k........', 1) });
 }
 export const SONGS = S;
+// Un brano scritto in un pacchetto, con la stessa notazione di questi.
+export function nuovoBrano(nome, o) { try { S[nome] = { t: o.t, d1: o.d1, d2: o.d2, p1: line(o.p1), p2: line(o.p2), tr: line(o.tr), no: drums(o.no, 1), daPacco: 1 }; return true; } catch (e) { return false; } }
+export function togliBrani() { for (const k in S) if (S[k].daPacco) delete S[k]; }
 
 // ---------- riproduzione ----------
 export function play(name) {
   if (songName === name) return;
-  songName = name; const s = S[name]; song = null;
+  songName = name; const s = S[name]; song = null; passo = 0;
   if (!s) { silence(); return; }
   song = { s, st: {} };
   for (const c of ['p1', 'p2', 'tr', 'no']) song.st[c] = { i: -1, left: 0, age: 0, n: null, end: false };
   if (ac) nextT = Math.max(nextT, ac.currentTime + .03);
 }
+// Versione punk: stessa melodia, più svelta, con chitarra ritmica e batteria. Si accende quando guida Beatrice.
+const PUNK_NO = { 16: drums('k.h.s.h.kkh.s.hh', 1), 12: drums('k.h.s.k.h.s.', 1) }, giaPunk = new Set(['punk', 'angelica', 'boss', 'sigla', 'fumetto', 'titolo']);
+const fuori = () => punk && song && !song.s.once && !song.s.noPunk && !giaPunk.has(songName);
+function traccia(s, c) { const a = s.p2.ac; if (!fuori() || !a) return s[c]; if (c === 'no') return PUNK_NO[a.bar] || s.no; if (c === 'p2') return s.p2k || (s.p2k = arp(a.s, a.bar, '0-0-1-0-0-0-1-0-', 3)); return s[c]; }
+export function stile(on) {
+  if (on === punk) return; punk = on; if (!song || song.s.once) return;
+  for (const c of ['p1', 'p2', 'tr', 'no']) { const L = traccia(song.s, c), q = song.st[c]; let tot = 0; for (const n of L) tot += n.len; let r = passo % (tot * song.s.t), i = 0; while (r >= L[i].len * song.s.t) { r -= L[i].len * song.s.t; i++; } q.i = i - 1; q.left = 0; if (r > 0) { q.i = i; q.left = L[i].len * song.s.t - r; q.n = null; q.len = q.left; q.age = 0; } }
+}
+// Una nota di chitarra intonata con l'accordo che sta suonando: k sale lungo l'accordo.
+export function nota(k, lunga) {
+  let root = 9, iv = [0, 3, 7]; if (song && song.s.p2.ac) { const a = song.s.p2.ac, c = a.c[Math.floor(passo / song.s.t / a.bar) % a.c.length]; root = c.root; iv = c.iv; }
+  const m = 48 + root + iv[k % 3] + 12 * (Math.floor(k / 3) % 2) + (root < 4 ? 12 : 0), n = lunga ? 26 : 11; return suona({ d: .5, p: Array.from({ length: n }, (_, i) => [freq(m + (i < 2 ? -.6 + i * .3 : i > 8 ? .25 * Math.sin(i * .9) : 0)), Math.max(2, 13 - i * (lunga ? .42 : .95))]) });
+}
+// Una nota precisa (per il duello e il coro).
+export function tono(m, n = 14, d = .25) { suona({ d, p: Array.from({ length: n }, (_, i) => [freq(m), Math.max(2, 12 - i * .6)]) }); }
+export const tempo = () => song ? { passo, t: song.s.t } : { passo: 0, t: 6 };
 export function currentSong() { return songName; }
 function silence() { if (!ac) return; for (const c in ch) ch[c].gain.setValueAtTime(0, ac.currentTime); }
 function pump() {
   if (!ac || ac.state !== 'running') return;
   if (nextT < ac.currentTime - .2) nextT = ac.currentTime + .03;
-  while (nextT < ac.currentTime + .11) { frame(nextT); nextT += 1 / 60; }
+  while (nextT < ac.currentTime + .11) { frame(nextT); nextT += fuori() ? .0143 : 1 / 60; }
 }
 function frame(T) {
   if (!song) return;
-  const { s, st } = song;
+  const { s, st } = song, P = fuori(); passo++;
   for (const c of ['p1', 'p2', 'tr', 'no']) {
-    const q = st[c], v = ch[c];
+    const q = st[c], v = ch[c], L = traccia(s, c);
     if (q.end) continue;
     if (q.left <= 0) {
       q.i++;
-      if (q.i >= s[c].length) {
+      if (q.i >= L.length) {
         if (s.once) { q.end = true; v.gain.setValueAtTime(0, T); continue; }
         q.i = 0;
       }
-      q.n = s[c][q.i].n; q.left = s[c][q.i].len * s.t; q.len = q.left; q.age = 0;
+      q.n = L[q.i].n; q.left = L[q.i].len * s.t; q.len = q.left; q.age = 0;
       if (q.n === null) v.gain.setValueAtTime(0, T);
       else if (c === 'no') v.src.playbackRate.setValueAtTime(q.n === 'k' ? .09 : q.n === 's' ? .42 : 1.5, T);
       else if (c === 'tr') { v.src.frequency.setValueAtTime(freq(q.n), T); }
-      else { v.src.setPeriodicWave(duties[c === 'p1' ? s.d1 : s.d2]); v.src.frequency.setValueAtTime(freq(q.n), T); }
+      else { v.src.setPeriodicWave(duties[P ? .5 : c === 'p1' ? s.d1 : s.d2]); v.src.frequency.setValueAtTime(freq(q.n), T); }
     }
     if (q.n !== null) {
       // Volume a sedici gradini, aggiornato a ogni scatto.
       let vol;
       if (c === 'no') vol = q.n === 'h' ? 5 - q.age * 2 : q.n === 's' ? 11 - q.age * 1.2 : 13 - q.age * 2.2;
       else if (c === 'tr') vol = q.left <= 2 ? 0 : 15;
-      else if (s.soft) vol = 11 - q.age * .22;
+      else if (s.soft && !P) vol = 11 - q.age * .22;
       else vol = q.left <= 1 ? 0 : Math.max(4, 13 - q.age * .5);
       if (c === 'p2') vol *= .55;
       if (c === 'p2' && T < duckUntil) vol = 0;
@@ -229,11 +296,14 @@ const FX = {
   eroe: { d: .25, p: seq('A4 A4 D5 F#5 A5 D6 F#6 A6', 6, 14) }, corda: { d: .25, p: sweep(1300, 1700, 6, 9, 2) }, bla: { d: .125, p: [[240, 8], [310, 8], [210, 6]] }, bla2: { d: .5, p: [[150, 10], [120, 10], [170, 7]] }, plin: { d: .5, p: seq('E6 G6', 4, 8) }, tonfo: { d: .5, p: sweep(130, 50, 10, 13, 2), n: sweep(.2, .05, 10, 12, 1) },
   moneta: { d: .5, p: seq('B5 E6 E6 E6', 4, 12) }, colpaccio: { d: .5, p: sweep(260, 70, 12, 14, 2), n: sweep(.7, .1, 14, 14, 1) }, libro: { d: .125, p: seq('C5 E5 G5 E5 C6', 3, 11), n: sweep(1.2, .8, 6, 6, 1) }, vuoto: { n: sweep(.12, .08, 6, 9, 1) },
   cinque: { d: .25, p: seq('E5 B5', 3, 12), n: sweep(1.1, .5, 5, 12, 2) }, plana: { n: sweep(1.5, 1.2, 10, 4, 1) }, faccia: { d: .25, p: [[700, 9], [900, 9], [1200, 6]] }, trofeo: { d: .25, p: seq('G4 C5 E5 G5 C6 G5 C6', 5, 12) }, struscia: { n: sweep(.5, .4, 4, 4, 1) }, scudo: { d: .5, p: [...sweep(300, 900, 14, 6, 11), ...sweep(900, 880, 10, 10, 2)] },
-  riff: { d: .5, p: seq('E3 E4 G4 A4 E4 B4', 5, 13) }, telefono: { d: .125, p: [...seq('A5 C#6 A5 C#6 A5 C#6', 2), ...Array(8).fill([20, 0]), ...seq('A5 C#6 A5 C#6 A5 C#6', 2)] },
+  riff: { d: .5, p: seq('E3 E4 G4 A4 E4 B4', 5, 13) }, campana: { d: .5, p: [...seq('A5', 10, 13), ...seq('E5', 16, 8)] }, trombetta: { d: .25, p: seq('C5 C5 G5 E5 G5', 5, 12) }, timbro: { d: .5, p: sweep(90, 50, 6, 14, 4), n: sweep(.6, .1, 9, 13, 1) },
+  schiuma: { n: sweep(1.5, .7, 22, 8, 2) }, miao: { d: .25, p: [...sweep(520, 860, 10, 6, 11), ...sweep(860, 480, 14, 10, 2)] }, scatto: { n: [[1.6, 12], [1.6, 8], [0, 0], [0, 0], [.9, 12], [.7, 6]] }, disco: { d: .25, p: seq('E5 A5 C#6 E6 A6', 4, 12) },
+  vento: { n: [...sweep(.25, .7, 24, 2, 9), ...sweep(.7, .3, 26, 9, 1)] }, inchiostro: { n: sweep(.3, .12, 8, 7, 1) }, gomma: { d: .5, p: sweep(160, 620, 12, 12, 3) }, pagina2: { n: [...sweep(1.4, .9, 7, 8, 3), ...sweep(.8, 1.3, 7, 7, 1)] }, sbadiglio: { d: .125, p: [...sweep(180, 320, 18, 5, 10), ...sweep(320, 110, 26, 9, 2)] }, ghianda: { d: .5, p: sweep(260, 120, 6, 13, 3), n: sweep(.5, .1, 8, 12, 1) }, telefono: { d: .125, p: [...seq('A5 C#6 A5 C#6 A5 C#6', 2), ...Array(8).fill([20, 0]), ...seq('A5 C#6 A5 C#6 A5 C#6', 2)] },
 };
 export const SFX_NAMES = Object.keys(FX);
-export function sfx(name) {
-  const f = FX[name]; if (!ac || ac.state !== 'running' || !f) return;
+export function sfx(name) { suona(FX[name]); }
+function suona(f) {
+  if (!ac || ac.state !== 'running' || !f) return;
   const T = ac.currentTime + .005;
   if (f.p) {
     const v = sfxCh.p; v.gain.cancelScheduledValues(T); v.src.frequency.cancelScheduledValues(T); v.src.setPeriodicWave(duties[f.d]);

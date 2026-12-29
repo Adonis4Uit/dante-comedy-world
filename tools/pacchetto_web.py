@@ -11,10 +11,10 @@ h = h.replace('<style>', testa, 1).replace('</body>', '<script>if("serviceWorker
 man = dict(name='Dante Comedy World', short_name='Dante Comedy', description='Gioco a piattaforme a 8 bit, parodia della Divina Commedia.', lang='it', start_url='./', scope='./', display='fullscreen', orientation='any', background_color='#000000', theme_color='#000000', categories=['games'],
            icons=[dict(src=f'icona-{s}.png', sizes=f'{s}x{s}', type='image/png', purpose='any') for s in (192, 512)])
 sw = """// Il gioco resta giocabile anche senza rete.
-const C='dcw-%s',F=['./','index.html','app.webmanifest','icona-192.png','icona-512.png'];
+const C='dcw-%s',F=['./','index.html','gestore.html','app.webmanifest','icona-192.png','icona-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('dcw-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||e.request.url.includes('/api/'))return;e.respondWith(fetch(e.request).then(r=>{if(r.ok&&new URL(e.request.url).origin===location.origin){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||e.request.url.includes('/api/')||/\\.(mp4|pdf)$/.test(new URL(e.request.url).pathname))return;e.respondWith(fetch(e.request).then(r=>{if(r.ok&&new URL(e.request.url).origin===location.origin){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))))});
 """ % ver
 leg = f"""DANTE COMEDY WORLD {ver} · versione web
 (c) 2026 AdoniS4U (Adonis Gagliardi)
@@ -25,6 +25,9 @@ Va bene anche aprire index.html direttamente dal computer.
 """
 ic = Image.open(R + '/desktop/icona.png')
 with zipfile.ZipFile(OUT, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-    z.writestr('index.html', h); z.writestr('app.webmanifest', json.dumps(man, ensure_ascii=False, indent=1)); z.writestr('sw.js', sw); z.writestr('LEGGIMI.txt', leg)
+    z.writestr('index.html', h); z.writestr('app.webmanifest', json.dumps(man, ensure_ascii=False, indent=1)); z.writestr('sw.js', sw); z.writestr('LEGGIMI.txt', leg); z.write(R + '/gestore.html', 'gestore.html')
+    z.writestr('versione.json', json.dumps(dict(v=ver, link='https://github.com/Adonis4Uit/dante-comedy-world/releases')))
+    for f in ('presentazione.html', 'libretto.html', 'libretto.pdf', 'trailer.mp4', 'trailer.jpg'):
+        if os.path.exists(R + '/sito/pagine/' + f): z.write(R + '/sito/pagine/' + f, f)
     for s in (192, 512): b = io.BytesIO(); ic.resize((s, s), Image.LANCZOS).save(b, 'PNG', optimize=True); z.writestr(f'icona-{s}.png', b.getvalue())
 print(OUT, os.path.getsize(OUT) // 1024, 'KB')

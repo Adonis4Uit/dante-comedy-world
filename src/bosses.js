@@ -18,14 +18,14 @@ export class Pietro {
   draw(cx, cy) { const thr = this.k > 104 || this.k < 8, b = Math.sin(this.t * .25) > 0 ? 1 : 0; sprBody('boss/pietro' + (thr ? 1 : 0), this.x - cx, this.y - cy + 1 - b, true); if (this.k > 90 && this.k < 118 && (this.t >> 2) & 1) text('!', this.x - cx - 4, this.y - cy - 56, 'r', 'k'); if (!(this.t % 8)) this.gm.wd.part(this.x, this.y, 0, 0, 12, { f: 'fumo' }); }
 }
 
-class Boss {
+export class Boss {
   constructor(gm, o) { this.gm = gm; this.t = 0; this.k = 0; this.flash = 0; this.vuln = true; this.vx = this.vy = 0; Object.assign(this, o); this.max = this.hp; }
   hurt(n, gm) {
     if (this.flash > 0 || this.gone || this.dying) return;
     this.hp -= n; this.flash = 14; gm.stop = 4; sfx('colpo'); gm.wd.part(this.x + this.w / 2, this.y + this.h / 2, 0, 0, 10, { f: 'scintilla' });
     if (this.hp <= 0) { this.hp = 0; this.dying = 1; this.vuln = false; gm.wd.shots = gm.wd.shots.filter(s => s.from === 'p'); sfx('boom'); gm.wd.shake = 24; }
   }
-  touch() { const p = this.gm.p; if (!this.dying && !p.dead && overlap({ x: this.x + 4, y: this.y + 5, w: this.w - 8, h: this.h - 5 }, p)) p.hurt(1, sign(p.cx - this.x - this.w / 2) || 1); }
+  touch() { const p = this.gm.p; if (!this.dying && !p.dead && overlap({ x: this.x + 4, y: this.y + 5, w: this.w - 8, h: this.h - 5 }, p)) { if (p.inv <= 0) this.gm.chi = 'boss'; p.hurt(1, sign(p.cx - this.x - this.w / 2) || 1); } }
   step() {
     this.t++; if (this.flash > 0) this.flash--;
     if (this.dying) { this.dying++; if (this.dying % 8 === 0 && this.dying < 70) { this.gm.wd.part(this.x + rnd(this.w), this.y + rnd(this.h), 0, 0, 18, { f: 'fumo' }); sfx('colpo'); } this.end(); return; }
@@ -33,9 +33,9 @@ class Boss {
   }
 }
 const FLOOR = 160;
-class Fiera extends Boss {
+export class Fiera extends Boss {
   land() { this.vy += .24; this.y += this.vy; this.x = clamp(this.x + this.vx, 4, W - this.w - 4); if (this.y + this.h >= FLOOR) { this.y = FLOOR - this.h; if (this.vy > 1) { sfx('atterra'); this.gm.wd.part(this.x + 6, FLOOR, -.5, 0, 14, { f: 'fumo' }); this.gm.wd.part(this.x + this.w - 6, FLOOR, .5, 0, 14, { f: 'fumo' }); } this.vy = 0; return true; } return false; }
-  end() { this.land(); if (this.dying > 74) { this.gone = true; this.gm.nextBoss(); } }
+  end() { this.land(); if (this.dying > 74) { this.gone = true; if (!this.trio) this.gm.nextBoss(); } }
   draw(cx, cy) {
     const f = 'boss/' + this.kind + (this.air || this.open ? 1 : 0), b = this.run && (this.t >> 2) & 1 ? 1 : 0;
     if (this.dying && (this.dying >> 1) & 1 && this.kind !== 'lonza') return;

@@ -3,6 +3,12 @@ import { buf, g, W, H, loadAtlas, loadSave, save, storeSave, stepInput, setTouch
 import { initAudio } from './audio.js';
 import { app, stepApp, drawApp, Title, Play, Loading, applySkins, applyOpz, startLevel, cutGate, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutFall, Gallery, Options } from './scenes.js';
 import { Gettone, Sigla } from './sigla.js';
+import { leggiArchivio, prepara, rifai, MODI, daSito } from './pacchi.js';
+import { segreto, effetti, Officina } from './officina.js';
+import { Album, Plus, Jukebox, Giornale, leggiSfida, Sfidante, ALBUM } from './premi.js';
+import { Duello } from './duello.js';
+import { PLUS, STANZE, PALESTRA } from './cerchi.js';
+import { ganci } from './core.js';
 import { caricaPelle, insegna, pannello, bottone, croce, el } from './pelle.js';
 import { LEVELS } from './levels.js';
 import { avviaNube, nube, Salvataggio } from './nuvola.js';
@@ -94,14 +100,16 @@ function vesti(subito) {
 
 let last = 0, acc = 0; const STEP = 1000 / 60;
 function giro(t) {
-  requestAnimationFrame(giro); if (window.DCW && DCW.ferma) return; let dt = t - last; last = t; if (dt > 120) dt = STEP; acc += dt; let n = 0;
-  while (acc >= STEP - .5 && n < 5) { stepInput(); stepApp(); acc -= STEP; n++; } if (n === 5) acc = 0;
-  if (n) { drawApp(); cx2.drawImage(buf, 0, 0, cv.width, cv.height); if (!(app.t % 6)) { luci = Math.floor(app.t / 18) % 3; vesti(); } }
+  requestAnimationFrame(giro); if (window.DCW && DCW.ferma) return; let dt = t - last; last = t; if (dt > 120) dt = STEP; acc += dt * (app.scene instanceof Play ? MODI.velocita : 1); let n = 0;
+  while (acc >= STEP - .5 && n < 5) { stepInput(); segreto(); stepApp(); acc -= STEP; n++; } if (n === 5) acc = 0;
+  if (n) { drawApp(); effetti(); cx2.drawImage(buf, 0, 0, cv.width, cv.height); if (!(app.t % 6)) { luci = Math.floor(app.t / 18) % 3; vesti(); } }
 }
 async function start() {
-  loadSave(); await loadAtlas(); await caricaPelle(); await applySkins(); applyOpz(); app.scene = NATIVO ? new Sigla(() => new Loading()) : new Gettone(); if (NATIVO) initAudio(); fit();
+  loadSave(); await loadAtlas(); await caricaPelle(); ganci.aspetto = applySkins; await leggiArchivio(); await prepara(); applySkins(); applyOpz();
+  const sf = leggiSfida(location.hash); if (sf) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* file locale */ } } app.dopoSigla = sf ? () => new Sfidante(sf) : null;
+  app.scene = NATIVO ? new Sigla(() => new Loading()) : new Gettone(); if (NATIVO) initAudio(); fit();
   avviaNube();
-  if (location.hash === '#prova') window.DCW = { app, nube, Salvataggio, cut: { cutGate, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutFall }, Gallery, Options, Title, Sigla, Loading, pad, hit, dev, startLevel, LEVELS, save, Play, stepInput, stepApp, drawApp, press, release, cv, fit, disegna() { drawApp(); cx2.drawImage(buf, 0, 0, cv.width, cv.height); vesti(true); } };
+  if (location.hash === '#prova') window.DCW = { app, nube, Salvataggio, Officina, Album, Plus, Jukebox, Giornale, Duello, PLUS, STANZE, PALESTRA, ALBUM, MODI, rifai, effetti, cut: { cutGate, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutFall }, Gallery, Options, Title, Sigla, Loading, pad, hit, dev, startLevel, LEVELS, save, Play, stepInput, stepApp, drawApp, press, release, cv, fit, disegna() { drawApp(); effetti(); cx2.drawImage(buf, 0, 0, cv.width, cv.height); vesti(true); } };
   el('attesa').remove(); requestAnimationFrame(t => { last = t; giro(t); });
 }
 start();

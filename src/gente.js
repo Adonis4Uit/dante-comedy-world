@@ -93,7 +93,7 @@ const DICE = {
 class Comparsa {
   constructor(s) { this.s = s; this.deco = true; this.x = s.x; this.y = s.y; this.w = this.h = 1; [this.n, this.d] = DICE[s.c]; this.t = Math.floor(rnd(200)); this.f = 0; this.i = Math.floor(s.x / 16) % this.d.length; }
   step(gm) { this.t++; const d = Math.abs(gm.p.cx - this.x), v = d < 26 && Math.abs(gm.p.feet - this.y) < 44; if (v && !this.v) { this.f = 1; if (this.gia) this.i = (this.i + 1) % this.d.length; this.gia = true; sfx('bla'); } this.v = v; if (this.f) this.f++; if (!v && this.f > 150) this.f = 0; }
-  draw(gm, cx, cy) { const X = this.x - cx, Y = this.y - cy + 1; sprFeet('comparse/' + this.n + ((this.t % 90 < 45 ? 0 : 1)), X, Y + (this.s.c === 'K' ? 6 : this.s.c === 'I' ? Math.round(Math.sin(this.t * .05) * 2) - 2 : 0), this.s.c !== 'g' && gm.p.cx > this.x && this.s.c !== 'e' && this.s.c !== 'K'); if (this.f && !gm.guida) gm.fumo = { x: X, y: Y - 32, s: this.d[this.i], n: this.f }; }
+  draw(gm, cx, cy) { const X = this.x - cx, Y = this.y - cy + 1; sprFeet((this.n.includes('/') ? '' : 'comparse/') + this.n + ((this.t % 90 < 45 ? 0 : 1)), X, Y + (this.s.c === 'K' ? 6 : this.s.c === 'I' ? Math.round(Math.sin(this.t * .05) * 2) - 2 : 0), this.s.c !== 'g' && gm.p.cx > this.x && this.s.c !== 'e' && this.s.c !== 'K'); if (this.f && !gm.guida) gm.fumo = { x: X, y: Y - 32, s: this.d[this.i], n: this.f }; }
 }
 for (const c in DICE) MAKE[c] = s => new Comparsa(s);
 // Nuvoletta di chi chiacchiera: una sola alla volta, sempre dentro lo schermo.
@@ -105,6 +105,7 @@ export function drawFumo(gm) {
 // Il modulo da compilare o la foto appena scattata sopra la testa.
 export function drawBollo(p, X, Y) {
   if (!(p.bollo > 0)) return; const y = Y - 58 + ((p.bollo >> 3) & 1);
+  if (p.bolloF === 'autografo') { rect(X - 10, y + 2, 20, 16, 'k'); rect(X - 9, y + 3, 18, 14, 'w'); rect(X - 9, y + 3, 3, 14, 'r'); const n = clamp((80 - p.bollo) / 80 * 11, 0, 11); for (let i = 0; i < n; i++) rect(X - 4 + i, y + 9 + ((i * 5) % 4), 1, 2, 'n'); spr('var/colpod/penne/0', X - 4 + n, y + 2); return; }
   if (p.bolloF === 'foto') { for (let i = 0; i < 4; i++) { const a = p.bollo * .2 + i * 1.57; spr('scintilla' + (i & 1), X + Math.cos(a) * 13 - 3, Y - 36 + Math.sin(a) * 5); } return; }
   rect(X - 9, y, 18, 21, 'k'); rect(X - 8, y + 1, 16, 19, 'w'); text('33', X - 7, y + 2, 'r'); for (let i = 0; i < 3; i++) rect(X - 6, y + 11 + i * 3, clamp((100 - p.bollo) / 100 * 36 - i * 12, 0, 12), 1, 'n'); rect(X + 5, y + 14 - (p.bollo >> 2) % 3, 2, 6, 'y');
 }
@@ -118,5 +119,8 @@ export function aria(id, t, cx, cy, davanti) {
     else for (let i = 0; i < 8; i++) if ((t + i * 41) % 130 < 74) { const x = resto(i * 61 - cx * .6 + Math.sin(t * .013 + i * 2) * 22, W + 10) - 5, y = 92 + (i * 29) % 52 + Math.sin(t * .021 + i) * 9 - cy + 12; rect(x - 1, y, 4, 2, 'G'); rect(x, y - 1, 2, 4, 'G'); rect(x, y, 2, 2, 'y'); }
     return;
   }
+  if (id === 'limbo' || id === 'gatti') { if (davanti) for (let i = 0; i < 7; i++) { const x = resto(i * 97 - cx * (.8 + (i % 2) * .2) + Math.sin(t * .015 + i * 2) * 26, W + 20) - 10, y = resto(i * 53 + t * (.14 + (i % 3) * .05), 170), k = (t + i * 17 >> 4) & 1; rect(x, y, k ? 6 : 4, k ? 4 : 6, 'k'); rect(x + 1, y + 1, k ? 4 : 2, k ? 2 : 4, 'w'); } return; }
+  if (id === 'lussuria') { if (davanti) for (let i = 0; i < 10; i++) { const x = resto(i * 83 - cx * 1.05 - t * (.5 + (i % 3) * .3), W + 20) - 10, y = resto(i * 47 + Math.sin(t * .03 + i) * 14 + t * .2, 170); rect(x, y, 2, 2, 'p'); rect(x + 3, y, 2, 2, 'p'); rect(x + 1, y + 2, 3, 1, 'm'); } return; }
+  if (id === 'gola') { if (davanti) for (let i = 0; i < 16; i++) { const y = resto(i * 47 + t * 3.2, 190) - 6, x = resto(i * 61 - cx * 1.1 - y * .4, W + 20) - 10; rect(x, y, 1, 7, i & 1 ? '#8c8430' : '#5c5420'); } return; }
   if (davanti) for (let i = 0; i < 13; i++) { const x = resto(i * 71 - cx * (.9 + (i % 2) * .2) + Math.sin(t * .03 + i * 3) * 10, W + 20) - 10, y = 176 - resto(i * 59 + t * (.4 + (i % 4) * .13), 168); rect(x, y, i % 4 ? 1 : 2, i % 4 ? 1 : 2, i % 3 ? 'o' : 'r'); }
 }

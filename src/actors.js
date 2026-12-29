@@ -1,8 +1,11 @@
 // Protagonisti, nemici, oggetti e proiettili.
-import { g, W, H, PAL, spr, sprBody, sprFeet, rect, text, textC, pad, hit, rel, save, clamp, sign, rnd, overlap, frameSize } from './core.js';
-import { sfx, play } from './audio.js';
+import { g, W, H, PAL, atlas, svuota, spr, sprBody, sprFeet, rect, text, textC, pad, hit, rel, save, clamp, sign, rnd, overlap, frameSize } from './core.js';
+import { FRAMES } from './atlas.js';
+import { sfx, play, nota } from './audio.js';
 import { VERSE, FAINT_LINES, FAINT_BEA } from './levels.js';
 import { drawBollo } from './gente.js';
+import { MODI, quanti, varia } from './pacchi.js';
+import { nPezzi } from './compagni.js';
 
 const HERO = {
   dante: { w: 10, h: 27, max: 1.5, acc: .1, fric: .14, jump: -4.4, up: .19, down: .3, cut: .5, dbl: 0 },
@@ -13,7 +16,7 @@ const LOW = 19; // altezza di chi striscia: passa sotto una lastra bassa (24 pix
 export class Player {
   constructor(gm, who) {
     Object.assign(this, HERO[who]); this.gm = gm; this.who = who; this.partner = null; this.x = 0; this.y = 0; this.vx = 0; this.vy = 0; this.face = 1; this.nudge = true;
-    this.maxHp = 3; this.hp = 3; this.inv = 0; this.hurtT = 0; this.coyote = 0; this.buf = 0; this.anim = 0; this.throwT = 0; this.charge = 0;
+    this.maxHp = 3 + (MODI.vite | 0); this.hp = this.maxHp; this.resta = null; this.sopra = null; this.nudo = false; this.inv = 0; this.hurtT = 0; this.coyote = 0; this.buf = 0; this.anim = 0; this.throwT = 0; this.charge = 0;
     this.shield = false; this.pen = 0; this.rime = 0; this.terz = 0; this.dead = 0; this.jumps = 0; this.spin = 0; this.idle = 0; this.letter = 0; this.safe = null; this.auto = null; this.pose = null;
     this.haloOut = false; this.ground = false; this.riffT = 0; this.angel = 0; this.trans = 0; this.riffPose = 'elettrica';
     this.low = false; this.drop = 0; this.look = false; this.guard = 0; this.guardT = 0; this.trail = []; this.swapT = 0; this.waitB = 0; this.gliding = false; this.bollo = 0;
@@ -25,7 +28,7 @@ export class Player {
   canStand() { return this.gm.wd.fits(this.x, this.feet, this.w, HERO[this.who].h); }
 
   step() {
-    const gm = this.gm, wd = gm.wd; this.anim++;
+    const gm = this.gm, wd = gm.wd, T = save.trucchi; this.anim++; if (T.terzine) this.terz = 3; if (T.inviolabile) this.inv = Math.max(this.inv, 2);
     for (const k of ['inv', 'throwT', 'riffT', 'pen', 'drop', 'swapT', 'waitB']) if (this[k] > 0) this[k]--;
     if (this.guardT > 0 && --this.guardT === 0) this.guard = 0;
     if (this.angel > 0) this.stepAngel();
@@ -40,21 +43,21 @@ export class Player {
       // Accovacciarsi e rialzarsi, solo se c'è spazio sopra la testa.
       if (D && this.ground && !this.low && !this.angel) { this.setLow(true); this.idle = 0; }
       else if (this.low && (!D || !this.ground) && this.canStand()) this.setLow(false);
-      let dir = (R ? 1 : 0) - (L ? 1 : 0), m = this.max * (this.auto ? .8 : 1);
+      let dir = (R ? 1 : 0) - (L ? 1 : 0), m = this.max * (this.auto ? .8 : 1) * MODI.corsa;
       if (this.low) { m = .72; if (this.who === 'virgilio' && dir) { this.face = dir; dir = 0; gm.comment('striscia'); } else if (dir) { if (this.anim % 16 === 0) sfx('struscia'); if (!gm.tunnel && wd.low(Math.floor(this.cx / 16), Math.floor((this.feet - 20) / 16))) { gm.tunnel = true; gm.stat('cunicoli'); gm.comment('cunicolo'); } } }
       if (dir) { this.face = dir; this.vx += dir * this.acc * (this.vx * dir < 0 ? 2 : 1); this.vx = clamp(this.vx, -m, m); this.idle = 0; }
       else { this.vx = Math.abs(this.vx) < this.fric ? 0 : this.vx - sign(this.vx) * this.fric * (this.ground ? 1 : .5); this.idle++; }
       if (free && pad.up && this.ground && !dir && !this.low) { this.look = true; this.idle = 0; }
       if (A) this.buf = 7; else if (this.buf > 0) this.buf--;
       if (this.ground) { this.coyote = 7; this.jumps = 0; this.spin = 0; } else if (this.coyote > 0) this.coyote--;
-      if (this.angel > 0) { this.buf = 0; if (AH) this.vy = Math.max(this.vy - .42, -2.3); this.jumps = 0; }
+      if (this.angel > 0 || (T.volo && AH)) { this.buf = 0; if (AH) this.vy = Math.max(this.vy - .42, -2.3); this.jumps = 0; this.bounced = true; }
       else if (this.buf > 0) {
         if (this.coyote > 0) {
           // Giù + salto: si scende dalla passerella. Sotto un soffitto basso non si salta.
           if (this.low && this.onThin()) { this.drop = 10; this.buf = 0; this.coyote = 0; this.y += 2; sfx('verso'); }
-          else if (!this.low || this.canStand()) { if (this.low) this.setLow(false); this.vy = this.jump; this.coyote = 0; this.buf = 0; this.idle = 0; sfx('salto'); wd.part(this.cx, this.feet, 0, 0, 12, { f: 'fumo' }); }
+          else if (!this.low || this.canStand()) { if (this.low) this.setLow(false); this.vy = this.jump * MODI.salto; this.coyote = 0; this.buf = 0; this.idle = 0; sfx('salto'); wd.part(this.cx, this.feet, 0, 0, 12, { f: 'fumo' }); }
           else this.buf = 0;
-        } else if (this.dbl && this.jumps < 1) { this.vy = this.dbl; this.jumps++; this.buf = 0; this.spin = 24; sfx('doppio'); for (let i = 0; i < 5; i++) wd.part(this.cx + rnd(10) - 5, this.feet, rnd(1) - .5, .6 + rnd(1), 18, { f: 'piuma' }); }
+        } else if ((this.dbl && this.jumps < 1) || T.salti) { this.vy = (this.dbl || -3.9) * MODI.salto; this.jumps++; this.buf = 0; this.spin = 24; sfx('doppio'); for (let i = 0; i < 5; i++) wd.part(this.cx + rnd(10) - 5, this.feet, rnd(1) - .5, .6 + rnd(1), 18, { f: 'piuma' }); }
       }
       if (this.vy < -1 && !AH && !this.bounced && free) this.vy *= this.cut;
       if (free) { this.attack(); if (hit.c) this.swap(); }
@@ -63,11 +66,12 @@ export class Player {
     if (this.spin > 0) this.spin--;
     // Virgilio apre la toga e scende piano.
     const wasG = this.gliding; this.gliding = this.who === 'virgilio' && AH && this.vy > .3 && !this.ground && !this.hurtT; if (this.gliding && !wasG) sfx('plana');
-    this.vy = this.angel > 0 ? Math.min(this.vy + .12, 1.1) : Math.min(this.vy + (this.vy < 0 ? this.up : this.down), this.gliding ? .85 : 4.6);
+    this.vy = this.angel > 0 ? Math.min(this.vy + .12, 1.1) : Math.min(this.vy + (this.vy < 0 ? this.up : this.down) * MODI.gravita, this.gliding ? .85 : 4.6);
     if (this.angel > 0 && this.y < 26) { this.y = 26; this.vy = Math.max(0, this.vy); }
-    if (this.ride) this.x += this.ride.dx || 0;
+    if (this.ride) this.x += this.ride.dx || 0; if (this.ride && this.ride.spinge && !this.dead) this.ride.spinge(this, gm);
+    const aria = wd.vento && !this.dead ? wd.vento * (this.low ? 0 : this.ground ? .3 : this.gliding ? 1.05 : .72) : 0;
     const was = this.ground, vy = this.vy;
-    wd.move(this, this.vx, this.vy);
+    wd.move(this, this.vx + aria, this.vy);
     if (this.hitX) this.vx = 0;
     if (this.vy < 0) for (const e of wd.ents) if (e.libro && !e.gone && this.x + this.w > e.x + 1 && this.x < e.x + e.w - 1 && this.y < e.y + e.h + 1 && this.y > e.y + e.h - 8) { this.vy = .5; this.y = e.y + e.h + 1; e.bump(gm); break; }
     if (this.head && this.vy < 0) this.vy = 0;
@@ -75,7 +79,7 @@ export class Player {
       if (!was && vy > 2.5) { sfx('atterra'); wd.part(this.cx - 5, this.feet, -.4, 0, 12, { f: 'fumo' }); wd.part(this.cx + 5, this.feet, .4, 0, 12, { f: 'fumo' }); }
       this.vy = 0;
       if (this.ride && this.ride.onRide) this.ride.onRide();
-      const tx = Math.floor(this.cx / 16), ty = Math.floor((this.feet + 2) / 16);
+      const tx = Math.floor(this.cx / 16), ty = Math.floor((this.feet + 2) / 16); if (wd.at(tx, ty) === '_') { wd.calpesta(tx, ty); if (!(this.anim % 12)) sfx('inchiostro'); }
       if (!this.ride && !this.low && wd.at(tx, ty) === '#' && wd.at(tx - 1, ty) === '#' && wd.at(tx + 1, ty) === '#' && wd.at(tx, ty - 1) === '.' && wd.at(tx - 1, ty - 1) !== '^' && wd.at(tx + 1, ty - 1) !== '^') this.safe = { x: this.x, y: this.y };
     }
     this.x = clamp(this.x, wd.cam.lock !== null ? wd.cam.lock + 2 : 2, (wd.cam.lock !== null ? wd.cam.lock + W : wd.w * 16) - this.w - 2);
@@ -83,7 +87,8 @@ export class Player {
     if (wd.touching(this, 'w') || this.y > wd.h * 16 + 8) this.fall();
     if (this.idle === 420) gm.comment('fermo');
     // Il compagno ripete i passi con un attimo di ritardo.
-    if (this.partner) {
+    if (this.resta) this.stepResta(); this.sopra = this.ride && this.ride.cesta ? this.ride : null;
+    if (this.partner && !this.resta) {
       this.trail.push({ x: this.cx, y: this.feet, face: this.face, g: this.ground, vx: Math.abs(this.vx), vy: this.vy, low: this.low, i: this.idle }); if (this.trail.length > 17) this.trail.shift();
       wd.reveal = this.who === 'virgilio' ? 99 : Math.min(wd.reveal, 40);
     }
@@ -92,6 +97,7 @@ export class Player {
 
   // ---------- cambio di protagonista ----------
   swap() {
+    if (this.partner && !this.angel && !this.trans && (this.resta || this.sopra)) { this.dividi(); return; }
     if (!this.partner || this.angel || this.trans) { if (!this.partner) sfx('no'); return; }
     if (this.low && !this.canStand()) { sfx('no'); this.gm.comment('stretto'); return; }
     if (this.low) this.setLow(false);
@@ -100,6 +106,16 @@ export class Player {
     if (this.who === 'virgilio') this.gm.wd.reveal = 99; if (save.stat.cambi === 1) this.gm.trofeo('squadra'); if (save.stat.cambi % 4 === 1) this.gm.comment('cambio');
   }
 
+  // Sulle pedane e nei cesti ci si divide: chi guidava resta lì, l'altro va avanti. C passa il comando da uno all'altro.
+  dividi() {
+    if (this.low && !this.canStand()) { sfx('no'); return; } if (this.low) this.setLow(false);
+    const old = this.who, qui = { who: old, x: this.cx, y: this.feet, face: this.face, on: this.sopra }, la = this.resta, primo = !la; this.who = this.partner; this.partner = old; Object.assign(this, HERO[this.who]);
+    if (la) { this.x = la.x - this.w / 2; this.y = la.y - this.h; this.face = la.face; this.vx = this.vy = 0; } else this.y = qui.y - this.h; this.trail = []; this.resta = qui; this.swapT = primo ? 22 : 0; this.charge = 0; this.haloOut = false; this.inv = Math.max(this.inv, 24); this.gm.wd.shots = this.gm.wd.shots.filter(s => s.kind !== 'aureola');
+    sfx('cinque'); this.gm.wd.burst(this.cx, this.cy, 6); if (primo) this.gm.pop(qui.x, qui.y - 40, (old === 'bea' ? 'BEATRICE' : old.toUpperCase()) + ' RESTA QUI', 'c'); if (!qui.on) this.riunisci(); else { this.gm.comment('resta'); this.gm.trofeo('divisi'); }
+  }
+  stepResta() { const r = this.resta; if (r.on && !r.on.gone) { if (r.on.plat) { r.y = r.on.y; r.x += r.on.dx || 0; } } else { this.riunisci(); return; } if (Math.abs(r.x - this.cx) > 300 || r.on.fatto) this.riunisci(); }
+  riunisci() { const r = this.resta; if (!r) return; this.resta = null; this.gm.wd.part(r.x, r.y - 14, 0, 0, 20, { f: 'fumo' }); this.gm.wd.part(this.cx, this.cy, 0, 0, 20, { f: 'fumo' }); this.trail = [{ x: this.cx, y: this.feet, face: this.face, g: true, vx: 0, vy: 0, low: false, i: 0 }]; sfx('svanisce'); }
+
   // ---------- attacchi ----------
   attack() {
     const wd = this.gm.wd, sy = this.low ? 4 : 9;
@@ -107,16 +123,16 @@ export class Player {
       this.idle = 0;
       if (this.who === 'dante') {
         if (wd.shots.filter(s => s.kind === 'verso').length < 3) {
-          const ch = VERSE[this.letter++ % VERSE.length]; this.throwT = 14; sfx('verso');
+          const ch = VERSE[this.letter++ % VERSE.length]; this.throwT = 14; sfx('verso'); this.gm.colpi++;
           wd.shots.push({ kind: 'verso', ch, x: this.cx + this.face * 10 - 4, y: this.y + sy, w: 8, h: 8, vx: this.face * 3.6 + this.vx * .3, vy: 0, life: 42, dmg: 1, pierce: this.pen > 0, gold: this.pen > 0, from: 'p' });
         }
       } else if (this.who === 'virgilio') {
         this.throwT = 18; sfx('remo');
         wd.shots.push({ kind: 'lume', x: this.cx + (this.face > 0 ? 4 : -34), y: this.y - 2, w: 30, h: 28, vx: 0, vy: 0, life: 10, dmg: 2, pierce: true, from: 'p', face: this.face, hits: new Map() });
       } else if (this.angel > 0) {
-        this.throwT = 8; sfx('corda'); for (const v of [-.7, 0, .7]) wd.shots.push({ kind: 'corda', f: 'plettro', noflip: true, x: this.cx + this.face * 14 - 4, y: this.y + 12, w: 8, h: 8, vx: this.face * 4.6, vy: v, life: 60, dmg: 2, pierce: false, from: 'p' });
+        this.throwT = 8; nota(this.letter++ % 6); for (const v of [-.7, 0, .7]) wd.shots.push({ kind: 'corda', f: 'plettro', noflip: true, x: this.cx + this.face * 14 - 4, y: this.y + 12, w: 8, h: 8, vx: this.face * 4.6, vy: v, life: 60, dmg: 2, pierce: false, from: 'p' });
       } else if (!this.haloOut) {
-        this.haloOut = true; this.throwT = 14; sfx('aureola');
+        this.haloOut = true; this.throwT = 14; nota(this.letter++ % 6); this.gm.colpi++;
         wd.shots.push({ kind: 'aureola', x: this.cx + this.face * 8 - 7, y: this.y + sy - 1, w: 14, h: 9, vx: this.face * 4.4, vy: 0, life: 200, back: 0, dmg: 1, pierce: true, from: 'p', hits: new Map() });
       }
     }
@@ -129,8 +145,8 @@ export class Player {
   // Livello di chitarra raggiunto con la carica attuale.
   level() { return this.who === 'bea' ? clamp(1 + Math.floor((this.charge - 1) / 30), 1, this.terz) : 1; }
   unleash(lv = 1) {
-    const wd = this.gm.wd, gm = this.gm; this.terz -= lv; this.throwT = this.who === 'dante' ? 20 : 0; gm.stat('poteri');
-    const ring = d => wd.shots.push({ kind: 'riff', x: this.cx, y: this.cy, w: 0, h: 0, vx: 0, vy: 0, r: 6, life: 28, dmg: d, pierce: true, from: 'p', hits: new Map() });
+    const wd = this.gm.wd, gm = this.gm; this.terz -= lv; this.throwT = this.who === 'dante' ? 20 : 0; gm.stat('poteri'); gm.poteri++; if (lv < 3) gm.primoPiano(this.who);
+    const ring = d => wd.shots.push({ kind: 'riff', x: this.cx, y: this.cy, w: 0, h: 0, vx: 0, vy: 0, r: 6, life: 28 + (this.who === 'bea' ? nPezzi() * 4 : 0), dmg: d, pierce: true, from: 'p', hits: new Map() });
     if (this.who === 'dante') {
       sfx('boom'); wd.shake = 14; gm.pop(this.cx, this.y - 14, 'TERZINA!', 'y');
       for (const a of [-.5, 0, .5]) wd.shots.push({ kind: 'onda', x: this.cx + this.face * 10 - 5, y: this.y + 6, w: 10, h: 10, vx: this.face * 4.2, vy: a, life: 60, dmg: 3, pierce: true, from: 'p', hits: new Map() });
@@ -138,7 +154,7 @@ export class Player {
     } else if (this.who === 'virgilio') {
       sfx('scudo'); this.riffT = 34; this.guard = 3; this.guardT = 720; gm.pop(this.cx, this.y - 14, 'FIAT LUX!', 'c'); ring(2); gm.flash = 6;
     } else if (lv === 1) {
-      sfx('riff'); wd.shake = 16; this.riffT = 34; this.riffPose = 'elettrica'; gm.pop(this.cx, this.y - 14, 'DRAAANG!', 'r'); ring(3);
+      nota(3, true); wd.shake = 16; this.riffT = 34; this.riffPose = 'elettrica'; gm.pop(this.cx, this.y - 14, 'DRAAANG!', 'r'); ring(3);
     } else if (lv === 2) {
       sfx('boom'); wd.shake = 26; this.riffT = 44; this.riffPose = 'infernale'; gm.pop(this.cx, this.y - 14, 'SKREEEOOOW!', 'o'); ring(3);
       for (let i = 0; i < 6; i++) wd.shots.push({ kind: 'fuoco', x: this.cx + this.face * (26 + i * 30) - 9, y: this.feet - 46, w: 18, h: 48, vx: 0, vy: 0, wait: i * 5, life: 40 + i * 5, dmg: 4, pierce: true, from: 'p', hits: new Map() });
@@ -152,13 +168,13 @@ export class Player {
     if (t === 22) sfx('eroe');
     if (t === 70) { sfx('tuono'); wd.shake = 30; this.gm.buzz(120); }
     if (t > 70 && t < 110 && t % 4 === 0) wd.burst(this.cx + 12 * this.face + rnd(20) - 10, this.y - 10 + rnd(30), 5);
-    if (t === 132) { this.trans = 0; this.gm.trans = null; this.angel = 660; this.angelSong = this.gm.chase ? 'punk' : this.gm.boss ? 'boss' : this.gm.def.music; play('angelica'); for (const e of wd.ents) if (e.enemy && !e.gone && e.x > wd.cam.x - 20 && e.x < wd.cam.x + W + 20) { this.bolt(e.x + e.w / 2, e.y + e.h); e.hurt(9, 1, this.gm); } if (this.gm.boss && this.gm.boss.vuln) { this.bolt(this.gm.boss.x + this.gm.boss.w / 2, this.gm.boss.y + this.gm.boss.h); this.gm.boss.hurt(4, this.gm); } wd.breakAt(this.cx, this.cy, 90); }
+    if (t === 132) { this.trans = 0; this.gm.trans = null; this.angel = 660; this.angelSong = this.gm.chase ? 'punk' : this.gm.boss ? 'boss' : this.gm.def.music; play('angelica'); for (const e of wd.ents) if (e.enemy && !e.gone && e.x > wd.cam.x - 20 && e.x < wd.cam.x + W + 20) { this.bolt(e.x + e.w / 2, e.y + e.h); e.hurt(9, 1, this.gm); } if (this.gm.boss) for (const B of this.gm.boss.parti || [this.gm.boss]) if (B.vuln && !B.gone) { this.bolt(B.x + B.w / 2, B.y + B.h); B.hurt(4, this.gm); } wd.breakAt(this.cx, this.cy, 90); }
   }
   bolt(x, y) { this.gm.wd.bolts.push({ x, y, t: 12 }); }
   stepAngel() {
     const gm = this.gm, wd = gm.wd; this.angel--; this.inv = Math.max(this.inv, 2); this.haloOut = false;
     if (this.angel % 6 === 0) wd.part(this.cx - this.face * 10 + rnd(8) - 4, this.y + 14, -this.face * .4, .5, 30, { f: 'piuma' });
-    if (this.angel % 46 === 0) { let b = null, bd = 170; for (const e of wd.ents) if (e.enemy && !e.gone && !e.ghost && e.x > wd.cam.x && e.x < wd.cam.x + W) { const d = Math.abs(e.x - this.cx); if (d < bd) { bd = d; b = e; } } if (b) { this.bolt(b.x + b.w / 2, b.y + b.h); sfx('tuono'); b.hurt(5, this.face, gm); } else if (gm.boss && gm.boss.vuln) { this.bolt(gm.boss.x + gm.boss.w / 2, gm.boss.y + gm.boss.h); sfx('tuono'); gm.boss.hurt(2, gm); } }
+    if (this.angel % 46 === 0) { let b = null, bd = 170; for (const e of wd.ents) if (e.enemy && !e.gone && !e.ghost && e.x > wd.cam.x && e.x < wd.cam.x + W) { const d = Math.abs(e.x - this.cx); if (d < bd) { bd = d; b = e; } } if (b) { this.bolt(b.x + b.w / 2, b.y + b.h); sfx('tuono'); b.hurt(5, this.face, gm); } else if (gm.boss) for (const B of gm.boss.parti || [gm.boss]) if (B.vuln && !B.gone) { this.bolt(B.x + B.w / 2, B.y + B.h); sfx('tuono'); B.hurt(2, gm); break; } }
     for (const e of wd.ents) if (e.enemy && !e.gone && !e.ghost && overlap(e, { x: this.x - 8, y: this.y - 6, w: this.w + 16, h: this.h + 8 })) e.hurt(5, this.face, gm);
     if (this.angel === 0) { this.inv = 90; wd.burst(this.cx, this.cy, 10, 'piuma'); sfx('svanisce'); play(this.angelSong); }
   }
@@ -166,19 +182,19 @@ export class Player {
 
   // ---------- danni ----------
   hurt(n, dir, spike) {
-    if (this.inv > 0 || this.dead || this.gm.over) return;
+    if (this.inv > 0 || this.dead || this.gm.over || save.trucchi.eterno) return; if (spike) this.gm.chi = 'spine'; if (this.gm.scudoAmico && this.gm.scudoAmico(this)) return;
     if (this.shield) { this.shield = false; this.inv = 70; sfx('svanisce'); this.gm.wd.burst(this.cx, this.cy, 8, 'foglia'); return; }
     if (this.guard > 0) { this.guard--; if (!this.guard) this.guardT = 0; this.inv = 60; sfx('luce'); this.gm.wd.burst(this.cx, this.cy, 8); return; }
-    this.gm.hits++; if (!save.easy) this.hp -= n;
+    this.gm.hits++; this.gm.dannoT = this.gm.t; if (!save.easy && !save.trucchi.cuori) this.hp -= n;
     this.inv = 90; this.hurtT = 20; this.vy = -2.8; this.vx = (dir || -this.face) * 1.6; this.charge = 0; this.gm.wd.shake = 8; this.gm.stop = 5; this.gm.buzz(60); sfx('ahi');
     if (this.low && this.canStand()) this.setLow(false); if (this.low) this.vy = 0;
-    if (this.hp <= 0) this.faint(); else this.gm.comment(this.hp === 1 ? 'pocaVita' : 'colpito', 1);
+    if (this.hp <= 0) this.faint(); else { if (this.who === 'dante' && this.hp === 1 && !this.nudo) this.gm.perdePezzi(); if (this.who === 'dante' && this.gm.impreca()) return; this.gm.comment(this.hp === 1 ? 'pocaVita' : 'colpito', 1); }
   }
   fall() {
     if (this.dead) return; const wd = this.gm.wd; if (this.angel > 0) { this.y = wd.h * 16 - 70; this.vy = -2.3; return; }
-    sfx('splash'); this.gm.hits++; this.gm.buzz(60);
+    sfx('splash'); this.gm.hits++; this.gm.buzz(60); this.gm.chi = 'buco'; this.gm.cadute++; wd.rifaiInchiostro(); if (this.resta) this.riunisci();
     for (let i = 0; i < 8; i++) wd.part(this.cx, wd.h * 16 - 20, rnd(3) - 1.5, -2 - rnd(2), 40, { f: 'goccia', g: .18 });
-    if (!save.easy) this.hp--;
+    if (!save.easy && !save.trucchi.cuori && !save.trucchi.eterno) this.hp--;
     if (this.low) this.setLow(false);
     if (this.hp <= 0) { this.faint(); return; }
     this.x = this.safe.x; this.y = this.safe.y; this.vx = this.vy = 0; this.inv = 110; this.gm.flash = 10; sfx('ahi'); this.trail = []; this.gm.comment('cade', 1);
@@ -205,6 +221,7 @@ export class Player {
     if (!this.ground) return w + (V ? (this.gliding ? 'plana' : 'salto') : this.vy < .4 ? 'salto' : B ? 'salto' : 'cade');
     if (this.charge > 4 && B) return w + 'piega';
     if (Math.abs(this.vx) > .25) return w + 'corsa' + (V ? Math.floor(this.x / 11) & 1 : Math.floor(this.x / (B ? 11 : 9)) & 3);
+    if (!V && !B && this.gm.imp > 40) return w + 'impreca'; if (!V && !B && this.orec > 0) return w + 'orecchie';
     if (this.look) return w + 'guarda';
     const i = this.idle;
     if (B) return w + (i > 420 ? 'scuote' + ((i >> 3) & 1) : i > 240 ? 'aspetta' : i > 120 ? 'fermo1' : 'fermo0');
@@ -213,6 +230,9 @@ export class Player {
   }
   // Compagno di squadra che segue.
   drawPartner(cx, cy) {
+    if (this.partner && this.gm.win > 14 && this.ground) { const b = (this.gm.win >> 4) & 1; sprBody(this.partner + '/balla' + b, this.cx - cx - 24, this.feet - cy + 1 - b, false); return; }
+    if (this.partner && this.gm.scenaV && this.partner === 'virgilio' && !this.resta && this.trail.length) { sprBody(this.gm.scenaV.f, this.trail[0].x - cx - 16, this.trail[0].y - cy + 1, this.face < 0); return; }
+    if (this.resta) { const r = this.resta, f = this.partner + '/' + (this.partner === 'virgilio' && this.anim % 400 > 260 ? 'clessidra' : 'fermo0'); sprBody(f, r.x - cx, r.y - cy + 1, r.face < 0); if ((this.anim >> 5) & 1) spr('cursore', r.x - cx - 3, r.y - cy - 44, false); return; }
     if (!this.partner || this.dead || !this.trail.length) return; const q = this.trail[0], w = this.partner + '/', V = this.partner === 'virgilio';
     if (this.swapT > 12) { spr('scena/cinque', this.cx - cx - 22, this.feet - cy - 32); return; }
     if (q.low && V) { if ((this.anim >> 4) & 1) text('…', q.x - cx - 4, q.y - cy - 24, 'w', 'k'); return; }
@@ -227,8 +247,8 @@ export class Player {
     const f = this.frame(), flip = this.face < 0, X = this.cx - cx, Y = this.feet - cy + 1, B = this.who === 'bea';
     const lv = this.charge > 0 ? this.level() : 0, tint = lv && (this.anim >> 2) & 1 ? (B ? [PAL.y, PAL.o, PAL.w][lv - 1] : this.charge >= 30 ? PAL.y : null) : this.hurtT > 16 && !this.dead ? PAL.w : null;
     if (f.endsWith('/gira')) { const k = (this.spin >> 2) & 3; const [a] = frameSize(f); spr(f, X - (a >> 1), Y - 30, k === 1 || k === 2 ? !flip : flip, tint, k >= 2); }
-    else sprBody(f, X, Y, flip, tint);
-    drawBollo(this, X, Y);
+    else if (this.nudo && this.who === 'dante' && !tint) spoglio(f, X, Y, flip); else sprBody(f, X, Y, flip, tint);
+    if (MODI.testa > 1) testona(f, X, Y, flip, tint); drawBollo(this, X, Y);
     if (this.shield) { const a = this.anim * .08; for (let i = 0; i < 4; i++) spr('foglia', X + Math.cos(a + i * 1.57) * 17 - 2, Y - 15 + Math.sin(a + i * 1.57) * 15 - 2); }
     if (this.guard > 0 && (this.guardT > 120 || (this.guardT >> 2) & 1)) for (let i = 0; i < 6 * this.guard; i++) { const a = i / (6 * this.guard) * 6.283 + this.anim * .05; rect(X + Math.cos(a) * 21, Y - 15 + Math.sin(a) * 21, 2, 2, 'cw'[i & 1]); }
     if (this.charge > 3) {
@@ -247,7 +267,7 @@ export function stepShots(gm) {
     s.life--; s.t = (s.t || 0) + 1; s.x += s.vx; s.y += s.vy; if (s.g) s.vy += s.g;
     if (s.kind === 'verso') s.y += Math.sin(s.t * .5) * .5;
     if (s.kind === 'lume') { s.x = p.cx + (s.face > 0 ? 4 : -34); s.y = p.y - 2; }
-    if (s.wait > 0) { s.wait--; if (s.wait === 0) { sfx('colpo'); if (wd.breakAt(s.x + 9, s.y + 24, 20)) sfx('botta'); } continue; }
+    if (s.passo) s.passo(s, gm); if (s.wait > 0) { s.wait--; if (s.wait === 0) { sfx('colpo'); if (wd.breakAt(s.x + 9, s.y + 24, 20)) sfx('botta'); } continue; }
     if (s.kind === 'aureola') {
       if (s.t > 13 || (Math.sign(s.vx) !== 0 && wd.isSolid(Math.floor((s.x + (s.vx > 0 ? s.w : 0)) / 16), Math.floor((s.y + 4) / 16)))) s.back = 1;
       if (s.back) { const ax = p.cx - s.x - 7, ay = p.y + 4 - s.y, d = Math.hypot(ax, ay) || 1, v = Math.min(5.2, 1 + (s.t - 10) * .3); s.vx = ax / d * v; s.vy = ay / d * v; if (d < 12) { s.life = 0; p.haloOut = false; } if (s.life <= 1) p.haloOut = false; }
@@ -259,22 +279,26 @@ export function stepShots(gm) {
     else if (s.from === 'p' && s.kind === 'verso' && wd.isSolid(Math.floor((s.x + 4) / 16), Math.floor((s.y + 4) / 16))) { s.life = 0; wd.part(s.x + 4, s.y + 4, 0, 0, 8, { f: 'scintilla' }); if (wd.at(Math.floor((s.x + 4) / 16), Math.floor((s.y + 4) / 16)) === 'X') sfx('no'); }
     if (s.from === 'e' && s.solid && wd.isSolid(Math.floor((s.x + s.w / 2) / 16), Math.floor((s.y + s.h) / 16))) { if (s.bounce) { s.y = Math.floor((s.y + s.h) / 16) * 16 - s.h; s.vy = -s.bounce; } else { s.life = 0; wd.part(s.x + 4, s.y + 4, 0, 0, 10, { f: 'fumo' }); } }
     if (s.from === 'p') {
+      for (const e of wd.ents) if (e.colpo && !e.gone && overlap(s, e.zona || e) && !(s.hits && s.hits.has(e))) { if (s.hits) s.hits.set(e, 1); e.colpo(gm, s); if (!s.pierce) { s.life = 0; break; } }
       for (const e of wd.ents) if (e.libro && !e.open && !e.nasc && e.wait <= 0 && overlap(s, e) && !(s.hits && s.hits.has(e))) { if (s.hits) s.hits.set(e, 1); e.bump(gm); if (!s.pierce) { s.life = 0; break; } }
-      for (const e of wd.ents) if (e.enemy && !e.gone && !e.ghost && overlap(s, e) && !(s.hits && s.hits.has(e))) { if (s.hits) s.hits.set(e, 1); e.hurt(s.dmg * (s.gold ? 2 : 1), sign(s.vx) || sign(e.x - p.x), gm); if (!s.pierce) { s.life = 0; break; } }
-      if (gm.boss && !gm.boss.gone && gm.boss.vuln && overlap(s, gm.boss) && !(s.hits && s.hits.has(gm.boss))) { if (s.hits) s.hits.set(gm.boss, 1); gm.boss.hurt(s.dmg, gm); if (!s.pierce) s.life = 0; }
+      for (const e of wd.ents) if (e.enemy && !e.gone && !e.ghost && overlap(s, e) && !(s.hits && s.hits.has(e))) { if (s.hits) s.hits.set(e, 1); e.hurt(s.dmg * (s.gold ? 2 : 1), sign(s.vx) || sign(e.x - p.x), gm, s.kind); if (!s.pierce) { s.life = 0; break; } }
+      if (gm.boss) for (const B of gm.boss.parti || [gm.boss]) if (!B.gone && B.vuln && overlap(s, B) && !(s.hits && s.hits.has(B)) && s.life > 0) { if (s.hits) s.hits.set(B, 1); B.hurt(save.trucchi.uncolpo ? 99 : s.dmg, gm, s); if (!s.pierce) s.life = 0; }
       if (s.kind !== 'riff') for (const q of wd.shots) if (q.from === 'e' && !q.hard && overlap(s, q)) { q.life = 0; gm.add(20); if (!s.pierce) s.life = 0; wd.part(q.x + 4, q.y + 4, 0, 0, 10, { f: 'scintilla' }); sfx('colpo'); }
-    } else if (overlap(s, { x: p.x + 1, y: p.y + 3, w: p.w - 2, h: p.h - 4 })) { p.hurt(1, sign(s.vx)); if (!s.hard) s.life = 0; }
+    } else if (overlap(s, { x: p.x + 1, y: p.y + 3, w: p.w - 2, h: p.h - 4 })) { if (s.tocca) { s.tocca(gm, p, s); continue; } if (p.inv <= 0) gm.chi = s.chi || s.kind; p.hurt(1, sign(s.vx)); if (!s.hard) s.life = 0; }
   }
   wd.shots = wd.shots.filter(s => s.life > 0 && s.x > wd.cam.x - 90 && s.x < wd.cam.x + W + 90 && s.y < wd.h * 16 + 40);
   if (p.haloOut && !wd.shots.some(s => s.kind === 'aureola')) p.haloOut = false;
 }
+const LUME = { ghiaccio: 'wcu', neon: 'wpm', fantasma: 'wgG' };
 export function drawShots(gm, cx, cy) {
+  const nCol = quanti('colpod');
   for (const s of gm.wd.shots) {
     const X = s.x - cx, Y = s.y - cy, f = ((s.t || 0) >> 2) & 1;
     if (s.wait > 0) continue;
-    if (s.kind === 'lume') { const k = s.t / 10; for (let i = 0; i < 9; i++) { const a = -1.5 + k * 1.6 + i * .16, R = 24; rect(X + (s.face > 0 ? 0 : 30) + Math.cos(a) * R * s.face, Y + 15 + Math.sin(a) * R, 4, 4, i > 6 ? 'w' : i > 3 ? 'y' : 'o'); } continue; }
+    if (s.kind === 'lume') { const k = s.t / 10, cl = LUME[varia('lume')] || 'wyo'; for (let i = 0; i < 9; i++) { const a = -1.5 + k * 1.6 + i * .16, R = 24; rect(X + (s.face > 0 ? 0 : 30) + Math.cos(a) * R * s.face, Y + 15 + Math.sin(a) * R, 4, 4, cl[i > 6 ? 0 : i > 3 ? 1 : 2]); } continue; }
     if (s.kind === 'fuoco') { const [q, h] = frameSize('scena/fuoco'); spr('scena/fuoco', X + 9 - q / 2, Y + 50 - h, f); continue; }
-    if (s.kind === 'verso') { rect(X - 1, Y - 1, 10, 9, 'k'); text(s.ch, X + .5, Y, s.gold ? (f ? 'w' : 'y') : f ? 'y' : 'w'); }
+    if (s.kind === 'verso' && nCol) { const q = 'colpod' + ((s.t >> 2) % nCol), [a, b] = frameSize(q); spr(q, X + 4 - (a >> 1), Y + 4 - (b >> 1), s.vx < 0, s.gold && f ? PAL.y : null); }
+    else if (s.kind === 'verso') { rect(X - 1, Y - 1, 10, 9, 'k'); text(s.ch, X + .5, Y, s.gold ? (f ? 'w' : 'y') : f ? 'y' : 'w'); }
     else if (s.kind === 'aureola') { if (f) spr('aureola0', X, Y); else spr('aureola1', X + 4, Y - 1); }
     else if (s.kind === 'onda') spr('onda0', X, Y, f);
     else if (s.kind === 'riff') { for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283; rect(X + s.r + Math.cos(a) * s.r, Y + s.r + Math.sin(a) * s.r, 3, 3, (i + f) & 1 ? 'y' : 'r'); } }
@@ -284,8 +308,18 @@ export function drawShots(gm, cx, cy) {
   }
 }
 
+// Dante senza cappuccio né alloro: la parte alta dello sprite cambia colore, niente disegni in più.
+const nudi = {}; svuota.push(() => { for (const k in nudi) delete nudi[k]; });
+function spoglio(f, X, Y, flip) {
+  let c = nudi[f]; const q = FRAMES[f]; if (!q) return; if (!c) { c = nudi[f] = document.createElement('canvas'); c.width = q[2]; c.height = q[3]; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(atlas, q[0], q[1], q[2], q[3], 0, 0, q[2], q[3]); const h = Math.min(12, q[3]), d = x.getImageData(0, 0, q[2], h), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3]) { const r = a[i], v = a[i + 1], b = a[i + 2]; if ((r === 216 && v === 40) || (r === 136 && v === 20)) { a[i] = 84; a[i + 1] = 52; a[i + 2] = 28; } else if (r === 0 && v > 80 && b === 0) { a[i] = 124; a[i + 1] = 64; a[i + 2] = 0; } } x.putImageData(d, 0, 0); }
+  const ax = q[4] === undefined ? q[2] >> 1 : q[4]; X = Math.round(X); Y = Math.round(Y) - q[3]; if (!flip) g.drawImage(c, X - ax, Y); else { g.save(); g.translate(X - (q[2] - 1 - ax) + q[2], Y); g.scale(-1, 1); g.drawImage(c, 0, 0); g.restore(); }
+}
+// Modalità testona: la testa si ridisegna più grande sopra a quella vera.
+export function testona(f, X, Y, flip) { const q = FRAMES[f]; if (!q) return; const h = Math.min(14, q[3] >> 1), k = MODI.testa, ax = q[4] === undefined ? q[2] >> 1 : q[4]; g.save(); g.translate(Math.round(X), Math.round(Y) - q[3] + h); g.scale(flip ? -k : k, k); g.drawImage(atlas, q[0], q[1], q[2], h, -ax, -h, q[2], h); g.restore(); }
+
 // ---------- oggetti ----------
-export const ITEM = { o: 'icone/rima', $: 'icone/fiorino', P: 'icone/pagina', T: 'icone/toppa', '+': 'icone/schiacciata', L: 'icone/alloro', N: 'icone/penna', H: 'icone/cuore', O: 'icone/fiorino' };
+export const ITEM = { o: 'icone/rima', $: 'moneta', P: 'icone/pagina', T: 'icone/toppa', '+': 'icone/schiacciata', L: 'icone/alloro', N: 'icone/penna', H: 'icone/cuore', O: 'icone/fiorino' };
+export const PRESI = {}; // oggetti nuovi: cosa succede quando si prendono
 export class Item {
   constructor(s, f, ph) { this.ph = ph; if (ph) { this.vx = ph[0]; this.vy = ph[1]; this.noPlat = false; } this.item = true; this.s = s; this.c = s.c; this.f = f; this.x = s.x - 7; this.y = s.y - 15; this.w = 14; this.h = 14; this.t = ph ? 0 : Math.floor(s.x / 7); this.by = this.y; }
   step(gm) {
@@ -304,12 +338,13 @@ export class Item {
       case 'L': p.shield = true; sfx('cura'); gm.pop(p.cx, p.y - 8, 'ALLORO: UN COLPO GRATIS', 'g'); break;
       case 'N': p.pen = 1200; sfx('cura'); gm.pop(p.cx, p.y - 8, 'PENNA D\'ORO!', 'y'); break;
       case 'H': p.maxHp++; p.hp = p.maxHp; sfx('cura'); gm.pop(p.cx, p.y - 8, 'CUORE ARDENTE!', 'r'); break;
+      default: if (PRESI[this.c]) PRESI[this.c](gm, this); break;
       case 'O': gm.obol = true; sfx('pagina'); gm.pop(p.cx, p.y - 8, 'L\'OBOLO!', 'y'); break;
     }
   }
   draw(gm, cx, cy) {
     const y = this.y + (this.ph ? 0 : Math.round(Math.sin(this.t * .07) * 2)) - cy, x = this.x - 1 - cx;
-    if (this.c === '$' || this.c === 'O') { const k = (this.t >> 3) & 3; if (k === 0) spr(this.f, x, y); else { const w = k === 2 ? 3 : 8; rect(x + 8 - w / 2 - 1, y + 1, w + 2, 14, 'k'); rect(x + 8 - w / 2, y + 2, w, 12, 'y'); rect(x + 8 + w / 2 - 1, y + 2, 1, 12, 'o'); } if (this.c === 'O' && this.t % 30 < 8) spr('scintilla0', x + 10, y - 2); return; }
+    if (this.c === '$' || this.c === 'O') { spr('moneta' + (this.t >> 3) % (quanti('moneta') || 1), x, y); if (this.c === 'O' ? this.t % 30 < 8 : (this.t + this.s.x) % 110 < 7) spr('scintilla0', x + 9, y - 2); return; }
     spr(this.f, x, y); if (this.t % 90 < 8) spr('scintilla' + ((this.t >> 2) & 1), x + 9, y);
   }
 }
@@ -332,14 +367,14 @@ class Libro {
 }
 // ---------- piattaforme mobili ----------
 class Plat {
-  constructor(s, gm, vert) { this.plat = true; this.s = s; this.vert = vert; const raft = gm.def.id === 'acheronte' && !vert; this.f = raft ? 'scena/zattera' : gm.def.plat; const [a] = frameSize(this.f); this.fw = a; this.w = raft ? a - 4 : 48; this.h = 8; this.x0 = s.x - this.w / 2; this.y0 = s.y - 14; this.x = this.x0; this.y = this.y0; this.raft = raft; this.dx = this.dy = 0; }
+  constructor(s, gm, vert) { this.plat = true; this.s = s; this.vert = vert; const raft = gm.def.id === 'acheronte' && !vert; this.mob = gm.def.mobile; this.f = this.mob ? this.mob + '0' : raft ? 'scena/zattera' : gm.def.plat; const [a] = frameSize(this.f); this.fw = a; this.w = raft ? a - 4 : 48; this.h = 8; this.x0 = s.x - this.w / 2; this.y0 = s.y - 14; this.x = this.x0; this.y = this.y0; this.raft = raft; this.dx = this.dy = 0; }
   step(gm) {
     const t = gm.wd.t * .017, a = Math.sin(t + this.x0 * .01); const ox = this.x, oy = this.y;
     if (this.vert) this.y = Math.round(this.y0 + a * 26); else this.x = Math.round(this.x0 + a * 40);
     if (this.raft) this.y = this.y0 + (Math.sin(gm.wd.t * .06) > 0 ? 1 : 0);
     this.dx = this.x - ox; this.dy = this.y - oy;
   }
-  draw(gm, cx, cy) { if (this.raft) spr(this.f, this.x - 2 - cx, this.y - 4 - cy); else spr(this.f, this.x - cx, this.y - cy); }
+  draw(gm, cx, cy) { if (this.mob) spr(this.mob + ((gm.wd.t >> 3) & 1), this.x - 2 - cx, this.y - 4 - cy); else if (this.raft) spr(this.f, this.x - 2 - cx, this.y - 4 - cy); else spr(this.f, this.x - cx, this.y - cy); }
 }
 class Vanish {
   constructor(s) { this.plat = true; this.s = s; this.x = s.x - 8; this.y = s.y - 14; this.w = 32; this.h = 8; this.dx = this.dy = 0; this.t = -1; this.gone = false; }
@@ -386,20 +421,26 @@ class Deco { constructor(s) { this.s = s; this.x = s.x; this.y = s.y; this.w = 1
 // ---------- nemici ----------
 export class Enemy {
   constructor(s, o) { Object.assign(this, { enemy: true, s, vx: 0, vy: 0, t: Math.floor(rnd(60)), face: -1, hp: 1, flash: 0, dmg: 1, stomp: true }, o); this.x = s.x - this.w / 2; this.y = s.y - this.h; this.x0 = this.x; this.y0 = this.y; }
-  hurt(n, dir, gm) {
-    if (this.para && this.para(n, dir)) { if (!this.no) { this.no = 40; sfx('no'); gm.pop(this.x + this.w / 2, this.y - 6, 'STRONCATO!', 'l'); gm.comment('stroncato'); } return; }
+  hurt(n, dir, gm, chi) {
+    if (save.trucchi.uncolpo) n = 99; if (this.para && this.para(n, dir, chi)) { if (this.muto) return; if (!this.no) { this.no = 40; sfx('no'); gm.pop(this.x + this.w / 2, this.y - 6, this.parola || 'STRONCATO!', 'l'); if (!this.parola) gm.comment('stroncato'); } return; }
     this.hp -= n; this.flash = 6; gm.stop = 3;
-    if (this.hp <= 0) { this.gone = true; this.s.dead = true; sfx('colpo'); gm.wd.part(this.x + this.w / 2, this.y + this.h / 2, 0, 0, 20, { f: 'fumo' }); gm.wd.burst(this.x + this.w / 2, this.y + this.h / 2, 5); if (rnd() < .3) gm.wd.ents.push(new Item({ c: rnd() < .22 ? '+' : '$', x: this.x + this.w / 2, y: this.y + this.h }, 0)); const it = gm.wd.ents[gm.wd.ents.length - 1]; if (it.item && !it.f) { it.f = ITEM[it.c]; it.s.temp = true; } if (this.dopo) this.dopo(gm); gm.kill(this, this.s.c); }
+    if (this.hp <= 0) { this.gone = true; this.s.dead = true; sfx('colpo'); if (chi === 'verso' || chi === 'onda') sciogli(this, gm, dir); else gm.wd.part(this.x + this.w / 2, this.y + this.h / 2, 0, 0, 20, { f: 'fumo' }); gm.wd.burst(this.x + this.w / 2, this.y + this.h / 2, 5); if (rnd() < .3) gm.wd.ents.push(new Item({ c: rnd() < .22 ? '+' : '$', x: this.x + this.w / 2, y: this.y + this.h }, 0)); const it = gm.wd.ents[gm.wd.ents.length - 1]; if (it.item && !it.f) { it.f = ITEM[it.c]; it.s.temp = true; } if (this.dopo) this.dopo(gm); gm.kill(this, this.s.c); }
     else { sfx('colpo'); this.x += dir * 3; }
   }
   touch(gm) {
     const p = gm.p; if (p.dead || this.gone) return;
     if (!overlap(this, { x: p.x + 1, y: p.y + 2, w: p.w - 2, h: p.h - 2 })) return;
     if (this.stomp && p.vy > .6 && p.feet - this.y < 11) { p.vy = pad.a ? -4.4 : -3; p.bounced = true; p.jumps = 0; p.y = this.y - p.h; this.hurt(1, 0, gm); return; }
-    p.hurt(this.dmg, sign(p.cx - this.x - this.w / 2) || 1);
+    if (p.inv <= 0) gm.chi = this.s.c; p.hurt(this.dmg, sign(p.cx - this.x - this.w / 2) || 1);
   }
-  step(gm) { this.t++; if (this.flash > 0) this.flash--; this.ai(gm); this.touch(gm); }
-  draw(gm, cx, cy) { if (this.sotto) this.sotto(gm, cx, cy); sprFeet(this.fr + (this.fi ? this.fi() : (this.t >> 3) & 1), this.x + this.w / 2 - cx, this.y + this.h - cy + 1, this.face > 0, this.flash & 2 ? PAL.w : null); }
+  // La velocità dei nemici segue i pacchetti e la difficoltà che si adatta.
+  step(gm) { this.t++; if (this.flash > 0) this.flash--; this.giri = (this.giri || 0) + MODI.nemici * gm.ritmo; while (this.giri >= 1 && !this.gone) { this.giri--; this.ai(gm); } this.touch(gm); }
+  draw(gm, cx, cy) { if (this.sotto) this.sotto(gm, cx, cy); if (MODI.testa > 1) { const f = this.fr + (this.fi ? this.fi() : (this.t >> 3) & 1); sprFeet(f, this.x + this.w / 2 - cx, this.y + this.h - cy + 1, this.face > 0); testona(f, this.x + this.w / 2 - cx, this.y + this.h - cy + 1, this.face > 0); return; } sprFeet(this.fr + (this.fi ? this.fi() : (this.t >> 3) & 1), this.x + this.w / 2 - cx, this.y + this.h - cy + 1, this.face > 0, this.flash & 2 ? PAL.w : null); }
+}
+// Battuto a colpi di versi, il nemico si scioglie nelle sue lettere, coi suoi colori.
+function sciogli(e, gm, dir) {
+  const f = FRAMES[e.fr + (e.fi ? e.fi() : 0)] || FRAMES[e.fr]; if (!f) return; const c = document.createElement('canvas'); c.width = f[2]; c.height = f[3]; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(atlas, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); const d = x.getImageData(0, 0, f[2], f[3]).data; let n = Math.floor(rnd(40));
+  for (let j = 4; j < f[3]; j += 7) for (let i = 4; i < f[2]; i += 7) { const k = (j * f[2] + i) * 4; if (!d[k + 3]) continue; const q = d[k] + d[k + 1] + d[k + 2] < 90 ? '#fcfcfc' : `rgb(${d[k]},${d[k + 1]},${d[k + 2]})`; gm.wd.part(e.x + e.w / 2 - f[2] / 2 + i, e.y + e.h - f[3] + j, dir * (.4 + rnd(1.2)) + rnd(.8) - .4, -1.4 - rnd(1.8), 44 + rnd(20), { ch: VERSE[n++ % VERSE.length], c: q, g: .11 }); }
 }
 export function walker(e, gm, sp) {
   const wd = gm.wd; e.vy = Math.min((e.vy || 0) + .3, 4); wd.move(e, e.face * sp, e.vy); if (e.ground) e.vy = 0;
@@ -417,7 +458,7 @@ export const MAKE = {
 MAKE['~'] = s => new Vanish(s);
 export function makeEntity(s, gm) {
   if (ITEM[s.c]) return new Item(s, ITEM[s.c]);
-  if (MAKE[s.c]) return MAKE[s.c](s);
+  if (MAKE[s.c]) return MAKE[s.c](s, gm);
   if (s.c === 'Z') return new Plat(s, gm, false);
   if (s.c === 'z') return new Plat(s, gm, true);
   if ('iGhl'.includes(s.c)) return new Prop(s, s.c);
@@ -426,4 +467,5 @@ export function makeEntity(s, gm) {
   if (DECO[s.c]) return new Deco(s);
   return null;
 }
-export const ENEMY_CHARS = 'ctbmfdnrsux';
+// I nemici nuovi aggiungono qui la loro lettera.
+export const ENEMY_CHARS = { s: 'ctbmfdnrsux', includes(c) { return this.s.includes(c); } };

@@ -1,17 +1,21 @@
 // Dante Comedy World dentro un sito Node.js: serve il gioco e tiene i salvataggi con un codice. Nessuna libreria.
 // Uso nel server del sito:
 //   let DANTE = null; try { DANTE = require('./dantecomedyworld/dante.js')({ dir: path.join(__dirname, 'dantecomedyworld') }); } catch (e) { console.log(e.message); }
+// Gestore: gestore.html cambia gli asset sul dispositivo di chi lo apre. Per pubblicare pacchetti a tutti serve il file <dir>/password-gestore.txt
+// (una riga, almeno 10 caratteri), che scrive solo il proprietario del sito. Senza quel file la pubblicazione resta spenta.
 //   ...dentro createServer, prima delle altre pagine:   if (DANTE && DANTE(req, res, reqPath)) return;
-// Cartelle: <dir>/gioco = i file del gioco (si sostituiscono a ogni aggiornamento) · <dir>/salvataggi = partite dei giocatori (non si toccano).
+// Cartelle: <dir>/gioco = i file del gioco (si sostituiscono a ogni aggiornamento) · <dir>/salvataggi = partite dei giocatori (non si toccano)
+// · <dir>/pacchetti = mod e DLC pubblicati, con tutte le versioni (non si toccano).
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
-const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
-const ALFA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', FORMA = /^[A-HJ-NP-Z2-9]{8}$/, MAX_CORPO = 32 * 1024, MAX_PARTITE = 20000;
+const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json; charset=utf-8', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.pdf': 'application/pdf' };
+const FERMI = new Set(['.png', '.jpg', '.webp', '.mp4', '.pdf']);
+const ALFA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', FORMA = /^[A-HJ-NP-Z2-9]{8}$/, MAX_CORPO = 32 * 1024, MAX_PARTITE = 20000, MAX_PACCO = 12 * 1024 * 1024;
 // Il gioco è un file solo: può usare soltanto sé stesso e l'indirizzo dei salvataggi.
-const CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+const CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 
 module.exports = function ({ dir, percorso = '/dantecomedyworld', log = () => { } }) {
-  const GIOCO = path.join(dir, 'gioco'), PARTITE = path.join(dir, 'salvataggi'), pronti = new Map(), conta = new Map();
+  const GIOCO = path.join(dir, 'gioco'), PARTITE = path.join(dir, 'salvataggi'), PACCHI = path.join(dir, 'pacchetti'), pronti = new Map(), conta = new Map(), chiavi = new Map();
   fs.mkdirSync(PARTITE, { recursive: true });
 
   const testa = extra => ({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', ...extra });
@@ -25,20 +29,50 @@ module.exports = function ({ dir, percorso = '/dantecomedyworld', log = () => { 
   function leggi(c) { try { return JSON.parse(fs.readFileSync(file(c), 'utf8')); } catch (e) { return null; } }
   // Prima si scrive accanto e poi si rinomina: una partita non resta mai a metà.
   function scrivi(c, o) { const t = file(c) + '.' + crypto.randomBytes(4).toString('hex') + '.tmp'; fs.writeFileSync(t, JSON.stringify(o)); fs.renameSync(t, file(c)); }
-  function corpo(req, ok, no) {
+  function corpo(req, ok, no, max = MAX_CORPO) {
     const p = []; let n = 0, stop = false;
-    req.on('data', b => { if (stop) return; n += b.length; if (n > MAX_CORPO) { stop = true; no(413, 'troppo grande'); req.resume(); } else p.push(b); });
+    req.on('data', b => { if (stop) return; n += b.length; if (n > max) { stop = true; no(413, 'troppo grande'); req.resume(); } else p.push(b); });
     req.on('end', () => { if (stop) return; let o; try { o = JSON.parse(Buffer.concat(p).toString('utf8')); } catch (e) { return no(400, 'dati non validi'); } if (!o || typeof o !== 'object' || Array.isArray(o)) return no(400, 'dati non validi'); try { ok(o); } catch (e) { log('errore: ' + e.message); no(500, 'errore del server'); } });
     req.on('error', () => { });
   }
   const buoni = d => d && typeof d === 'object' && !Array.isArray(d), tempo = t => Number.isFinite(t) ? Math.min(Math.max(0, Math.floor(t)), Date.now() + 60000) : Date.now();
 
+  // ---------- pacchetti pubblicati per tutti ----------
+  const ID = /^[a-z0-9-]{2,40}$/, indice = () => { try { const o = JSON.parse(fs.readFileSync(path.join(PACCHI, 'indice.json'), 'utf8')); return Array.isArray(o) ? o : []; } catch (e) { return []; } };
+  const segna = L => { const t = path.join(PACCHI, 'indice.' + crypto.randomBytes(4).toString('hex') + '.tmp'); fs.writeFileSync(t, JSON.stringify(L)); fs.renameSync(t, path.join(PACCHI, 'indice.json')); };
+  const parola = () => { try { const s = fs.readFileSync(path.join(dir, 'password-gestore.txt'), 'utf8').split(/\r?\n/)[0].trim(); return s.length >= 10 ? s : ''; } catch (e) { return ''; } };
+  const uguali = (a, b) => { const h = s => crypto.createHash('sha256').update(String(s)).digest(); return crypto.timingSafeEqual(h(a), h(b)); };
+  function gestore(req, res, cosa) {
+    const no = (c, m) => json(res, c, { err: m }); if (cosa === 'stato' && req.method === 'GET') return json(res, 200, { acceso: !!parola() });
+    if (req.method !== 'POST') return no(405, 'metodo non valido'); if (req.headers['x-dante'] !== '1' || !stessaCasa(req)) return no(403, 'richiesta non permessa'); if (troppe(req, 'gestore', 60, 60000)) return no(429, 'troppe richieste');
+    const pw = parola(); if (!pw) return no(403, 'pubblicazione spenta');
+    if (cosa === 'entra') return corpo(req, d => { if (troppe(req, 'entra', 6, 900000) || troppeInTutto()) return no(429, 'troppi tentativi, riprova fra un quarto d\'ora'); if (!uguali(d.password || '', pw)) return no(401, 'password sbagliata'); const k = crypto.randomBytes(24).toString('hex'); chiavi.set(k, Date.now() + 2 * 3600000); json(res, 200, { ok: true, chiave: k }); }, no);
+    const k = String(req.headers['x-gestore'] || ''), f = chiavi.get(k); if (!f || Date.now() > f) { chiavi.delete(k); return no(401, 'accesso scaduto, entra di nuovo'); }
+    fs.mkdirSync(PACCHI, { recursive: true });
+    if (cosa === 'elenco') return corpo(req, () => json(res, 200, { pacchetti: indice() }), no);
+    if (cosa === 'pubblica') return corpo(req, d => {
+      const p = d.pacchetto; if (!buoni(p) || p.formato !== 'dcw-pacchetto' || !ID.test(p.id || '')) return no(400, 'pacchetto non valido'); const s = JSON.stringify(p); if (/<\s*script/i.test(s)) return no(400, 'pacchetto non valido'); const t = Date.now(), L = indice(); if (L.length >= 60 && !L.some(q => q.id === p.id)) return no(507, 'troppi pacchetti');
+      fs.writeFileSync(path.join(PACCHI, p.id + '.' + t + '.dcw'), s); let q = L.find(z => z.id === p.id); if (!q) L.push(q = { id: p.id, versioni: [] }); q.nome = String(p.nome || p.id).slice(0, 34); q.versioni.push(t); q.usa = t; q.acceso = true; segna(L); log('pacchetto pubblicato: ' + p.id); json(res, 200, { ok: true });
+    }, no, MAX_PACCO);
+    if (cosa === 'stato') return corpo(req, d => { const L = indice(), q = L.find(z => z.id === d.id); if (!q) return no(404, 'assente'); if (typeof d.acceso === 'boolean') q.acceso = d.acceso; if (q.versioni.includes(d.usa)) q.usa = d.usa; segna(L); json(res, 200, { ok: true }); }, no);
+    no(404, 'assente');
+  }
+  let provati = { n: 0, fine: 0 }; const troppeInTutto = () => { const ora = Date.now(); if (ora > provati.fine) provati = { n: 0, fine: ora + 900000 }; return ++provati.n > 40; };
+  // Le richieste arrivano solo dal gioco aperto da questo sito o dalle app.
+  const APP = new Set(['https://appassets.androidplatform.net']);
+  function stessaCasa(req) { const o = req.headers.origin; if (!o) return true; try { return new URL(o).host === String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim(); } catch (e) { return false; } }
+
   function api(req, res, cosa) {
+    if (cosa.startsWith('gestore/')) return gestore(req, res, cosa.slice(8));
+    // Le app hanno un indirizzo loro: possono usare salvataggi, versione e pacchetti, non il gestore.
+    const orig = req.headers.origin; if (orig && APP.has(orig)) { res.setHeader('Access-Control-Allow-Origin', orig); res.setHeader('Vary', 'Origin'); if (req.method === 'OPTIONS') { res.writeHead(204, testa({ 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'content-type, x-dante', 'Access-Control-Max-Age': '86400' })); return res.end(); } }
+    if (cosa === 'pacchetti' && req.method === 'GET') return json(res, 200, { pacchetti: indice().filter(q => q.acceso).map(q => ({ id: q.id, nome: q.nome, sito: q.usa })) });
+    const mp = /^pacchetto\/([a-z0-9-]{2,40})\.(\d{10,16})$/.exec(cosa); if (mp && req.method === 'GET') { const q = indice().find(z => z.id === mp[1]); if (!q || !q.acceso || !q.versioni.includes(+mp[2])) return json(res, 404, { err: 'assente' }); return fs.readFile(path.join(PACCHI, mp[1] + '.' + mp[2] + '.dcw'), (e, b) => { if (e) return json(res, 404, { err: 'assente' }); res.writeHead(200, testa({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=604800, immutable' })); res.end(b); }); }
+    if (cosa === 'versione' && req.method === 'GET') { let v = {}; try { v = JSON.parse(fs.readFileSync(path.join(GIOCO, 'versione.json'), 'utf8')); } catch (e) { /* assente */ } return json(res, 200, v); }
     if (cosa === 'stato' && req.method === 'GET') return json(res, 200, { ok: true });
     if (req.method !== 'POST') return json(res, 405, { err: 'metodo non valido' });
     // Solo il gioco aperto da questo sito può salvare.
-    const o = req.headers.origin; let stessa = true; if (o) try { stessa = new URL(o).host === String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim(); } catch (e) { stessa = false; }
-    if (req.headers['x-dante'] !== '1' || !stessa) return json(res, 403, { err: 'richiesta non permessa' });
+    if (req.headers['x-dante'] !== '1' || !(stessaCasa(req) || APP.has(orig))) return json(res, 403, { err: 'richiesta non permessa' });
     if (troppe(req, 'tutto', 90, 60000)) return json(res, 429, { err: 'troppe richieste' });
     const no = (c, m) => json(res, c, { err: m });
     if (cosa === 'nuovo') return corpo(req, d => {
@@ -63,9 +97,11 @@ module.exports = function ({ dir, percorso = '/dantecomedyworld', log = () => { 
     const f = path.join(GIOCO, nome);
     fs.stat(f, (e, st) => {
       if (e || !st.isFile()) { res.writeHead(404, testa({ 'Content-Type': 'text/plain; charset=utf-8' })); return res.end(nome === 'index.html' ? 'Dante Comedy World non è ancora stato caricato.' : 'Pagina non trovata'); }
-      const segno = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`, H = testa({ 'Content-Type': TIPI[est], ETag: segno, Vary: 'Accept-Encoding', 'Cache-Control': est === '.png' ? 'public, max-age=86400' : 'no-cache' }); if (est === '.html') H['Content-Security-Policy'] = CSP;
+      const segno = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`, H = testa({ 'Content-Type': TIPI[est], ETag: segno, Vary: 'Accept-Encoding', 'Cache-Control': FERMI.has(est) ? 'public, max-age=86400' : 'no-cache' }); if (est === '.html') H['Content-Security-Policy'] = CSP;
       if (req.headers['if-none-match'] === segno) { res.writeHead(304, H); return res.end(); }
-      const ae = String(req.headers['accept-encoding'] || ''), mod = est === '.png' ? '' : /\bbr\b/.test(ae) ? 'br' : /\bgzip\b/.test(ae) ? 'gzip' : '', k = nome + mod, v = pronti.get(k);
+      // Il video si può chiedere a pezzi: senza, i telefoni Apple non lo fanno partire.
+      if (est === '.mp4') { H['Accept-Ranges'] = 'bytes'; const r = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || ''); let a = 0, z = st.size - 1; if (r && (r[1] || r[2])) { if (r[1]) { a = +r[1]; if (r[2]) z = Math.min(z, +r[2]); } else a = Math.max(0, st.size - +r[2]); if (a > z) { res.writeHead(416, testa({ 'Content-Range': 'bytes */' + st.size })); return res.end(); } H['Content-Range'] = `bytes ${a}-${z}/${st.size}`; } H['Content-Length'] = z - a + 1; res.writeHead(H['Content-Range'] ? 206 : 200, H); if (req.method === 'HEAD') return res.end(); const q = fs.createReadStream(f, { start: a, end: z }); q.on('error', () => res.destroy()); res.on('close', () => q.destroy()); return q.pipe(res); }
+      const ae = String(req.headers['accept-encoding'] || ''), mod = FERMI.has(est) ? '' : /\bbr\b/.test(ae) ? 'br' : /\bgzip\b/.test(ae) ? 'gzip' : '', k = nome + mod, v = pronti.get(k);
       const via = b => { if (mod) H['Content-Encoding'] = mod; H['Content-Length'] = b.length; res.writeHead(200, H); res.end(req.method === 'HEAD' ? undefined : b); };
       if (v && v.segno === segno) return via(v.b);
       fs.readFile(f, (e2, b) => {

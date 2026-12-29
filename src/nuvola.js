@@ -1,22 +1,30 @@
 // Salvataggi sul sito: solo nella versione web messa su un server che li tiene (sito/dante.js). Un codice di 8 caratteri, niente account.
-// Le app non si collegano a Internet: lì questo modulo resta spento.
+// Nelle app la rete serve solo a questo: codice di salvataggio (se lo crei), avviso di versione nuova e pacchetti messi sul sito.
 import { save, storeSave, ganci, hit, W, H, spr, rect, text, textC, panel, clamp } from './core.js';
 import { sfx, play } from './audio.js';
 import { tasto, tastoW, avvisi, ricco } from './quadri.js';
 import { app, go, bigText, Title } from './scenes.js';
+import { VERSIONE } from './core.js';
+import { daSito, prepara, rifai, archivio } from './pacchi.js';
 
+const SITO_API = 'https://adonisgagliardi.com/dantecomedyworld/', APP = window.DCWApp || null;
 export const nube = { on: false, codice: '', stato: '', t: 0 };
-const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CHIAVE = 'dcw1_codice', NUMERI = ['level', 'faints', 'florins'], GRUPPI = ['trofei', 'score', 'stat', 'seen', 'pages', 'patches', 'best', 'own'];
+const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CHIAVE = 'dcw1_codice', NUMERI = ['level', 'faints', 'florins', 'pezzi'], GRUPPI = ['trofei', 'score', 'stat', 'seen', 'pages', 'patches', 'best', 'own', 'dischi', 'gatti', 'plus', 'battuti', 'album'];
 const numero = v => Number.isFinite(v) ? clamp(Math.floor(v), 0, 9999999) : 0;
 // Quello che viaggia: i progressi. Volumi e grafica restano di ogni dispositivo.
 function estrai() { const o = { hero: save.hero === 'bea' ? 'bea' : 'dante', wear: { ...save.wear } }; for (const k of NUMERI) o[k] = save[k]; for (const k of GRUPPI) o[k] = { ...save[k] }; return o; }
 // Unisce due partite senza perdere niente: vale sempre il progresso più alto.
 function unisci(d) {
-  if (!d || typeof d !== 'object') return; for (const k of NUMERI) save[k] = Math.max(save[k] || 0, numero(d[k]));
-  for (const k of GRUPPI) { const o = d[k]; if (!o || typeof o !== 'object') continue; save[k] = save[k] || {}; for (const q of Object.keys(o).slice(0, 200)) { if (!/^[\w-]{1,30}$/.test(q) || q.startsWith('__')) continue; const v = numero(Number(o[q])); save[k][q] = k === 'pages' ? (save[k][q] | v) & 7 : Math.max(Number(save[k][q]) || 0, v); } }
+  if (!d || typeof d !== 'object') return; const pezziPrima = save.pezzi | 0; for (const k of NUMERI) save[k] = Math.max(save[k] || 0, numero(d[k]));
+  if (d.pezzi) save.pezzi = (pezziPrima | numero(d.pezzi)) & 7; for (const k of GRUPPI) { const o = d[k]; if (!o || typeof o !== 'object') continue; save[k] = save[k] || {}; for (const q of Object.keys(o).slice(0, 200)) { if (!/^[\w-]{1,30}$/.test(q) || q.startsWith('__')) continue; const v = numero(Number(o[q])); save[k][q] = k === 'pages' ? (save[k][q] | v) & 7 : Math.max(Number(save[k][q]) || 0, v); } }
   if (d.wear && typeof d.wear === 'object') for (const w of ['dante', 'bea']) if (typeof d.wear[w] === 'string' && /^\w{1,20}$/.test(d.wear[w]) && !save.wear[w]) save.wear[w] = d.wear[w]; if (d.hero === 'bea' && !save.hero) save.hero = 'bea';
 }
-async function posta(cosa, o, vivo) { const r = await fetch('api/' + cosa, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Dante': '1' }, body: JSON.stringify(o), keepalive: !!vivo, cache: 'no-store' }); let d = {}; try { d = await r.json(); } catch (e) { /* risposta vuota */ } return { s: r.status, d }; }
+// Nel browser si parla col sito che ospita il gioco; nelle app con adonisgagliardi.com, e solo con quell'indirizzo.
+async function rete(cosa, opz = {}) {
+  if (APP && APP.chiedi) { const r = await APP.chiedi(cosa, opz.method || 'GET', opz.body || ''); if (!r || !r.s) throw new Error('rete'); return { status: r.s, ok: r.s === 200, json: async () => JSON.parse(r.t) }; }
+  return fetch((APP ? SITO_API : '') + 'api/' + cosa, { cache: 'no-store', ...opz, ...(APP ? { credentials: 'omit' } : {}) });
+}
+async function posta(cosa, o, vivo) { const r = await rete(cosa, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Dante': '1' }, body: JSON.stringify(o), keepalive: !!vivo }); let d = {}; try { d = await r.json(); } catch (e) { /* risposta vuota */ } return { s: r.status, d }; }
 function ricorda() { try { localStorage.setItem(CHIAVE, JSON.stringify({ c: nube.codice, t: nube.t })); } catch (e) { /* senza memoria */ } }
 let attesa = 0, incorso = false, ancora = false;
 export async function manda(vivo) {
@@ -29,18 +37,26 @@ export async function manda(vivo) {
   } catch (e) { nube.stato = 'SENZA RETE: RIPROVO'; attesa = setTimeout(() => manda(), 30000); }
   incorso = false; if (ancora) { ancora = false; attesa = setTimeout(() => manda(), 1500); }
 }
-function programma() { if (!nube.on || (!nube.codice && !save.level && !save.florins)) return; if (document.hidden) { manda(true); return; } clearTimeout(attesa); attesa = setTimeout(() => manda(), 2500); }
+function programma() { if (!nube.on || (!nube.codice && (APP || (!save.level && !save.florins)))) return; if (save.prima) return; if (document.hidden) { manda(true); return; } clearTimeout(attesa); attesa = setTimeout(() => manda(), 2500); }
 export async function riprendi(c) {
   c = String(c).toUpperCase().replace(/[^A-Z0-9]/g, ''); try { const r = await posta('carica', { codice: c }); if (r.s !== 200) return r.s === 404 ? 'CODICE SCONOSCIUTO' : r.s === 429 ? 'TROPPI TENTATIVI: ASPETTA UN PO\'' : 'NON RIESCO ORA'; nube.codice = r.d.codice; nube.t = r.d.t; unisci(r.d.dati); ricorda(); storeSave(); return ''; } catch (e) { return 'SENZA RETE'; }
 }
 export async function avviaNube() {
-  if (!window.DCWNuvola || !/^https?:$/.test(location.protocol)) return;
-  try { const r = await fetch('api/stato', { cache: 'no-store' }), d = await r.json(); if (!d.ok) return; } catch (e) { return; }
+  if (APP ? !APP.rete || !APP.rete() : !window.DCWNuvola || !/^https?:$/.test(location.protocol)) return;
+  if (!APP) { try { const r = await rete('stato'), d = await r.json(); if (!d.ok) return; } catch (e) { return; } } novita();
   nube.on = true; ganci.salvato = programma; app.nube = () => new Salvataggio(); let v = null; try { v = JSON.parse(localStorage.getItem(CHIAVE) || 'null'); } catch (e) { /* niente */ }
   // Un link con #c=CODICE apre direttamente quella partita.
   const m = /^#c=([A-Za-z0-9-]{8,9})$/.exec(location.hash); if (m) history.replaceState(null, '', location.pathname); if (v && v.c) nube.codice = v.c;
   const c = m ? m[1] : nube.codice; if (c) { const e = await riprendi(c); if (!e && m) avvisi.push({ n: 'PARTITA RIPRESA', i: 'icone/clessidra', t: 0, sopra: 'BENTORNATO!' }); if (e && m) avvisi.push({ n: e, i: 'icone/clessidra', t: 0, sopra: 'CODICE' }); } else programma();
 }
+
+// ---------- versione nuova e pacchetti messi sul sito ----------
+const piuNuova = (a, b) => { const x = String(a).split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+async function novita() {
+  if (APP && !save.nonovita) try { const r = await rete('versione'), d = await r.json(); if (/^\d+\.\d+\.\d+$/.test(d.v) && piuNuova(d.v, VERSIONE)) { nube.nuova = d.v; avvisi.push({ sopra: 'VERSIONE NUOVA', n: d.v + ', SI SCARICA DAL MENU', i: 'icone/cartolina', t: 0 }); } } catch (e) { /* senza rete */ }
+  if (!save.nonovita) try { const r = await rete('pacchetti'), d = await r.json(), L = []; for (const q of (d.pacchetti || []).slice(0, 20)) { if (!/^[a-z0-9-]{2,40}$/.test(q.id) || !Number.isFinite(q.sito)) continue; const v = archivio.pacchi.find(z => z.id === q.id); if (v && v.sito === q.sito) continue; const p = await rete('pacchetto/' + q.id + '.' + q.sito); if (p.ok) L.push({ ...await p.json(), sito: q.sito }); } if (L.length) { const n = await daSito(L); await prepara(); rifai(); if (n) avvisi.push({ sopra: 'CONTENUTO NUOVO', n: L[0].nome.toUpperCase().slice(0, 26), i: 'icone/mod', t: 0 }); } } catch (e) { /* senza rete */ }
+}
+export function scaricaNuova() { const l = SITO_API + 'presentazione.html#scarica'; if (APP && APP.apri) APP.apri(l); else open(l, '_blank', 'noopener'); }
 
 // ---------- pagina del codice ----------
 const bello = c => c ? c.slice(0, 4) + '-' + c.slice(4) : '';
@@ -54,7 +70,7 @@ export class Salvataggio {
   metti(c) { if (c.length === 1 && ALFABETO.includes(c) && this.scrive.length < 8) { this.scrive += c; sfx('bla2'); } }
   via() { this.scrive = this.scrive.slice(0, -1); sfx('menu'); }
   async conferma() { if (this.scrive.length < 8) { this.msg = 'SERVONO 8 LETTERE'; sfx('no'); return; } if (this.att) return; this.att = true; this.msg = 'CERCO…'; const e = await riprendi(this.scrive); this.att = false; if (e) { this.msg = e; sfx('no'); } else { this.chiudi(); this.msg = 'PARTITA RIPRESA!'; sfx('trofeo'); } }
-  async copia() { const l = location.origin + location.pathname + '#c=' + nube.codice; try { await navigator.clipboard.writeText(l); this.msg = 'LINK COPIATO'; sfx('ok'); } catch (e) { this.msg = 'COPIA NON PERMESSA: SEGNA IL CODICE'; sfx('no'); } }
+  async copia() { const l = (APP ? SITO_API : location.origin + location.pathname) + '#c=' + nube.codice; try { await navigator.clipboard.writeText(l); this.msg = 'LINK COPIATO'; sfx('ok'); } catch (e) { this.msg = 'COPIA NON PERMESSA: SEGNA IL CODICE'; sfx('no'); } }
   fuori() { sfx('menu'); go(() => new Title()); }
   tap(x, y) {
     if (this.scrive === null) { const k = Math.floor((y - 116) / 14); if (k >= 0 && k < 3 && x > 70 && x < 250) { this.i = k; return true; } return false; }

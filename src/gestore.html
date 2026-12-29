@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17121f">
+<title>Gestore di Dante Comedy World</title>
+<style>
+:root{--f:#17121f;--c:#221a2e;--c2:#2d2340;--b:#46375f;--t:#f4ecdf;--t2:#b9aac9;--o:#f8c838;--r:#e8452c;--v:#4cc46a;--s:#28503c;--raggio:10px}
+*{box-sizing:border-box}
+html{background:var(--f);color:var(--t);font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;padding:0 max(16px,env(safe-area-inset-left)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-right))}
+h1,h2,h3{font-family:ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;line-height:1.15;margin:0;letter-spacing:.01em}
+h1{font-size:20px;color:var(--o)}h2{font-size:18px}h3{font-size:15px;color:var(--o);margin:22px 0 8px}
+p{margin:0 0 10px;max-width:68ch}.pic{color:var(--t2);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.bot{background:var(--c2);border:1px solid var(--b);border-radius:8px;padding:9px 14px;min-height:42px;cursor:pointer;color:var(--t);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:hover{border-color:var(--o)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default;border-color:var(--b)}
+.ok{background:var(--o);border-color:var(--o);color:#241a00;font-weight:650}.rosso{border-color:var(--r)}
+input,select,textarea{background:#120d19;border:1px solid var(--b);border-radius:8px;padding:9px 11px;width:100%;min-height:42px}
+textarea{font:13px/1.25 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto}
+input[type=checkbox],input[type=range]{width:auto;min-height:0;padding:0;accent-color:var(--o)}input[type=color]{width:52px;height:38px;min-height:0;padding:2px}
+label{display:block;font-size:14px;color:var(--t2);margin:12px 0 4px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:calc(14px + env(safe-area-inset-top)) 0 12px}
+header canvas{width:48px;height:48px;image-rendering:pixelated}header>div{flex:1;min-width:180px}
+nav{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;background:var(--f);padding:8px 0;z-index:5;scrollbar-width:none}
+nav button{white-space:nowrap}nav button[aria-current=true]{background:var(--o);color:#241a00;border-color:var(--o);font-weight:650}
+header,nav,main{max-width:1180px;margin-left:auto;margin-right:auto}.pag[hidden]{display:none}
+.filtri{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.filtri button{min-height:36px;padding:5px 11px;font-size:14px}.filtri button[aria-pressed=true]{border-color:var(--o);color:var(--o)}
+.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:12px}
+.carta{display:flex;flex-direction:column;align-items:stretch;padding:8px;gap:6px;background:var(--c);min-height:0;font-size:13px;line-height:1.2}
+.carta canvas,.vet{background:var(--s);border-radius:6px;image-rendering:pixelated;width:100%;height:84px;object-fit:contain}
+.carta span{overflow-wrap:anywhere}.carta.mod{border-color:var(--v)}.carta small{color:var(--v)}
+.scheda{display:grid;gap:20px;grid-template-columns:1fr;margin-top:14px}
+.versioni{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.versioni .carta[aria-checked=true]{border-color:var(--o);box-shadow:0 0 0 2px var(--o)}
+.riga{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.lista{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}.lista li{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--c);border:1px solid var(--b);border-radius:var(--raggio);padding:10px 12px}.lista li>div{flex:1;min-width:170px}
+.tav{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;max-width:420px}.tav button{min-height:30px;padding:0;border-radius:5px;border-width:2px;border-color:#0004}.tav button[aria-pressed=true]{border-color:#fff}
+.dis{touch-action:none;image-rendering:pixelated;width:100%;max-width:560px;border-radius:6px;background:repeating-conic-gradient(#30483c 0 25%,#28403444 0 50%) 0 0/20px 20px;display:block;cursor:crosshair}
+dialog{background:var(--c);color:var(--t);border:1px solid var(--b);border-radius:14px;padding:18px;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}dialog::backdrop{background:#000b}
+#nota{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--v);color:#04220d;padding:10px 16px;border-radius:9px;font-weight:600;max-width:calc(100vw - 32px);z-index:20}#nota.err{background:var(--r);color:#fff}#nota[hidden]{display:none}
+.due{display:grid;gap:0 20px}@media(min-width:860px){.scheda{grid-template-columns:330px 1fr}.due{grid-template-columns:1fr 1fr}}
+code{background:#120d19;padding:1px 5px;border-radius:4px;font-size:.92em}
+@media(prefers-reduced-motion:no-preference){#nota{animation:su .18s ease-out}@keyframes su{from{transform:translate(-50%,14px);opacity:0}}}
+</style>
+</head>
+<body>
+<header><canvas id="faccia" width="32" height="32" aria-hidden="true"></canvas><div><h1>Gestore del gioco</h1><div class="pic" id="sotto">Dante Comedy World</div></div><a class="bot ok" id="gioca" href="index.html">Prova nel gioco</a></header>
+<nav aria-label="Sezioni" id="menu"></nav>
+<main>
+<section class="pag" id="p-asset"></section>
+<section class="pag" id="p-pacchi" hidden></section>
+<section class="pag" id="p-storia" hidden></section>
+<section class="pag" id="p-sito" hidden></section>
+<section class="pag" id="p-guida" hidden></section>
+</main>
+<div id="nota" role="status" hidden></div>
+<script>window.DCWGestore=1;</script>
+<script>
+/*GESTORE*/
+</script>
+</body>
+</html>
