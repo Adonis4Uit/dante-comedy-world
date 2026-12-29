@@ -28,7 +28,7 @@ src = 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
 # La cornice da sala giochi (insegna, pannello, fiancate) resta fuori dal foglio: serve solo alla pagina.
 pelle = {os.path.basename(f)[:-4]: 'data:image/png;base64,' + base64.b64encode(open(f, 'rb').read()).decode() for f in sorted(glob.glob(A + '/pelle/*.png'))}
 open(R + '/src/atlas.js', 'w').write('// Generato da tools/build.py: non modificare a mano.\nexport const FRAMES = ' + json.dumps(frames, separators=(',', ':')) + ';\nexport const ATLAS_SRC = "' + src + '";\nexport const PELLE = ' + json.dumps(pelle) + ';\n')
-order = ['atlas', 'core', 'audio', 'levels', 'voci', 'world', 'quadri', 'actors', 'bosses', 'scenes', 'sigla', 'pelle', 'main']
+order = ['atlas', 'core', 'audio', 'levels', 'voci', 'world', 'quadri', 'actors', 'gente', 'bosses', 'scenes', 'sigla', 'nuvola', 'pelle', 'main']
 js = []
 for m in order:
     p = f'{R}/src/{m}.js'

@@ -28,3 +28,11 @@ for y in range(im.height):
     for x in range(im.width):
         if a[x, y][:3] in ((60, 60, 80), (160, 160, 168)) and a[x, y][3]: a[x, y] = K
 im.save(p, optimize=True)
+
+# Strato del Paradiso più chiaro: deve restare lontano, dietro alle nuvole su cui si salta.
+p = os.path.join(R, 'sfondi', 'strato_paradiso.png'); im = Image.open(p).convert('RGBA'); a = im.load()
+CH = {(120, 168, 232): (156, 200, 240), (248, 228, 140): (248, 240, 196), (188, 228, 252): (204, 236, 252), (216, 220, 232): (224, 232, 244)}
+for y in range(im.height):
+    for x in range(im.width):
+        if a[x, y][3] and a[x, y][:3] in CH: a[x, y] = CH[a[x, y][:3]] + (255,)
+im.save(p, optimize=True)

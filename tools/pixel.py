@@ -33,7 +33,7 @@ G = {
  '«': '00003366cc6633', '»': '0000cc663366cc', '…': '0000000000dbdb', '*': '10107c38386c44', '♥': '006cfefe7c3810', '+': '0018187e181800',
  '%': '62640c18306646', '#': '6cfe6c6cfe6c00', '@': '7cc6dedcc07c00', '&': '386c3876dccc76', '©': '3c429da1a19d423c', '_': '000000000000fe',
 }
-G['À'] = '3000386cc6fec6c6'; G['È'] = '3000fec0fcc0c0fe'; G['É'] = '1800fec0fcc0c0fe'; G['Ì'] = '30007e181818187e'; G['Ò'] = '30007cc6c6c6c67c'; G['Ù'] = '3000c6c6c6c6c67c'
+G['À'] = '30386cc6c6fec6c6'; G['È'] = '30fec0c0fcc0c0fe'; G['É'] = '18fec0c0fcc0c0fe'; G['Ì'] = '307e18181818187e'; G['Ò'] = '307cc6c6c6c6c67c'; G['Ù'] = '30c6c6c6c6c6c67c'
 ORDER = " !\"'(),-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWXYZÀÈÉÌÒÙ«»…*♥+%_#@&©"
 f = img(128, 40)
 for i, c in enumerate(ORDER):
@@ -418,3 +418,82 @@ kellllleekeelllleek.
 keeeeeeeekeeeeeeeek.
 kRRRRRRRRkRRRRRRRRk.
 .kkkkkkkkkkkkkkkkk..""".replace('e k', 'ek.')))
+
+# ---------------------------------------------------------------- libro cattivo: si è appena capito che non era un libro
+def cattivo(aperto):
+    su = """
+...kkkkkkkkkkkkkkkk...
+..kmmmmmmmmmmmmmmmmk..
+.kmmwwwkmmmmmwwwkmmmk.
+.kmmwwkkmmmmmwwkkmmmk.
+.kmmmmmmmmmmmmmmmmmmk.
+.kkkkkkkkkkkkkkkkkkkk.
+.kwwkwwkwwkwwkwwkwwkk.
+.kkwkkwkkwkkwkkwkkwkk."""
+    bocca = """
+..kRRRRRRRRRRRRRRRRk..
+..kRRpppppppppppRRRk..
+..kRpppppppppppppRRk..
+..kRRRRRRRRRRRRRRRRk.."""
+    giu = """
+.kkwkkwkkwkkwkkwkkwkk.
+.kwwkwwkwwkwwkwwkwwkk.
+.kkkkkkkkkkkkkkkkkkkk.
+.kmmmmmmmmmmmmmmmmmmk.
+..kkkkkkkkkkkkkkkkkk.."""
+    return art(su + (bocca if aperto else '') + giu)
+out('fx/cattivo0', cattivo(True)); out('fx/cattivo1', cattivo(False))
+
+# ---------------------------------------------------------------- dettagli dentro i muri
+out('tiles/dettaglio_paradiso', art("""
+................
+....llllllll....
+...lkkkkkkkkl...
+..lkccccwwcckl..
+..lkccccwwwckl..
+..lkcccccccckl..
+..lkccwwccccckl.
+..lkcwwwwccckl..
+..lkcccccccckl..
+..lkcccccccckl..
+..lkccccccwwkl..
+..lkkkkkkkkkkl..
+..llllllllllll..
+...llllllllll...
+................
+................"""))
+out('tiles/dettaglio_selva', art("""
+................
+................
+.....eeeeee.....
+...eekkkkkkee...
+..eekkeeeekkee..
+..ekkekkkkekke..
+..ekekkeekkeke..
+..ekekekkekeke..
+..ekekkkekkeke..
+..ekkekkkkekke..
+..eekkeeeekkkee.
+...eekkkkkkkkee.
+.....eeeeeeeee..
+................
+................
+................"""))
+out('tiles/dettaglio_acheronte', art("""
+................
+................
+....llllllll....
+...llllllllll...
+..llllllllllll..
+..lkkkllllkkkl..
+..lkokkllkkokl..
+..lkkkkllkkkkl..
+..llkkllllkkll..
+..lllllkklllll..
+...llllkkllll...
+....llllllll....
+....lklklklk....
+....lklklklk....
+.....l.l.l......
+................"""))
+

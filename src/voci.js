@@ -17,6 +17,10 @@ export const VOCI = {
     cambio: [[1, 'TOCCA A ME! DOV\'È L\'USCITA?'], [0, 'GUIDO IO. SIAMO GIÀ PERSI?']],
     cunicolo: [[0, 'STRISCIO, MA CON DIGNITÀ.'], [4, 'QUI SOTTO SA DI CANE A TRE TESTE.']],
     boss: [[7, 'È GROSSO! È MOLTO GROSSO!']],
+    spia: [[7, 'NON SONO IO! CIOÈ, SONO IO, MA NON HO FATTO NIENTE!']],
+    bollo: [[5, 'IN TRIPLICE COPIA?! ANCHE ALL\'INFERNO?!'], [4, 'NOME… COGNOME… PECCATO PREVALENTE…']],
+    foto: [[4, 'NON VEDO NIENTE! IL MIO PROFILO MIGLIORE ERA L\'ALTRO!']],
+    stroncato: [[5, '«DERIVATIVO»?! DERIVATIVO A CHI?!'], [3, 'I CRITICI! SI COLPISCONO SOLO ALLE SPALLE.']],
   },
   bea: {
     colpito: [[7, 'OH, MA SEI SERIO?!'], [2, 'LA GIACCA È NUOVA!'], [7, 'VEDO LE STELLE. IN SENSO STRETTO.'], [2, 'QUESTA ME LA SEGNO.']],
@@ -34,6 +38,10 @@ export const VOCI = {
     cambio: [[1, 'SPOSTATI, SUONO IO.']],
     cunicolo: [[3, 'SE MI ROVINO I CAPELLI FACCIO CAUSA.'], [4, 'PASSAGGIO SEGRETO! OVVIAMENTE È VIETATO.']],
     boss: [[1, 'FINALMENTE QUALCUNO DELLA MIA TAGLIA.']],
+    spia: [[2, 'SPEGNI QUELLA TORCIA, SCERIFFO!'], [3, 'DOVEVO STRISCIARE. DETTAGLI.']],
+    bollo: [[6, 'UN MODULO. SUL SERIO. UN MODULO.']],
+    foto: [[4, 'TAGGAMI.'], [2, 'NIENTE FOTO SENZA IL MIO AGENTE!']],
+    stroncato: [[2, 'LA CRITICA NON MI HA MAI CAPITA.']],
     inseguimento: [[5, 'CORRI, CORRI, CORRI!'], [4, 'NON MI PRENDERÀ MAI. HA I SANDALI.']],
   },
   virgilio: {
@@ -53,6 +61,10 @@ export const VOCI = {
     striscia: [[4, 'IO NON STRISCIO. SONO UN CLASSICO. VAI TU.'], [2, 'CON QUESTA TOGA? SCORDATELO. CAMBIO.']],
     cunicolo: [[4, 'NESSUNO DEVE SAPERLO.']],
     boss: [[0, 'NIENTE PANICO. SOLO UN PO\' DI CORSA.']],
+    spia: [[2, 'SIGNORE, SONO CON IL TOUR.']],
+    bollo: [[6, 'IL 33/B. L\'ULTIMA VOLTA ERA IL 33/A.']],
+    foto: [[2, 'I TURISTI. PEGGIO DEI DANNATI.']],
+    stroncato: [[7, 'AH AH! CON ME NON CI HANNO MAI PROVATO!'], [1, 'ASPETTA CHE SI GIRI. O CHE LANCI.']],
   },
 };
 export const COMBO = ['', '', 'RIMA BACIATA', 'TERZINA!', 'QUARTINA!', 'CINQUINA!', 'SESTINA!!', 'OTTAVA!!', 'CANTO!!!'];
@@ -73,5 +85,9 @@ export const TROFEI = [
   ['topo', 'TOPO DI BIBLIOTECA', 'TUTTE LE PAGINE DI UN LIVELLO', 'icone/pagina'],
   ['edizione', 'EDIZIONE COMPLETA', 'TUTTE LE 9 PAGINE', 'icone/campana'],
   ['toppe', 'GIACCA DA ROCKSTAR', 'TUTTE LE 3 TOPPE', 'icone/toppa'],
+  ['spia', 'OCCHIO NON VEDE', 'STRISCIA SOTTO LA TORCIA', 'icone/lanterna'],
+  ['critico', 'RECENSIONE POSITIVA', 'BATTI UN CRITICO', 'icone/cristallo'],
+  ['bollo', 'PRATICA SBRIGATA', 'FINISCI UN MODULO 33/B', 'icone/aeroplanino'],
+  ['lettore', 'MORDI E FUGGI', 'BATTI UN LIBRO CATTIVO', 'icone/panino'],
   ['corpomorto', 'CORPO MORTO', 'SVIENI 10 VOLTE', 'icone/clessidra'],
 ];

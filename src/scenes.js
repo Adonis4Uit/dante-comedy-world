@@ -3,6 +3,7 @@ import { VERSIONE, g, W, H, PAL, spr, sprFeet, sprBody, sprPart, rect, text, tex
 import { FRAMES } from './atlas.js';
 import { play, sfx, setMute, initAudio, setVol } from './audio.js';
 import { VOCI, COMBO, TROFEI } from './voci.js';
+import { aria, drawFumo } from './gente.js';
 import { tasto, tastoW, ricco, drawGuida, Faccia, avvisi, stepAvvisi, drawAvvisi } from './quadri.js';
 import { LEVELS, PLAN } from './levels.js';
 import { World, darkness, drawBolt } from './world.js';
@@ -181,7 +182,8 @@ export class Play {
   buzz(ms) { if (save.vib && app.buzz) app.buzz(ms); }
   seenPower() { if (!save.seen.potere) { save.seen.potere = 1; } }
   checkPages() { if (nPagine(this.def.id) === 3) trofeo('topo'); if (sbloccato('edizione')) trofeo('edizione'); if (sbloccato('toppe')) trofeo('toppe'); storeSave(); }
-  kill(e) {
+  kill(e, c) {
+    if (c === 'r') trofeo('critico');
     this.kills++; this.combo = this.comboT > 0 ? this.combo + 1 : 1; this.comboT = 110; const n = 100 * this.combo, x = e.x + e.w / 2, y = e.y - 4; this.add(n); this.stat('nemici');
     if (this.combo > 1) { this.pop(x, y, COMBO[Math.min(this.combo, 8)] + ' ' + n, 'yorp'[Math.min(3, this.combo - 2)]); sfx('moneta'); } else this.pop(x, y, '100', 'w');
     if (this.combo === 3) this.comment('combo'); if (this.combo === 4) trofeo('quartina');
@@ -277,7 +279,7 @@ export class Play {
   }
   draw() {
     const wd = this.wd, p = this.p, { cx, cy } = wd.view();
-    wd.drawBack(); if (this.chase) this.chase.draw(cx, cy);
+    wd.drawBack(); aria(this.def.id, wd.t, cx, cy, false); this.fumo = null; if (this.chase) this.chase.draw(cx, cy);
     if (this.boss && this.boss.pass) this.boss.draw(cx, cy);
     for (const e of wd.ents) if (e.deco || e.k || e.trig) e.draw(this, cx, cy);
     wd.drawTiles();
@@ -285,7 +287,7 @@ export class Play {
     if (this.boss && !this.boss.pass) this.boss.draw(cx, cy);
     if (this.vis) sprBody('virgilio/lanterna', this.vis.x - cx, this.vis.y - cy + 1, true);
     if (this.trans) this.drawTrans(cx, cy); else p.draw(cx, cy);
-    drawShots(this, cx, cy); wd.drawParts();
+    drawShots(this, cx, cy); wd.drawParts(); aria(this.def.id, wd.t, cx, cy, true);
     if (wd.darkA > .1) { const V = p.who === 'virgilio', L = [[p.cx - cx, p.cy - cy, V ? 104 : 44]]; if (p.partner === 'virgilio' && p.trail[0]) L.push([p.trail[0].x - cx, p.trail[0].y - 20 - cy, 40]); for (const s of wd.shots) L.push([s.x + 5 - cx, s.y + 5 - cy, 14]); darkness(L, wd.darkA); }
     for (const q of this.pops) if (q.t < 60 || (q.t >> 2) & 1) text(q.s, clamp(q.x - cx - q.s.length * 4, 4, W - q.s.length * 8 - 4), q.y - cy, q.c, 'k');
     if (this.flash > 0) fade(this.flash / 10);
@@ -294,6 +296,7 @@ export class Play {
       if (this.guida && this.guidaT > 2) drawGuida(this.guida, this.guidaT, this, p.y - cy < 92);
       else if (this.hintT > 3) { const l = wrap(this.hint, 34); panel(16, 22, W - 32, 12 + l.length * 10, 'B'); l.forEach((s, i) => textC(s, 28 + i * 10, 'e')); }
       else if (this.fac) this.fac.draw();
+      if (!this.guida) drawFumo(this);
     }
     if (this.talk) this.talk.draw();
     if (this.faintMsg && p.dead > 60) { const l = wrap('«' + this.faintMsg + '»', 34); panel(16, 58, W - 32, 34 + l.length * 10, 'r'); l.forEach((s, i) => textC(s, 66 + i * 10, 'w')); textC('SVENIMENTO N. ' + save.faints, 72 + l.length * 10, 'y'); }
@@ -421,13 +424,13 @@ export class Fumetto {
 export class Title {
   constructor() { this.t = 0; this.i = 0; this.menu = false; app.ui = 'menu'; play('titolo'); this.stars = Array.from({ length: 40 }, () => [rnd(W), rnd(110), rnd(3) | 0]); }
   tap(x, y) { if (this.menu) { const k = Math.floor((y - 85) / 12); if (x > 92 && x < 228 && k >= 0 && k < this.opts().length) this.i = k; else return false; } return true; }
-  opts() { const o = save.level > 0 ? ['CONTINUA', this.sure ? 'DAVVERO?' : 'NUOVA PARTITA'] : ['GIOCA']; o.push('TROFEI', 'GALLERIA', 'OPZIONI'); if (app.esci) o.push('ESCI'); return o; }
+  opts() { const o = save.level > 0 ? ['CONTINUA', this.sure ? 'DAVVERO?' : 'NUOVA PARTITA'] : ['GIOCA']; o.push('TROFEI', 'GALLERIA', 'OPZIONI'); if (app.nube) o.push('SALVATAGGIO'); if (app.esci) o.push('ESCI'); return o; }
   step() {
     this.t++; if (!this.menu && this.t > 1300) { this.t = 0; go(() => app.sigla ? app.sigla() : new Fumetto()); return; }
     if (!this.menu) { if (hit.a || hit.start || hit.b) { initAudio(); this.menu = true; sfx('riff'); } return; }
     if (hit.down || hit.right || hit.up || hit.left) this.sure = false; const o = this.opts(); if (hit.down || hit.right) { this.i = (this.i + 1) % o.length; sfx('menu'); } if (hit.up || hit.left) { this.i = (this.i + o.length - 1) % o.length; sfx('menu'); }
     if (hit.a || hit.start) { sfx('ok'); const s = o[this.i];
-      if (s === 'CONTINUA') go(() => new MapScene()); else if (s === 'GALLERIA') go(() => new Gallery()); else if (s === 'OPZIONI') go(() => new Options()); else if (s === 'TROFEI') go(() => new Trofei()); else if (s === 'ESCI') app.esci(); else if (s === 'NUOVA PARTITA') this.sure = true;
+      if (s === 'CONTINUA') go(() => new MapScene()); else if (s === 'GALLERIA') go(() => new Gallery()); else if (s === 'OPZIONI') go(() => new Options()); else if (s === 'TROFEI') go(() => new Trofei()); else if (s === 'SALVATAGGIO') go(() => app.nube()); else if (s === 'ESCI') app.esci(); else if (s === 'NUOVA PARTITA') this.sure = true;
       else { save.level = 0; save.faints = 0; save.florins = 0; save.pages = {}; save.patches = {}; save.score = {}; storeSave(); go(() => cutIntro(() => startLevel(0))); } }
   }
   draw() {
@@ -555,16 +558,16 @@ export class Options {
 // ---------- trofei ----------
 class Trofei {
   constructor() { this.t = 0; this.i = 0; play('dolce'); }
-  tap(x, y) { if (y > 154 || y < 18) { go(() => new Title()); return false; } const k = Math.floor((x - 14) / 37) + Math.floor((y - 24) / 34) * 8; if (k >= 0 && k < TROFEI.length) { this.i = k; sfx('menu'); } return false; }
-  step() { this.t++; const n = TROFEI.length, d = (hit.right ? 1 : 0) - (hit.left ? 1 : 0) + (hit.down ? 8 : 0) - (hit.up ? 8 : 0); if (d) { this.i = (this.i + d + n) % n; sfx('menu'); } if (hit.b || hit.start || hit.a) { sfx('menu'); go(() => new Title()); } }
+  tap(x, y) { if (y > 154 || y < 18) { go(() => new Title()); return false; } const k = Math.floor((x - 5) / 31) + Math.floor((y - 24) / 34) * 10; if (k >= 0 && k < TROFEI.length) { this.i = k; sfx('menu'); } return false; }
+  step() { this.t++; const n = TROFEI.length, d = (hit.right ? 1 : 0) - (hit.left ? 1 : 0) + (hit.down ? 10 : 0) - (hit.up ? 10 : 0); if (d) { this.i = (this.i + d + n) % n; sfx('menu'); } if (hit.b || hit.start || hit.a) { sfx('menu'); go(() => new Title()); } }
   draw() {
     rect(0, 0, W, H, 'n'); const c = TROFEI.filter(q => save.trofei[q[0]]).length; text('TROFEI ' + c + '/' + TROFEI.length, 8, 5, 'y'); { const w = tastoW('b'); tasto('b', W - 38 - w, 2); text('ESCI', W - 34, 5, 'l'); }
-    TROFEI.forEach((q, i) => { const x = 14 + (i % 8) * 37, y = 26 + (i >> 3) * 34, ok = save.trofei[q[0]], sel = i === this.i; rect(x, y, 30, 30, sel ? 'w' : 'k'); rect(x + 1, y + 1, 28, 28, sel ? 'y' : ok ? 'o' : 'd'); rect(x + 3, y + 3, 24, 24, ok ? 'e' : 'k'); spr(q[3], x + 7, y + 7, false, ok ? null : PAL.d); });
+    TROFEI.forEach((q, i) => { const x = 6 + (i % 10) * 31, y = 26 + Math.floor(i / 10) * 34, ok = save.trofei[q[0]], sel = i === this.i; rect(x, y, 30, 30, sel ? 'w' : 'k'); rect(x + 1, y + 1, 28, 28, sel ? 'y' : ok ? 'o' : 'd'); rect(x + 3, y + 3, 24, 24, ok ? 'e' : 'k'); spr(q[3], x + 7, y + 7, false, ok ? null : PAL.d); });
     const q = TROFEI[this.i], ok = save.trofei[q[0]]; panel(8, 100, W - 16, 50, ok ? 'y' : 'l'); textC(ok ? q[1] : '? ? ?', 110, ok ? 'y' : 'l'); textC(q[2], 124, 'w'); textC(ok ? 'CONQUISTATO' : 'DA CONQUISTARE', 137, ok ? 'g' : 'l'); const s = save.stat; textC('NEMICI ' + (s.nemici || 0) + '  LIBRI ' + (s.libri || 0) + '  CAMBI ' + (s.cambi || 0), 160, 'l');
   }
 }
 // ---------- galleria: tutti gli sprite, anche dei livelli futuri ----------
-const GAL = [['EROI', ['dante/', 'bea/', 'virgilio/']], ['BOSS', ['boss/']], ['NEMICI E COMPARSE', ['nemici/']], ['OGGETTI', ['icone/']], ['SCENE', ['scena/']], ['RITRATTI', ['ritratti/']], ['CERCHI', []]];
+const GAL = [['EROI', ['dante/', 'bea/', 'virgilio/']], ['BOSS', ['boss/']], ['NEMICI', ['nemici/', 'cattivo']], ['COMPARSE', ['comparse/']], ['OGGETTI', ['icone/']], ['SCENE', ['scena/']], ['RITRATTI', ['ritratti/']], ['CERCHI', []]];
 const BIO = [['paradiso', 'paradiso'], ['selva', 'selva'], ['acheronte', 'acheronte'], ['limbo', 'limbo'], ['lussuria', 'lussuria'], ['gola', 'gola'], ['avarizia', 'avarizia'], ['dite', 'dite'], ['malebolge', 'malebolge'], ['cocito', 'ghiaccio']];
 export class Gallery {
   tap(x, y) { if (y < 18 && x > 200) go(() => new Title()); return y >= 18; }

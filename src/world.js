@@ -95,6 +95,10 @@ export class World {
     // Lo sfondo scorre più piano e si ripete specchiato, così non si vede la giunta.
     const off = Math.floor(cx * .25), n = Math.floor(off / W);
     for (let i = n; i <= n + 1; i++) spr(d.bg, i * W - off, 0, (i & 1) === 1);
+    // Secondo strato, più vicino: si muove al doppio della velocità dello sfondo.
+    const st = 'sfondi/strato_' + d.id, { cy } = this.view();
+    if (d.id === 'acheronte' && this.t % 640 < 9 && !save.still) drawBolt(60 + (Math.floor(this.t / 640) * 83) % 200, 104, this.t);
+    if (hasFrame(st)) { const o2 = Math.floor(cx * .5), m = Math.floor(o2 / W), h = frameSize(st)[1]; for (let i = m; i <= m + 1; i++) spr(st, i * W - o2, 164 - h - (cy - 12), (i & 1) === 1); }
   }
   drawTiles() {
     const { cx, cy } = this.view(), d = this.def, x0 = Math.floor(cx / TILE), y0 = Math.floor(cy / TILE);
@@ -105,6 +109,8 @@ export class World {
       if (c === '#') {
         const up = this.at(tx, ty - 1) !== '#' || ty === 0;
         sprPart(d.biome + (up && ty > 0 ? '_top' : '_fill'), (tx & 1) * 16, (ty & 1) * 16, 16, 16, X, Y);
+        // Ogni tanto, dentro i muri, un dettaglio: finestra, fossile, teschio.
+        if (!up && (tx * 7 + ty * 11) % 23 === 0 && ty < this.h - 2 && this.at(tx, ty + 1) === '#' && this.at(tx - 1, ty) === '#' && this.at(tx + 1, ty) === '#') spr('dettaglio_' + d.biome, X, Y);
         const e = up ? 4 : 0;
         if (tx > 0 && this.at(tx - 1, ty) !== '#') rect(X, Y + e, 1, 16 - e, 'k');
         if (tx < this.w - 1 && this.at(tx + 1, ty) !== '#') rect(X + 15, Y + e, 1, 16 - e, 'k');
@@ -121,7 +127,7 @@ export class World {
           sprPart('nuvola', (l & 1) * 16, 0, 16, 12, X, Y - 1);
         } else { const l = this.at(tx - 1, ty) === '=', r = this.at(tx + 1, ty) === '='; sprPart(d.plat, l && r ? 16 : l ? 32 : 0, 0, 16, 8, X, Y); }
       } else if (c === '^') spr(d.spike || 'spine1', X, Y);
-      else if (c === 'w') spr(this.at(tx, ty - 1) === 'w' ? 'acquaf' : 'acqua' + wf, X, Y);
+      else if (c === 'w') { const su = this.at(tx, ty - 1) !== 'w'; spr(su ? 'acqua' + wf : 'acquaf', X, Y); if ((tx * 5 + (this.t >> 4)) % 9 === 0) rect(X + 3, Y + (su ? 7 : 4), 7, 1, 'c'); else if ((tx * 3 + (this.t >> 5)) % 7 === 0) rect(X + 6, Y + 11, 5, 1, 'u'); }
       else if (c === 'X') spr('crepa', X, Y);
       else if (c === 'D') { rect(X, Y, 16, 16, 'k'); rect(X + 2, Y, 3, 16, 'y'); rect(X + 10, Y, 3, 16, 'y'); rect(X + 5, Y, 1, 16, 'o'); rect(X + 13, Y, 1, 16, 'o'); if (ty & 1) rect(X, Y + 7, 16, 2, 'o'); }
     }

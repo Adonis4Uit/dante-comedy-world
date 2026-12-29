@@ -1,5 +1,25 @@
 # Novità
 
+## 0.1.2
+**Personaggi nuovi, sfondi più vivi e il gioco sul web.** È una versione di prova.
+
+### Si gioca anche senza installare
+- Dal browser, su telefono e computer: **https://adonisgagliardi.com/dantecomedyworld/**
+- **Salvataggio con codice**: nel menu del titolo trovi 8 caratteri (o un link) per riprendere la partita da un altro dispositivo. Niente account.
+
+### Nemici nuovi
+- **Metronotte** (Paradiso): vede solo chi sta in piedi. Striscia sotto la torcia, o fischia e ti rincorre.
+- **Critico letterario** (Selva): il librone ferma i colpi di fronte. Va preso alle spalle o mentre lancia.
+- **Scheletro turista** (Acheronte): la foto ricordo costa fino a tre fiorini. Voltati prima del lampo.
+- **Burocrate** (Acheronte): se ti timbra compili il modulo 33/B. Premi i tasti per finire prima.
+- **Libro cattivo**: sembra un libro volante, poi morde. Guarda gli occhi.
+
+### Mondo più vivo
+- Comparse che chiacchierano quando passi: pecora metallara, coro stanco, gufo col giornale, lumaca in ferie, anime in fila.
+- Tre tratti di livello nuovi: la ronda, la tana del critico, l'Ufficio Anime.
+- Sfondi a due strati, foglie, lucciole, piume, braci, lampi lontani, riflessi nell'acqua, dettagli nei muri, dieci arredi nuovi.
+- Quattro trofei in più (ora sono 20) e nuove battute.
+
 ## 0.1.1
 **La prima parte, rifatta più bella. Prime app da installare.** È una versione di prova.
 

@@ -5,6 +5,7 @@ import { app, stepApp, drawApp, Title, Play, Loading, applySkins, applyOpz, star
 import { Gettone, Sigla } from './sigla.js';
 import { caricaPelle, insegna, pannello, bottone, croce, el } from './pelle.js';
 import { LEVELS } from './levels.js';
+import { avviaNube, nube, Salvataggio } from './nuvola.js';
 
 const cv = el('schermo'), cx2 = cv.getContext('2d'), root = el('gioco');
 // Nelle app (APK, Windows, Linux, Mac) il contenitore mette a disposizione DCWApp.
@@ -99,7 +100,8 @@ function giro(t) {
 }
 async function start() {
   loadSave(); await loadAtlas(); await caricaPelle(); await applySkins(); applyOpz(); app.scene = NATIVO ? new Sigla(() => new Loading()) : new Gettone(); if (NATIVO) initAudio(); fit();
-  if (location.hash === '#prova') window.DCW = { app, cut: { cutGate, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutFall }, Gallery, Options, Title, Sigla, Loading, pad, hit, dev, startLevel, LEVELS, save, Play, stepInput, stepApp, drawApp, press, release, cv, fit, disegna() { drawApp(); cx2.drawImage(buf, 0, 0, cv.width, cv.height); vesti(true); } };
+  avviaNube();
+  if (location.hash === '#prova') window.DCW = { app, nube, Salvataggio, cut: { cutGate, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutFall }, Gallery, Options, Title, Sigla, Loading, pad, hit, dev, startLevel, LEVELS, save, Play, stepInput, stepApp, drawApp, press, release, cv, fit, disegna() { drawApp(); cx2.drawImage(buf, 0, 0, cv.width, cv.height); vesti(true); } };
   el('attesa').remove(); requestAnimationFrame(t => { last = t; giro(t); });
 }
 start();

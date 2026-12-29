@@ -9,7 +9,8 @@ Platform comico in stile 8 bit. Beatrice, chitarrista punk, evade dal Paradiso p
 ## Come si gioca
 
 Nelle [Release](https://github.com/Adonis4Uit/dante-comedy-world/releases) ci sono le app: **APK** per Android, **Windows**, **Linux** e **Mac**. Quale scegliere e come installarla: [docs/INSTALLARE.md](docs/INSTALLARE.md).
-Oppure apri `index.html` in un browser: è un file unico, funziona anche senza rete.
+Senza installare niente si gioca dal browser: **https://adonisgagliardi.com/dantecomedyworld/** ([come funziona](sito/LEGGIMI.md)).
+`index.html` è un file unico e si apre anche da solo, senza rete.
 
 ## Comandi
 
@@ -39,7 +40,7 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - Livello 1, Selva oscura: rovi, buio, ponti che vede solo Virgilio, le tre fiere
 - Livello 2, Acheronte: zattere, pesci, obolo da trovare, Caronte in sciopero
 - Cunicoli, libri volanti, guide che spiegano le mosse, facce che commentano, combo in rima
-- Nove pagine perdute, tre toppe punk, 16 trofei, bottega di Caronte, mappa, galleria di tutti gli sprite
+- Nove pagine perdute, tre toppe punk, 20 trofei, bottega di Caronte, mappa, galleria di tutti gli sprite
 - Finita la prima parte, si rigioca con Beatrice
 
 Sprite, sfondi, mattonelle e ritratti dei livelli 3–9 sono già pronti in `assets/`: si vedono nella Galleria del gioco.
@@ -59,6 +60,7 @@ src/            codice: motore, livelli, testi, personaggi, boss, scene, sigla, 
 assets/         sprite, mattonelle, sfondi, ritratti, cornice da sala giochi (PNG) e foglio completo
 android/        app Android (una sola schermata, senza librerie)
 desktop/        app per Windows, Linux e Mac (Electron) e installatore per Windows
+sito/           versione web su adonisgagliardi.com, coi salvataggi a codice
 linux/          pacchetti AppImage, .deb, .rpm, .tar.gz e PKGBUILD
 tools/          pixel.py disegna mattonelle e font, icone.py le icone, build.py crea index.html
 tests/          prove automatiche
