@@ -2,7 +2,7 @@
 
 ## Dentro il gioco: l'officina
 
-Nel titolo o in pausa: **su su su, giù giù giù, sinistra, destra, D** (tasto V sulla tastiera). Da lì:
+Si apre nel titolo o in pausa con una combinazione segreta di nove mosse. L'indizio è nel [libretto](https://adonisgagliardi.com/dantecomedyworld/libretto.html). Da lì:
 
 - **Trucchi**: cuori infiniti, invulnerabile, volo, velocità, gravità, testoni. Coi trucchi accesi record e trofei non valgono
 - **Salta a un livello**: dall'inizio, dall'ultimo graffito, dalla fine o dal boss
