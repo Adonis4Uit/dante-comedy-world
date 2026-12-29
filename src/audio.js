@@ -1,0 +1,236 @@
+// Suono a quattro canali come una console 8 bit: due onde quadre, una triangolare, un rumore.
+// Il sequencer lavora a 60 scatti al secondo, in anticipo sull'orologio audio.
+let ac = null, master, ch = {}, sfxCh = {}, muted = false;
+let song = null, songName = '', tick = 0, nextT = 0, timer = null, duckUntil = 0;
+
+const SEMI = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
+const midi = n => { const m = /^([A-G][#b]?)(\d)$/.exec(n); return SEMI[m[1]] + 12 * (+m[2] + 1); };
+const freq = m => 440 * Math.pow(2, (m - 69) / 12);
+
+function pulseWave(duty) {
+  const N = 24, re = new Float32Array(N), im = new Float32Array(N);
+  for (let i = 1; i < N; i++) { re[i] = Math.sin(2 * Math.PI * i * duty) / (i * Math.PI) * 2; im[i] = (1 - Math.cos(2 * Math.PI * i * duty)) / (i * Math.PI) * 2; }
+  return ac.createPeriodicWave(re, im);
+}
+function voice(kind) {
+  const gain = ac.createGain(); gain.gain.value = 0; gain.connect(master);
+  let src;
+  if (kind === 'noise') {
+    const len = 32767, b = ac.createBuffer(1, len, 44100), d = b.getChannelData(0); let r = 1;
+    for (let i = 0; i < len; i++) { const bit = (r ^ (r >> 1)) & 1; r = (r >> 1) | (bit << 14); d[i] = (r & 1) ? .6 : -.6; }
+    src = ac.createBufferSource(); src.buffer = b; src.loop = true;
+  } else { src = ac.createOscillator(); if (kind === 'tri') src.type = 'triangle'; }
+  src.connect(gain); src.start();
+  return { src, gain: gain.gain, kind };
+}
+let duties = {};
+export function initAudio() {
+  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+  try { ac = new C(); } catch (e) { ac = null; return; }
+  master = ac.createGain(); master.gain.value = muted ? 0 : .5;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000;
+  master.connect(lp); lp.connect(ac.destination);
+  for (const d of [.125, .25, .5]) duties[d] = pulseWave(d);
+  ch = { p1: voice('pulse'), p2: voice('pulse'), tr: voice('tri'), no: voice('noise') };
+  sfxCh = { p: voice('pulse'), n: voice('noise') };
+  ac.resume(); nextT = ac.currentTime + .06;
+  timer = setInterval(pump, 25);
+}
+export function setMute(m) { muted = m; if (master) master.gain.value = m ? 0 : .5; }
+export function audioRunning() { return !!ac && ac.state === 'running'; }
+document.addEventListener('visibilitychange', () => { if (ac) { document.hidden ? ac.suspend() : ac.resume(); } });
+
+// ---------- scrittura dei brani ----------
+// "D4/4" = nota per quattro sedicesimi, "./2" = pausa.
+function line(s, tr = 0) {
+  const out = [];
+  for (const t of s.replace(/\|/g, ' ').trim().split(/\s+/)) {
+    const [n, l] = t.split('/'); const len = +(l || 2);
+    out.push({ n: n === '.' ? null : midi(n) + tr, len });
+  }
+  return out;
+}
+const CH = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 10], 5: [0, 7, 12], dim: [0, 3, 6] };
+function chord(c) { const m = /^([A-G][#b]?)(.*)$/.exec(c); return { root: SEMI[m[1]], iv: CH[m[2]] }; }
+// Figure d'accompagnamento: pat contiene l'indice della nota dell'accordo per ogni sedicesimo.
+function arp(chords, bar, pat, oct) {
+  const out = [];
+  for (const c of chords.split(' ')) {
+    const { root, iv } = chord(c);
+    for (let i = 0; i < bar;) {
+      const p = pat[i % pat.length]; let l = 1;
+      while (i + l < bar && pat[(i + l) % pat.length] === '-') l++;
+      out.push({ n: p === '.' || p === '-' ? null : 12 * (oct + 1) + root + iv[(+p) % 3] + 12 * Math.floor(+p / 3), len: l });
+      i += l;
+    }
+  }
+  return out;
+}
+function drums(pat, bars) { return pat.repeat(bars).split('').map(c => ({ n: c === '.' ? null : c, len: 1 })); }
+const S = {};
+{
+  const cT = 'Dm Dm Bb A Dm Dm A Dm';
+  S.titolo = {
+    t: 7, d1: .25, d2: .125,
+    p1: line('D4/4 A4/4 G4/2 F4/2 E4/4 | F4/4 D5/6 C5/2 A4/4 | A#4/4 D5/4 C5/2 A#4/2 A4/4 | G4/6 F4/2 E4/8 | D4/4 A4/4 G4/2 F4/2 E4/4 | F4/4 D5/6 E5/2 F5/4 | E5/4 D5/2 C#5/2 D5/2 E5/2 C#5/4 | D5/12 ./4'),
+    p2: arp(cT, 16, '0121', 4), tr: arp(cT, 16, '0-0-2-0-', 2), no: drums('k..hs..hk.khs.hh', 8),
+  };
+  const cP = 'C F C G C F G C';
+  S.paradiso = {
+    t: 6, d1: .5, d2: .25, soft: 1,
+    p1: line('E5/4 G5/4 E5/4 | F5/4 A5/4 F5/4 | E5/4 G5/4 E5/4 | D5/4 B4/4 G4/4 | E5/4 G5/4 E5/4 | F5/4 A5/4 F5/4 | D5/4 G5/4 B4/4 | C5/12'),
+    p2: arp(cP, 12, '012345432101', 4), tr: arp(cP, 12, '0---2---2---', 3), no: [{ n: null, len: 12 }],
+  };
+  const cK = 'E5 E5 G5 A5 E5 E5 C5 D5';
+  S.punk = {
+    t: 5, d1: .5, d2: .5,
+    p1: line('E4/2 E4/2 G4/2 E4/2 A4/2 E4/2 B4/4 | E4/2 E4/2 G4/2 E4/2 D5/2 B4/2 A4/4 | G4/2 G4/2 B4/2 G4/2 D5/4 B4/4 | A4/2 A4/2 C5/2 A4/2 E5/4 C5/4 | E5/2 E5/2 D5/2 E5/2 G5/2 E5/2 D5/4 | E5/2 D5/2 B4/2 D5/2 B4/2 A4/2 G4/4 | C5/2 C5/2 E5/2 C5/2 G5/4 E5/4 | D5/2 D5/2 F#5/2 D5/2 A5/4 F#5/4'),
+    p2: arp(cK, 16, '1-1-1-1-1-1-1-1-', 3), tr: arp(cK, 16, '0-0-0-0-0-0-0-0-', 2), no: drums('k.h.s.h.kkh.s.hh', 8),
+  };
+  const cS = 'Am F E Am Am F E Am Am G F E Am Dm E Am';
+  S.selva = {
+    t: 8, d1: .25, d2: .125,
+    p1: line('A4/2 ./2 C5/2 B4/2 A4/2 ./2 E4/4 | F4/2 ./2 A4/2 G4/2 F4/2 ./2 D4/4 | E4/2 ./2 G#4/2 B4/2 D5/2 ./2 C5/2 B4/2 | A4/8 ./8 | A4/2 ./2 C5/2 B4/2 A4/2 ./2 E5/4 | F5/2 ./2 E5/2 D5/2 C5/2 ./2 A4/4 | G#4/2 B4/2 E5/2 D5/2 B4/2 ./2 G#4/4 | A4/8 ./8 | E5/4 D5/2 C5/2 D5/4 E5/4 | D5/4 C5/2 B4/2 C5/4 D5/4 | C5/4 B4/2 A4/2 C5/4 A4/4 | B4/8 E5/8 | A4/2 C5/2 E5/2 A5/2 G5/2 E5/2 C5/4 | F5/2 D5/2 A4/2 D5/2 F5/4 E5/2 D5/2 | E5/2 D5/2 B4/2 G#4/2 E4/2 G#4/2 B4/4 | A4/12 ./4'),
+    p2: arp(cS, 16, '..1...2...1...3.', 3), tr: arp(cS, 16, '0---..0-2---..2-', 2), no: drums('k..h..h.s..h..h.', 16),
+  };
+  const cA = 'Gm Gm D Gm Gm Cm D Gm Bb F Gm D Eb Cm D Gm';
+  S.acheronte = {
+    t: 7, d1: .125, d2: .25,
+    p1: line('D5/6 D#5/2 D5/4 | A#4/6 C5/2 A#4/4 | A4/6 A#4/2 C5/4 | A#4/12 | G4/6 A4/2 A#4/4 | C5/6 D5/2 D#5/4 | D5/6 C5/2 A4/4 | G4/12 | F5/6 D5/2 A#4/4 | C5/6 A4/2 F4/4 | A#4/6 C5/2 D5/4 | A4/12 | G5/6 F5/2 D#5/4 | D#5/6 D5/2 C5/4 | A4/4 C5/4 F#5/4 | G5/10 ./2'),
+    p2: arp(cA, 12, '0.1.2.3.2.1.', 3), tr: arp(cA, 12, '0-----2-----', 2), no: drums('h.....s..h..', 16),
+  };
+  const cB = 'Dm Dm Am Dm Dm Gm A Dm';
+  S.boss = {
+    t: 5, d1: .5, d2: .125,
+    p1: line('F4/4 E4/4 F4/4 D4/4 | E4/4 C4/4 D4/8 | A4/4 G4/4 A4/4 E4/4 | F4/4 E4/4 D4/8 | F5/2 E5/2 F5/2 D5/2 E5/2 C5/2 D5/4 | A#4/2 A4/2 A#4/2 G4/2 A4/2 F4/2 G4/4 | A4/2 C#5/2 E5/2 A5/2 G5/2 E5/2 C#5/4 | D5/4 A4/4 D5/8'),
+    p2: arp(cB, 16, '0123321001233210', 4), tr: arp(cB, 16, '0-000-000-000-00', 2), no: drums('k.hks.h.kkh.s.hs', 8),
+  };
+  const cD = 'F Dm Bb C';
+  S.dolce = {
+    t: 9, d1: .5, d2: .25, soft: 1,
+    p1: line('A4/6 C5/2 F5/8 | E5/4 D5/4 A4/8 | A#4/6 D5/2 F5/4 D5/4 | C5/8 G4/8'),
+    p2: arp(cD, 16, '0-1-2-1-0-1-2-1-', 4), tr: arp(cD, 16, '0---------------', 3), no: [{ n: null, len: 16 }],
+  };
+  const cM = 'Gm Eb Cm D';
+  S.mappa = {
+    t: 7, d1: .25, d2: .125,
+    p1: line('G4/2 A#4/2 D5/4 ./4 D5/2 C5/2 | A#4/2 G4/2 D#4/4 ./8 | C5/2 D#5/2 G5/4 ./4 F5/2 D#5/2 | D5/6 C5/2 F#4/8'),
+    p2: arp(cM, 16, '..1...2...1.2.1.', 4), tr: arp(cM, 16, '0-0-..2-0-..2-1-', 2), no: drums('k..hs..hk..hs.kh', 4),
+  };
+  const cE = 'A E F#m D A E D A';
+  S.stelle = {
+    t: 9, d1: .5, d2: .25, soft: 1,
+    p1: line('E5/8 C#5/4 E5/4 | G#5/8 E5/8 | A5/6 G#5/2 F#5/8 | F#5/4 E5/4 D5/8 | C#5/4 E5/4 A5/8 | B5/6 A5/2 G#5/8 | F#5/4 A5/4 D5/4 F#5/4 | E5/16'),
+    p2: arp(cE, 16, '0123454321234321', 4), tr: arp(cE, 16, '0-------2-------', 2), no: drums('h...............', 8),
+  };
+  // Beatrice trasformata: il tema punk, ma in maggiore e di corsa.
+  const cG = 'D A Bm G D A G A'.replace('Bm', 'Bm');
+  S.angelica = {
+    t: 4, d1: .25, d2: .5,
+    p1: line('D5/2 F#5/2 A5/4 F#5/2 A5/2 D6/4 | C#6/4 A5/4 E5/2 A5/2 C#6/4 | B5/2 D6/2 F#6/4 D6/2 B5/2 F#5/4 | G5/4 B5/4 D6/8 | D6/2 D6/2 A5/2 D6/2 F#6/4 D6/4 | E6/4 C#6/4 A5/2 C#6/2 E6/4 | D6/2 B5/2 G5/2 B5/2 D6/4 G6/4 | A6/4 E6/4 C#6/4 A5/4'),
+    p2: arp(cG, 16, '0-2-1-2-0-2-1-2-', 4), tr: arp(cG, 16, '0-0-3-0-0-0-3-0-', 2), no: drums('k.hhs.hhkkhhs.hh', 8),
+  };
+  // Introduzione a fumetti: marcetta da sigla del sabato mattina.
+  const cF = 'Am Dm E Am F C E Am';
+  S.fumetto = {
+    t: 6, d1: .125, d2: .25,
+    p1: line('A4/2 E5/2 A4/2 E5/2 C5/2 B4/2 A4/4 | D5/2 F5/2 A5/2 F5/2 D5/4 ./4 | E5/2 G#5/2 B5/2 G#5/2 E5/2 D5/2 B4/4 | C5/4 A4/4 ./8 | F5/4 A5/2 F5/2 C5/4 F5/4 | E5/4 G5/2 E5/2 C5/4 E5/4 | D5/2 E5/2 G#5/2 E5/2 B5/4 G#5/4 | A5/8 ./8'),
+    p2: arp(cF, 16, '..1...1...1...12', 4), tr: arp(cF, 16, '0---2---0---2-0-', 2), no: drums('k...s..hk..ks.s.', 8),
+  };
+  const once = o => Object.assign(o, { once: 1 });
+  S.vittoria = once({ t: 5, d1: .25, d2: .25, p1: line('D5/2 D5/2 D5/2 F#5/4 A5/2 F#5/2 A5/2 D5/1 F#5/1 A5/12 ./4'), p2: line('A4/2 A4/2 A4/2 D5/4 F#5/2 D5/2 F#5/2 A4/1 D5/1 F#5/12 ./4'), tr: line('D3/6 D3/4 A2/6 D3/2 D3/12 ./4'), no: drums('k.k.k.s...k.s.kks...........', 1) });
+  S.svenuto = once({ t: 7, d1: .125, d2: .125, p1: line('A4/3 G#4/3 G4/3 F#4/3 F4/2 E4/2 D#4/2 D4/10'), p2: line('F4/3 E4/3 D#4/3 D4/3 C#4/2 C4/2 B3/2 A3/10'), tr: line('D3/6 C#3/6 C3/4 A2/10'), no: drums('............s..k........', 1) });
+}
+export const SONGS = S;
+
+// ---------- riproduzione ----------
+export function play(name) {
+  if (songName === name) return;
+  songName = name; const s = S[name]; song = null;
+  if (!s) { silence(); return; }
+  song = { s, st: {} };
+  for (const c of ['p1', 'p2', 'tr', 'no']) song.st[c] = { i: -1, left: 0, age: 0, n: null, end: false };
+  if (ac) nextT = Math.max(nextT, ac.currentTime + .03);
+}
+export function currentSong() { return songName; }
+function silence() { if (!ac) return; for (const c in ch) ch[c].gain.setValueAtTime(0, ac.currentTime); }
+function pump() {
+  if (!ac || ac.state !== 'running') return;
+  if (nextT < ac.currentTime - .2) nextT = ac.currentTime + .03;
+  while (nextT < ac.currentTime + .11) { frame(nextT); nextT += 1 / 60; }
+}
+function frame(T) {
+  if (!song) return;
+  const { s, st } = song;
+  for (const c of ['p1', 'p2', 'tr', 'no']) {
+    const q = st[c], v = ch[c];
+    if (q.end) continue;
+    if (q.left <= 0) {
+      q.i++;
+      if (q.i >= s[c].length) {
+        if (s.once) { q.end = true; v.gain.setValueAtTime(0, T); continue; }
+        q.i = 0;
+      }
+      q.n = s[c][q.i].n; q.left = s[c][q.i].len * s.t; q.len = q.left; q.age = 0;
+      if (q.n === null) v.gain.setValueAtTime(0, T);
+      else if (c === 'no') v.src.playbackRate.setValueAtTime(q.n === 'k' ? .09 : q.n === 's' ? .42 : 1.5, T);
+      else if (c === 'tr') { v.src.frequency.setValueAtTime(freq(q.n), T); }
+      else { v.src.setPeriodicWave(duties[c === 'p1' ? s.d1 : s.d2]); v.src.frequency.setValueAtTime(freq(q.n), T); }
+    }
+    if (q.n !== null) {
+      // Volume a sedici gradini, aggiornato a ogni scatto.
+      let vol;
+      if (c === 'no') vol = q.n === 'h' ? 5 - q.age * 2 : q.n === 's' ? 11 - q.age * 1.2 : 13 - q.age * 2.2;
+      else if (c === 'tr') vol = q.left <= 2 ? 0 : 15;
+      else if (s.soft) vol = 11 - q.age * .22;
+      else vol = q.left <= 1 ? 0 : Math.max(4, 13 - q.age * .5);
+      if (c === 'p2') vol *= .55;
+      if (c === 'p2' && T < duckUntil) vol = 0;
+      vol = Math.max(0, Math.round(vol)) / 15;
+      v.gain.setValueAtTime(vol * (c === 'tr' ? .5 : c === 'no' ? .32 : .26), T);
+      if (c === 'p1' && q.age > 12 && q.len > 20) v.src.frequency.setValueAtTime(freq(q.n + .18 * Math.sin(q.age * .7)), T);
+    }
+    q.left--; q.age++;
+  }
+}
+
+// ---------- effetti ----------
+// Ogni effetto è una lista di scatti: [frequenza o velocità del rumore, volume].
+function sweep(a, b, n, v0 = 12, v1 = 2) { return Array.from({ length: n }, (_, i) => [a + (b - a) * i / n, v0 + (v1 - v0) * i / n]); }
+const seq = (ns, l, v = 11) => ns.split(' ').flatMap(n => Array.from({ length: l }, (_, i) => [freq(midi(n)), Math.max(3, v - i)]));
+const FX = {
+  salto: { d: .25, p: sweep(230, 560, 11, 10, 3) }, doppio: { d: .125, p: sweep(400, 980, 12, 10, 3) },
+  atterra: { n: sweep(.16, .08, 4, 6, 1) }, verso: { d: .125, p: sweep(900, 480, 7, 9, 2) },
+  aureola: { d: .5, p: [...sweep(700, 1100, 5, 8, 6), ...sweep(1100, 700, 5, 6, 2)] },
+  colpo: { d: .5, p: sweep(300, 90, 8, 12, 3), n: sweep(.5, .2, 6, 9, 2) },
+  botta: { d: .5, p: sweep(170, 60, 14, 13, 3), n: sweep(.3, .06, 14, 12, 2) },
+  ahi: { d: .125, p: [...sweep(620, 300, 8, 13, 9), ...sweep(420, 180, 10, 11, 2)] },
+  rima: { d: .25, p: seq('B5 E6', 5) }, terzina: { d: .25, p: seq('C5 E5 G5 C6 E6', 4) },
+  fiorino: { d: .125, p: seq('G5 C6', 4) }, pagina: { d: .5, p: seq('D5 G5 A5 D6', 6) },
+  cura: { d: .5, p: seq('C5 F5 A5 C6', 4) }, spray: { n: sweep(1.4, 1.1, 26, 6, 5) },
+  leva: { d: .5, p: seq('E4 A4', 4), n: sweep(.2, .1, 5, 8, 2) }, molla: { d: .5, p: [...seq('C5 E5 G5 B5', 2), ...sweep(1000, 1300, 6, 9, 2)] },
+  svanisce: { n: sweep(.6, 1.2, 12, 5, 1) }, voce1: { d: .25, p: [[330, 6], [330, 4]] }, voce2: { d: .5, p: [[523, 6], [523, 4]] },
+  voce3: { d: .125, p: [[196, 8], [196, 5]] }, menu: { d: .25, p: seq('A5', 3) }, ok: { d: .25, p: seq('A5 D6', 4) }, no: { d: .5, p: seq('D4 C4', 5) },
+  ruggito: { d: .5, p: sweep(120, 60, 34, 13, 4), n: sweep(.14, .05, 34, 13, 4) }, ululato: { d: .5, p: [...sweep(300, 700, 20, 6, 10), ...sweep(700, 420, 26, 10, 2)] },
+  splash: { n: sweep(.9, .2, 18, 11, 1) }, remo: { d: .125, p: sweep(500, 140, 9, 9, 2), n: sweep(.8, .3, 9, 8, 2) },
+  boom: { n: sweep(.35, .03, 30, 15, 1), d: .5, p: sweep(140, 40, 20, 13, 2) }, luce: { d: .25, p: seq('E5 G#5 B5 E6 G#6', 3) },
+  classica: { d: .125, p: seq('E4 A4 C5 E5 A5 C6 E6', 4, 12) }, tuono: { d: .5, p: sweep(1400, 40, 26, 15, 3), n: [...sweep(1.6, .5, 8, 15, 14), ...sweep(.4, .04, 46, 14, 1)] },
+  eroe: { d: .25, p: seq('A4 A4 D5 F#5 A5 D6 F#6 A6', 6, 14) }, corda: { d: .25, p: sweep(1300, 1700, 6, 9, 2) }, bla: { d: .125, p: [[240, 8], [310, 8], [210, 6]] }, bla2: { d: .5, p: [[150, 10], [120, 10], [170, 7]] }, plin: { d: .5, p: seq('E6 G6', 4, 8) }, tonfo: { d: .5, p: sweep(130, 50, 10, 13, 2), n: sweep(.2, .05, 10, 12, 1) },
+  riff: { d: .5, p: seq('E3 E4 G4 A4 E4 B4', 5, 13) }, telefono: { d: .125, p: [...seq('A5 C#6 A5 C#6 A5 C#6', 2), ...Array(8).fill([20, 0]), ...seq('A5 C#6 A5 C#6 A5 C#6', 2)] },
+};
+export const SFX_NAMES = Object.keys(FX);
+export function sfx(name) {
+  const f = FX[name]; if (!ac || ac.state !== 'running' || !f) return;
+  const T = ac.currentTime + .005;
+  if (f.p) {
+    const v = sfxCh.p; v.gain.cancelScheduledValues(T); v.src.frequency.cancelScheduledValues(T); v.src.setPeriodicWave(duties[f.d]);
+    f.p.forEach(([a, b], i) => { v.src.frequency.setValueAtTime(a, T + i / 60); v.gain.setValueAtTime(Math.round(b) / 15 * .3, T + i / 60); });
+    v.gain.setValueAtTime(0, T + f.p.length / 60); duckUntil = T + f.p.length / 60;
+  }
+  if (f.n) {
+    const v = sfxCh.n; v.gain.cancelScheduledValues(T); v.src.playbackRate.cancelScheduledValues(T);
+    f.n.forEach(([a, b], i) => { v.src.playbackRate.setValueAtTime(a, T + i / 60); v.gain.setValueAtTime(Math.round(b) / 15 * .36, T + i / 60); });
+    v.gain.setValueAtTime(0, T + f.n.length / 60);
+  }
+}

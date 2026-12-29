@@ -1,0 +1,46 @@
+// Esplora tutti i movimenti possibili del personaggio (senza nemici) e controlla che uscita e oggetti si possano raggiungere.
+import { apri } from './comune.mjs';
+const { b, pg, err } = await apri(); let ok = true;
+for (const i of [0, 1, 2]) {
+  const r = await pg.evaluate(async i => {
+    const { Play, app, pad, hit } = DCW; const gm = new Play(i); app.scene = { step() { }, draw() { } };
+    const wd = gm.wd, p = gm.p; p.hasVirgil = false; gm.control = true;
+    // Tutto aperto: cancelli, muri crepati e passaggi di Virgilio si provano a parte.
+    for (const row of wd.grid) for (let x = 0; x < row.length; x++) if (row[x] === 'D' || row[x] === 'X') row[x] = '.';
+    wd.part = wd.burst = () => { }; gm.pop = () => { };
+    const items = wd.spawns.filter(s => 'PTO+LNH$oElGV!'.includes(s.c)).map(s => ({ c: s.c, x: s.x, y: s.y - 8, got: false }));
+    const tutte = []; for (const s of wd.spawns) if ('Zz~h'.includes(s.c)) { gm.wd.cam.x = s.x - 160; const save = wd.spawns; wd.spawns = [s]; wd.ents = []; gm.spawnNear(true); tutte.push(...wd.ents); wd.spawns = save; } wd.ents = tutte;
+    const plats = wd.ents.filter(e => e.plat), harps = wd.ents.filter(e => e.k === 'h');
+    let bad = false; p.hurt = () => { bad = true; }; p.fall = () => { bad = true; };
+    const F = ['x', 'y', 'vx', 'vy', 'face', 'coyote', 'buf', 'jumps', 'spin', 'ground', 'bounced', 'hitX', 'head', 'ride'];
+    const snap = () => ({ p: F.map(f => p[f]), t: wd.t, v: plats.map(q => q.t === undefined ? 0 : q.t) });
+    const load = s => { F.forEach((f, k) => { p[f] = s.p[k]; }); wd.t = s.t; plats.forEach((q, k) => { if (q.constructor.name === 'Vanish' || q.onRide) { q.t = s.v[k]; q.gone = q.t >= 46; } else { q.step(gm); q.step(gm); } }); };
+    const ACT = [['right', 0], ['right', 1], ['left', 0], ['left', 1], ['', 0], ['', 1]];
+    const cols = []; let seen = new Set(), q = [snap()]; let n = 0, sorts = 0, maxX = 0; wd.reveal = 1e9;
+    const period = Math.round(2 * Math.PI / .017);
+    const cerca = (limite, meta) => {
+    while (q.length && n < limite && !(meta && meta.got)) {
+      const s = q.pop(); 
+      for (const [d, a] of ACT) {
+        load(s); bad = false; const wasA = s.a;
+        for (let k = 0; k < 7 && !bad; k++) {
+          for (const z in pad) { pad[z] = hit[z] = false; } if (d) pad[d] = true; if (a) { pad.a = true; if (k === 0 && !wasA) hit.a = true; }
+          wd.t++; for (const e of plats) e.step(gm); p.step(); for (const h of harps) h.step(gm);
+          for (const it of items) if (!it.got && Math.abs(p.cx - it.x) < 12 && p.y < it.y + 8 && p.feet > it.y - 8) it.got = true;
+        }
+        if (bad || (meta && Math.abs(p.x - meta.x) > 340)) continue; n++; maxX = Math.max(maxX, p.x);
+        if (p.ground && !cols[p.cx >> 4]) cols[p.cx >> 4] = snap(); const near = plats.some(e => Math.abs(e.x + 24 - p.cx) < 110);
+        const key = [p.x >> 3, p.y >> 3, Math.round(p.vx * .9), Math.round(p.vy * .45), p.jumps, a, p.ground ? 1 : 0, near ? Math.floor((wd.t % period) / 30) : 0, plats.filter(e => e.onRide && Math.abs(e.x + 16 - p.cx) < 60).map(e => (e.t < 0 ? -1 : e.t >> 4)).join('/')].join();
+        if (seen.has(key)) continue; seen.add(key); const z = snap(); z.a = a; q.push(z);
+      }
+      if (!(++sorts % (meta ? 700 : 4000))) q.sort(meta ? (u, v) => Math.abs(v.p[0] - meta.x) + Math.abs(v.p[1] + 14 - meta.y) - Math.abs(u.p[0] - meta.x) - Math.abs(u.p[1] + 14 - meta.y) : (u, v) => u.p[0] - v.p[0]);
+    }
+    };
+    cerca(2500000);
+    // Per ciò che manca si riparte da più punti vicini, cercando in quella direzione.
+    for (const it of items) for (const back of [3, 7, 12, 17, -4]) if (!it.got) { const c = cols[(it.x >> 4) - back]; if (!c) continue; seen = new Set(); q = [c]; n = 0; cerca(900000, it); }
+    return { id: gm.def.id, n, maxX: Math.round(maxX / 16), w: wd.w, manca: items.filter(z => !z.got).map(z => z.c + '@' + Math.floor(z.x / 16) + ',' + Math.floor(z.y / 16)), tot: items.length };
+  }, i);
+  console.log(r.id, 'stati', r.n, '| più lontano', r.maxX, 'di', r.w, '| presi', r.tot - r.manca.length, 'di', r.tot, '| mancano:', r.manca.join(' ') || 'nessuno'); if (r.manca.length) ok = false;
+}
+console.log(err.slice(0, 3)); await b.close(); process.exit(ok ? 0 : 1);

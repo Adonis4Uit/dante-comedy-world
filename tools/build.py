@@ -1,0 +1,40 @@
+"""Impacchetta assets/ in un solo foglio, genera src/atlas.js e index.html (un file unico, senza dipendenze)."""
+import base64, glob, io, json, os, re
+from PIL import Image
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); A = os.path.join(R, 'assets')
+anc = json.load(open(A + '/ancore.json'))
+files = [f for f in glob.glob(A + '/**/*.png', recursive=True) if not os.path.basename(f).startswith('_')]
+items = [(os.path.relpath(f, A)[:-4].replace(os.sep, '/'), Image.open(f).convert('RGBA')) for f in files]
+items.sort(key=lambda t: (-t[1].height, -t[1].width, t[0]))
+W = 1024; x = y = h = 0; pos = {}
+for n, im in items:
+    if x + im.width > W: x = 0; y += h + 1; h = 0
+    pos[n] = (x, y); x += im.width + 1; h = max(h, im.height)
+sheet = Image.new('RGBA', (W, y + h), (0, 0, 0, 0)); frames = {}
+for n, im in items:
+    sheet.paste(im, pos[n]); key = n.split('/')[-1] if n.split('/')[0] in ('ui', 'fx', 'tiles') else n
+    f = [*pos[n], im.width, im.height]
+    if n in anc: f.append(anc[n])
+    frames[key] = f
+cols = sheet.getcolors(1 << 20); 
+b = io.BytesIO()
+if len(cols) < 256:
+    pal = [c for _, c in cols]; pal.sort(key=lambda c: c[3]); ix = {c: i for i, c in enumerate(pal)}
+    p = Image.new('P', sheet.size); p.putdata([ix[c] for c in (sheet.get_flattened_data() if hasattr(sheet, 'get_flattened_data') else sheet.getdata())])
+    p.putpalette(sum([list(c[:3]) for c in pal], [])); p.save(b, 'PNG', optimize=True, transparency=bytes([c[3] for c in pal]))
+else: sheet.save(b, 'PNG', optimize=True)
+open(A + '/_foglio_completo.png', 'wb').write(b.getvalue())
+src = 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
+open(R + '/src/atlas.js', 'w').write('// Generato da tools/build.py: non modificare a mano.\nexport const FRAMES = ' + json.dumps(frames, separators=(',', ':')) + ';\nexport const ATLAS_SRC = "' + src + '";\n')
+order = ['atlas', 'core', 'audio', 'levels', 'world', 'actors', 'bosses', 'scenes', 'main']
+js = []
+for m in order:
+    p = f'{R}/src/{m}.js'
+    if not os.path.exists(p): continue
+    s = open(p).read(); s = re.sub(r"^import .*?;\s*$", '', s, flags=re.M | re.S); s = re.sub(r'^export (?=const|let|function|class|async)', '', s, flags=re.M)
+    js.append(f'// ==== {m}.js ====\n' + s)
+html = open(R + '/src/pagina.html').read() if os.path.exists(R + '/src/pagina.html') else ''
+if html:
+    body = '(() => {\n"use strict";\n' + '\n'.join(js) + '\n})();'
+    open(R + '/index.html', 'w').write(html.split('/*GIOCO*/')[0] + body + html.split('/*GIOCO*/')[1])
+print(len(items), 'fotogrammi, foglio', sheet.size, len(b.getvalue()) // 1024, 'KB, colori', len(cols))

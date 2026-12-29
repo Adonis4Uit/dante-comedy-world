@@ -1,0 +1,165 @@
+// Mondo: mappa, urti, telecamera, particelle, disegno dello sfondo.
+import { g, W, H, TILE, PAL, spr, sprPart, sprFeet, sprBody, rect, text, hasFrame, frameSize, clamp, rnd, overlap } from './core.js';
+import { LEVEL_H } from './levels.js';
+
+const SOLID = new Set(['#', 'X', 'D']);
+const KEEP = new Set(['#', '=', '^', 'w', 'X', 'D', '?']);
+
+export class World {
+  constructor(def) {
+    this.def = def; this.w = def.map[0].length; this.h = LEVEL_H;
+    this.grid = def.map.map(r => r.split(''));
+    this.spawns = []; this.deco = []; this.dark = []; this.ents = []; this.parts = []; this.shots = []; this.bolts = [];
+    this.cam = { x: 0, y: this.h * TILE - H, lock: null }; this.t = 0; this.shake = 0; this.reveal = 0; this.start = { x: 40, y: 160 };
+    this.darkA = 0; let sign = 0, page = 0;
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
+      const c = this.grid[y][x]; if (KEEP.has(c) || c === '.') continue;
+      this.grid[y][x] = '.'; if (c === '~' && def.map[y][x - 1] === '~') continue;
+      this.spawns.push({ c, x: x * TILE + 8, y: (y + 1) * TILE, tx: x, ty: y, live: false, dead: false });
+    }
+    // I cartelli si numerano da sinistra a destra.
+    this.spawns.sort((a, b) => a.x - b.x);
+    for (const s of this.spawns) { if (s.c === 'i') s.sign = sign++; if (s.c === 'P') s.idx = page++; }
+    const o = this.spawns.filter(s => s.c === '('), c = this.spawns.filter(s => s.c === ')');
+    o.forEach((a, i) => this.dark.push([a.x, c[i] ? c[i].x : 1e9]));
+    this.spawns = this.spawns.filter(s => s.c !== '(' && s.c !== ')');
+  }
+  at(tx, ty) { if (tx < 0 || tx >= this.w) return '#'; if (ty < 0 || ty >= this.h) return '.'; return this.grid[ty][tx]; }
+  isSolid(tx, ty) { return SOLID.has(this.at(tx, ty)); }
+  isOneWay(tx, ty) { const c = this.at(tx, ty); return c === '=' || (c === '?' && this.reveal > 0); }
+  // Sposta un corpo {x,y,w,h,vx,vy}. x,y = angolo in alto a sinistra.
+  move(e, dx, dy) {
+    e.hitX = 0; const wasGround = e.ground; e.ground = false; e.head = false; e.ride = null;
+    if (dx) {
+      e.x += dx; const y0 = Math.floor((e.y + .01) / TILE), y1 = Math.floor((e.y + e.h - .01) / TILE);
+      const tx = Math.floor((dx > 0 ? e.x + e.w - .001 : e.x) / TILE);
+      for (let ty = y0; ty <= y1; ty++) if (this.isSolid(tx, ty)) { e.x = dx > 0 ? tx * TILE - e.w : (tx + 1) * TILE; e.hitX = Math.sign(dx); break; }
+    }
+    const oldB = e.y + e.h; e.y += dy;
+    if (dy < 0) {
+      const ty = Math.floor(e.y / TILE), a = Math.floor((e.x + .01) / TILE), b = Math.floor((e.x + e.w - .01) / TILE);
+      let hits = []; for (let tx = a; tx <= b; tx++) if (this.isSolid(tx, ty)) hits.push(tx);
+      if (hits.length) {
+        // Spigolo preso per pochi pixel: si scivola di lato invece di sbattere.
+        const l = (hits[0]) * TILE, r = (hits[hits.length - 1] + 1) * TILE;
+        if (e.nudge && e.x + e.w - l <= 5 && !this.isSolid(hits[0] - 1, ty)) e.x = l - e.w - .01;
+        else if (e.nudge && r - e.x <= 5 && !this.isSolid(hits[hits.length - 1] + 1, ty)) e.x = r + .01;
+        else { e.y = (ty + 1) * TILE; e.head = true; }
+      }
+    } else {
+      const B = e.y + e.h, ty = Math.floor(B / TILE), a = Math.floor((e.x + .01) / TILE), b = Math.floor((e.x + e.w - .01) / TILE);
+      for (let tx = a; tx <= b; tx++) {
+        const s = this.isSolid(tx, ty), top = ty * TILE;
+        if (s || (!e.drop && !e.noPlat && this.isOneWay(tx, ty) && oldB <= top + .5)) { if (B >= top) { e.y = top - e.h; e.ground = true; } }
+      }
+      if (!e.noPlat) for (const p of this.ents) {
+        if (!p.plat || p.gone) continue;
+        if (e.x + e.w > p.x && e.x < p.x + p.w && oldB <= p.y + 3 + Math.max(0, -(p.dy || 0)) && e.y + e.h >= p.y - (wasGround ? 2 : 0) && dy >= 0) { e.y = p.y - e.h; e.ground = true; e.ride = p; }
+      }
+    }
+  }
+  touching(e, ch) {
+    for (let ty = Math.floor((e.y + 3) / TILE); ty <= Math.floor((e.y + e.h - .01) / TILE); ty++)
+      for (let tx = Math.floor((e.x + 2) / TILE); tx <= Math.floor((e.x + e.w - 2) / TILE); tx++) if (this.at(tx, ty) === ch) return { tx, ty };
+    return null;
+  }
+  breakAt(x, y, r) {
+    let n = 0;
+    for (let ty = Math.floor((y - r) / TILE); ty <= Math.floor((y + r) / TILE); ty++) for (let tx = Math.floor((x - r) / TILE); tx <= Math.floor((x + r) / TILE); tx++)
+      if (this.at(tx, ty) === 'X' && tx >= 0) { this.grid[ty][tx] = '.'; n++; for (let i = 0; i < 5; i++) this.part(tx * 16 + rnd(16), ty * 16 + rnd(16), rnd(2) - 1, -1 - rnd(2), 30, { c: 'S', s: 4, g: .15 }); }
+    return n;
+  }
+  openDoor() { for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (this.grid[y][x] === 'D') { this.grid[y][x] = '.'; this.part(x * 16 + 8, y * 16 + 8, 0, 0, 18, { f: 'fumo' }); } }
+  part(x, y, vx, vy, life, o = {}) { if (this.parts.length < 140) this.parts.push({ x, y, vx, vy, life, max: life, ...o }); }
+  burst(x, y, n = 6, f = 'scintilla') { for (let i = 0; i < n; i++) { const a = i / n * 6.283; this.part(x, y, Math.cos(a) * 1.4, Math.sin(a) * 1.4, 16, { f }); } }
+  inDark(x) { return this.dark.some(([a, b]) => x > a && x < b); }
+
+  updateCam(p, instant) {
+    const c = this.cam; let tx = p.x + p.w / 2 - W / 2 + (p.face || 1) * 18;
+    if (c.lock !== null) tx = c.lock;
+    tx = clamp(tx, 0, this.w * TILE - W);
+    if (instant) c.x = tx; else { const d = tx - c.x; c.x += clamp(d * .09, -3.2, 3.2); if (Math.abs(d) < .4) c.x = tx; }
+    if (this.shake > 0) this.shake--;
+  }
+  view() {
+    const s = this.shake > 0 ? ((this.shake >> 1) & 1 ? 2 : -2) : 0;
+    return { cx: Math.round(this.cam.x), cy: Math.round(this.cam.y) + s };
+  }
+  drawBack() {
+    const { cx } = this.view(), d = this.def;
+    // Lo sfondo scorre più piano e si ripete specchiato, così non si vede la giunta.
+    const off = Math.floor(cx * .25), n = Math.floor(off / W);
+    for (let i = n; i <= n + 1; i++) spr(d.bg, i * W - off, 0, (i & 1) === 1);
+  }
+  drawTiles() {
+    const { cx, cy } = this.view(), d = this.def, x0 = Math.floor(cx / TILE), y0 = Math.floor(cy / TILE);
+    const wf = (this.t >> 4) & 1;
+    for (let ty = y0; ty <= y0 + 12; ty++) for (let tx = x0; tx <= x0 + 21; tx++) {
+      const c = tx < 0 || tx >= this.w ? '.' : this.at(tx, ty); if (c === '.') continue;
+      const X = tx * TILE - cx, Y = ty * TILE - cy;
+      if (c === '#') {
+        const up = this.at(tx, ty - 1) !== '#' || ty === 0;
+        sprPart(d.biome + (up && ty > 0 ? '_top' : '_fill'), (tx & 1) * 16, (ty & 1) * 16, 16, 16, X, Y);
+        const e = up ? 4 : 0;
+        if (tx > 0 && this.at(tx - 1, ty) !== '#') rect(X, Y + e, 1, 16 - e, 'k');
+        if (tx < this.w - 1 && this.at(tx + 1, ty) !== '#') rect(X + 15, Y + e, 1, 16 - e, 'k');
+        if (ty < this.h - 1 && this.at(tx, ty + 1) !== '#') rect(X, Y + 15, 16, 1, 'k');
+      } else if (c === '=' || c === '?') {
+        const vis = c === '=' || this.reveal > 40 || (this.reveal > 0 && (this.t >> 2) & 1);
+        if (!vis) { if ((this.t + tx * 9) % 70 < 6) spr('scintilla0', X + 4, Y, false); continue; }
+        if (c === '?') { rect(X, Y, 16, 1, 'w'); rect(X, Y + 1, 16, 4, (this.t >> 3) & 1 ? 'c' : 'y'); rect(X, Y + 5, 16, 1, 'k'); continue; }
+        if (d.plat === 'nuvola') {
+          let l = 0; while (this.at(tx - l - 1, ty) === '=') l++;
+          sprPart('nuvola', (l & 1) * 16, 0, 16, 12, X, Y - 1);
+        } else { const l = this.at(tx - 1, ty) === '=', r = this.at(tx + 1, ty) === '='; sprPart(d.plat, l && r ? 16 : l ? 32 : 0, 0, 16, 8, X, Y); }
+      } else if (c === '^') spr(d.spike || 'spine1', X, Y);
+      else if (c === 'w') spr(this.at(tx, ty - 1) === 'w' ? 'acquaf' : 'acqua' + wf, X, Y);
+      else if (c === 'X') spr('crepa', X, Y);
+      else if (c === 'D') { rect(X, Y, 16, 16, 'k'); rect(X + 2, Y, 3, 16, 'y'); rect(X + 10, Y, 3, 16, 'y'); rect(X + 5, Y, 1, 16, 'o'); rect(X + 13, Y, 1, 16, 'o'); if (ty & 1) rect(X, Y + 7, 16, 2, 'o'); }
+    }
+  }
+  drawParts() {
+    const { cx, cy } = this.view();
+    for (const b of this.bolts) drawBolt(b.x - cx, b.y - cy, b.t);
+    for (const p of this.parts) {
+      const X = p.x - cx, Y = p.y - cy;
+      if (p.f === 'fumo') { const k = Math.min(2, Math.floor((1 - p.life / p.max) * 3)); spr('fumo' + k, X - 10, Y - 10); }
+      else if (p.f === 'scintilla') spr('scintilla' + ((p.life >> 2) & 1), X - 3, Y - 3);
+      else if (p.ch) text(p.ch, X - 4, Y - 4, p.c || 'y', 'k');
+      else if (p.f) { const [a, b] = frameSize(p.f); spr(p.f, X - (a >> 1), Y - (b >> 1)); }
+      else rect(X, Y, p.s || 2, p.s || 2, p.c || 'w');
+    }
+  }
+  step() {
+    this.t++; if (this.reveal > 0) this.reveal--;
+    for (const p of this.parts) { p.x += p.vx; p.y += p.vy; if (p.g) p.vy += p.g; p.life--; }
+    this.parts = this.parts.filter(p => p.life > 0);
+    for (const b of this.bolts) b.t--; this.bolts = this.bolts.filter(b => b.t > 0);
+  }
+}
+
+// ---------- buio con bordo a scacchi, alla maniera degli 8 bit ----------
+const dk = document.createElement('canvas'); dk.width = W; dk.height = H; const dx = dk.getContext('2d');
+export function darkness(list, alpha) {
+  if (alpha <= 0) return;
+  dx.globalCompositeOperation = 'source-over'; dx.clearRect(0, 0, W, H); dx.fillStyle = '#000'; dx.fillRect(0, 0, W, H);
+  dx.globalCompositeOperation = 'destination-out';
+  for (const [x, y, r] of list) {
+    for (let j = -r; j < r; j += 2) {
+      const h = Math.floor(Math.sqrt(r * r - j * j) / 2) * 2, i = Math.max(0, Math.floor(Math.sqrt(Math.max(0, (r - 7) * (r - 7) - j * j)) / 2) * 2);
+      dx.fillRect(Math.round(x) - i, Math.round(y) + j, i * 2, 2);
+      for (let k = i; k < h; k += 4) { const o = (j / 2) & 1 ? 2 : 0; dx.fillRect(Math.round(x) + k + o, Math.round(y) + j, 2, 2); dx.fillRect(Math.round(x) - k - 2 - o, Math.round(y) + j, 2, 2); }
+    }
+  }
+  g.globalAlpha = Math.round(alpha * 4) / 4; g.drawImage(dk, 0, 0); g.globalAlpha = 1;
+}
+
+// Fulmine a zig-zag dal cielo fino al punto colpito.
+export function drawBolt(x, y, t) {
+  let px = x + 14; const n = Math.max(3, Math.ceil(y / 18));
+  for (let i = 0; i < n; i++) {
+    const y0 = y * i / n, y1 = y * (i + 1) / n, nx = i === n - 1 ? x : x + ((i * 7 + t) % 5 - 2) * 6;
+    for (let k = y0; k < y1; k += 2) { const q = (k - y0) / (y1 - y0), X = px + (nx - px) * q; rect(X - 5, k, 11, 2, 'k'); rect(X - 4, k, 9, 2, 'y'); if (t & 2) rect(X - 2, k, 5, 2, 'w'); }
+    px = nx;
+  }
+}

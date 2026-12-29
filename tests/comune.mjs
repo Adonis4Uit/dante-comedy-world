@@ -1,0 +1,8 @@
+import { createRequire } from 'module'; import path from 'path'; import { execSync } from 'child_process';
+const req = createRequire(import.meta.url); let pw; try { pw = req('playwright'); } catch { pw = req(execSync('npm root -g').toString().trim() + '/playwright'); }
+export async function apri(vp = { width: 960, height: 540 }, extra = {}) {
+  const file = 'file://' + path.resolve(import.meta.dirname, '../index.html') + '#prova';
+  const b = await pw.chromium.launch(); const c = await b.newContext({ viewport: vp, ...extra }); const pg = await c.newPage(); const err = [];
+  pg.on('pageerror', e => err.push(e.stack.slice(0, 500))); pg.on('console', m => m.type() === 'error' && err.push(m.text()));
+  await pg.goto(file); await pg.waitForFunction(() => window.DCW); return { b, pg, err };
+}
