@@ -1,5 +1,19 @@
 # Novità
 
+## 0.1.5
+**Quattordici nemici e dieci personaggi nuovi, dentro ai livelli che ci sono già.** È una versione di prova.
+
+### Nemici
+- **Venditore di abbonamenti**: ti si attacca finché non firmi. **Mimo dannato**: i suoi muri non si vedono, ma ci sono.
+- **Guelfo e Ghibellino** legati per la caviglia, **zanzara avvocato** (ogni puntura è una causa), **monaco** che attacca solo chi fa rumore.
+- **Pianta a dieta**, **diavoletto in prova** che cade sempre da solo, **armatura vuota** che si smonta, **fantasma timido** da salutare.
+- **Scarafaggio in monopattino**, **gemello specchio**, **uovo di drago**, **vigile dell'Inferno**, **coro di rane** a tempo con la musica.
+
+### Personaggi
+- **Omero** che indica la strada (quella sbagliata), **Francesca e Paolo** in crisi, **Ugolino** cuoco stellato, **Ulisse** e le sue crociere, la **mamma di Dante** col maglione.
+- Il **notaio di Caronte**, il **tassista romano**, **Gemma Donati** che non sa niente di questo viaggio, l'**illustratore** che corregge il livello mentre giochi, il **narratore** che litiga con te.
+- Venti trofei nuovi e altre recensioni.
+
 ## 0.1.4
 **Quindici armi, nove oggetti da tasca e una valanga di scenette.** È una versione di prova.
 

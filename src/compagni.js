@@ -2,13 +2,13 @@
 import { W, H, PAL, spr, sprFeet, sprBody, rect, text, panel, wrap, pad, hit, save, storeSave, clamp, sign, rnd, overlap, frameSize, hasFrame } from './core.js';
 import { sfx, tono } from './audio.js';
 import { MAKE, ITEM, Item, PRESI } from './actors.js';
-import { tasto } from './quadri.js';
+import { tasto, volto } from './quadri.js';
 
-const vicino = (gm, e, dx = 22, dy = 34) => Math.abs(gm.p.cx - e.x) < dx && Math.abs(gm.p.feet - e.y) < dy && !gm.p.dead;
+export const vicino = (gm, e, dx = 22, dy = 34) => Math.abs(gm.p.cx - e.x) < dx && Math.abs(gm.p.feet - e.y) < dy && !gm.p.dead;
 export const nPezzi = () => { let n = 0; for (let v = save.pezzi | 0; v; v >>= 1) n += v & 1; return n; };
-const butta = (gm, c, x, y, vx, vy) => gm.wd.ents.push(new Item({ c, x, y, temp: true }, ITEM[c], [vx, vy]));
+export const butta = (gm, c, x, y, vx, vy) => gm.wd.ents.push(new Item({ c, x, y, temp: true }, ITEM[c], [vx, vy]));
 // Tastino «su» sopra a chi ha qualcosa da dire.
-const invito = (e, X, Y) => { if ((e.t >> 4) % 4) tasto('su', X - 6, Y); };
+export const invito = (e, X, Y) => { if ((e.t >> 4) % 4) tasto('su', X - 6, Y); };
 
 // ---------- domande a scelta: una faccia, una frase, due o tre risposte ----------
 export class Domanda {
@@ -16,7 +16,7 @@ export class Domanda {
   tap(x, y) { let Y = 22 + Math.max(46, 20 + this.l.length * 10); for (let k = 0; k < this.r.length; k++) { const h = this.r[k].length * 10 + 3; if (y >= Y - 2 && y < Y + h - 2) { this.i = k; return this.t > 20; } Y += h; } return false; }
   step() { this.t++; if (hit.down) { this.i = (this.i + 1) % this.r.length; sfx('menu'); } if (hit.up) { this.i = (this.i + this.r.length - 1) % this.r.length; sfx('menu'); } if (this.t > 20 && (hit.a || hit.start)) { sfx('ok'); this.fine(this.i); } }
   draw() {
-    panel(6, 20, W - 12, this.hh, 'y', 'n'); panel(10, 25, 40, 40, 'l'); if (hasFrame(this.f)) spr(this.f, 14, 29); text(this.chi, 56, 25, 'y'); let k = this.t * .9; this.l.forEach((s, i) => { text(s.slice(0, Math.max(0, k | 0)), 56, 37 + i * 10, 'w'); k -= s.length; });
+    panel(6, 20, W - 12, this.hh, 'y', 'n'); panel(10, 25, 40, 40, 'l'); volto(this.f, 14, 29); text(this.chi, 56, 25, 'y'); let k = this.t * .9; this.l.forEach((s, i) => { text(s.slice(0, Math.max(0, k | 0)), 56, 37 + i * 10, 'w'); k -= s.length; });
     let Y = 22 + Math.max(46, 20 + this.l.length * 10); this.r.forEach((r, i) => { r.forEach((s, j) => text(s, 30, Y + j * 10, i === this.i ? 'y' : 'l')); if (i === this.i) spr('cursore', 16, Y); Y += r.length * 10 + 3; });
   }
 }
@@ -50,7 +50,7 @@ MAKE['κ'] = s => new Ciacco(s);
 export const portaCiacco = (gm, x, y) => { const c = new Ciacco({ c: 'κ', x, y, temp: true, segue: true }); c.ciao = 1; gm.wd.ents.push(c); gm.ciacco = c; };
 
 // ---------- personaggi fermi che parlano una volta ----------
-class Tipo {
+export class Tipo {
   constructor(s, o) { this.s = s; this.x = s.x; this.y = s.y; this.w = this.h = 1; this.t = Math.floor(rnd(80)); Object.assign(this, o); }
   step(gm) { this.t++; const v = vicino(gm, this, this.raggio || 24); this.pronto = v && !this.fatto(gm); if (this.sempre) this.sempre(gm, v); if (this.pronto && (this.subito || hit.up) && gm.control && gm.p.ground && !gm.talk) this.usa(gm); }
   fatto() { return !!this.s.fatto; }

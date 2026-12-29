@@ -92,6 +92,7 @@ Servono Node e Playwright.
 
 - `node tests/percorso.mjs` controlla che uscite e oggetti di ogni livello siano raggiungibili
 - `node tests/partita.mjs` gioca una partita intera, dalla sigla al finale
+- `node tests/folla.mjs` prova nemici e personaggi nuovi
 - `node tests/armi.mjs` prova ogni arma, ogni oggetto e le scenette
 - `node tests/meccaniche.mjs` prova portoni a due, vento, inchiostro, libri, officina, pacchetti e sfide
 - `node tests/sito.mjs` prova server, salvataggi, pubblicazione dei pacchetti e pagine

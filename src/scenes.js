@@ -4,7 +4,7 @@ import { FRAMES } from './atlas.js';
 import { play, sfx, setMute, initAudio, setVol, stile, nuovoBrano, togliBrani } from './audio.js';
 import { VOCI, COMBO, TROFEI, DOPPIAGGIO } from './voci.js';
 import { aria, drawFumo } from './gente.js';
-import { tasto, tastoW, ricco, drawGuida, Faccia, avvisi, stepAvvisi, drawAvvisi } from './quadri.js';
+import { tasto, tastoW, ricco, drawGuida, Faccia, avvisi, stepAvvisi, drawAvvisi, volto } from './quadri.js';
 import { LEVELS, PLAN } from './levels.js';
 import { World, darkness, drawBolt } from './world.js';
 import { Player, stepShots, drawShots, makeEntity, ENEMY_CHARS } from './actors.js';
@@ -17,6 +17,7 @@ import { Album, Plus, Jukebox, leggiSfida, Sfidante } from './premi.js';
 import { Officina, riquadri } from './officina.js';
 import { FAINT_LINES } from './levels.js';
 import { nube, scaricaNuova } from './nuvola.js';
+import { stepCorsa, drawCorsa, narratore, drawNarratore } from './folla.js';
 import { Borsa, hudArmi } from './armi.js';
 import { vivoBuffo, nasoLungo, drawFoglio, drawStrappo, fotoStrappo, Classifica, Oroscopo, oroscopo, stelle, Titoli } from './scenette.js';
 
@@ -60,7 +61,7 @@ export class Talk {
   }
   draw() {
     if (this.over) return; const y = this.top ? 6 : H - 58; panel(6, y, W - 12, 52);
-    panel(10, y + 6, 40, 40, 'l'); if (hasFrame(this.face)) spr(this.face, 14, y + 10);
+    panel(10, y + 6, 40, 40, 'l'); volto(this.face, 14, y + 10);
     text(this.name, 56, y + 6, 'y'); let k = Math.floor(this.n);
     this.txt.forEach((l, i) => { text(l.slice(0, Math.max(0, k)), 56, y + 17 + i * 10, 'w'); k -= l.length; });
     if (this.n >= this.len && (this.t >> 4) & 1) spr('avanti', W - 20, y + 42);
@@ -300,7 +301,7 @@ export class Play {
     }
   }
   step() {
-    if (this.pause) { this.stepPause(); return; } if (this.entrata) { this.t++; this.wd.step(); this.stepEntrata(); return; } if (this.finale) { this.stepFinale(); return; } if (this.sguardi) { this.stepSguardi(); return; } if (this.domanda) { this.wd.t++; this.t++; this.domanda.step(); return; } if (this.sospeso) return;
+    if (this.pause) { this.stepPause(); return; } if (this.entrata) { this.t++; this.wd.step(); this.stepEntrata(); return; } if (this.finale) { this.stepFinale(); return; } if (this.sguardi) { this.stepSguardi(); return; } if (this.corsa) { this.t++; stepCorsa(this); this.wd.step(); for (const q of this.pops) { q.t++; q.y -= q.t < 24 ? .5 : 0; } return; } if (this.domanda) { this.wd.t++; this.t++; this.domanda.step(); return; } if (this.sospeso) return;
     if (this.taglio) { if (++this.taglio.t > 42) this.taglio = null; return; }
     if (hit.start && !this.talk && !this.win && !this.p.dead) { this.pause = { i: 0 }; sfx('ok'); return; }
     this.t++; if (this.flash > 0) this.flash--; if (this.comboT > 0) this.comboT--; if (this.facT > 0) this.facT--; if (this.imp > 0) this.imp--; if (this.fac && !this.fac.step()) { this.fac = null; if (this.coda) { const c = this.coda.shift(); if (!this.coda.length) this.coda = null; if (!this.p.dead) this.fac = new Faccia(...c); } }
@@ -308,7 +309,7 @@ export class Play {
     if (this.talk) { this.talk.step(); this.wd.t++; return; }
     if (this.trans) { this.trans.stepTrans(); this.wd.step(); if (this.wd.shake > 0) this.wd.shake--; return; }
     if (this.stop > 0) { this.stop--; return; }
-    const wd = this.wd, p = this.p; wd.step(); this.hint = ''; this.guida = null; stile(p.who === 'bea' && !save.nopunk); this.soffio(); this.vivo(); vivoBuffo(this); if (this.def.palestra) this.lezione();
+    const wd = this.wd, p = this.p; wd.step(); this.hint = ''; this.guida = null; stile(p.who === 'bea' && !save.nopunk); this.soffio(); this.vivo(); vivoBuffo(this); narratore(this); if (this.def.palestra) this.lezione();
     if (this.def.stanza && !this.uscito) { this.tempoS--; const resto = wd.spawns.some(s => '$oPζ'.includes(s.c) && !s.dead); if (!resto) this.tutto = true; if (this.tempoS === 180) sfx('telefono'); if (this.tempoS <= 0 || !resto) { this.uscito = true; this.pop(p.cx, p.y - 14, resto ? 'TEMPO!' : 'TUTTO PRESO!', 'y'); sfx('trofeo'); this.esceLibro(); } }
     if (this.obol) this.obolSaved = true;
     // Cancello del traghetto: si apre toccandolo con l'obolo in tasca.
@@ -341,13 +342,13 @@ export class Play {
     for (const e of wd.ents) if (!(e.deco || e.k || e.trig) && !e.gone) e.draw(this, cx, cy);
     if (this.boss && !this.boss.pass) this.boss.draw(cx, cy);
     if (this.vis) sprBody('virgilio/lanterna', this.vis.x - cx, this.vis.y - cy + 1, true);
-    if (this.trans) this.drawTrans(cx, cy); else if (this.entrata) this.drawEntrata(cx, cy); else p.draw(cx, cy);
+    if (this.trans) this.drawTrans(cx, cy); else if (this.entrata) this.drawEntrata(cx, cy); else if (this.corsa) drawCorsa(this, cx, cy); else p.draw(cx, cy);
     drawShots(this, cx, cy); wd.drawParts(); aria(this.def.id, wd.t, cx, cy, true);
     if (wd.darkA > .1) { const V = p.who === 'virgilio', L = [[p.cx - cx, p.cy - cy, V ? 104 : 44]]; if (p.partner === 'virgilio' && p.trail[0]) L.push([p.trail[0].x - cx, p.trail[0].y - 20 - cy, 40]); for (const s of wd.shots) L.push([s.x + 5 - cx, s.y + 5 - cy, 14]); darkness(L, wd.darkA); }
     for (const q of this.pops) if (q.t < 60 || (q.t >> 2) & 1) text(q.s, clamp(q.x - cx - q.s.length * 4, 4, W - q.s.length * 8 - 4), q.y - cy, q.c, 'k');
     if (this.imp > 0 && !p.dead) this.drawImpreca(cx, cy); if (this.flash > 0) fade(this.flash / 10); if (MODI.neve) neve(this.t, cx); if (this.win > 14) this.festa();
     if (this.fumo2) { const f = this.fumo2; if (--f.t < 0 || f.e.gone) this.fumo2 = null; else { f.n += 1; this.fumo = { x: f.e.x + 8 - cx, y: f.e.y - 6 - cy, s: f.s, n: f.n }; } }
-    this.hud(); if (this.finale) { this.drawFinale(cx, cy); return; } if (this.sguardi) { this.drawSguardi(); return; } if (this.taglio) { this.drawTaglio(); return; } if (!this.talk && !this.win && !p.dead) hudArmi(p, this); drawFoglio(this);
+    this.hud(); if (this.finale) { this.drawFinale(cx, cy); return; } if (this.sguardi) { this.drawSguardi(); return; } if (this.taglio) { this.drawTaglio(); return; } if (!this.talk && !this.win && !p.dead) { hudArmi(p, this); drawNarratore(this); } drawFoglio(this);
     if (!this.talk && !this.trans && !p.dead && !this.win) {
       if (this.guida && this.guidaT > 2) drawGuida(this.guida, this.guidaT, this, p.y - cy < 92);
       else if (this.hintT > 3) { const l = wrap(this.hint, 34); panel(16, 22, W - 32, 12 + l.length * 10, 'B'); l.forEach((s, i) => textC(s, 28 + i * 10, 'e')); }

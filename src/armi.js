@@ -174,6 +174,7 @@ export function sottoEroe(p, X, Y) { if (p.aereo > 0 && !(p.who === 'dante')) { 
 export function sopraEroe(p, X, Y) {
   if (p.aglio > 0 && (p.aglio > 120 || (p.aglio >> 2) & 1)) { spr('icone/aglio', X - 7, Y - 20); if (p.anim % 20 < 10) for (let i = 0; i < 3; i++) rect(X - 14 + i * 13, Y - 34 - ((p.anim >> 2) & 3) - i % 2 * 3, 2, 3, 'g'); }
   if (p.specchio > 0 && (p.specchio > 90 || (p.specchio >> 2) & 1)) { const a = p.anim * .09; spr('icone/specchio', X + Math.cos(a) * 17 - 7, Y - 24 + Math.sin(a) * 6); }
+  if (p.lana && p.shield && !p.low) { rect(X - 6, Y - 19, 12, 10, 'k'); for (let i = 0; i < 8; i++) rect(X - 5, Y - 18 + i, 10, 1, i & 2 ? 'e' : 'w'); rect(X - 1, Y - 16, 3, 3, 'r'); } else if (!p.shield) p.lana = 0;
   if (p.caldo > 20 || p.fuma > 0) { const k = p.fuma > 0 ? p.fuma / 110 : p.caldo / 100; rect(X - 13, Y - 44, 26, 4, 'k'); rect(X - 12, Y - 43, 24 * k, 2, p.fuma > 0 ? 'l' : k > .7 ? 'r' : 'o'); }
   if (p.giraA > 0 && p.giraA < 24) return;
 }
