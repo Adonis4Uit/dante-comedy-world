@@ -6,7 +6,7 @@ for (const i of [0, 1, 2]) {
     const { Play, app, pad, hit } = DCW; const gm = new Play(i); app.scene = { step() { }, draw() { } };
     const wd = gm.wd, p = gm.p; p.hasVirgil = false; gm.control = true;
     // Tutto aperto: cancelli, muri crepati e passaggi di Virgilio si provano a parte.
-    for (const row of wd.grid) for (let x = 0; x < row.length; x++) if (row[x] === 'D' || row[x] === 'X') row[x] = '.';
+    for (const row of wd.grid) for (let x = 0; x < row.length; x++) if (row[x] === 'X') row[x] = '.';
     wd.part = wd.burst = () => { }; gm.pop = () => { };
     const items = wd.spawns.filter(s => 'PTO+LNH$oElGV!'.includes(s.c)).map(s => ({ c: s.c, x: s.x, y: s.y - 8, got: false }));
     const tutte = []; for (const s of wd.spawns) if ('Zz~h'.includes(s.c)) { gm.wd.cam.x = s.x - 160; const save = wd.spawns; wd.spawns = [s]; wd.ents = []; gm.spawnNear(true); tutte.push(...wd.ents); wd.spawns = save; } wd.ents = tutte;
@@ -37,10 +37,14 @@ for (const i of [0, 1, 2]) {
     }
     };
     cerca(2500000);
+    // I cancelli restano chiusi finché non si arriva alla leva (a tiro) o all'obolo.
+    const chiave = items.find(z => z.c === (gm.def.needObol ? 'O' : 'l')), chiusi = wd.grid.some(r => r.includes('D')); let aperto = !chiusi;
+    if (chiusi && chiave) { for (const back of [3, 7, 12, 5, -4]) if (!chiave.got) { const c = cols[(chiave.x >> 4) - back]; if (c) { seen = new Set(); q = [c]; n = 0; cerca(900000, chiave); } } }
+    if (chiusi && chiave && (chiave.got || (chiave.c === 'l' && cols[(chiave.x >> 4) - 2]))) { aperto = true; for (const r of wd.grid) for (let x = 0; x < r.length; x++) if (r[x] === 'D') r[x] = '.'; q = cols.filter(Boolean).slice(-6); seen = new Set(); n = 0; cerca(2500000); }
     // Per ciò che manca si riparte da più punti vicini, cercando in quella direzione.
     for (const it of items) for (const back of [3, 7, 12, 17, -4]) if (!it.got) { const c = cols[(it.x >> 4) - back]; if (!c) continue; seen = new Set(); q = [c]; n = 0; cerca(900000, it); }
-    return { id: gm.def.id, n, maxX: Math.round(maxX / 16), w: wd.w, manca: items.filter(z => !z.got).map(z => z.c + '@' + Math.floor(z.x / 16) + ',' + Math.floor(z.y / 16)), tot: items.length };
+    return { id: gm.def.id, aperto, n, maxX: Math.round(maxX / 16), w: wd.w, manca: items.filter(z => !z.got).map(z => z.c + '@' + Math.floor(z.x / 16) + ',' + Math.floor(z.y / 16)), tot: items.length };
   }, i);
-  console.log(r.id, 'stati', r.n, '| più lontano', r.maxX, 'di', r.w, '| presi', r.tot - r.manca.length, 'di', r.tot, '| mancano:', r.manca.join(' ') || 'nessuno'); if (r.manca.length) ok = false;
+  if (!r.aperto) ok = false; console.log(r.id, 'cancello', r.aperto ? 'apribile' : 'BLOCCATO', '| stati', r.n, '| più lontano', r.maxX, 'di', r.w, '| presi', r.tot - r.manca.length, 'di', r.tot, '| mancano:', r.manca.join(' ') || 'nessuno'); if (r.manca.length) ok = false;
 }
 console.log(err.slice(0, 3)); await b.close(); process.exit(ok ? 0 : 1);

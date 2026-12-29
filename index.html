@@ -1623,6 +1623,11 @@ class Play {
     if (this.stop > 0) { this.stop--; return; }
     const wd = this.wd, p = this.p; wd.step(); this.hint = '';
     if (this.obol) this.obolSaved = true;
+    // Cancello del traghetto: si apre toccandolo con l'obolo in tasca.
+    if (this.def.needObol && this.control && !p.dead) {
+      const tx = Math.floor((p.x + (p.face > 0 ? p.w + 3 : -3)) / 16), ty = Math.floor(p.cy / 16);
+      if (wd.at(tx, ty) === 'D') { if (this.obol) { wd.openDoor(); wd.shake = 10; sfx('leva'); this.pop(p.cx, p.y - 12, 'OBOLO ACCETTATO', 'y'); } else if (!this.nag || this.t - this.nag > 240) { this.nag = this.t; p.vx = 0; this.say([['CARONTE', 'caronte0', 'CANCELLO A PEDAGGIO. SERVE L\'OBOLO: È IN ALTO, POCO DOPO LE PRIME ZATTERE.']]); } }
+    }
     for (const e of wd.ents) if (e.plat) e.step(this);
     p.step();
     for (const e of wd.ents) if (!e.plat && !e.trig && !e.gone) e.step(this);
