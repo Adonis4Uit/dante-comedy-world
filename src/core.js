@@ -2,6 +2,8 @@
 import { ATLAS_SRC, FRAMES } from './atlas.js';
 
 export const VERSIONE = '0.1.3';
+// Versione dimostrativa: Paradiso e Selva, il resto nel gioco completo. La partita resta la stessa e continua di là.
+export const DEMO = !!window.DCWDemo || /[?&]demo\b/.test(location.search);
 export const W = 320, H = 180, TILE = 16;
 
 export const PAL = {

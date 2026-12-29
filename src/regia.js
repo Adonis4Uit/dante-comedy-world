@@ -1,12 +1,12 @@
 // Regia del livello: vento, noia di Virgilio, spoiler, doppiaggio sbagliato, ombre delle torce, ballo finale, recensioni, lezione in palestra.
-import { g, W, H, PAL, spr, sprFeet, sprBody, rect, text, textC, panel, pad, hit, save, clamp, sign, rnd, hasFrame, frameSize, overlap } from './core.js';
+import { DEMO, g, W, H, PAL, spr, sprFeet, sprBody, rect, text, textC, panel, pad, hit, save, clamp, sign, rnd, hasFrame, frameSize, overlap } from './core.js';
 import { sfx, tempo } from './audio.js';
 import { Faccia, ricco } from './quadri.js';
 import { ITEM, Item, DECO } from './actors.js';
 import { NOMI_NEMICI } from './mostri.js';
 import { MAKE } from './actors.js';
 import { LEVELS } from './levels.js';
-import { Play, go, trofeo, startLevel, MapScene, cutGate, cutFall, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutLimbo, cutLussuria, cutGola, cutIntro, Fine, barando } from './scenes.js';
+import { Play, go, trofeo, startLevel, MapScene, cutGate, cutFall, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutLimbo, cutLussuria, cutGola, cutIntro, Fine, FineDemo, barando } from './scenes.js';
 import { Giornale, Plus } from './premi.js';
 import { storeSave } from './core.js';
 import { SPOILER, DOPPIAGGIO, RECENSIONI } from './voci.js';
@@ -82,7 +82,7 @@ Object.assign(Play.prototype, {
     if (D.palestra) { save.visti.palestra = 1; trofeo('ginnasta'); storeSave(); go(() => cutIntro(() => startLevel(0))); return; }
     if (i === 0 && fine) trofeo('evasa'); if (!this.hits && fine) trofeo('illeso'); if (i >= 0 && fine) save.level = Math.max(save.level, i + 1); if (i < 0 && fine) { save.plus = save.plus || {}; save.plus[D.id] = 1; trofeo('plus'); } storeSave();
     if (!fine) { const c = { terz: p.terz, rime: p.rime, maxHp: p.maxHp, partner: p.partner || (D.hero === 'bea' ? null : 'virgilio'), who: p.who, score: this.score, hits: this.hits, ciacco: !!this.ciacco, kills: this.kills, cadute: this.cadute, poteri: this.poteri, foto: this.foto, aiuti: this.aiuti, t0: this.t0, svenuto: 0 }; go(() => new Play(i < 0 ? D : i, { arena: true, carry: c, sfida: this.sfida })); return; }
-    const poi = i < 0 ? () => new Plus() : gia || this.def.alt && i > 0 || this.sfida ? () => new MapScene() : [() => cutGate(() => cutFall(() => cutCage(() => cutSelva(() => startLevel(1))))), () => cutPorta(() => startLevel(2)), () => cutBarca(() => cutBand(() => cutLimbo(() => startLevel(3)))), () => cutLussuria(() => startLevel(4)), () => cutGola(() => startLevel(5)), () => new Fine()][i], r = this.resoconto(); go(() => new Giornale(r, poi), 'pagina');
+    const poi = i < 0 ? () => new Plus() : gia || this.def.alt && i > 0 || this.sfida ? () => new MapScene() : DEMO && i === 1 ? () => new FineDemo() : [() => cutGate(() => cutFall(() => cutCage(() => cutSelva(() => startLevel(1))))), () => cutPorta(() => startLevel(2)), () => cutBarca(() => cutBand(() => cutLimbo(() => startLevel(3)))), () => cutLussuria(() => startLevel(4)), () => cutGola(() => startLevel(5)), () => new Fine()][i], r = this.resoconto(); go(() => new Giornale(r, poi), 'pagina');
   },
   // ---------- palestra ----------
   lezione() {

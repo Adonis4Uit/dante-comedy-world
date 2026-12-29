@@ -1,0 +1,18 @@
+{
+ "formato": "dcw-pacchetto",
+ "v": 1,
+ "autore": "AdoniS4U",
+ "t": 1767000000000,
+ "id": "luna",
+ "tipo": "mod",
+ "nome": "Luna storta",
+ "dice": "Gravità da passeggiata lunare e testoni. Si salta altissimo, si atterra con calma.",
+ "valori": {
+  "gravita": 0.5,
+  "testa": 1.6
+ },
+ "svenimenti": [
+  "UN PICCOLO PASSO PER UN POETA.",
+  "SONO CADUTO, MA PIANISSIMO."
+ ]
+}

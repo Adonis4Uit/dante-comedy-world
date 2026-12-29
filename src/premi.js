@@ -1,5 +1,5 @@
 // Quello che si vede e si sblocca fuori dai livelli: giornale del gufo, album segreto, livelli PLUS, juke-box, cartolina, sfida a un amico.
-import { VERSIONE, g, W, H, PAL, buf, spr, sprFeet, sprBody, sprPart, rect, text, textC, wrap, panel, fade, hit, pad, save, storeSave, clamp, rnd, hasFrame, frameSize } from './core.js';
+import { DEMO, VERSIONE, g, W, H, PAL, buf, spr, sprFeet, sprBody, sprPart, rect, text, textC, wrap, panel, fade, hit, pad, save, storeSave, clamp, rnd, hasFrame, frameSize } from './core.js';
 import { play, sfx, SONGS } from './audio.js';
 import { tasto, tastoW, avvisi } from './quadri.js';
 import { LEVELS } from './levels.js';
@@ -8,6 +8,7 @@ import { TROFEI } from './voci.js';
 import { attivi } from './pacchi.js';
 import { app, go, Play, Title, MapScene, Shop, startLevel, bigText, trofeo, SKINS, Card } from './scenes.js';
 import { Duello } from './duello.js';
+import { Officina } from './officina.js';
 
 const Q = (L, k) => L[Math.abs(k | 0) % L.length];
 const CHI = { dante: 'DANTE', bea: 'BEATRICE', virgilio: 'VIRGILIO' };
@@ -55,7 +56,7 @@ async function consegna(c, nome, frase) {
   const blob = await new Promise(r => c.toBlob(r, 'image/png')); try { const f = new File([blob], nome, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: frase }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); nota2('CARTOLINA', 'SALVATA'); } catch (e) { nota2('CARTOLINA', 'NON RIESCO A SALVARLA'); }
 }
-const firma = (i, p, n) => { let h = 7; for (const c of i + '.' + p + '.' + n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 1296).toString(36).padStart(2, '0'); };
+export const firma = (i, p, n) => { let h = 7; for (const c of i + '.' + p + '.' + n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 1296).toString(36).padStart(2, '0'); };
 export async function sfida(r) {
   const n = (save.nome || 'UN AMICO').replace(/[^A-Z0-9 ]/g, '').slice(0, 10), l = SITO + '#s=' + r.i + '.' + r.punti + '.' + encodeURIComponent(n) + '.' + firma(r.i, r.punti, n), frase = 'Ti sfido a Dante Comedy World! ' + r.punti + ' punti in «' + r.nome + '». Fai di meglio: ' + l; trofeo('duellante');
   const N = window.DCWApp; if (N && N.testo) { N.testo(frase); return; } try { if (navigator.share) { await navigator.share({ text: frase }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(frase); nota2('SFIDA', 'LINK COPIATO'); } catch (e) { nota2('SFIDA', 'COPIA NON PERMESSA QUI'); }
@@ -70,12 +71,12 @@ export class Sfidante {
 
 // ---------- livelli PLUS e livelli dei pacchetti ----------
 export class Plus {
-  constructor() { this.t = 0; this.i = 0; play('mappa'); app.ui = 'menu'; this.L = [...PLUS.map(d => ({ d, ok: d.serve(save), come: d.come, n: d.name })), ...attivi().flatMap(p => p.livelli.map(d => ({ d, ok: true, n: d.name, da: p.nome })))]; }
+  constructor() { this.t = 0; this.i = 0; play('mappa'); app.ui = 'menu'; this.L = [...PLUS.map(d => ({ d, ok: d.serve(save) && !(DEMO && d.id !== 'prove'), come: DEMO && d.id !== 'prove' ? 'GIOCO COMPLETO' : d.come, n: d.name })), ...attivi().flatMap(p => p.livelli.map(d => ({ d, ok: true, n: d.name, da: p.nome }))), { d: { id: '', sub: 'CONTENUTI EXTRA' }, ok: true, n: 'PACCHETTI: MOD E DLC', pac: 1 }]; }
   tap(x, y) { if (y < 18 && x > 220) { go(() => new MapScene()); return false; } const k = Math.floor((y - 26) / 12); if (k >= 0 && k < this.L.length) { if (this.i === k) return true; this.i = k; sfx('menu'); } return false; }
-  step() { this.t++; const n = this.L.length; if (hit.down) { this.i = (this.i + 1) % n; sfx('menu'); } if (hit.up) { this.i = (this.i + n - 1) % n; sfx('menu'); } if (hit.b || hit.start) { sfx('menu'); go(() => new MapScene()); return; } if (hit.a) { const q = this.L[this.i]; if (!q.ok) { sfx('no'); this.no = 40; return; } sfx('ok'); apri(q.d); } }
+  step() { this.t++; const n = this.L.length; if (hit.down) { this.i = (this.i + 1) % n; sfx('menu'); } if (hit.up) { this.i = (this.i + n - 1) % n; sfx('menu'); } if (hit.b || hit.start) { sfx('menu'); go(() => new MapScene()); return; } if (hit.a) { const q = this.L[this.i]; if (!q.ok) { sfx('no'); this.no = 40; return; } sfx('ok'); if (q.pac) go(() => new Officina(() => new Plus(), 'pacchi')); else apri(q.d); } }
   draw() {
     rect(0, 0, W, H, 'n'); for (let i = 0; i < 50; i++) rect((i * 53 + (this.t >> 2)) % W, (i * 37) % H, 1, 1, 'v'); text('LIVELLI PLUS', 10, 6, 'y'); { const w = tastoW('b'); tasto('b', W - 38 - w, 3); text('ESCI', W - 34, 6, 'l'); }
-    const a = Math.max(0, this.i - 8); this.L.slice(a, a + 9).forEach((q, j) => { const i = a + j, y = 28 + j * 12, fatto = save.plus && save.plus[q.d.id]; text(q.ok ? q.n.slice(0, 30) : '? ? ?', 30, y, i === this.i ? 'w' : q.ok ? 'c' : 'd'); if (i === this.i) spr('cursore', 18, y); if (fatto) spr('scintilla0', W - 22, y); }); const q = this.L[this.i], j = this.no > 0 ? ((this.no-- >> 2) & 1 ? 2 : -2) : 0; panel(8 + j, 136, W - 16, 38, q.ok ? 'y' : 'r', 'k'); textC(q.ok ? q.d.sub : 'PER APRIRLO:', 144, q.ok ? 'y' : 'l'); wrap(q.ok ? (q.da ? 'DAL PACCHETTO ' + q.da.toUpperCase() : 'PREMI PER GIOCARE') : q.come, 36).slice(0, 2).forEach((s, i) => textC(s, 155 + i * 9, 'w'));
+    const a = Math.max(0, this.i - 8); this.L.slice(a, a + 9).forEach((q, j) => { const i = a + j, y = 28 + j * 12, fatto = save.plus && save.plus[q.d.id]; text(q.ok ? q.n.slice(0, 30) : '? ? ?', 30, y, i === this.i ? 'w' : q.ok ? 'c' : 'd'); if (i === this.i) spr('cursore', 18, y); if (fatto) spr('scintilla0', W - 22, y); }); const q = this.L[this.i], j = this.no > 0 ? ((this.no-- >> 2) & 1 ? 2 : -2) : 0; panel(8 + j, 136, W - 16, 38, q.ok ? 'y' : 'r', 'k'); textC(q.ok ? q.d.sub : 'PER APRIRLO:', 144, q.ok ? 'y' : 'l'); wrap(q.ok ? (q.da ? 'DAL PACCHETTO ' + q.da.toUpperCase() : q.pac ? 'ACCENDI, SPEGNI O CARICA CONTENUTI NUOVI' : 'PREMI PER GIOCARE') : q.come, 36).slice(0, 2).forEach((s, i) => textC(s, 155 + i * 9, 'w'));
   }
 }
 export function apri(d) { if (d.duello) go(() => new Duello()); else go(() => new Card(d, () => new Play(d))); }

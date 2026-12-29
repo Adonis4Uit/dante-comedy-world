@@ -11,6 +11,8 @@ Accanto al `server.js` del sito c'è la cartella `dantecomedyworld/`:
 | `dante.js` | il modulo che serve il gioco e tiene i salvataggi (è `sito/dante.js` di questo repository) |
 | `gioco/` | i file del gioco: il contenuto di `Dante-Comedy-World-…-web.zip` della Release |
 | `salvataggi/` | una partita per file, con il codice come nome. Gli aggiornamenti non la toccano |
+| `pacchetti/` | mod e DLC pubblicati per tutti, con ogni versione. Gli aggiornamenti non la toccano |
+| `password-gestore.txt` | la scrivi tu, una riga di almeno 10 caratteri: accende la pubblicazione. Senza, resta spenta |
 
 Nel `server.js` del sito ci sono solo due righe in più: una carica il modulo (se manca o ha un errore, il resto del sito
 va avanti lo stesso), l'altra gli passa le richieste di `/dantecomedyworld`.
@@ -27,6 +29,24 @@ Niente account: al primo progresso il gioco crea un codice di 8 caratteri (menu 
 o con il link che si copia da lì, si riprende da un altro telefono o computer. Se due dispositivi hanno progressi diversi
 si uniscono e resta sempre il più alto. Sul server ci sono solo progressi di gioco: nessun nome, email o indirizzo.
 
-Limiti: 32 KB per partita, 20.000 partite, freno alle richieste ripetute.
+Le app per telefono e computer usano gli stessi salvataggi: si collegano solo a `…/dantecomedyworld/api/`.
+
+## Pagine
+
+| Indirizzo | Cosa c'è |
+| --- | --- |
+| `/dantecomedyworld/` | il gioco |
+| `/dantecomedyworld/?demo` | la demo: Paradiso e Selva |
+| `/dantecomedyworld/presentazione.html` | trailer, immagini, pulsanti per giocare e scaricare |
+| `/dantecomedyworld/libretto.html` | libretto di istruzioni, anche in PDF |
+| `/dantecomedyworld/gestore.html` | gestore degli asset e dei pacchetti: cambia solo il dispositivo di chi lo apre |
+
+## Pubblicare un pacchetto per tutti
+
+1. In hPanel › File Manager crea `dantecomedyworld/password-gestore.txt` con dentro la tua password (non passa da nessun'altra parte)
+2. Apri `gestore.html`, scheda **Sito**, ed entra
+3. Pubblica: chi apre il gioco lo riceve da solo. Puoi spegnerlo o tornare a una versione precedente; niente viene cancellato
+
+Limiti: 32 KB per partita, 20.000 partite, 60 pacchetti da 12 MB, freno alle richieste ripetute e ai tentativi di password.
 
 Prova: `node tests/sito.mjs`.

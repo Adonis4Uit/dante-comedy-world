@@ -1,0 +1,45 @@
+// Gira il trailer da solo: gioca pezzi di livello con un pilota automatico, registra immagini e suono veri del gioco, monta con ffmpeg.
+// uso: node tools/trailer.mjs [cartella di lavoro]   →   sito/pagine/trailer.mp4 e trailer.jpg
+import { apri } from '../tests/comune.mjs'; import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process';
+const qui = path.resolve(import.meta.dirname, '..'), T = process.argv[2] || '/tmp/trailer'; fs.rmSync(T, { recursive: true, force: true }); fs.mkdirSync(T, { recursive: true });
+const { b, pg, err } = await apri({ width: 320, height: 180 }, { deviceScaleFactor: 1 });
+await pg.evaluate(() => {
+  // Orologio finto: il suono si scrive su un nastro da 60 secondi, a tempo con i fotogrammi.
+  const D = window.DCW; D.ferma = true; const off = new OfflineAudioContext(1, 44100 * 60, 44100); window.off = off; window.F = 0; let batti = null;
+  window.AudioContext = function () { return new Proxy(off, { get(o, k) { if (k === 'currentTime') return F / 60; if (k === 'state') return 'running'; if (k === 'resume') return () => { }; const v = o[k]; return typeof v === 'function' ? v.bind(o) : v; } }); };
+  const si = window.setInterval; window.setInterval = (f, n) => { if (n === 25 && !batti) { batti = f; return 0; } return si(f, n); }; D.initAudio(); window.setInterval = si; window.batti = () => batti(); 
+  const S = D.disegni; Object.assign(D.save, { level: 6, hero: 'dante', trucchi: {}, nopiani: false, fissa: true }); 
+  // Pilota: corre, salta i vuoti e i muri, attacca.
+  window.pilota = (gm, n, o = {}) => { const p = gm.p, wd = gm.wd, k = []; if (gm.talk) gm.talk = null; if (gm.domanda) gm.domanda = null; gm.control = true; const tx = x => Math.floor(x / 16), d = o.v || 1; if (!o.fermo) k.push(d > 0 ? 'right' : 'left');
+    const vuoto = p.ground && !wd.isSolid(tx(p.cx + d * 18), tx(p.feet + 4)) && !wd.isSolid(tx(p.cx + d * 18), tx(p.feet + 20)), muro = p.hitX || wd.isSolid(tx(p.cx + d * 16), tx(p.feet - 6)), nem = wd.ents.some(e => e.enemy && !e.gone && (e.x - p.x) * d > 0 && (e.x - p.x) * d < 40 && Math.abs(e.y - p.y) < 30);
+    if (p.ground ? vuoto || muro || nem && n % 3 === 0 : p.vy < 0 && window.tieni) { k.push('a'); window.tieni = true; } else window.tieni = false; if (p.vy > .5 && !p.ground && vuoto) k.push('a'); if (n % (o.b || 26) < 2) k.push('b'); if (o.d && n === o.d) { p.terz = 3; k.push('d'); } if (o.c && n === o.c) k.push('c'); return k; };
+  window.preme = ks => { for (const z of ['left', 'right', 'up', 'down', 'a', 'b', 'c', 'd']) ks.includes(z) ? D.press(z) : D.release(z); };
+  const vai = (gm, x) => { const p = gm.p; let y = 150; for (let ty = 11; ty > 1; ty--) if (gm.wd.fits(x, ty * 16 - p.h, p.w, p.h) && gm.wd.isSolid(Math.floor(x / 16), ty)) { y = ty * 16; break; } p.place(x, y); gm.wd.updateCam(p, true); gm.spawnNear(true); };
+  const forte = gm => { gm.p.hurt = () => { }; gm.p.fall = () => { }; gm.comment = () => { }; gm.perdePezzi = () => { }; const g0 = gm.step; gm.step = function () { g0.call(gm); gm.guida = null; gm.fac = null; }; return gm; }, cart = (s, y = 22, c = 'y') => t => { const L = Array.isArray(s) ? s : [s]; L.forEach((q, i) => { const e = Math.max(0, 8 - t + i * 3); if (t > i * 3) S.bigText(q, 160 - q.length * 8 - 1 + e * e * 5 * (i & 1 ? 1 : -1), y + i * 20, i ? 'w' : c); }); };
+  const livello = (i, x, len, s, o = {}) => ({ len, fa() { const gm = forte(new D.Play(i)); if (o.chi) { gm.p.who = o.chi; gm.p.partner = o.chi === 'dante' ? 'virgilio' : 'dante'; gm.p.setWho && gm.p.setWho(o.chi); } else if (gm.def.hero !== 'bea') gm.p.partner = 'virgilio'; vai(gm, x); return gm; }, tasti: (gm, n) => pilota(gm, n, o), sopra: s && cart(s, o.y || 26) });
+  const boss = (i, len, s, o = {}) => ({ len, fa() { const gm = forte(new D.Play(i, { arena: true })); for (let k = 0, dopo = 0; k < 3000 && dopo < (o.pre || 150); k++) { if (gm.boss && !gm.talk) dopo++; const p = gm.p, B = gm.boss && (gm.boss.parti ? gm.boss.parti[0] : gm.boss); preme(gm.talk ? (k % 8 < 3 ? ['a'] : []) : B ? [B.x + B.w / 2 > p.cx + 90 ? 'right' : B.x + B.w / 2 < p.cx - 90 ? 'left' : ''] : []); D.stepInput(); gm.step(); } return gm; }, tasti: (gm, n) => { const p = gm.p, B = gm.boss && (gm.boss.parti ? gm.boss.parti.find(z => !z.gone) : gm.boss), k = []; if (!B) return k; const d = B.x + B.w / 2 - p.cx; if (Math.abs(d) > 80 || Math.sign(d) !== p.face) k.push(d > 0 ? 'right' : 'left'); if (n % 11 < 2) k.push('b'); if (n % 46 < 20) k.push('a'); if (n === 24) { p.terz = 3; k.push('d'); } return k; }, sopra: cart(s, 26, 'r') });
+  const nero = (len, righe, extra) => ({ len, fa: () => ({ step() { }, draw() { } }), sopra: t => { S.rect(0, 0, 320, 180, 'k'); righe.forEach(([s, y, da, c]) => { if (t > da) S.textC(s.slice(0, Math.floor((t - da) / 2)).padEnd(s.length, ' '), y, c || 'w'); }); extra && extra(t); } });
+  window.CLIP = [
+    nero(200, [['NEL MEZZO DEL CAMMIN DI NOSTRA VITA', 70, 6, 'w'], ['DANTE… SVENNE.', 90, 104, 'y']], t => { if (t > 128) { S.sprFeet(t < 146 ? 'dante/colpito' : 'dante/svenuto', 160, Math.min(146, 100 + (t - 128) * 4)); } if (t === 141) D.sfx('tonfo'); }),
+    { len: 290, prima() { D.fissaMusica('sigla'); }, fa() { const s = new D.Sigla(() => new D.Title()); for (let i = 0; i < 150; i++) s.step(); return s; }, tasti: () => [] },
+    livello(0, 330, 190, ['BEATRICE EVADE', 'DAL PARADISO'], { d: 60 }), livello(1, 1180, 180, ['DANTE LA CERCA', 'PIÙ O MENO'], { b: 18 }), livello(2, 900, 170, ['VIRGILIO', 'FA QUELLO CHE PUÒ'], { chi: 'virgilio', b: 30 }),
+    livello(3, 700, 130, 'LIMBO'), livello(4, 620, 130, 'LUSSURIA'), livello(5, 500, 130, 'GOLA'),
+    boss(0, 100, 'SAN PIETRO'), boss(2, 100, 'CARONTE'), boss(3, 100, 'MINOSSE'), boss(4, 100, 'I DUE AMANTI'), boss(5, 110, 'CERBERO'),
+    { len: 150, fa() { const s = new D.Duello(); for (let i = 0; i < 900 && s.st !== 'tocca'; i++) { preme(s.talk && i % 8 < 3 ? ['a'] : []); D.stepInput(); s.step(); } return s; }, tasti: (s, n) => s.st === 'tocca' && n % 18 < 3 ? [['left', 'down', 'up', 'right'][s.seq[s.n]]] : [], sopra: cart('DUELLI DI CHITARRA', 36) },
+    { len: 200, fa() { const gm = forte(new D.Play(1)); gm.p.partner = 'virgilio'; vai(gm, 2300); return gm; }, tasti: (gm, n) => { const E = ['', 'tascabile', 'seppia', 'notte', 'negativo', 'capovolto', 'mosaico'], q = E[Math.floor(n / 29) % 7]; if (q) D.save.trucchi.effetto = q; else delete D.save.trucchi.effetto; return pilota(gm, n, { b: 20 }); }, dopo() { D.save.trucchi = {}; }, sopra: cart(['MOD, DLC E UNA', 'OFFICINA SEGRETA'], 26) },
+    { len: 270, fa() { const s = new D.Title(); s.t = 60; s.sfondo = () => 'palco'; return s; }, tasti: () => [], sopra: t => { S.rect(0, 96, 320, 18, 'k'); S.textC(t % 60 < 44 ? 'GIOCA SUBITO DAL BROWSER' : '', 101, 'w'); S.rect(0, 168, 320, 12, 'k'); S.textC('ADONISGAGLIARDI.COM/DANTECOMEDYWORLD', 170, 'y'); } },
+  ];
+});
+const N = await pg.evaluate(() => CLIP.length); let f = 0; const solo = process.argv[3];
+for (let c = 0; c < N; c++) {
+  const len = await pg.evaluate(c => { const D = DCW, q = window.Q = CLIP[c]; if (q.prima) q.prima(); preme([]); const dentro = window.G = q.fa(); window.W0 = { cinema: true, t: 0, step() { this.t++; const k = q.tasti ? q.tasti(dentro, this.t) : []; preme(k); D.stepInput(); dentro.step(); }, draw() { dentro.draw(); if (q.sopra) q.sopra(this.t); if (this.t < 5 && c) { D.disegni.rect(0, 0, 320, 180, 'w'); } } }; D.app.scene = W0; D.app.out = 0; D.app.next = null; return q.len; }, c);
+  for (let i = 0; i < len; i += 30) {
+    const L = await pg.evaluate(n => { const D = DCW, o = []; for (let k = 0; k < n; k++) { D.app.t++; W0.step(); D.app.next = null; D.app.out = 0; F++; batti(); if (F % 2 === 0) { D.disegna(); o.push(D.cv.toDataURL('image/png').slice(22)); } } return o; }, Math.min(30, len - i));
+    for (const s of L) fs.writeFileSync(`${T}/f${String(f++).padStart(5, '0')}.png`, Buffer.from(s, 'base64'));
+  }
+  await pg.evaluate(() => { if (Q.dopo) Q.dopo(); }); console.log('scena', c, 'fotogrammi', f, err.slice(0, 2)); if (err.length) break;
+}
+const wav = await pg.evaluate(async () => { const a = (await off.startRendering()).getChannelData(0).subarray(0, Math.floor(F / 60 * 44100)), v = new Int16Array(a.length); for (let i = 0; i < a.length; i++) { const coda = Math.min(1, (a.length - i) / 44100); v[i] = Math.max(-1, Math.min(1, a[i] * 1.5 * coda)) * 32767; } const u = new Uint8Array(v.buffer); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); });
+fs.writeFileSync(T + '/a.pcm', Buffer.from(wav, 'base64')); await b.close(); const cp = path.join(qui, 'sito/pagine/trailer.mp4');
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', T + '/f%05d.png', '-f', 's16le', '-ar', '44100', '-ac', '1', '-i', T + '/a.pcm', '-vf', 'scale=1280:720:flags=neighbor,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-tune', 'animation', '-c:a', 'aac', '-b:a', '112k', '-shortest', '-movflags', '+faststart', cp]);
+console.log('pronto', (fs.statSync(cp).size / 1e6).toFixed(1), 'MB,', (f / 30).toFixed(1), 's', err.slice(0, 3));

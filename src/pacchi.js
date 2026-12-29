@@ -1,6 +1,6 @@
 // Officina degli asset: varianti, pacchetti (mod e DLC) e cronologia. Niente si cancella: ogni cosa sostituita resta e si può rimettere.
 // Un pacchetto è solo dati (immagini, colori, testi, valori, livelli, brani): non contiene mai codice.
-import { FRAMES } from './atlas.js';
+import { FRAMES, CASA } from './atlas.js';
 import { base, setAtlas, save, storeSave, ganci, clamp } from './core.js';
 
 const BASE = {}; for (const k in FRAMES) BASE[k] = FRAMES[k];
@@ -41,6 +41,7 @@ export async function leggiArchivio() {
 async function riponi(k, id, v) { mem[k][id] = v; await chiedi(k, 'readwrite', s => s.put(v, id)); }
 
 // ---------- controllo dei pacchetti: solo dati, misure e formati ammessi ----------
+export const EFFETTI_OK = ['bn', 'seppia', 'tascabile', 'notte', 'viola', 'negativo', 'mosaico', 'specchio', 'capovolto'];
 const PNG = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/, NOME = /^[\w/-]{1,60}$/, COLORE = /^#[0-9a-f]{6}$/i, MAPPA = /^[^\n\r<>\s]{20,400}$/;
 const testo = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n) : '';
 export function controlla(o) {
@@ -56,6 +57,7 @@ export function controlla(o) {
   for (const k in o.varia || {}) if (cosaDi(k) && /^[\w-]{1,30}$/.test(o.varia[k])) p.varia[k] = o.varia[k];
   for (const k of Object.keys(o.brani || {}).slice(0, 12)) { const b = o.brani[k]; if (!/^\w{2,20}$/.test(k) || !b) continue; const q = { t: clamp(b.t | 0, 3, 14), d1: [.125, .25, .5].includes(b.d1) ? b.d1 : .25, d2: [.125, .25, .5].includes(b.d2) ? b.d2 : .125 }; let ok = true; for (const c of ['p1', 'p2', 'tr']) { const s = testo(b[c], 4000); if (!/^(([A-G][#b]?[1-7]|\.)(\/\d{1,2})?[ |]*)+$/.test(s)) ok = false; q[c] = s; } q.no = testo(b.no, 2000); if (!/^[khs.]+$/.test(q.no)) ok = false; if (ok) p.brani[k] = q; }
   for (const l of (Array.isArray(o.livelli) ? o.livelli : []).slice(0, 12)) { const q = livello(l); if (q.e) return no('LIVELLO: ' + q.e); p.livelli.push(q.l); }
+  if (EFFETTI_OK.includes(o.effetto)) p.effetto = o.effetto;
   return { p };
 }
 const TERRE = ['paradiso', 'selva', 'acheronte', 'limbo', 'lussuria', 'gola', 'avarizia', 'dite', 'malebolge', 'cocito'];
@@ -69,7 +71,7 @@ function livello(l) {
 }
 
 // ---------- pacchetti: carica, accendi, spegni ----------
-export const DI_CASA = []; // pacchetti che arrivano già col gioco
+export const DI_CASA = CASA.map(o => controlla({ ...o, serie: true }).p).filter(Boolean); // pacchetti che arrivano già col gioco: i file in dlc/
 export const tuttiPacchi = () => [...DI_CASA, ...archivio.pacchi.filter(p => !DI_CASA.some(q => q.id === p.id))];
 export const acceso = id => !!save.pacchi[id];
 export const attivi = () => tuttiPacchi().filter(p => acceso(p.id));
@@ -124,7 +126,7 @@ export function componi() {
 }
 // Valori del gioco: di serie, poi quelli dei pacchetti accesi, poi i trucchi.
 export function modi() {
-  Object.assign(MODI, DI_SERIE); for (const p of attivi()) for (const k in p.valori) MODI[k] = k === 'vite' || k === 'neve' || k === 'buio' ? Math.max(MODI[k], p.valori[k]) : clamp(MODI[k] * p.valori[k], ...LIMITI[k]);
+  Object.assign(MODI, DI_SERIE); MODI.effetto = ''; for (const p of attivi()) if (p.effetto) MODI.effetto = p.effetto; for (const p of attivi()) for (const k in p.valori) MODI[k] = k === 'vite' || k === 'neve' || k === 'buio' ? Math.max(MODI[k], p.valori[k]) : clamp(MODI[k] * p.valori[k], ...LIMITI[k]);
   const T = save.trucchi; for (const k in LIMITI) if (T[k] !== undefined) MODI[k] = clamp(MODI[k] * T[k] || T[k], ...LIMITI[k]);
 }
 // Cambia dei colori nei fotogrammi che iniziano con un certo nome ('*' = tutti).

@@ -12,7 +12,7 @@ const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
 const FERMI = new Set(['.png', '.jpg', '.webp', '.mp4', '.pdf']);
 const ALFA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', FORMA = /^[A-HJ-NP-Z2-9]{8}$/, MAX_CORPO = 32 * 1024, MAX_PARTITE = 20000, MAX_PACCO = 12 * 1024 * 1024;
 // Il gioco è un file solo: può usare soltanto sé stesso e l'indirizzo dei salvataggi.
-const CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+const CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 
 module.exports = function ({ dir, percorso = '/dantecomedyworld', log = () => { } }) {
   const GIOCO = path.join(dir, 'gioco'), PARTITE = path.join(dir, 'salvataggi'), PACCHI = path.join(dir, 'pacchetti'), pronti = new Map(), conta = new Map(), chiavi = new Map();

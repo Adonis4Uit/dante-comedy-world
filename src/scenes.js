@@ -1,5 +1,5 @@
 // Scene: titolo, filmati, gioco, mappa, bottega, galleria.
-import { VERSIONE, g, W, H, PAL, spr, sprFeet, sprBody, sprPart, rect, text, textC, wrap, panel, fade, pad, hit, save, storeSave, clamp, sign, rnd, hasFrame, frameSize, clearInput, fontCanvas, FONT_ORDER } from './core.js';
+import { DEMO, VERSIONE, g, W, H, PAL, spr, sprFeet, sprBody, sprPart, rect, text, textC, wrap, panel, fade, pad, hit, save, storeSave, clamp, sign, rnd, hasFrame, frameSize, clearInput, fontCanvas, FONT_ORDER } from './core.js';
 import { FRAMES } from './atlas.js';
 import { play, sfx, setMute, initAudio, setVol, stile, nuovoBrano, togliBrani } from './audio.js';
 import { VOCI, COMBO, TROFEI, DOPPIAGGIO } from './voci.js';
@@ -41,7 +41,7 @@ export function drawApp() {
 }
 
 // Trofei: valgono per sempre e si vedono nella loro pagina.
-export const barando = () => Object.keys(save.trucchi).some(k => save.trucchi[k] && k !== 'effetto' && k !== 'fps');
+export const barando = () => Object.keys(save.trucchi).some(k => save.trucchi[k] && k !== 'effetto' && k !== 'fps') || attivi().some(p => Object.keys(p.valori).some(k => !['neve', 'buio', 'testa'].includes(k) && !(k === 'velocita' && p.valori[k] >= 1)));
 export function trofeo(id) { if (save.trofei[id] || barando()) return; const q = TROFEI.find(z => z[0] === id); if (!q) return; save.trofei[id] = 1; storeSave(); avvisi.push({ n: q[1], i: q[3], t: 0 }); }
 const nPagine = k => { const v = save.pages[k] || 0; return (v & 1) + (v >> 1 & 1) + (v >> 2 & 1); };
 export function sbloccato(id) { const L = LEVELS.slice(0, 3); return id === 'edizione' ? L.every(l => nPagine(l.id) === 3) : id === 'toppe' ? L.every(l => save.patches[l.id]) : id === 'edizione2' ? LEVELS.every(l => nPagine(l.id) === 3) : id === 'toppe6' ? LEVELS.every(l => save.patches[l.id]) : id === 'duello' ? !!save.trofei.duello : !!(save.plus && save.plus[id]); }
@@ -408,7 +408,7 @@ export class Loading {
   tap() { return true; }
   step() {
     this.t++; if (this.p < 100) { if (this.t % 30 > 6) this.p = Math.min(100, this.p + .75); return; }
-    this.w = (this.w || 0) + 1; if (hit.a || hit.b || hit.start || this.w > 240) { initAudio(); sfx('riff'); go(() => new Fumetto()); }
+    this.w = (this.w || 0) + 1; if (hit.a || hit.b || hit.start || this.w > 240) { initAudio(); sfx('riff'); const f = app.dopoSigla; app.dopoSigla = null; go(() => f ? f() : new Fumetto()); }
   }
   draw() {
     // L'immagine compare a strisce, come dalle vecchie cassette.
@@ -506,7 +506,7 @@ export class Title {
     for (const [s, x, y] of L) big(s, x, y + b);
     if (pl) { const b = (this.t >> 4) & 1; ['boss/diavolo', 'comparse/gufo', 'nemici/scagnozzo', 'comparse/pecora'].forEach((f, i) => sprFeet(f + ((b + i) & 1), 22 + i * 26 + (i > 1 ? 172 : 0), 167 - (((this.t >> 3) + i) & 1) * 2, i < 2)); sprBody('dante/balla' + b, 92, 166); sprBody('virgilio/balla' + (b ^ 1), 226, 166, true); } else sprFeet('dante/svenuto', 66, 166); sprBody('bea/' + (this.t % 260 > 200 ? 'scuote' + ((this.t >> 3) & 1) : 'elettrica'), 160, 156 + ((this.t >> 4) & 1), false); if (!pl) sprBody('virgilio/' + (this.t % 300 > 240 ? 'vergogna' : 'fermo0'), 248, 166, true);
     if ((this.t & 31) === 0 && this.t > 60) this.n = { x: 176, y: 118, t: 0 }; if (this.n) { this.n.t++; spr('nota', this.n.x + this.n.t * .5, this.n.y - this.n.t * .7); }
-    rect(0, 170, W, 10, 'k'); textC(CREDITO, 171, 'l'); text('V' + VERSIONE, 4, 4, 'd');
+    rect(0, 170, W, 10, 'k'); textC(CREDITO, 171, 'l'); text('V' + VERSIONE + (DEMO ? ' DEMO' : ''), 4, 4, DEMO ? 'y' : 'd');
     if (!this.menu) { if ((this.t >> 5) & 1) textC('PREMI PER INIZIARE', 100, 'w', 'k'); }
     else { const o = this.opts(), my = this.my(), mh = this.mh(); panel(92, my, 136, 12 + o.length * mh, 'y'); o.forEach((s, i) => { text(s, 114, my + 7 + i * mh, i === this.i ? 'w' : 'l'); if (i === this.i) spr('cursore', 102, my + 7 + i * mh); }); }
   }
@@ -549,14 +549,14 @@ export class MapScene {
     if (hit.start) { go(() => new Title()); return; } if (hit.c) this.swap();
     if (hit.d) { sfx('ok'); go(() => new Plus()); return; }
     if (hit.b) { sfx('ok'); go(() => new Shop()); return; }
-    if (hit.a) { if (this.i < LEVELS.length && this.i <= save.level) { sfx('ok'); const i = this.i; go(() => i === 0 ? cutIntro(() => startLevel(0)) : startLevel(i)); } else sfx('no'); }
+    if (hit.a) { if (DEMO && this.i > 1) { sfx('ok'); go(() => new FineDemo()); } else if (this.i < LEVELS.length && this.i <= save.level) { sfx('ok'); const i = this.i; go(() => i === 0 ? cutIntro(() => startLevel(0)) : startLevel(i)); } else sfx('no'); }
   }
   draw() {
     spr('sfondi/mappa', 0, 0); const [x, y] = STOP[this.i];
     STOP.forEach(([a, b], k) => { if (k <= save.level && k < LEVELS.length) { rect(a - 2, b - 2, 5, 5, 'k'); rect(a - 1, b - 1, 3, 3, k < save.level ? 'g' : 'y'); } });
     if ((this.t >> 3) & 1) { rect(x - 5, y - 5, 11, 11, 'k'); rect(x - 4, y - 4, 9, 9, 'w'); rect(x - 3, y - 3, 7, 7, 'r'); }
-    const open = this.i < LEVELS.length && this.i <= save.level, d = PLAN[this.i], id = this.i < LEVELS.length ? LEVELS[this.i].id : '';
-    panel(4, 140, 112, 36, open ? 'y' : 'd'); text(String(this.i), 12, 147, 'y'); wrap(d[0], 11).forEach((s, k) => text(s, 24, 147 + k * 9, open ? 'w' : 'l')); if (d[0].length < 12 && open) { const k = tasto('a', 12, 158); text('GIOCA', 14 + k, 160, 'c'); if (save.score[id]) text(String(save.score[id]), 24, 160 - 11, 'y'); } if (d[0].length < 12 && !open) text(open ? '' : this.i < LEVELS.length ? 'CHIUSO' : 'IN ARRIVO', 24, 160, open ? 'c' : 'd');
+    const chiuso = DEMO && this.i > 1, open = this.i < LEVELS.length && this.i <= save.level && !chiuso, d = PLAN[this.i], id = this.i < LEVELS.length ? LEVELS[this.i].id : '';
+    panel(4, 140, 112, 36, open ? 'y' : 'd'); text(String(this.i), 12, 147, 'y'); wrap(d[0], 11).forEach((s, k) => text(s, 24, 147 + k * 9, open ? 'w' : 'l')); if (d[0].length < 12 && open) { const k = tasto('a', 12, 158); text('GIOCA', 14 + k, 160, 'c'); if (save.score[id]) text(String(save.score[id]), 24, 160 - 11, 'y'); } if (d[0].length < 12 && !open) text(open ? '' : chiuso ? 'NON IN DEMO' : this.i < LEVELS.length ? 'CHIUSO' : 'IN ARRIVO', 24, 160, open ? 'c' : 'd');
     if (id) { const n = save.pages[id] || 0; for (let k = 0; k < 3; k++) { rect(228 + k * 12, 146, 9, 11, 'k'); rect(229 + k * 12, 147, 7, 9, n >> k & 1 ? 'e' : 'd'); } if (save.patches[id]) spr('icone/toppa', 268, 143); if (save.gatti[id]) spr('icone/zampa', 286, 144); if (save.dischi[id]) spr('icone/disco', 302, 144); text('PAGINE', 228, 162, 'l', 'k'); }
     { const w = tastoW('b'); rect(W - 64 - w, 1, 63 + w, 13, 'k'); tasto('b', W - 62 - w, 2); text('BOTTEGA', W - 58, 4, 'w'); } { const w = tastoW('d'); rect(W - 64 - w, 15, 63 + w, 13, 'k'); tasto('d', W - 62 - w, 16); text('PLUS', W - 58, 18, 'p'); } if (save.level >= 3) { const w = save.hero === 'bea' ? 'bea' : 'dante'; { rect(2, 1, tastoW('c') + 70, 13, 'k'); const k = tasto('c', 3, 2); text(w === 'bea' ? 'BEATRICE' : 'DANTE', 5 + k, 4, 'y'); } if (this.i > 0 && open) sprBody(w + '/corsa' + ((this.t >> 3) & 3), 24, 60, false); }
   }
@@ -591,7 +591,14 @@ export class Shop {
   }
 }
 // Gli abiti cambiano i colori direttamente nel foglio degli sprite, come un cambio di tavolozza. Prima si montano varianti e pacchetti.
-export function applySkins() { const [c, q] = componi(); for (const s of SKINS) if (s.map.length && save.wear && save.wear[s.w] === s.id) { ricolora(q, s.w + '/', s.map); ricolora(q, 'ritratti/' + s.w, s.map); } monta(c); }
+export function applySkins() { const [c, q] = componi(); for (const s of SKINS) if (s.map.length && save.wear && save.wear[s.w] === s.id) { ricolora(q, s.w + '/', s.map); ricolora(q, 'ritratti/' + s.w, s.map); } monta(c); applicaTesti(); }
+// Battute, frasi da svenimento e musiche dei pacchetti accesi. Quelle del gioco restano da parte e tornano appena si spegne il pacchetto.
+const TESTI_VERI = {}, SVENI_VERI = FAINT_LINES.slice();
+function applicaTesti() {
+  for (const k in TESTI_VERI) { const [w, m] = k.split('.'); if (TESTI_VERI[k]) VOCI[w][m] = TESTI_VERI[k]; else delete VOCI[w][m]; delete TESTI_VERI[k]; }
+  FAINT_LINES.length = 0; togliBrani(); const S = []; for (const p of attivi()) { for (const w in p.voci) for (const m in p.voci[w]) { const k = w + '.' + m; if (!(k in TESTI_VERI)) TESTI_VERI[k] = VOCI[w][m] || null; VOCI[w][m] = [...(TESTI_VERI[k] === VOCI[w][m] ? [] : VOCI[w][m]), ...p.voci[w][m]]; } S.push(...p.svenimenti); for (const n in p.brani) nuovoBrano(n, p.brani[n]); }
+  FAINT_LINES.push(...(S.length ? S : SVENI_VERI));
+}
 // ---------- opzioni ----------
 const OPZ_BASE = { nonovita: false, fissa: false, nopiani: false, noombre: false, nopunk: false, mus: 4, fx: 4, mute: false, fill: false, frame: true, scan: false, still: false, vib: true, easy: false };
 export function applyOpz() { setVol(save.mus, save.fx); setMute(save.mute); if (app.fit) app.fit(); }
@@ -651,6 +658,17 @@ export class Fine {
   constructor() { this.t = 0; play('stelle'); app.ui = 'menu'; }
   step() { this.t++; if (this.t > 90 && (hit.a || hit.start)) go(() => new MapScene()); }
   draw() { spr('sfondi/stelle', 0, 0); sprFeet('dante/svenuto', 100, 168); sprBody('virgilio/' + (this.t % 240 > 170 ? 'sbadiglia' : 'picnic'), 176, 168, true); sprFeet('nemici/ciacco' + ((this.t >> 5) & 1), 250, 168); sprFeet('comparse/gatto0', 46, 168); textC('FINE DELLA SECONDA PARTE', 24, 'y', 'k'); const n = Object.values(save.pages).reduce((a, b) => a + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0); if (this.t > 40) textC('SVENIMENTI: ' + save.faints, 44, 'w', 'k'); if (this.t > 60) textC('PAGINE PERDUTE: ' + n + ' SU 18', 56, 'w', 'k'); if (this.t > 80) textC('TOPPE ' + Object.keys(save.patches).length + ' SU 6, GATTI ' + Object.keys(save.gatti).length + ' SU 6', 68, 'w', 'k'); if (this.t > 110) textC('PROSSIMA FERMATA: AVARIZIA', 86, 'c', 'k'); if (this.t > 140) textC('SULLA MAPPA CI SONO I LIVELLI PLUS', 100, 'p', 'k'); textC(CREDITO, 172, 'l', 'k'); }
+}
+// Fine della dimostrazione: si vede cosa c'è dopo, e la partita continua nel gioco completo.
+export class FineDemo {
+  constructor() { this.t = 0; this.i = 0; play('stelle'); app.ui = 'menu'; this.o = ['GIOCO COMPLETO', 'RIGIOCA LA DEMO']; }
+  tap(x, y) { if (y < 148) return false; this.i = x < W / 2 ? 0 : 1; return true; }
+  step() { this.t++; if (hit.left || hit.right) { this.i ^= 1; sfx('menu'); } if (this.t < 60) return; if (hit.b) go(() => new Title()); if (hit.a || hit.start) { sfx('ok'); if (this.i) go(() => new MapScene()); else scaricaNuova(); } }
+  draw() {
+    rect(0, 0, W, H, 'k'); const S = ['acheronte', 'limbo', 'lussuria', 'gola'], B = ['boss/caronte0', 'boss/minosse1', 'boss/amanti1', 'boss/cerbero0'], N = ['CARONTE', 'MINOSSE', 'AMANTI', 'CERBERO'];
+    S.forEach((s, i) => { const x = 6 + i * 78, y = 40 + Math.max(0, 40 + i * 14 - this.t) * 4; rect(x, y, 74, 84, 'y'); g.save(); g.beginPath(); g.rect(x + 1, y + 1, 72, 82); g.clip(); sprPart('sfondi/' + s, 90, 60, 72, 82, x + 1, y + 1); sprFeet(B[i], x + 37, y + 76 - ((this.t >> 4) + i & 1)); g.restore(); textC(N[i].slice(0, 9), y + 88, 'l', null, x + 37); });
+    textC('FINE DELLA DEMO. L\'INFERNO CONTINUA!', 12, 'y'); textC('ALTRI QUATTRO CERCHI, I PLUS E SEI BOSS', 24, 'w'); this.o.forEach((s, i) => { const x = i ? 236 : 84; textC(s, 152, i === this.i ? 'w' : 'l', null, x); if (i === this.i) spr('cursore', x - s.length * 4 - 12, 152); }); textC('LA TUA PARTITA RIPRENDE DA QUI', 168, 'c');
+  }
 }
 // Prima partita: chi vuole prova i comandi in palestra, chi non vuole salta.
 class Scelta {

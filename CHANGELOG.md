@@ -1,5 +1,34 @@
 # Novità
 
+## 0.1.3
+**Tre cerchi in più, cinquanta idee e un'officina segreta.** È una versione di prova.
+
+### Si va avanti
+- **Limbo, Lussuria e Gola**, con musica, filmati, nemici e trabocchetti loro: libri giganti in cui si entra, inchiostro che cancella il pavimento, vento che cambia idea, nuvola a cuore, budini su cui rimbalzare.
+- **Sei boss**: San Pietro, le tre fiere, Caronte, Minosse, i due amanti, Cerbero.
+- **Dante e Virgilio si dividono**: uno tiene la pedana, l'altro passa.
+- **Livelli Plus** da aprire giocando: Coro stonato, Ufficio Anime col Direttore, le tre fiere insieme, duello di chitarra, tetto dei gatti.
+
+### Chi si incontra
+- Ciacco che para i colpi in cambio di panini, Matelda liutaia, Brunetto che interroga, Farinata, il fan di Dante, il gatto in ogni livello.
+- Undici nemici nuovi: diavolo pompiere, arpia ladra, statua, dannati in fila, paparazzo, bibliotecaria, cuoco, tronco a cannone, rana, cuore alato, tromba d'aria.
+
+### Si vede e si sente
+- Moneta ridisegnata (quella di prima resta, si rimette dall'officina), primi piani nei poteri, sipari diversi, ombre delle torce, titolo che cambia coi progressi.
+- Versione punk di ogni brano quando guida Beatrice, assoli intonati con la musica, juke-box coi dischi trovati.
+- Giornale del gufo a fine livello, recensione degli svenimenti, album di 29 figurine, più di 50 trofei.
+
+### Officina, mod e DLC
+- **Officina segreta** con una combinazione di nove mosse: trucchi, salto ai livelli, armi e personaggi da cambiare, effetti grafici, musiche.
+- **Gestore esterno** (`gestore.html`): carichi un'immagine e diventa uno sprite, disegni, ricolori, crei pacchetti con aspetti, regole e livelli.
+- **Pacchetti .dcw**: solo dati, mai programmi. Tre già dentro: *Il cenone dei dannati* (un livello), *Luna storta*, *Film muto*.
+- **Torna indietro**: niente si cancella, ogni versione resta e si può rimettere.
+
+### App e sito
+- Codice di salvataggio anche nelle app: stessa partita su telefono, computer e browser. Si collega solo a quell'indirizzo, e solo se crei un codice o per gli avvisi (si spengono nelle opzioni).
+- Avviso di versione nuova, cartolina da condividere, sfida con un link, prova guidata all'inizio, difficoltà che si adatta.
+- Pagina di presentazione con trailer, versione demo (Paradiso e Selva), libretto di istruzioni in PDF.
+
 ## 0.1.2
 **Personaggi nuovi, sfondi più vivi e il gioco sul web.** È una versione di prova.
 

@@ -206,8 +206,11 @@ export function nuovoBrano(nome, o) { try { S[nome] = { t: o.t, d1: o.d1, d2: o.
 export function togliBrani() { for (const k in S) if (S[k].daPacco) delete S[k]; }
 
 // ---------- riproduzione ----------
+// Musica fissa: resta quella anche cambiando scena (serve al filmato di presentazione).
+let fissata = false;
+export function fissaMusica(n) { fissata = false; if (n) { play(n); fissata = true; } }
 export function play(name) {
-  if (songName === name) return;
+  if (fissata || songName === name) return;
   songName = name; const s = S[name]; song = null; passo = 0;
   if (!s) { silence(); return; }
   song = { s, st: {} };

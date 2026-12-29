@@ -1,10 +1,10 @@
 // Esplora tutti i movimenti possibili del personaggio (senza nemici) e controlla che uscita e oggetti si possano raggiungere.
 import { apri } from './comune.mjs';
 // Livelli: 0-5 i cerchi, p0… i PLUS. Vento spento, campane già suonate, portoni aperti: quei meccanismi hanno la loro prova in meccaniche.mjs.
-const { b, pg, err } = await apri(); let ok = true; const QUALI = process.argv.length > 2 ? process.argv.slice(2) : ['0', '1', '2', '3', '4', '5', 'p0', 'p1', 'p4'];
+const { b, pg, err } = await apri(); let ok = true; const QUALI = process.argv.length > 2 ? process.argv.slice(2) : ['0', '1', '2', '3', '4', '5', 'p0', 'p1', 'p4', 'd0'];
 for (const id of QUALI) { const i = id;
   const r = await pg.evaluate(async i => {
-    const { Play, app, pad, hit } = DCW; const extra = i[0] === 'p'; const gm = new Play(extra ? DCW.PLUS[+i.slice(1)] : +i); i = extra ? 9 : +i; app.scene = { step() { }, draw() { } };
+    const { Play, app, pad, hit } = DCW; const extra = /^[pd]/.test(i); const gm = new Play(i[0] === 'd' ? DCW.DI_CASA.flatMap(p => p.livelli)[+i.slice(1)] : extra ? DCW.PLUS[+i.slice(1)] : +i); i = extra ? 9 : +i; app.scene = { step() { }, draw() { } };
     const wd = gm.wd, p = gm.p; p.partner = null; gm.control = true; gm.comment = gm.trofeo = gm.stat = () => { };
     // Tutto aperto: cancelli, muri crepati e passaggi di Virgilio si provano a parte.
     for (const row of wd.grid) for (let x = 0; x < row.length; x++) if (row[x] === 'X') row[x] = '.'; else if (row[x] === '[' || row[x] === ']') row[x] = '='; else if (row[x] === '_') row[x] = '#';

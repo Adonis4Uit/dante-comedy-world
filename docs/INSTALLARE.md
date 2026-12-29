@@ -1,7 +1,8 @@
 # Installare Dante Comedy World
 
 Tutti i file sono nella pagina delle [Release](https://github.com/Adonis4Uit/dante-comedy-world/releases): apri la più recente e guarda sotto «Assets».
-Il gioco non si collega a Internet e non raccoglie dati. I salvataggi restano sul dispositivo.
+Il gioco funziona senza rete e non raccoglie dati. I salvataggi restano sul dispositivo; se crei un codice di salvataggio, i progressi vanno anche su adonisgagliardi.com
+per ritrovarli altrove. La rete serve solo a quello, agli avvisi di versione nuova e ai contenuti extra (Opzioni › Avvisi e novità dalla rete).
 
 | Hai… | Scarica |
 | --- | --- |

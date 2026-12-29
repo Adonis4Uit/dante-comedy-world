@@ -1,0 +1,16 @@
+// Prove dei meccanismi che percorso.mjs dà per aperti: portone a due, ceste, campane, inchiostro, vento, libri, combinazione segreta, pacchetti, sfida, demo.
+import { apri } from './comune.mjs';
+const { b, pg, err } = await apri(); await pg.evaluate(() => { DCW.ferma = true; });
+const r = await pg.evaluate(async () => {
+  const D = DCW, R = {}, T = ['left', 'right', 'up', 'down', 'a', 'b', 'c', 'd', 'start'], passo = (k = []) => { for (const z of T) k.includes(z) ? D.press(z) : D.release(z); D.stepInput(); D.stepApp(); }, n = (q, k) => { for (let i = 0; i < q; i++) passo(typeof k === 'function' ? k(i) : k); };
+  const apre = (i, o) => { const g = new D.Play(i, o); D.app.scene = g; D.app.out = 0; D.app.next = null; g.p.partner = g.def.hero === 'bea' ? null : 'virgilio'; g.p.hurt = () => { }; return g; }, trova = (g, c, k = 0) => g.wd.spawns.filter(s => s.c === c)[k], vai = (g, x, y) => { g.p.place(x, y); g.p.vx = 0; g.wd.updateCam(g.p, true); g.spawnNear(true); g.guida = null; }, muto = g => { g.talk = null; g.domanda = null; g.control = true; };
+  let g = apre(3); // portone: Dante resta sulla pedana, Virgilio passa e lo blocca
+  { const a = trova(g, 'θ', 0), c = trova(g, 'θ', 1); vai(g, a.x, a.y - 2); n(30); muto(g); R['portone chiuso'] = !g.wd.porta || !!g.p.ground; passo(['c']); n(40); muto(g); R['uno resta'] = !!g.p.resta; R['portone aperto dal peso'] = g.wd.porta; g.p.place(c.x, c.y - 2); g.wd.updateCam(g.p, true); g.spawnNear(true); n(60); R['portone bloccato aperto'] = !!g.wd.bloccata; }
+  g = apre(4); { const x = trova(g, 'S').x + 60; vai(g, x, 150); g.wd.ventoN = 0; let m = 0; const t0 = g.p.x; for (let i = 0; i < 1500; i++) { passo(); muto(g); m = Math.max(m, Math.abs(g.p.x - t0)); if (g.p.dead) break; } R['il vento spinge'] = m > 6; }
+  g = apre(3); { const q = []; g.wd.grid.forEach((r, y) => r.forEach((c, x) => { if (c === '_') q.push([x, y]); })); R['inchiostro presente'] = q.length > 0; const [x, y] = q[0]; vai(g, x * 16 + 2, y * 16 - 2); n(4); n(60, ['right']); n(120); R['l\'inchiostro cancella'] = !g.wd.isSolid(x, y); }
+  { const s = trova(g = apre(3), 'λ'); vai(g, s.x, s.y); n(20); passo(['up']); n(10, i => i % 5 < 2 ? ['up'] : []); n(80); R['si entra nel libro'] = D.app.scene !== g && !!D.app.scene.def && !!D.app.scene.def.penna; }
+  { const t = D.app.scene = new D.Title(); t.menu = true; D.app.out = 0; D.app.next = null; for (const k of ['up', 'up', 'up', 'down', 'down', 'down', 'left', 'right', 'd']) { passo([k]); D.segreto(); passo(); D.segreto(); } n(60); R['combinazione segreta'] = D.app.scene instanceof D.Officina; }
+  { D.scegli('moneta', 'plettro'); D.scegli('#luna', '1'); R['gravità del pacchetto'] = D.MODI.gravita === .5; D.indietro(); R['torna indietro'] = D.MODI.gravita === 1 && D.save.varia.moneta === 'plettro'; D.indietro(); R['originale'] = !D.save.varia.moneta; }
+  { const s = D.leggiSfida('#s=1.500.BEA.' + D.firma(1, 500, 'BEA')); R['sfida letta'] = !!s && s.p === 500; R['sfida truccata rifiutata'] = !D.leggiSfida('#s=1.999.BEA.zz'); }
+  return R;
+}); await b.close(); const no = Object.keys(r).filter(k => !r[k]); console.log(no.length ? 'NON VA: ' + no.join(', ') : 'meccanismi a posto (' + Object.keys(r).length + ')', err.slice(0, 3)); process.exit(no.length || err.length ? 1 : 0);

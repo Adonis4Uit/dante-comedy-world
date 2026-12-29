@@ -10,6 +10,7 @@ Platform comico in stile 8 bit. Beatrice, chitarrista punk, evade dal Paradiso p
 
 Nelle [Release](https://github.com/Adonis4Uit/dante-comedy-world/releases) ci sono le app: **APK** per Android, **Windows**, **Linux** e **Mac**. Quale scegliere e come installarla: [docs/INSTALLARE.md](docs/INSTALLARE.md).
 Senza installare niente si gioca dal browser: **https://adonisgagliardi.com/dantecomedyworld/** ([come funziona](sito/LEGGIMI.md)).
+Presentazione, trailer e libretto: **https://adonisgagliardi.com/dantecomedyworld/presentazione.html**
 `index.html` è un file unico e si apre anche da solo, senza rete.
 
 ## Comandi
@@ -33,17 +34,19 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 2. **Infernale** (due terzine): onda e colonne di fuoco.
 3. **Angelica** (tre terzine): chitarra al cielo, fulmine e ali. Per undici secondi si vola, non si subiscono danni e i fulmini colpiscono da soli.
 
-## Cosa c'è nella prima parte
+## Cosa c'è adesso
 
 - Sigla d'apertura con tutti i personaggi, caricamento, introduzione a fumetti in sei vignette, filmati con dialoghi
 - Livello 0, Paradiso: nuvole che svaniscono, arpe a molla, inseguimento di San Pietro
 - Livello 1, Selva oscura: rovi, buio, ponti che vede solo Virgilio, le tre fiere
 - Livello 2, Acheronte: zattere, pesci, obolo da trovare, Caronte in sciopero
-- Cunicoli, libri volanti, guide che spiegano le mosse, facce che commentano, combo in rima
-- Nove pagine perdute, tre toppe punk, 20 trofei, bottega di Caronte, mappa, galleria di tutti gli sprite
-- Finita la prima parte, si rigioca con Beatrice
+- Livello 3, Limbo: libri giganti, inchiostro, portone a due, Minosse allo sportello
+- Livello 4, Lussuria: vento, nuvola a cuore, i due amanti nella bufera
+- Livello 5, Gola: budini, cuochi, brodo, Cerbero
+- Cinque livelli Plus, album di figurine, juke-box, giornale del gufo, più di 50 trofei, 18 pagine perdute
+- Officina segreta, gestore degli asset, mod e DLC: [docs/MOD.md](docs/MOD.md)
 
-Sprite, sfondi, mattonelle e ritratti dei livelli 3–9 sono già pronti in `assets/`: si vedono nella Galleria del gioco.
+Sprite, sfondi, mattonelle e ritratti dei livelli 6–9 sono già pronti in `assets/`: si vedono nella Galleria del gioco.
 
 ## Regole 8 bit
 
@@ -56,18 +59,21 @@ Sprite, sfondi, mattonelle e ritratti dei livelli 3–9 sono già pronti in `ass
 
 ```
 index.html      il gioco pronto (generato)
-src/            codice: motore, livelli, testi, personaggi, boss, scene, sigla, cornice, audio
+gestore.html    il gestore degli asset e dei pacchetti (generato)
+src/            codice: motore, livelli, testi, personaggi, boss, scene, sigla, cornice, audio, pacchetti, officina
+dlc/            pacchetti di casa (.dcw), buoni anche come esempio
 assets/         sprite, mattonelle, sfondi, ritratti, cornice da sala giochi (PNG) e foglio completo
 android/        app Android (una sola schermata, senza librerie)
 desktop/        app per Windows, Linux e Mac (Electron) e installatore per Windows
-sito/           versione web su adonisgagliardi.com, coi salvataggi a codice
+sito/           versione web su adonisgagliardi.com, coi salvataggi a codice, pagina di presentazione e libretto
 linux/          pacchetti AppImage, .deb, .rpm, .tar.gz e PKGBUILD
 tools/          pixel.py disegna mattonelle e font, icone.py le icone, build.py crea index.html
 tests/          prove automatiche
 docs/           come installare e bozze
 ```
 
-Dopo una modifica: `python3 tools/pixel.py && python3 tools/ritocchi.py && python3 tools/build.py` (serve Python con Pillow).
+Dopo una modifica: `python3 tools/pixel.py && python3 tools/ritocchi.py && python3 tools/varianti.py && python3 tools/nuovi.py && python3 tools/build.py`
+(serve Python con Pillow). Pacchetti di casa: `tools/dlc.py`. Trailer, foto e pagine: `tools/trailer.mjs`, `tools/foto.mjs`, `tools/pagine.py`.
 
 ## Nuova versione
 
@@ -83,6 +89,8 @@ Servono Node e Playwright.
 
 - `node tests/percorso.mjs` controlla che uscite e oggetti di ogni livello siano raggiungibili
 - `node tests/partita.mjs` gioca una partita intera, dalla sigla al finale
+- `node tests/meccaniche.mjs` prova portoni a due, vento, inchiostro, libri, officina, pacchetti e sfide
+- `node tests/sito.mjs` prova server, salvataggi, pubblicazione dei pacchetti e pagine
 - `node tests/telefono.mjs` prova croce e tasti a sfioramento su telefono (in piedi e sdraiato), telefono piccolo e tablet
 
 ## Crediti

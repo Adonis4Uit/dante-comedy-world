@@ -1,0 +1,19 @@
+{
+ "formato": "dcw-pacchetto",
+ "v": 1,
+ "autore": "AdoniS4U",
+ "t": 1767000000000,
+ "id": "film-muto",
+ "tipo": "mod",
+ "nome": "Film muto",
+ "dice": "Tutto in bianco e nero e un po' più veloce, come al cinematografo.",
+ "valori": {
+  "velocita": 1.15
+ },
+ "effetto": "bn",
+ "svenimenti": [
+  "(CADE. IL PUBBLICO RIDE.)",
+  "FINE DEL PRIMO RULLO.",
+  "(MUSICA TRISTE DI PIANOFORTE.)"
+ ]
+}
