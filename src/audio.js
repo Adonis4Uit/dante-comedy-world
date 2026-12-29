@@ -347,7 +347,29 @@ const FX = {
   vento: { n: [...sweep(.25, .7, 24, 2, 9), ...sweep(.7, .3, 26, 9, 1)] }, inchiostro: { n: sweep(.3, .12, 8, 7, 1) }, gomma: { d: .5, p: sweep(160, 620, 12, 12, 3) }, pagina2: { n: [...sweep(1.4, .9, 7, 8, 3), ...sweep(.8, 1.3, 7, 7, 1)] }, sbadiglio: { d: .125, p: [...sweep(180, 320, 18, 5, 10), ...sweep(320, 110, 26, 9, 2)] }, ghianda: { d: .5, p: sweep(260, 120, 6, 13, 3), n: sweep(.5, .1, 8, 12, 1) }, telefono: { d: .125, p: [...seq('A5 C#6 A5 C#6 A5 C#6', 2), ...Array(8).fill([20, 0]), ...seq('A5 C#6 A5 C#6 A5 C#6', 2)] },
 };
 export const SFX_NAMES = Object.keys(FX);
-export function sfx(name) { suona(FX[name]); }
+export function sfx(name) { if (CAMP[name] && campione(name)) return; suona(FX[name]); }
+// ---------- voci registrate: otto kilohertz, sedici livelli, come una scheda sonora di una volta ----------
+const CAMP = {}, dove = {};
+const apri4 = b => { const s = atob(b), o = new Float32Array(s.length * 2); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); o[i * 2] = ((c >> 4) - 7.5) / 7.5; o[i * 2 + 1] = ((c & 15) - 7.5) / 7.5; } return o; };
+export function montaSuoni(S) { for (const k in CAMP) delete CAMP[k]; for (const k in S) try { CAMP[k] = { b64: S[k], d: null }; } catch (e) { /* voce rovinata: resta quella di serie */ } }
+function tampone(q) { if (!q.d) { const f = apri4(q.b64); q.d = ac.createBuffer(1, f.length, 8000); q.d.getChannelData(0).set(f); } return q.d; }
+function campione(name, intero) {
+  if (!ac || ac.state !== 'running') return false; const d = tampone(CAMP[name]), s = ac.createBufferSource(), v = ac.createGain(); s.buffer = d; v.gain.value = .75; s.connect(v); v.connect(fxBus);
+  // Chi parla usa la voce a pezzetti, uno dopo l'altro: viene fuori il borbottio dei vecchi giochi.
+  if (/^voce/.test(name) && !intero) { const L = d.duration, da = (dove[name] || 0) % Math.max(.1, L); s.playbackRate.value = .94 + Math.random() * .14; s.start(0, da, .1); dove[name] = da + .1; } else s.start(); return true;
+}
+export function provaSuono(k, b) { if (!ac) initAudio(); if (!ac) return; const prima = CAMP[k]; CAMP[k] = { b64: b, d: null }; const via = () => { campione(k, 1); if (prima) CAMP[k] = prima; }; if (ac.state === 'running') via(); else ac.resume().then(via).catch(() => { }); }
+// Da un audio qualsiasi a quattro bit: mono, silenzi tolti, volume al massimo.
+function riduci4(buf) {
+  const c = buf.getChannelData(0), c2 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : c, r = buf.sampleRate / 8000, n = Math.floor(c.length / r), o = new Float32Array(n); for (let i = 0; i < n; i++) { let s = 0, m = 0; for (let j = Math.floor(i * r); j < Math.min(c.length, Math.floor((i + 1) * r) || 1); j++) { s += (c[j] + c2[j]) / 2; m++; } o[i] = m ? s / m : 0; }
+  let mx = 0; for (const v of o) mx = Math.max(mx, Math.abs(v)); if (mx < .015) return null; const so = mx * .12; let a = 0, z = n - 1; while (a < n && Math.abs(o[a]) < so) a++; while (z > a && Math.abs(o[z]) < so) z--; a = Math.max(0, a - 160); z = Math.min(n, z + 400, a + 13600); if (z - a < 400) return null;
+  let s = ''; const q = v => Math.max(0, Math.min(15, Math.round(v / mx * 7.5 + 7.5))); for (let i = a; i < z; i += 2) s += String.fromCharCode(q(o[i]) << 4 | q(o[i + 1] || 0)); return btoa(s);
+}
+export async function daAudio(f) { try { if (!ac) initAudio(); const b = await ac.decodeAudioData(await f.arrayBuffer()), r = riduci4(b); return r ? { b: r } : null; } catch (e) { return { e: 'AUDIO ILLEGGIBILE' }; } }
+export async function ascolta(ms) {
+  let st = null; try { if (!navigator.mediaDevices || !window.MediaRecorder) throw 0; st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } }); } catch (e) { return { e: 'IL MICROFONO QUI NON SI APRE. USA UN FILE AUDIO.' }; }
+  try { const L = [], m = new MediaRecorder(st); m.ondataavailable = e => e.data.size && L.push(e.data); const fatto = new Promise(r => { m.onstop = r; }); m.start(); await new Promise(r => setTimeout(r, ms)); m.stop(); await fatto; return await daAudio(new Blob(L, { type: m.mimeType })); } catch (e) { return { e: 'REGISTRAZIONE NON RIUSCITA' }; } finally { st.getTracks().forEach(t => t.stop()); }
+}
 function suona(f) {
   if (!ac || ac.state !== 'running' || !f) return;
   const T = ac.currentTime + .005;

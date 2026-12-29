@@ -27,14 +27,21 @@ open(A + '/_foglio_completo.png', 'wb').write(b.getvalue())
 src = 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
 # La cornice da sala giochi (insegna, pannello, fiancate) resta fuori dal foglio: serve solo alla pagina.
 pelle = {os.path.basename(f)[:-4]: 'data:image/png;base64,' + base64.b64encode(open(f, 'rb').read()).decode() for f in sorted(glob.glob(A + '/pelle/*.png'))}
-open(R + '/src/atlas.js', 'w').write('// Generato da tools/build.py: non modificare a mano.\nexport const FRAMES = ' + json.dumps(frames, separators=(',', ':')) + ';\nexport const ATLAS_SRC = "' + src + '";\nexport const PELLE = ' + json.dumps(pelle) + ';\nexport const CASA = ' + json.dumps([json.load(open(f)) for f in sorted(glob.glob(R + '/dlc/*.dcw'))], ensure_ascii=False, separators=(',', ':')) + ';\n')
-order = ['atlas', 'core', 'pacchi', 'audio', 'levels', 'cerchi', 'voci', 'world', 'quadri', 'actors', 'gente', 'compagni', 'mostri', 'bosses', 'capi', 'capi2', 'scenes', 'armi', 'scenette', 'folla', 'ambienti', 'duello', 'premi', 'regia', 'basso', 'extra', 'sigla', 'nuvola', 'officina', 'pelle', 'main']
+open(R + '/src/atlas.js', 'w').write('// Generato da tools/build.py: non modificare a mano.\nexport const FRAMES = ' + json.dumps(frames, separators=(',', ':')) + ';\nexport const ATLAS_SRC = "' + src + '";\nexport const TESTE = ' + open(A + '/teste.json').read() + ';\nexport const PELLE = ' + json.dumps(pelle) + ';\nexport const CASA = ' + json.dumps([json.load(open(f)) for f in sorted(glob.glob(R + '/dlc/*.dcw'))], ensure_ascii=False, separators=(',', ':')) + ';\n')
+order = ['atlas', 'core', 'pacchi', 'audio', 'levels', 'cerchi', 'voci', 'world', 'quadri', 'actors', 'gente', 'compagni', 'mostri', 'bosses', 'capi', 'capi2', 'scenes', 'armi', 'scenette', 'folla', 'ambienti', 'ospiti', 'duello', 'premi', 'regia', 'basso', 'extra', 'sigla', 'nuvola', 'officina', 'laboratorio', 'pelle', 'main']
 js = []
 for m in order:
     p = f'{R}/src/{m}.js'
     if not os.path.exists(p): continue
     s = open(p).read(); s = re.sub(r"^import .*?;\s*$", '', s, flags=re.M | re.S); s = re.sub(r'^export (?=const|let|function|class|async)', '', s, flags=re.M)
     js.append(f'// ==== {m}.js ====\n' + s)
+# Due funzioni con lo stesso nome in moduli diversi si coprirebbero in silenzio: meglio fermarsi subito.
+visti = {}
+for blocco in js:
+    m = blocco.split('====')[1].strip()
+    for n in re.findall(r'^(?:async )?(?:function\*?|class|const|let) (\w+)', blocco, flags=re.M):
+        if n in visti and visti[n] != m: raise SystemExit(f'nome doppio: {n} in {visti[n]} e {m}')
+        visti[n] = m
 html = open(R + '/src/pagina.html').read() if os.path.exists(R + '/src/pagina.html') else ''
 if html:
     body = '(() => {\n"use strict";\n' + '\n'.join(js) + '\n})();'

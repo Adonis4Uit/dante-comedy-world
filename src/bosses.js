@@ -2,6 +2,7 @@
 import { W, H, PAL, spr, sprFeet, sprBody, rect, text, clamp, sign, rnd, overlap, frameSize } from './core.js';
 import { sfx, play } from './audio.js';
 import { makeEntity } from './actors.js';
+import { ono } from './ospiti.js';
 
 export class Pietro {
   constructor(gm) { this.gm = gm; this.x = gm.wd.cam.x - 50; this.y = gm.p.feet; this.t = 0; this.k = 0; }
@@ -22,7 +23,7 @@ export class Boss {
   constructor(gm, o) { this.gm = gm; this.t = 0; this.k = 0; this.flash = 0; this.vuln = true; this.vx = this.vy = 0; Object.assign(this, o); this.max = this.hp; }
   hurt(n, gm) {
     if (this.flash > 0 || this.gone || this.dying) return;
-    this.hp -= n; this.flash = 14; gm.stop = 4; sfx('colpo'); gm.wd.part(this.x + this.w / 2, this.y + this.h / 2, 0, 0, 10, { f: 'scintilla' });
+    this.hp -= n; this.flash = 14; gm.stop = 4; sfx('colpo'); ono(gm, this.x + this.w / 2, this.y, 'boss'); gm.wd.part(this.x + this.w / 2, this.y + this.h / 2, 0, 0, 10, { f: 'scintilla' });
     if (this.hp <= 0) { this.hp = 0; this.dying = 1; this.vuln = false; gm.wd.shots = gm.wd.shots.filter(s => s.from === 'p'); sfx('boom'); gm.wd.shake = 24; }
   }
   touch() { const p = this.gm.p; if (!this.dying && !p.dead && overlap({ x: this.x + 4, y: this.y + 5, w: this.w - 8, h: this.h - 5 }, p)) { if (p.inv <= 0) this.gm.chi = 'boss'; p.hurt(1, sign(p.cx - this.x - this.w / 2) || 1); } }

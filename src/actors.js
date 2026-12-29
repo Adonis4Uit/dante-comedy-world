@@ -9,6 +9,8 @@ import { nPezzi } from './compagni.js';
 import { inMano, dopoPasso, primaDiAttacco, amplifica, pesoBorsa, sottoEroe, sopraEroe, regalo, quantaRoba } from './armi.js';
 import { primaDelPasso, caduta, inAria, frenata, potereVuoto, litigio, posaBuffa, capelli, drawLite, festaNemici, bugiardino, sinistro, segnaSvenimento, cartello, stelle } from './scenette.js';
 
+import { ono } from './ospiti.js';
+import { CIBI } from './scenes.js';
 import { ambiente, scivola, suScala, dopoCaduta } from './ambienti.js';
 
 const HERO = {
@@ -63,7 +65,7 @@ export class Player {
         if (this.coyote > 0) {
           // Giù + salto: si scende dalla passerella. Sotto un soffitto basso non si salta.
           if (this.low && this.onThin()) { this.drop = 10; this.buf = 0; this.coyote = 0; this.y += 2; sfx('verso'); }
-          else if (!this.low || this.canStand()) { if (this.low) this.setLow(false); this.vy = this.jump * MODI.salto * (1 - pesoBorsa()) * (stelle('salto') ? 1.05 : 1); this.coyote = 0; this.buf = 0; this.idle = 0; sfx('salto'); wd.part(this.cx, this.feet, 0, 0, 12, { f: 'fumo' }); }
+          else if (!this.low || this.canStand()) { if (this.low) this.setLow(false); this.vy = this.jump * MODI.salto * (1 - pesoBorsa()) * (stelle('salto') ? 1.05 : 1); this.coyote = 0; this.buf = 0; this.idle = 0; sfx('salto'); if (this.anim % 3 === 0) ono(gm, this.cx, this.feet, 'salto'); wd.part(this.cx, this.feet, 0, 0, 12, { f: 'fumo' }); }
           else this.buf = 0;
         } else if ((this.dbl && this.jumps < 1) || T.salti) { this.vy = (this.dbl || -3.9) * MODI.salto; this.jumps++; this.buf = 0; this.spin = 24; sfx('doppio'); for (let i = 0; i < 5; i++) wd.part(this.cx + rnd(10) - 5, this.feet, rnd(1) - .5, .6 + rnd(1), 18, { f: 'piuma' }); }
       }
@@ -197,7 +199,7 @@ export class Player {
     if (this.shield) { this.shield = false; this.inv = 70; sfx('svanisce'); this.gm.wd.burst(this.cx, this.cy, 8, 'foglia'); return; }
     if (this.guard > 0) { this.guard--; if (!this.guard) this.guardT = 0; this.inv = 60; sfx('luce'); this.gm.wd.burst(this.cx, this.cy, 8); return; }
     this.gm.hits++; this.gm.dannoT = this.gm.t; if (!save.easy && !save.trucchi.cuori) this.hp -= n;
-    this.inv = 90; this.hurtT = 20; this.vy = -2.8; this.vx = (dir || -this.face) * 1.6; this.charge = 0; this.gm.wd.shake = 8; this.gm.stop = 5; this.gm.buzz(60); sfx('ahi'); this.gancio = null; this.aereo = 0; this.vort = 0; this.martello = 0; sinistro(this.gm);
+    this.inv = 90; this.hurtT = 20; this.vy = -2.8; this.vx = (dir || -this.face) * 1.6; this.charge = 0; this.gm.wd.shake = 8; this.gm.stop = 5; this.gm.buzz(60); sfx('ahi'); ono(this.gm, this.cx, this.y, 'ahi'); this.gancio = null; this.aereo = 0; this.vort = 0; this.martello = 0; sinistro(this.gm);
     if (this.low && this.canStand()) this.setLow(false); if (this.low) this.vy = 0;
     if (this.hp <= 0) this.faint(); else { if (this.who === 'dante' && this.hp === 1 && !this.nudo) this.gm.perdePezzi(); if (this.who === 'dante' && this.gm.impreca()) return; this.gm.comment(this.hp === 1 ? 'pocaVita' : 'colpito', 1); }
   }
@@ -349,7 +351,7 @@ export class Item {
       case '$': save.florins += stelle('soldi') && rnd() < .3 ? 2 : 1; gm.add(10); gm.stat('fiorini'); sfx('fiorino'); break;
       case 'P': { const k = gm.def.id; save.pages[k] = (save.pages[k] || 0) | (1 << this.s.idx); sfx('pagina'); gm.add(500); gm.pop(p.cx, p.y - 8, 'PAGINA PERDUTA!', 'e'); gm.comment('pagina', 1); gm.checkPages(); break; }
       case 'T': save.patches[gm.def.id] = 1; sfx('pagina'); gm.add(500); gm.pop(p.cx, p.y - 8, 'TOPPA PUNK!', 'p'); gm.comment('toppa', 1); gm.checkPages(); break;
-      case '+': p.hp = Math.min(p.maxHp, p.hp + 1); sfx('cura'); gm.pop(p.cx, p.y - 8, '+ CORAGGIO', 'r'); break;
+      case '+': p.hp = Math.min(p.maxHp, p.hp + 1); sfx('cura'); gm.pop(p.cx, p.y - 8, '+ ' + (CIBI[gm.def.id] || 'CORAGGIO'), 'r'); break;
       case 'L': p.shield = true; sfx('cura'); gm.pop(p.cx, p.y - 8, 'ALLORO: UN COLPO GRATIS', 'g'); break;
       case 'N': p.pen = 1200; sfx('cura'); gm.pop(p.cx, p.y - 8, 'PENNA D\'ORO!', 'y'); break;
       case 'H': p.maxHp++; p.hp = p.maxHp; sfx('cura'); gm.pop(p.cx, p.y - 8, 'CUORE ARDENTE!', 'r'); break;
@@ -440,7 +442,7 @@ export class Enemy {
     if (save.trucchi.uncolpo) n = 99; if (this.para && this.para(n, dir, chi)) { if (this.muto) return; if (!this.no) { this.no = 40; sfx('no'); gm.pop(this.x + this.w / 2, this.y - 6, this.parola || 'STRONCATO!', 'l'); if (!this.parola) gm.comment('stroncato'); } return; }
     this.hp -= n; this.flash = 6; gm.stop = 3;
     if (this.hp <= 0) { this.gone = true; this.s.dead = true; sfx('colpo'); if (chi === 'verso' || chi === 'onda') sciogli(this, gm, dir); else gm.wd.part(this.x + this.w / 2, this.y + this.h / 2, 0, 0, 20, { f: 'fumo' }); gm.wd.burst(this.x + this.w / 2, this.y + this.h / 2, 5); if (rnd() < .3) gm.wd.ents.push(new Item({ c: rnd() < .22 ? '+' : '$', x: this.x + this.w / 2, y: this.y + this.h }, 0)); const it = gm.wd.ents[gm.wd.ents.length - 1]; if (it.item && !it.f) { it.f = ITEM[it.c]; it.s.temp = true; } if (this.dopo) this.dopo(gm); gm.kill(this, this.s.c); }
-    else { sfx('colpo'); this.x += dir * 3; }
+    else { sfx('colpo'); this.x += dir * 3; ono(gm, this.x + this.w / 2, this.y, 'colpo'); }
   }
   touch(gm) {
     const p = gm.p; if (p.dead || this.gone) return;

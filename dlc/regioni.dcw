@@ -1,0 +1,269 @@
+{
+ "formato": "dcw-pacchetto",
+ "v": 1,
+ "autore": "AdoniS4U",
+ "t": 1767000000000,
+ "id": "regioni",
+ "tipo": "mod",
+ "nome": "Regioni",
+ "dice": "Ogni cerchio parla e cucina come una regione diversa. La schiacciata diventa un giro d'Italia.",
+ "cibo": {
+  "paradiso": "CANEDERLO",
+  "selva": "SCHIACCIATA",
+  "acheronte": "CICCHETTO",
+  "limbo": "TORTELLINO",
+  "lussuria": "SFOGLIATELLA",
+  "gola": "ARANCINO",
+  "avarizia": "GIANDUIOTTO",
+  "dite": "'NDUJA",
+  "malebolge": "CARBONARA",
+  "cocito": "FONDUTA"
+ },
+ "cartelliDi": {
+  "paradiso": [
+   "OGGI CANEDERLI PER TUTTI. LE CAMPANE ANCHE.",
+   "SENTIERO PER ESPERTI. E PER SANTI CON GLI SCARPONI."
+  ],
+  "selva": [
+   "ICCHÉ TU CERCHI? LA DIRITTA VIA L'È DI LÀ.",
+   "BADA COME TU CAMMINI: C'È I ROVI."
+  ],
+  "acheronte": [
+   "OSTREGA, CHE ACQUA! SE RACCOMANDA EL GILET.",
+   "TRAGHETO. SE PAGA PRIMA, SE PIANSE DOPO."
+  ],
+  "limbo": [
+   "QUI SI LEGGE E SI TIRA LA SFOGLIA. SOCMEL, CHE SILENZIO!"
+  ],
+  "lussuria": [
+   "UÈ, ACCUÒRTO AL VENTO! E AL CORE."
+  ],
+  "gola": [
+   "CCÀ SI MANCIA. POI SI VIDI.",
+   "MIZZICA, CHE BRODO!"
+  ],
+  "avarizia": [
+   "SPINGI PIAN, NEH. CHE POI IL MASSO TORNA.",
+   "BOGIA NEN, CHE PASSA IL MASSO."
+  ],
+  "dite": [
+   "CCÀ È TUTTU PICCANTI. PURE 'E MURA."
+  ],
+  "malebolge": [
+   "AÒ, ER PONTE È CASCATO. PASSA DE LÀ.",
+   "QUI SE SCENNE. NUN SE DISCUTE."
+  ],
+  "cocito": [
+   "FA FREID. MA LA POLENTA SCALDA."
+  ]
+ },
+ "vociDi": {
+  "paradiso": {
+   "bea": {
+    "fermo": [
+     [
+      1,
+      "QUI SUONANO SOLO CORNI ALPINI. MANCA IL DISTORSORE."
+     ]
+    ]
+   }
+  },
+  "selva": {
+   "dante": {
+    "fermo": [
+     [
+      0,
+      "O CHE BOSCO GLI È CODESTO?"
+     ],
+     [
+      2,
+      "IO SON DI FIRENZE, EH. SI SENTE POCO?"
+     ]
+    ],
+    "colpito": [
+     [
+      4,
+      "OHI OHI, MAREMMA!"
+     ]
+    ],
+    "cade": [
+     [
+      4,
+      "DÉH, UN C'ERA MICA IL PAVIMENTO!"
+     ]
+    ]
+   }
+  },
+  "acheronte": {
+   "dante": {
+    "fermo": [
+     [
+      0,
+      "CIÒ, MA QUANDO ARIVA STO TRAGHETO?"
+     ]
+    ],
+    "colpito": [
+     [
+      4,
+      "OSTREGHETA!"
+     ]
+    ]
+   },
+   "virgilio": {
+    "fermo": [
+     [
+      0,
+      "IO SONO DI MANTOVA. DICO SOLO: ZUCCA NEI TORTELLI."
+     ]
+    ]
+   }
+  },
+  "limbo": {
+   "dante": {
+    "fermo": [
+     [
+      2,
+      "SOCMEL, QUANTI LIBRI! E NEMMENO UNA PIADINA."
+     ]
+    ],
+    "colpito": [
+     [
+      4,
+      "BÒIA D'UN MOND!"
+     ]
+    ]
+   },
+   "virgilio": {
+    "fermo": [
+     [
+      6,
+      "OMERO HA MESSO SU IL RAGÙ. SEI ORE. IN ESAMETRI."
+     ]
+    ]
+   }
+  },
+  "lussuria": {
+   "dante": {
+    "fermo": [
+     [
+      6,
+      "MARONNA, CHE VIENTO! E CHE SFUGLIATELLE!"
+     ]
+    ],
+    "colpito": [
+     [
+      4,
+      "UÈ! CHIANO CHIANO!"
+     ]
+    ]
+   }
+  },
+  "gola": {
+   "dante": {
+    "fermo": [
+     [
+      1,
+      "MIZZICA, CHE SCIAURU!"
+     ]
+    ],
+    "colpito": [
+     [
+      4,
+      "AMUNÌ, NON SI TIRANO GLI ARANCINI!"
+     ]
+    ]
+   },
+   "virgilio": {
+    "fermo": [
+     [
+      2,
+      "SI DICE ARANCINO O ARANCINA? NO. NON RISPONDO. SONO UN CLASSICO, NON UN EROE."
+     ]
+    ]
+   }
+  },
+  "avarizia": {
+   "dante": {
+    "fermo": [
+     [
+      0,
+      "NEH, MA UNA CIOCCOLATA CALDA, QUI, NO?"
+     ]
+    ],
+    "colpito": [
+     [
+      4,
+      "CONTACC!"
+     ]
+    ]
+   }
+  },
+  "dite": {
+   "dante": {
+    "fermo": [
+     [
+      4,
+      "MAMMA MIA, QUANT'È PICCANTE L'ARIA!"
+     ]
+    ],
+    "colpito": [
+     [
+      5,
+      "BRUCIA! E BRUCIA DUE VOLTE!"
+     ]
+    ]
+   }
+  },
+  "malebolge": {
+   "dante": {
+    "fermo": [
+     [
+      2,
+      "AÒ, MA DE QUI SE PASSA O NUN SE PASSA?"
+     ]
+    ],
+    "colpito": [
+     [
+      4,
+      "E DAJE! PIANO!"
+     ]
+    ],
+    "combo": [
+     [
+      1,
+      "ANNAMO! TUTTI PE' TERA!"
+     ]
+    ]
+   },
+   "virgilio": {
+    "fermo": [
+     [
+      0,
+      "ROMA LA CONOSCO. QUANDO CI SONO ARRIVATO IO, ERA TUTTA CAMPAGNA."
+     ]
+    ]
+   }
+  },
+  "cocito": {
+   "dante": {
+    "fermo": [
+     [
+      5,
+      "FA UN FREID! C'È MICA UNA STUA?"
+     ]
+    ],
+    "colpito": [
+     [
+      4,
+      "BÒN, BÒN, HO CAPITO!"
+     ]
+    ]
+   }
+  }
+ },
+ "svenimenti": [
+  "SI SPENSE COME UNA CANDELA. IN DIALETTO.",
+  "IL COPERTO NON ERA COMPRESO.",
+  "CHIAMATE LA NONNA. UNA QUALSIASI."
+ ]
+}

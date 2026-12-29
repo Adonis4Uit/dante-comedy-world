@@ -1,0 +1,52 @@
+{
+ "formato": "dcw-pacchetto",
+ "v": 1,
+ "autore": "AdoniS4U",
+ "t": 1767000000000,
+ "id": "stile-fumetto",
+ "tipo": "mod",
+ "nome": "Stile fumetto",
+ "dice": "Tutto in bianco e nero coi retini, e a ogni botta una scritta gigante. SBAM!",
+ "effetto": "fumetto",
+ "varia": {
+  "colpod": "inchiostro"
+ },
+ "voci": {
+  "dante": {
+   "fermo": [
+    [
+     2,
+     "SONO DISEGNATO BENISSIMO. ANCHE DI PROFILO."
+    ]
+   ],
+   "colpito": [
+    [
+     4,
+     "AHIA! CON DUE PUNTI ESCLAMATIVI!"
+    ]
+   ]
+  },
+  "virgilio": {
+   "fermo": [
+    [
+     0,
+     "IN BIANCO E NERO RINGIOVANISCO DI TRE SECOLI."
+    ]
+   ]
+  },
+  "bea": {
+   "fermo": [
+    [
+     1,
+     "MANCA IL ROSSO. PORTATEMI IL ROSSO."
+    ]
+   ]
+  }
+ },
+ "svenimenti": [
+  "CONTINUA NEL PROSSIMO NUMERO.",
+  "SBARABAM. (CADE)",
+  "FINE DELLA VIGNETTA.",
+  "IL DISEGNATORE È ANDATO A PRANZO."
+ ]
+}

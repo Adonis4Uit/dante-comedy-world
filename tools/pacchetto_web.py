@@ -26,6 +26,8 @@ Va bene anche aprire index.html direttamente dal computer.
 ic = Image.open(R + '/desktop/icona.png')
 with zipfile.ZipFile(OUT, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     z.writestr('index.html', h); z.writestr('app.webmanifest', json.dumps(man, ensure_ascii=False, indent=1)); z.writestr('sw.js', sw); z.writestr('LEGGIMI.txt', leg); z.write(R + '/gestore.html', 'gestore.html')
+    for f in sorted(os.listdir(R + '/museo')):
+        if f.endswith('.html'): z.write(R + '/museo/' + f, f)
     z.writestr('versione.json', json.dumps(dict(v=ver, link='https://github.com/Adonis4Uit/dante-comedy-world/releases')))
     for f in ('presentazione.html', 'libretto.html', 'libretto.pdf', 'trailer.mp4', 'trailer.jpg'):
         if os.path.exists(R + '/sito/pagine/' + f): z.write(R + '/sito/pagine/' + f, f)

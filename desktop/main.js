@@ -1,7 +1,7 @@
 // Dante Comedy World per computer: una finestra a tutto schermo con dentro il gioco. La pagina non va in rete:
 // salvataggi col codice, avviso di versione nuova e pacchetti passano da qui, e solo verso adonisgagliardi.com/dantecomedyworld/api/.
 const { app, BrowserWindow, Menu, ipcMain, session, shell } = require('electron');
-const { pathToFileURL } = require('url'), SITO = 'https://adonisgagliardi.com/dantecomedyworld/', PAGINE = ['index.html', 'gestore.html'].map(n => pathToFileURL(require('path').join(__dirname, n)).href);
+const { pathToFileURL } = require('url'), SITO = 'https://adonisgagliardi.com/dantecomedyworld/', PAGINE = ['index.html', 'gestore.html', 'museo-010.html', 'museo-011.html', 'museo-012.html'].map(n => pathToFileURL(require('path').join(__dirname, n)).href);
 const path = require('path'), fs = require('fs');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -30,6 +30,6 @@ app.on('window-all-closed', () => app.quit());
 app.on('activate', () => { if (!win) crea(); });
 app.whenReady().then(() => {
   // Il gioco non chiede permessi e non apre connessioni: si rifiuta tutto quello che non è un file suo.
-  session.defaultSession.setPermissionRequestHandler((w, p, ok) => ok(p === 'clipboard-sanitized-write'));
+  session.defaultSession.setPermissionRequestHandler((w, p, ok, d) => ok(p === 'clipboard-sanitized-write' || (p === 'media' && !(d && d.mediaTypes || []).includes('video')))); // microfono: solo per «Le tue voci»
   session.defaultSession.webRequest.onBeforeRequest((r, ok) => ok({ cancel: !/^(file|data|blob|devtools):/.test(r.url) })); crea();
 });

@@ -3,6 +3,10 @@
     <!-- Il gioco è tutto dentro l'app. La rete serve solo per il codice di salvataggio, l'avviso di versione nuova e i pacchetti del sito. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Microfono: solo per registrare le voci nel laboratorio, e solo dopo il tuo sì. Le registrazioni restano sul telefono. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
     <application

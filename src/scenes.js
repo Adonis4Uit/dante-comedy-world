@@ -16,6 +16,10 @@ import { Alloro, neve, recensione, BATTUTE } from './regia.js';
 import { INTERVALLO } from './basso.js';
 import { stepLuogo, drawDietro, drawSopra } from './ambienti.js';
 import { stepVolo, drawCorsie } from './capi2.js';
+import { conOspiti, ono, drawOno } from './ospiti.js';
+import { nomeEroe } from './pacchi.js';
+import { montaSuoni } from './audio.js';
+import { Laboratorio } from './laboratorio.js';
 import { Album, Plus, Jukebox, leggiSfida, Sfidante } from './premi.js';
 import { Officina, riquadri } from './officina.js';
 import { FAINT_LINES } from './levels.js';
@@ -57,7 +61,7 @@ export function sbloccato(id) { const L = LEVELS.slice(0, 3); return id === 'edi
 const VOICE = { matelda: 'voce2', bibliotecaria: 'voce2', amanti: 'voce2', chitarrista: 'voce3', direttore: 'voce3', minosse: 'voce3', cerbero: 'voce3', bea: 'voce2', dante: 'voce1', virgilio: 'voce3', caronte: 'voce3', lucifero: 'voce3', pietro: 'voce3' };
 export class Talk {
   constructor(lines, done, top) { this.lines = lines; this.done = done; this.i = 0; this.n = 0; this.top = top; this.t = 0; this.set(); }
-  set() { const [name, face, s] = this.lines[this.i]; this.name = name; this.face = 'ritratti/' + face; this.voice = VOICE[face.replace(/\d$/, '')] || 'voce1'; this.txt = wrap(s, 32); this.len = this.txt.join('').length; this.n = 0; }
+  set() { const [name, face, s] = this.lines[this.i]; this.name = nomeEroe(name); this.face = 'ritratti/' + face; this.voice = VOICE[face.replace(/\d$/, '')] || 'voce1'; this.txt = wrap(s, 32); this.len = this.txt.join('').length; this.n = 0; }
   step() {
     this.t++; if (this.n < this.len) { this.n += pad.a || pad.b ? 1.6 : .6; if (this.t % 6 === 0) sfx(this.voice); }
     if (this.t > 8 && (hit.a || hit.b || hit.start)) { if (this.n < this.len) this.n = this.len; else { this.i++; this.t = 0; if (this.i >= this.lines.length) { this.over = true; this.done && this.done(); } else { this.set(); sfx('menu'); } } }
@@ -201,7 +205,7 @@ export class Card { constructor(d, then) { this.cinema = true; this.d = d; this.
 export class Play {
   // i = numero del cerchio, oppure la descrizione di un livello in più (PLUS, pacchetti, stanze dei libri).
   constructor(i, o = {}) {
-    let D = typeof i === 'number' ? LEVELS[i] : i; if (D.scegli) D = D.scegli(); this.i = typeof i === 'number' ? i : -1; this.sfida = o.sfida || null; this.torna = o.torna || null; if (D.solaArena) o.arena = true; this.def = o.arena ? { ...D, map: D.arena, arenaRun: true } : D; this.base = D; if (!D.solo && !D.stanza && !D.palestra && D.hero !== 'bea' && save.level >= 3 && save.hero === 'bea') this.def = { ...this.def, hero: 'bea', alt: true };
+    let D = typeof i === 'number' ? LEVELS[i] : i; if (D.scegli) D = D.scegli(); D = conOspiti(D); this.i = typeof i === 'number' ? i : -1; this.sfida = o.sfida || null; this.torna = o.torna || null; if (D.solaArena) o.arena = true; this.def = o.arena ? { ...D, map: D.arena, arenaRun: true } : D; this.base = D; if (!D.solo && !D.stanza && !D.palestra && D.hero !== 'bea' && save.level >= 3 && save.hero === 'bea') this.def = { ...this.def, hero: 'bea', alt: true };
     this.colpi = 0; this.poteri = 0; this.cadute = 0; this.foto = null; this.chi = ''; this.dannoT = 0; this.ritmo = 1; this.aiuti = 0; this.svenuto = 0; this.noia = 0; this.taglio = null; this.domanda = null; this.ciacco = null; this.tempoS = D.stanza ? 1200 : 0; this.t0 = save.faints;
     this.arena = !!o.arena; this.carry = o.carry; this.t = 0; this.hits = 0; this.kills = 0; this.stop = 0; this.flash = 0; this.pops = []; this.control = true; this.pause = null; this.talk = null;
     this.obol = false; this.over = false; this.boss = null; this.score = (o.carry && o.carry.score) || 0; this.combo = 0; this.comboT = 0; this.fac = null; this.guida = null; this.guidaT = 0; this.ult = {}; this.facT = 0; this.build(null); app.ui = 'gioco'; if (o.carry) { this.hits = o.carry.hits || 0; for (const k of ['kills', 'cadute', 'poteri', 'foto', 'aiuti', 't0', 'svenuto']) if (o.carry[k] !== undefined) this[k] = o.carry[k]; }
@@ -229,13 +233,13 @@ export class Play {
   checkPages() { if (nPagine(this.def.id) === 3) trofeo('topo'); if (sbloccato('edizione')) trofeo('edizione'); if (sbloccato('toppe')) trofeo('toppe'); if (sbloccato('edizione2')) trofeo('edizione2'); storeSave(); }
   kill(e, c) {
     if (c === 'r') trofeo('critico'); if (e.fr) this.ultimo = hasFrame(e.fr + '0') ? e.fr + '0' : e.fr;
-    this.kills++; this.combo = this.comboT > 0 ? this.combo + 1 : 1; this.comboT = 110; const n = 100 * this.combo, x = e.x + e.w / 2, y = e.y - 4; this.add(n); this.stat('nemici');
+    ono(this, e.x + e.w / 2, e.y, 'fine'); this.kills++; this.combo = this.comboT > 0 ? this.combo + 1 : 1; this.comboT = 110; const n = 100 * this.combo, x = e.x + e.w / 2, y = e.y - 4; this.add(n); this.stat('nemici');
     if (this.combo > 1) { this.pop(x, y, COMBO[Math.min(this.combo, 8)] + ' ' + n, 'yorp'[Math.min(3, this.combo - 2)]); sfx('moneta'); } else this.pop(x, y, '100', 'w');
     if (this.combo === 3) this.comment('combo'); if (this.combo === 4) trofeo('quartina');
   }
   // Chi guida commenta quello che succede. prio 1 passa davanti; le battute non si ripetono di fila.
   comment(k, prio = 0) {
-    const L = VOCI[this.p.who][k]; if (!L || this.talk || this.p.dead || this.win) return; if (this.fac && (this.fac.prio >= prio || this.fac.t < 50)) return; if (!prio && this.facT > 0) return;
+    const Z = VOCI_DI[this.def.id], L = (Z && Z[this.p.who] && Z[this.p.who][k]) || VOCI[this.p.who][k]; if (!L || this.talk || this.p.dead || this.win) return; if (this.fac && (this.fac.prio >= prio || this.fac.t < 50)) return; if (!prio && this.facT > 0) return;
     if (this.ult[k + 'T'] && this.t - this.ult[k + 'T'] < (prio ? 200 : 420)) return; this.ult[k + 'T'] = this.t;
     let i = Math.floor(rnd(L.length)); if (L.length > 1 && i === this.ult[k]) i = (i + 1) % L.length; this.ult[k] = i; this.fac = new Faccia(this.p.who, L[i][0], L[i][1], prio); this.facT = 420;
     // Ogni tanto arrivano i sottotitoli di un altro film.
@@ -351,7 +355,7 @@ export class Play {
     for (const q of this.pops) if (q.t < 60 || (q.t >> 2) & 1) text(q.s, clamp(q.x - cx - q.s.length * 4, 4, W - q.s.length * 8 - 4), q.y - cy, q.c, 'k');
     if (this.imp > 0 && !p.dead) this.drawImpreca(cx, cy); if (this.flash > 0) fade(this.flash / 10); if (MODI.neve || this.def.nevica) neve(this.t, cx); if (this.win > 14) this.festa();
     if (this.fumo2) { const f = this.fumo2; if (--f.t < 0 || f.e.gone) this.fumo2 = null; else { f.n += 1; this.fumo = { x: f.e.x + 8 - cx, y: f.e.y - 6 - cy, s: f.s, n: f.n }; } }
-    this.hud(); if (this.finale) { this.drawFinale(cx, cy); return; } if (this.sguardi) { this.drawSguardi(); return; } if (this.taglio) { this.drawTaglio(); return; } if (!this.talk && !this.win && !p.dead) { hudArmi(p, this); drawNarratore(this); } drawFoglio(this);
+    drawOno(this, cx, cy); this.hud(); if (this.finale) { this.drawFinale(cx, cy); return; } if (this.sguardi) { this.drawSguardi(); return; } if (this.taglio) { this.drawTaglio(); return; } if (!this.talk && !this.win && !p.dead) { hudArmi(p, this); drawNarratore(this); } drawFoglio(this);
     if (!this.talk && !this.trans && !p.dead && !this.win) {
       if (this.guida && this.guidaT > 2) drawGuida(this.guida, this.guidaT, this, p.y - cy < 92);
       else if (this.hintT > 3) { const l = wrap(this.hint, 34); panel(16, 22, W - 32, 12 + l.length * 10, 'B'); l.forEach((s, i) => textC(s, 28 + i * 10, 'e')); }
@@ -493,13 +497,13 @@ export class Title {
   constructor() { this.t = 0; this.i = 0; this.menu = false; app.ui = 'menu'; play('titolo'); this.stars = Array.from({ length: 40 }, () => [rnd(W), rnd(110), rnd(3) | 0]); }
   tap(x, y) { if (this.menu) { const k = Math.floor((y - this.my() - 3) / this.mh()); if (x > 92 && x < 228 && k >= 0 && k < this.opts().length) this.i = k; else return false; } return true; }
   mh() { return this.opts().length > 7 ? 10 : 12; } my() { return Math.min(82, 168 - 12 - this.opts().length * this.mh()); }
-  opts() { const o = save.level > 0 ? ['CONTINUA', this.sure ? 'DAVVERO?' : 'NUOVA PARTITA'] : ['GIOCA']; o.push('TROFEI', 'ALBUM', 'GALLERIA', 'OROSCOPO', 'OPZIONI'); if (save.officina) o.push('OFFICINA'); if (app.nube) o.push('SALVATAGGIO'); if (nube.nuova) o.push('NOVITÀ ' + nube.nuova); if (app.esci) o.push('ESCI'); return o; }
+  opts() { const o = save.level > 0 ? ['CONTINUA', this.sure ? 'DAVVERO?' : 'NUOVA PARTITA'] : ['GIOCA']; o.push('TROFEI', 'ALBUM', 'LABORATORIO', 'OROSCOPO', 'OPZIONI'); if (save.officina) o.push('OFFICINA'); if (app.nube) o.push('SALVATAGGIO'); if (nube.nuova) o.push('NOVITÀ ' + nube.nuova); if (app.esci) o.push('ESCI'); return o; }
   step() {
     this.t++; if (!this.menu && this.t > 1300) { this.t = 0; go(() => app.sigla ? app.sigla() : new Fumetto()); return; }
     if (!this.menu) { if (hit.a || hit.start || hit.b) { initAudio(); this.menu = true; sfx('riff'); } return; }
     if (hit.down || hit.right || hit.up || hit.left) this.sure = false; const o = this.opts(); if (hit.down || hit.right) { this.i = (this.i + 1) % o.length; sfx('menu'); } if (hit.up || hit.left) { this.i = (this.i + o.length - 1) % o.length; sfx('menu'); }
     if (hit.a || hit.start) { sfx('ok'); const s = o[this.i];
-      if (s === 'CONTINUA') go(() => new MapScene()); else if (s === 'GALLERIA') go(() => new Gallery()); else if (s === 'OPZIONI') go(() => new Options()); else if (s === 'TROFEI') go(() => new Trofei()); else if (s === 'ALBUM') go(() => new Album()); else if (s === 'OROSCOPO') go(() => new Oroscopo()); else if (s === 'OFFICINA') go(() => new Officina()); else if (s === 'SALVATAGGIO') go(() => app.nube()); else if (s === 'ESCI') app.esci(); else if (s.startsWith('NOVITÀ')) scaricaNuova(); else if (s === 'NUOVA PARTITA') this.sure = true;
+      if (s === 'CONTINUA') go(() => new MapScene()); else if (s === 'LABORATORIO') go(() => new Laboratorio()); else if (s === 'OPZIONI') go(() => new Options()); else if (s === 'TROFEI') go(() => new Trofei()); else if (s === 'ALBUM') go(() => new Album()); else if (s === 'OROSCOPO') go(() => new Oroscopo()); else if (s === 'OFFICINA') go(() => new Officina()); else if (s === 'SALVATAGGIO') go(() => app.nube()); else if (s === 'ESCI') app.esci(); else if (s.startsWith('NOVITÀ')) scaricaNuova(); else if (s === 'NUOVA PARTITA') this.sure = true;
       else { Object.assign(save, { level: 0, faints: 0, florins: 0, pages: {}, patches: {}, score: {}, dischi: {}, gatti: {}, pezzi: 0, plus: {}, battuti: {}, hero: 'dante' }); storeSave(); go(() => new Scelta()); } }
   }
   // Lo sfondo segue i progressi: si parte dalla Selva e si arriva al palco di Beatrice.
@@ -600,11 +604,12 @@ export class Shop {
 // Gli abiti cambiano i colori direttamente nel foglio degli sprite, come un cambio di tavolozza. Prima si montano varianti e pacchetti.
 export function applySkins() { const [c, q] = componi(); for (const s of SKINS) if (s.map.length && save.wear && save.wear[s.w] === s.id) { ricolora(q, s.w + '/', s.map); ricolora(q, 'ritratti/' + s.w, s.map); } monta(c); applicaTesti(); }
 // Battute, frasi da svenimento e musiche dei pacchetti accesi. Quelle del gioco restano da parte e tornano appena si spegne il pacchetto.
+export const VOCI_DI = {}, CIBI = {}; // battute e cibo di un solo cerchio, dai pacchetti
 const TESTI_VERI = {}, SVENI_VERI = FAINT_LINES.slice();
 function applicaTesti() {
   for (const k in TESTI_VERI) { const [w, m] = k.split('.'); if (TESTI_VERI[k]) VOCI[w][m] = TESTI_VERI[k]; else delete VOCI[w][m]; delete TESTI_VERI[k]; }
-  FAINT_LINES.length = 0; togliBrani(); const S = []; for (const p of attivi()) { for (const w in p.voci) for (const m in p.voci[w]) { const k = w + '.' + m; if (!(k in TESTI_VERI)) TESTI_VERI[k] = VOCI[w][m] || null; VOCI[w][m] = [...(TESTI_VERI[k] === VOCI[w][m] ? [] : VOCI[w][m]), ...p.voci[w][m]]; } S.push(...p.svenimenti); for (const n in p.brani) nuovoBrano(n, p.brani[n]); }
-  FAINT_LINES.push(...(S.length ? S : SVENI_VERI));
+  FAINT_LINES.length = 0; togliBrani(); const S = [], U = {}; for (const k in VOCI_DI) delete VOCI_DI[k]; for (const k in CIBI) delete CIBI[k]; for (const p of attivi()) { for (const w in p.voci) for (const m in p.voci[w]) { const k = w + '.' + m; if (!(k in TESTI_VERI)) TESTI_VERI[k] = VOCI[w][m] || null; VOCI[w][m] = [...(TESTI_VERI[k] === VOCI[w][m] ? [] : VOCI[w][m]), ...p.voci[w][m]]; } S.push(...p.svenimenti); for (const l in p.vociDi) { const Z = VOCI_DI[l] = VOCI_DI[l] || {}; for (const w in p.vociDi[l]) Z[w] = { ...(Z[w] || {}), ...p.vociDi[l][w] }; } Object.assign(CIBI, p.cibo); Object.assign(U, p.suoni); for (const n in p.brani) nuovoBrano(n, p.brani[n]); }
+  FAINT_LINES.push(...(S.length ? S : SVENI_VERI)); montaSuoni(U);
 }
 // ---------- opzioni ----------
 const OPZ_BASE = { nonovita: false, fissa: false, nopiani: false, noombre: false, nopunk: false, mus: 4, fx: 4, mute: false, fill: false, frame: true, scan: false, still: false, vib: true, easy: false };
@@ -648,14 +653,14 @@ export class Trofei {
 const GAL = [['EROI', ['dante/', 'bea/', 'virgilio/']], ['BOSS', ['boss/']], ['NEMICI', ['nemici/', 'cattivo']], ['COMPARSE', ['comparse/']], ['OGGETTI', ['icone/']], ['SCENE', ['scena/']], ['RITRATTI', ['ritratti/']], ['CERCHI', []]];
 const BIO = [['paradiso', 'paradiso'], ['selva', 'selva'], ['acheronte', 'acheronte'], ['limbo', 'limbo'], ['lussuria', 'lussuria'], ['gola', 'gola'], ['avarizia', 'avarizia'], ['dite', 'dite'], ['malebolge', 'malebolge'], ['cocito', 'ghiaccio']];
 export class Gallery {
-  tap(x, y) { if (y < 18 && x > 200) go(() => new Title()); return y >= 18; }
+  tap(x, y) { if (y < 18 && x > 200) go(() => new Laboratorio(4)); return y >= 18; }
   constructor() { this.c = 0; this.p = 0; this.t = 0; this.make(); play('dolce'); }
   make() { const [n, pre] = GAL[this.c]; let L = [];
     if (!pre.length) { this.pages = BIO.map(b => ({ bio: b })); return; }
     const k = Object.keys(FRAMES).filter(f => pre.some(x => f.startsWith(x))).sort(); const seen = {};
     for (const f of k) { const m = /^(.*?)(\d)$/.exec(f); const key = m ? m[1] : f; if (seen[key]) seen[key].push(f); else { seen[key] = [f]; L.push(seen[key]); } }
     const pages = []; let pg = [], x = 8, y = 0, h = 0; for (const s of L) { const w = Math.max(...s.map(f => FRAMES[f][2])), hh = Math.max(...s.map(f => FRAMES[f][3])); if (x + w > W - 6) { x = 8; y += h + 4; h = 0; } if (y + hh > 138) { pages.push(pg); pg = []; x = 8; y = 0; h = 0; } pg.push({ s, x, y, w, h: hh }); x += w + 8; h = Math.max(h, hh); } pages.push(pg); this.pages = pages; }
-  step() { this.t++; if (hit.start || hit.b) { go(() => new Title()); return; } if (hit.right || hit.a || hit.down) { this.p++; sfx('menu'); if (this.p >= this.pages.length) { this.p = 0; this.c = (this.c + 1) % GAL.length; this.make(); } } if (hit.left || hit.up) { this.p--; sfx('menu'); if (this.p < 0) { this.c = (this.c + GAL.length - 1) % GAL.length; this.make(); this.p = this.pages.length - 1; } } }
+  step() { this.t++; if (hit.start || hit.b) { go(() => new Laboratorio(4)); return; } if (hit.right || hit.a || hit.down) { this.p++; sfx('menu'); if (this.p >= this.pages.length) { this.p = 0; this.c = (this.c + 1) % GAL.length; this.make(); } } if (hit.left || hit.up) { this.p--; sfx('menu'); if (this.p < 0) { this.c = (this.c + GAL.length - 1) % GAL.length; this.make(); this.p = this.pages.length - 1; } } }
   draw() { const pg = this.pages[this.p];
     if (pg.bio) { const [b, bg] = pg.bio; spr('sfondi/' + bg, 0, 0); for (let x = 0; x < W; x += 32) { sprPart(b + '_top', 0, 0, 32, 16, x, 132); sprPart(b + '_fill', 0, 16, 32, 16, x, 148); sprPart(b + '_fill', 0, 0, 32, 32, x, 164); } const i = this.p; textC(PLAN[i][0], 24, 'w', 'k'); textC(PLAN[i][1], 36, 'y', 'k'); }
     else { rect(0, 0, W, H, '#28503c'); for (const e of pg) { const f = e.s[(this.t >> 4) % e.s.length], q = FRAMES[f]; spr(f, e.x + ((e.w - q[2]) >> 1), 24 + e.y + e.h - q[3]); } }

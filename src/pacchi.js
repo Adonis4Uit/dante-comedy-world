@@ -1,6 +1,6 @@
 // Officina degli asset: varianti, pacchetti (mod e DLC) e cronologia. Niente si cancella: ogni cosa sostituita resta e si può rimettere.
 // Un pacchetto è solo dati (immagini, colori, testi, valori, livelli, brani): non contiene mai codice.
-import { FRAMES, CASA } from './atlas.js';
+import { FRAMES, CASA, TESTE } from './atlas.js';
 import { base, setAtlas, save, storeSave, ganci, clamp } from './core.js';
 
 const BASE = {}; for (const k in FRAMES) BASE[k] = FRAMES[k];
@@ -40,34 +40,57 @@ export async function leggiArchivio() {
 }
 async function riponi(k, id, v) { mem[k][id] = v; await chiedi(k, 'readwrite', s => s.put(v, id)); }
 
+// ---------- abiti: testa, cappello, viso e colori sopra al corpo di un eroe ----------
+const EROI3 = ['dante', 'bea', 'virgilio'];
+export const TESTE_N = [['', 'LA SUA'], ['dante', 'DANTE'], ['bea', 'BEATRICE'], ['virgilio', 'VIRGILIO'], ['pecora', 'PECORA'], ['gufo', 'GUFO'], ['pinguino', 'PINGUINO'], ['diavolo', 'DIAVOLETTO'], ['scheletro', 'SCHELETRO'], ['toro', 'MINOTAURO'], ['pulcinella', 'PULCINELLA'], ['volpe', 'VOLPE'], ['gatto', 'GATTO'], ['burattino', 'BURATTINO'], ['robot', 'ROBOT'], ['cavaliere', 'CAVALIERE'], ['mimo', 'MIMO'], ['fantasma', 'FANTASMA'], ['medusa', 'MEDUSA'], ['saggio', 'VECCHIO SAGGIO']];
+// [codice, nome, di quanto entra nella testa, spostamento laterale]
+export const CAPPELLI = [['', 'NIENTE'], ['cowboy', 'DA COWBOY', 4], ['cilindro', 'CILINDRO', 3], ['corona', 'CORONA', 2], ['mago', 'DA MAGO', 4], ['pirata', 'DA PIRATA', 5], ['elica', 'CON L\'ELICA', 4], ['cuffie', 'CUFFIE', 9], ['astronauta', 'ASTRONAUTA', 17], ['cuoco', 'DA CUOCO', 3], ['cresta', 'CRESTA PUNK', 4], ['fiocco', 'FIOCCO', 4, -4]];
+// [codice, nome, x dal centro della testa, y sopra al mento]
+export const VISI = [['', 'NIENTE'], ['sole', 'OCCHIALI SCURI', 1, 9], ['visore', 'VISORE', 3, 9], ['baffi', 'BAFFONI', 4, 4], ['barba', 'BARBONE', 2, 4], ['benda', 'BENDA', 1, 10], ['monocolo', 'MONOCOLO', 4, 10], ['naso', 'NASO ROSSO', 6, 7], ['bandana', 'BANDANA', 1, 2], ['maschera', 'MASCHERA', 3, 9]];
+export const VESTI = [['COME PRIMA'], ['ROSSA', '#d82800', '#881400'], ['BLU', '#0078f8', '#181868'], ['VERDE', '#00a800', '#005800'], ['VIOLA', '#6840ac', '#2c1c50'], ['ROSA', '#f878c8', '#a80070'], ['NERA', '#3c3c50', '#18182c'], ['BIANCA', '#fcfcfc', '#a0a0a8'], ['ORO', '#f8d838', '#e48418'], ['ACQUA', '#009890', '#005850'], ['CUOIO', '#a86030', '#54341c']];
+export const PELLI = [['COME PRIMA'], ['CHIARA', '#fcdcc0', '#e0a070'], ['OLIVA', '#d8a068', '#a06830'], ['BRUNA', '#a86840', '#704020'], ['SCURA', '#6c4024', '#402410'], ['MARZIANA', '#78c858', '#388038'], ['SPETTRALE', '#a4e4fc', '#5898d8'], ['DIABOLICA', '#e04020', '#881400']];
+export const CAPELLI = [['COME PRIMA'], ['NERI', '#2c2c3c'], ['CASTANI', '#7c4000'], ['ROSSI', '#c84810'], ['ROSA', '#f878c8'], ['VERDI', '#30c050'], ['BLU', '#3088f8'], ['BIANCHI', '#f0f0f8']];
+const tra = (L, v) => L.some(q => q[0] === v) ? v : '', num2 = (L, v) => clamp(v | 0, 0, L.length - 1);
+export function pulisciAbito(a) { return { testa: a.testa === 'foto' ? 'foto' : tra(TESTE_N, a.testa || ''), cappello: tra(CAPPELLI, a.cappello || ''), viso: tra(VISI, a.viso || ''), veste: num2(VESTI, a.veste), pelle: num2(PELLI, a.pelle), capelli: num2(CAPELLI, a.capelli), olo: a.olo ? 1 : 0 }; }
+// L'abito di adesso: prima i pacchetti accesi, poi il personaggio creato da chi gioca.
+export function abito(w) { let a = null; const somma = b => { a = a || {}; for (const k in b) if (b[k]) a[k] = b[k]; }; for (const p of attivi()) if (p.abiti[w]) somma(p.abiti[w]); const e = save.eroe; if (e && e.on && e.corpo === w) somma(pulisciAbito(e)); return a; }
+const esa = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), chiaveC = c => c[0] << 16 | c[1] << 8 | c[2];
+const VESTE_DI = { dante: ['#d82800', '#881400'], bea: ['#3c3c50', ''], virgilio: ['#fcfcfc', '#a0a0a8'] };
+
 // ---------- controllo dei pacchetti: solo dati, misure e formati ammessi ----------
-export const EFFETTI_OK = ['bn', 'seppia', 'tascabile', 'notte', 'viola', 'negativo', 'mosaico', 'specchio', 'capovolto'];
+export const EFFETTI_OK = ['bn', 'seppia', 'tascabile', 'notte', 'viola', 'negativo', 'mosaico', 'specchio', 'capovolto', 'fumetto', 'tramonto', 'neon'];
+const TERRE = ['paradiso', 'selva', 'acheronte', 'limbo', 'lussuria', 'gola', 'avarizia', 'dite', 'malebolge', 'cocito'];
 const PNG = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/, NOME = /^[\w/-]{1,60}$/, COLORE = /^#[0-9a-f]{6}$/i, MAPPA = /^[^\n\r<>\s]{20,400}$/;
 const testo = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n) : '';
 export function controlla(o) {
   const no = e => ({ e }); if (!o || typeof o !== 'object' || o.formato !== 'dcw-pacchetto') return no('NON È UN PACCHETTO DEL GIOCO');
   if (!(o.v >= 1 && o.v < 2)) return no('PACCHETTO DI UNA VERSIONE PIÙ NUOVA'); const id = testo(o.id, 40).toLowerCase().replace(/[^a-z0-9-]/g, '-'); if (id.length < 2) return no('MANCA IL CODICE DEL PACCHETTO');
-  const p = { formato: 'dcw-pacchetto', v: 1, id, nome: testo(o.nome, 34) || id, autore: testo(o.autore, 34), dice: testo(o.dice, 160), tipo: ['mod', 'dlc'].includes(o.tipo) ? o.tipo : 'mod', t: Number.isFinite(o.t) ? o.t : Date.now(), img: {}, ancore: {}, colori: [], voci: {}, svenimenti: [], valori: {}, varia: {}, livelli: [], brani: {}, serie: !!o.serie };
+  const p = { formato: 'dcw-pacchetto', v: 1, id, nome: testo(o.nome, 34) || id, autore: testo(o.autore, 34), dice: testo(o.dice, 160), tipo: ['mod', 'dlc'].includes(o.tipo) ? o.tipo : 'mod', t: Number.isFinite(o.t) ? o.t : Date.now(), img: {}, ancore: {}, colori: [], voci: {}, svenimenti: [], valori: {}, varia: {}, livelli: [], brani: {}, abiti: {}, ospiti: [], vociDi: {}, cibo: {}, cartelliDi: {}, suoni: {}, serie: !!o.serie };
   let peso = 0; for (const k of Object.keys(o.img || {}).slice(0, 900)) { const u = o.img[k]; if (!NOME.test(k) || typeof u !== 'string' || !PNG.test(u)) return no('IMMAGINE NON VALIDA: ' + testo(k, 14)); peso += u.length; if (peso > 24e6) return no('PACCHETTO TROPPO PESANTE'); p.img[k] = u; }
   for (const k in o.ancore || {}) if (p.img[k] && Number.isFinite(o.ancore[k])) p.ancore[k] = clamp(o.ancore[k] | 0, 0, 512);
   for (const c of (Array.isArray(o.colori) ? o.colori : []).slice(0, 200)) if (Array.isArray(c) && NOME.test(c[0]) && COLORE.test(c[1]) && COLORE.test(c[2])) p.colori.push([c[0], c[1].toLowerCase(), c[2].toLowerCase()]);
   for (const k in LIMITI) if (o.valori && Number.isFinite(o.valori[k])) p.valori[k] = clamp(o.valori[k], ...LIMITI[k]);
   for (const w of ['dante', 'bea', 'virgilio']) if (o.voci && o.voci[w]) for (const k of Object.keys(o.voci[w]).slice(0, 60)) if (/^\w{2,20}$/.test(k) && Array.isArray(o.voci[w][k])) { (p.voci[w] = p.voci[w] || {})[k] = o.voci[w][k].slice(0, 20).filter(Array.isArray).map(q => [clamp(q[0] | 0, 0, 7), testo(q[1], 90).toUpperCase()]).filter(q => q[1]); }
+  for (const w of EROI3) if (o.abiti && o.abiti[w]) p.abiti[w] = pulisciAbito(o.abiti[w]);
+  // Personaggi ospiti: parlano nei livelli del pacchetto (lettere Ａ, Ｂ, Ｃ…) e, se c'è «dove», anche nei cerchi della storia.
+  for (const q of (Array.isArray(o.ospiti) ? o.ospiti : []).slice(0, 12)) if (q && NOME.test(q.f) && Array.isArray(q.dice)) p.ospiti.push({ f: q.f, chi: testo(q.chi, 24).toUpperCase() || 'OSPITE', dice: q.dice.slice(0, 5).map(s => Array.isArray(s) ? [['dante', 'virgilio', 'bea'].includes(s[0]) ? s[0] : 'dante', testo(s[1], 120).toUpperCase()] : testo(s, 120).toUpperCase()).filter(Boolean), dopo: testo(q.dopo, 120).toUpperCase(), dono: testo(q.dono, 8).replace(/[^$o+LN]/g, ''), prezzo: clamp(q.prezzo | 0, 0, 50), dove: (Array.isArray(q.dove) ? q.dove : []).filter(z => TERRE.includes(z)).slice(0, 10) });
+  for (const l of TERRE) { if (o.vociDi && o.vociDi[l]) for (const w of EROI3) if (o.vociDi[l][w]) for (const k of Object.keys(o.vociDi[l][w]).slice(0, 40)) if (/^\w{2,20}$/.test(k) && Array.isArray(o.vociDi[l][w][k])) { const r = p.vociDi[l] = p.vociDi[l] || {}; (r[w] = r[w] || {})[k] = o.vociDi[l][w][k].slice(0, 10).filter(Array.isArray).map(q => [clamp(q[0] | 0, 0, 7), testo(q[1], 90).toUpperCase()]).filter(q => q[1]); } if (o.cibo && o.cibo[l]) p.cibo[l] = testo(o.cibo[l], 24).toUpperCase(); if (o.cartelliDi && Array.isArray(o.cartelliDi[l])) p.cartelliDi[l] = o.cartelliDi[l].slice(0, 6).map(z => testo(z, 120).toUpperCase()); }
+  for (const k of Object.keys(o.suoni || {}).slice(0, 16)) if (/^[a-z]{2,12}\d?$/.test(k) && typeof o.suoni[k] === 'string' && o.suoni[k].length < 24000 && /^[A-Za-z0-9+/=]+$/.test(o.suoni[k])) p.suoni[k] = o.suoni[k];
   p.svenimenti = (Array.isArray(o.svenimenti) ? o.svenimenti : []).slice(0, 40).map(s => testo(s, 90).toUpperCase()).filter(Boolean);
   for (const k in o.varia || {}) if (cosaDi(k) && /^[\w-]{1,30}$/.test(o.varia[k])) p.varia[k] = o.varia[k];
   for (const k of Object.keys(o.brani || {}).slice(0, 12)) { const b = o.brani[k]; if (!/^\w{2,20}$/.test(k) || !b) continue; const q = { t: clamp(b.t | 0, 3, 14), d1: [.125, .25, .5].includes(b.d1) ? b.d1 : .25, d2: [.125, .25, .5].includes(b.d2) ? b.d2 : .125 }; let ok = true; for (const c of ['p1', 'p2', 'tr']) { const s = testo(b[c], 4000); if (!/^(([A-G][#b]?[1-7]|\.)(\/\d{1,2})?[ |]*)+$/.test(s)) ok = false; q[c] = s; } q.no = testo(b.no, 2000); if (!/^[khs.]+$/.test(q.no)) ok = false; if (ok) p.brani[k] = q; }
-  for (const l of (Array.isArray(o.livelli) ? o.livelli : []).slice(0, 12)) { const q = livello(l); if (q.e) return no('LIVELLO: ' + q.e); p.livelli.push(q.l); }
+  for (const l of (Array.isArray(o.livelli) ? o.livelli : []).slice(0, 12)) { const q = livello(l, p); if (q.e) return no('LIVELLO: ' + q.e); q.l.ospiti = p.ospiti; p.livelli.push(q.l); }
   if (EFFETTI_OK.includes(o.effetto)) p.effetto = o.effetto;
   return { p };
 }
-const TERRE = ['paradiso', 'selva', 'acheronte', 'limbo', 'lussuria', 'gola', 'avarizia', 'dite', 'malebolge', 'cocito'];
-function livello(l) {
+function livello(l, p) {
   // Va bene sia il formato scritto a mano sia quello già controllato, che si rilegge dall'archivio.
-  if (!l || typeof l !== 'object') return { e: 'VUOTO' }; l = { id: l.id, nome: l.nome || l.name, sotto: l.sotto || l.sub, eroe: l.eroe || l.hero, terra: l.terra || l.biome, brano: l.brano || l.music, cartelli: Array.isArray(l.cartelli) ? l.cartelli : Array.isArray(l.signs) ? l.signs : [], mappa: l.mappa || l.map, solo: l.solo };
+  if (!l || typeof l !== 'object') return { e: 'VUOTO' }; l = { id: l.id, nome: l.nome || l.name, sotto: l.sotto || l.sub, eroe: l.eroe || l.hero, terra: l.terra || l.biome, brano: l.brano || l.music, cartelli: Array.isArray(l.cartelli) ? l.cartelli : Array.isArray(l.signs) ? l.signs : [], mappa: l.mappa || l.map, solo: l.solo, sfondo: l.sfondo || (/^sfondi\//.test(l.bg || '') ? l.bg.slice(7) : ''), mobile: l.mobile, pista: l.pista || (l.plat || '').replace('pass_', '') };
+  const c_e = n => !!BASE[n] || !!(p.img && p.img[n]);
   const m = Array.isArray(l.mappa) ? l.mappa : null; if (!m || m.length !== 12) return { e: 'SERVONO 12 RIGHE' }; const w = String(m[0]).length; if (w < 20 || w > 400 || m.some(r => typeof r !== 'string' || r.length !== w || !MAPPA.test(r))) return { e: 'RIGHE DIVERSE O TROPPO LUNGHE' };
   const s = m.join(''); if (s.split('S').length !== 2) return { e: 'SERVE UNA SOLA PARTENZA (S)' }; if (!s.includes('E')) return { e: 'MANCA L\'USCITA (E)' };
   const b = TERRE.includes(l.terra) ? l.terra : 'selva';
-  return { l: { id: testo(l.id, 24).toLowerCase().replace(/[^a-z0-9]/g, '') || 'extra', name: testo(l.nome, 24).toUpperCase() || 'EXTRA', sub: testo(l.sotto, 30).toUpperCase() || 'PACCHETTO', hero: l.eroe === 'bea' ? 'bea' : 'dante', biome: b, bg: 'sfondi/' + (b === 'cocito' ? 'ghiaccio' : b), music: testo(l.brano, 20) || b, plat: b === 'paradiso' ? 'nuvola' : b === 'selva' ? 'pass_legno' : 'pass_pietra', spike: b === 'selva' ? 'spine0' : 'spine1', map: m, signs: l.cartelli.slice(0, 12).map(z => testo(z, 120).toUpperCase()), guide: [], guidaSpr: 'nemici/filosofo', guidaChi: 'GUIDA', extra: true, solo: !!l.solo } };
+  return { l: { id: testo(l.id, 24).toLowerCase().replace(/[^a-z0-9]/g, '') || 'extra', name: testo(l.nome, 24).toUpperCase() || 'EXTRA', sub: testo(l.sotto, 30).toUpperCase() || 'PACCHETTO', hero: l.eroe === 'bea' ? 'bea' : 'dante', biome: b, bg: 'sfondi/' + (/^[\w-]{2,30}$/.test(l.sfondo) && c_e('sfondi/' + l.sfondo) ? l.sfondo : b === 'cocito' ? 'ghiaccio' : b), ...(typeof l.mobile === 'string' && NOME.test(l.mobile) && c_e(l.mobile + '0') ? { mobile: l.mobile } : {}), music: testo(l.brano, 20) || b, plat: /^\w{2,14}$/.test(l.pista) && BASE['pass_' + l.pista] ? 'pass_' + l.pista : b === 'paradiso' ? 'nuvola' : b === 'selva' ? 'pass_legno' : 'pass_pietra', spike: b === 'selva' ? 'spine0' : 'spine1', map: m, signs: l.cartelli.slice(0, 12).map(z => testo(z, 120).toUpperCase()), guide: [], guidaSpr: 'nemici/filosofo', guidaChi: 'GUIDA', extra: true, solo: !!l.solo } };
 }
 
 // ---------- pacchetti: carica, accendi, spegni ----------
@@ -82,6 +105,8 @@ export async function installa(dati) {
   const v = archivio.pacchi.find(q => q.id === r.p.id); if (v) { const id2 = (v.id + '-prima-' + new Date(v.t).toISOString().slice(5, 16).replace(/[^0-9]/g, '')).slice(0, 40); await riponi('pacchi', id2, { ...v, id: id2, nome: (v.nome + ' (PRIMA)').slice(0, 34) }); }
   await riponi('pacchi', r.p.id, r.p); await leggiArchivio(); return r;
 }
+// Le voci registrate sono un pacchetto come gli altri: si accende, si spegne e si può mandare a un amico.
+export async function salvaVoci(S) { const c = Object.keys(S).length, r = controlla({ formato: 'dcw-pacchetto', v: 1, id: 'mie-voci', nome: 'Le mie voci', dice: 'Le voci registrate nel laboratorio.', tipo: 'mod', suoni: S, t: Date.now() }); if (!r.p) return; await riponi('pacchi', 'mie-voci', r.p); if (c) save.pacchi['mie-voci'] = 1; else save.pacchi['mie-voci'] = 0; storeSave(); await leggiArchivio(); rifai(); }
 export async function salvaVariante(v) { v.t = v.t || Date.now(); await riponi('varianti', v.cosa + '|' + v.id, v); await leggiArchivio(); }
 // Pacchetti messi sul sito per tutti da chi lo gestisce: si accendono da soli, ma solo la prima volta.
 export async function daSito(L) { let n = 0; for (const o of L) { const r = controlla(o); if (!r.p) continue; const v = archivio.pacchi.find(q => q.id === r.p.id); if (v && v.sito === o.sito) continue; r.p.sito = o.sito; r.p.t = Date.now(); await riponi('pacchi', r.p.id, r.p); if (!(r.p.id in save.pacchi)) { save.pacchi[r.p.id] = 1; n++; } } if (n) storeSave(); await leggiArchivio(); return n; }
@@ -101,10 +126,36 @@ export function avanti() { const q = save.poi.pop(); if (!q) return null; poni(q
 export function originale() { let n = 0; for (const s of Object.keys(save.varia)) if (scegli(s, '', true)) n++; for (const p of tuttiPacchi()) if (acceso(p.id) && scegli('#' + p.id, '', true)) n++; rifai(); return n; }
 export const rifai = () => { if (ganci.aspetto) ganci.aspetto(); };
 
+// Costruisce un fotogramma vestito. Serve al gioco e all'anteprima della sartoria.
+export function vestito(w, k, a) {
+  const f = BASE[k], T = TESTE[k], gira = k === 'bea/gira'; if (!f) return null; const foto = a.testa === 'foto' && save.eroe && viste[save.eroe.foto], tf = !a.testa || a.testa === w ? null : foto ? [0, 0, foto.width, foto.height] : BASE['abiti/t_' + a.testa], ts = foto && a.testa === 'foto' ? foto : base, C = a.cappello && BASE['abiti/c_' + a.cappello], V = a.viso && BASE['abiti/v_' + a.viso], agg = T && !gira && (tf || C || V), dx = agg ? 10 : 0, dy = agg ? 18 : 0;
+  const c = document.createElement('canvas'); c.width = f[2] + dx * 2; c.height = f[3] + dy; const q = c.getContext('2d', { willReadFrequently: true }); q.imageSmoothingEnabled = false; q.drawImage(base, f[0], f[1], f[2], f[3], dx, dy, f[2], f[3]);
+  const mento = T ? dy + T[2] : 0, corpo = new Map(), capo = new Map(), metti = (M, da, x) => { if (da && x) M.set(chiaveC(esa(da)), esa(x)); };
+  if (a.veste) { const v = VESTI[a.veste], d = VESTE_DI[w]; for (const M of w === 'virgilio' ? [corpo] : [corpo, capo]) { metti(M, d[0], v[1]); metti(M, d[1], v[2]); } }
+  if (a.pelle) for (const M of [corpo, capo]) { metti(M, '#f8b888', PELLI[a.pelle][1]); metti(M, '#c87048', PELLI[a.pelle][2]); }
+  if (a.capelli) { if (w === 'bea') for (const M of [corpo, capo]) metti(M, '#f8d838', CAPELLI[a.capelli][1]); else if (w === 'virgilio') metti(capo, '#a0a0a8', CAPELLI[a.capelli][1]); }
+  if (tf && agg) { const cx = dx + T[0]; q.clearRect(w === 'bea' ? 0 : cx - 11, 0, w === 'bea' ? cx + 10 : 21, mento + 1); }
+  if (corpo.size || capo.size || a.olo) { const d = q.getImageData(0, 0, c.width, c.height), z = d.data; for (let i = 0; i < z.length; i += 4) { if (!z[i + 3]) continue; const y = (i >> 2) / c.width | 0, b = (y > mento ? corpo : capo).get(z[i] << 16 | z[i + 1] << 8 | z[i + 2]); if (b) [z[i], z[i + 1], z[i + 2]] = b; } q.putImageData(d, 0, 0); }
+  if (agg) {
+    const cx = dx + T[0]; let cima = dy + T[1]; if (tf) { const y = mento + 1 - tf[3]; q.drawImage(ts, tf[0], tf[1], tf[2], tf[3], cx - (tf[2] >> 1) + 1, y, tf[2], tf[3]); cima = y; }
+    if (V) { const m = VISI.find(z => z[0] === a.viso); q.drawImage(base, V[0], V[1], V[2], V[3], cx + m[2] - (V[2] >> 1) + (tf ? 0 : 1), mento - m[3], V[2], V[3]); }
+    if (C) { const m = CAPPELLI.find(z => z[0] === a.cappello), y = a.cappello === 'astronauta' ? mento + 3 - C[3] : a.cappello === 'cuffie' ? mento - 1 - C[3] : cima + m[2] - C[3]; q.drawImage(base, C[0], C[1], C[2], C[3], cx - (C[2] >> 1) + (m[3] || 0), Math.max(0, y), C[2], C[3]); }
+  }
+  // Ologramma: azzurro, a righe, un po' trasparente.
+  if (a.olo) { const d = q.getImageData(0, 0, c.width, c.height), z = d.data; for (let i = 0; i < z.length; i += 4) if (z[i + 3]) { const y = (i >> 2) / c.width | 0, l = (z[i] * 2 + z[i + 1] * 4 + z[i + 2]) / 7; z[i] = l * .35; z[i + 1] = 70 + l * .7; z[i + 2] = 130 + l * .5; z[i + 3] = y & 1 ? 110 : 205; } q.putImageData(d, 0, 0); }
+  return { c, ax: (f[4] === undefined ? f[2] >> 1 : f[4]) + dx, testa: agg ? [dx + T[0], mento] : null };
+}
+function vestiEroe(extra, w) {
+  const a = abito(w); if (!a || !Object.values(a).some(Boolean)) return;
+  for (const k in BASE) if (k.startsWith(w + '/') && !extra[k]) { const v = vestito(w, k, a); if (v) extra[k] = { src: v.c, x: 0, y: 0, w: v.c.width, h: v.c.height, ax: v.ax }; }
+  // Con una testa nuova cambia anche il ritratto: la stessa testa, grande il doppio.
+  const v = a.testa && a.testa !== w && vestito(w, w + '/fermo0', a); if (v && v.testa) for (let i = 0; i < 8; i++) { const c = document.createElement('canvas'); c.width = c.height = 32; const q = c.getContext('2d', { willReadFrequently: true }); q.imageSmoothingEnabled = false; q.drawImage(v.c, v.testa[0] - 8, v.testa[1] - 13, 16, 16, 0, i & 1, 32, 32); extra['ritratti/' + w + i] = { src: c, x: 0, y: 0, w: 32, h: 32 }; }
+}
+
 // ---------- composizione del foglio: base + pacchetti + varianti ----------
 const viste = {}; // immagini già decodificate
 const carica = u => viste[u] ? Promise.resolve(viste[u]) : new Promise(r => { const i = new Image(); i.onload = () => r(viste[u] = i.width <= 1024 && i.height <= 1024 ? i : null); i.onerror = () => r(null); i.src = u; });
-export async function prepara() { const U = new Set(); for (const p of tuttiPacchi()) for (const k in p.img) U.add(p.img[k]); for (const v of archivio.varianti) for (const k in v.img) U.add(v.img[k]); await Promise.all([...U].map(carica)); }
+export async function prepara() { const U = new Set(); for (const p of tuttiPacchi()) for (const k in p.img) U.add(p.img[k]); for (const v of archivio.varianti) for (const k in v.img) U.add(v.img[k]); if (save.eroe && save.eroe.foto) U.add(save.eroe.foto); await Promise.all([...U].map(carica)); }
 export function componi() {
   const extra = {}; for (const k in FRAMES) delete FRAMES[k]; for (const k in BASE) FRAMES[k] = BASE[k];
   const via = b => { for (let i = 0; FRAMES[b + i]; i++) delete FRAMES[b + i]; }, copia = (k, da, flip) => { const f = BASE[da]; if (f) extra[k] = { src: base, x: f[0], y: f[1], w: f[2], h: f[3], flip, ax: f[4] === undefined ? undefined : flip ? f[2] - 1 - f[4] : f[4] }; };
@@ -117,6 +168,7 @@ export function componi() {
     if (cosa === 'moneta') copia('icone/fiorino', pre + 0);
   };
   const P = attivi(); for (const p of P) { daImg(p.img, p.ancore); for (const k in p.varia) if (!varia(k)) scelta(k, p.varia[k]); } for (const s in save.varia) scelta(s, save.varia[s]);
+  for (const w of EROI3) vestiEroe(extra, w);
   // Le aggiunte vanno in fondo al foglio, a scaffali.
   const W = base.width, L = Object.keys(extra).sort((a, b) => extra[b].h - extra[a].h); let x = 0, y = base.height + 1, h = 0; for (const k of L) { const e = extra[k]; if (x + e.w > W) { x = 0; y += h + 1; h = 0; } e.X = x; e.Y = y; x += e.w + 1; h = Math.max(h, e.h); }
   const c = document.createElement('canvas'); c.width = W; c.height = L.length ? y + h : base.height; const q = c.getContext('2d', { willReadFrequently: true }); q.imageSmoothingEnabled = false; q.drawImage(base, 0, 0);
@@ -135,3 +187,6 @@ export function ricolora(q, pre, coppie) {
   for (const k in FRAMES) { if (pre !== '*' && !k.startsWith(pre)) continue; const f = FRAMES[k], d = q.getImageData(f[0], f[1], f[2], f[3]), a = d.data; let v = false; for (let i = 0; i < a.length; i += 4) if (a[i + 3]) { const b = M.get(a[i] << 16 | a[i + 1] << 8 | a[i + 2]); if (b) { [a[i], a[i + 1], a[i + 2]] = b; v = true; } } if (v) q.putImageData(d, f[0], f[1]); }
 }
 export function monta(c) { setAtlas(c); }
+export const preparaFoto = u => carica(u);
+// Il nome scelto per il proprio eroe, al posto di quello vero.
+export const nomeEroe = n => { const e = save.eroe; return e && e.on && e.nome && n === { dante: 'DANTE', bea: 'BEATRICE', virgilio: 'VIRGILIO' }[e.corpo] ? e.nome : n; };

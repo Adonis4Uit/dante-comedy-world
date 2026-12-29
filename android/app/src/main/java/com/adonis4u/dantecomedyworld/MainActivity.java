@@ -1,10 +1,12 @@
 package com.adonis4u.dantecomedyworld;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -18,6 +20,7 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -36,10 +39,11 @@ public class MainActivity extends Activity {
     // Dominio riservato da Google alle risorse dentro le app: serve per avere un'origine sicura e salvataggi stabili.
     private static final String CASA = "appassets.androidplatform.net";
     private static final String SITO = "https://adonisgagliardi.com/dantecomedyworld/";
-    private static final int SCEGLI = 11, SALVA = 12;
+    private static final int SCEGLI = 11, SALVA = 12, VOCE = 13;
     private WebView web;
     private ValueCallback<Uri[]> attesaFile;
     private byte[] daSalvare;
+    private PermissionRequest attesaVoce;
 
     /** Quello che il gioco può chiedere al telefono. */
     private class Ponte {
@@ -118,6 +122,16 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !nostra(r.getUrl()); }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            // Laboratorio, «Le tue voci»: il microfono si chiede solo quando si preme Registra.
+            @Override
+            public void onPermissionRequest(PermissionRequest r) {
+                runOnUiThread(() -> {
+                    boolean voce = false; for (String s : r.getResources()) if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(s)) voce = true;
+                    if (!voce || !CASA.equals(r.getOrigin().getHost())) { r.deny(); return; }
+                    if (Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) r.grant(new String[] { PermissionRequest.RESOURCE_AUDIO_CAPTURE });
+                    else { if (attesaVoce != null) attesaVoce.deny(); attesaVoce = r; requestPermissions(new String[] { Manifest.permission.RECORD_AUDIO }, VOCE); }
+                });
+            }
             // «Carica un file»: pacchetti nel gioco, immagini nel gestore.
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
@@ -137,7 +151,15 @@ public class MainActivity extends Activity {
         web.requestFocus();
     }
 
-    private static boolean nostra(Uri u) { return CASA.equals(u.getHost()) && ("/index.html".equals(u.getPath()) || "/gestore.html".equals(u.getPath())); }
+    private static boolean nostra(Uri u) { return CASA.equals(u.getHost()) && u.getPath() != null && u.getPath().matches("/(index|gestore|museo-\\d{3})\\.html"); }
+
+    @Override
+    public void onRequestPermissionsResult(int cosa, String[] p, int[] esiti) {
+        if (cosa != VOCE) { super.onRequestPermissionsResult(cosa, p, esiti); return; }
+        if (attesaVoce == null) return;
+        if (esiti.length > 0 && esiti[0] == PackageManager.PERMISSION_GRANTED) attesaVoce.grant(new String[] { PermissionRequest.RESOURCE_AUDIO_CAPTURE }); else attesaVoce.deny();
+        attesaVoce = null;
+    }
 
     @Override
     protected void onActivityResult(int cosa, int esito, Intent d) {
@@ -154,8 +176,8 @@ public class MainActivity extends Activity {
         } else super.onActivityResult(cosa, esito, d);
     }
 
-    /** Nel gestore «indietro» torna al gioco; nel gioco mette in pausa. */
-    private void indietro() { if (web == null) return; String u = web.getUrl(); if (u != null && u.contains("/gestore.html")) web.loadUrl("https://" + CASA + "/index.html"); else web.evaluateJavascript("window.DCWIndietro && DCWIndietro()", null); }
+    /** Nel gestore e nel museo «indietro» torna al gioco; nel gioco mette in pausa. */
+    private void indietro() { if (web == null) return; String u = web.getUrl(); if (u != null && (u.contains("/gestore.html") || u.contains("/museo-"))) web.loadUrl("https://" + CASA + "/index.html"); else web.evaluateJavascript("window.DCWIndietro && DCWIndietro()", null); }
 
     @SuppressLint("GestureBackNavigation")
     @Override

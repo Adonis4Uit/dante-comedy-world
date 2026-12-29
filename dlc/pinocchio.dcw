@@ -1,0 +1,180 @@
+{
+ "formato": "dcw-pacchetto",
+ "v": 1,
+ "autore": "AdoniS4U",
+ "t": 1767000000000,
+ "id": "pinocchio",
+ "tipo": "dlc",
+ "nome": "Pinocchio e amici",
+ "dice": "Burattini, gatti zoppi, volpi furbe e curati paurosi: i classici italiani vengono a trovarti nei cerchi.",
+ "varia": {
+  "moneta": "gettone"
+ },
+ "svenimenti": [
+  "PER FORTUNA SONO ANCORA UN PEZZO DI LEGNO.",
+  "CARNEADE! CHI ERA COSTUI?",
+  "HO PERSO IL SENNO. FORSE È SULLA LUNA."
+ ],
+ "ospiti": [
+  {
+   "f": "ospiti/pinocchio",
+   "chi": "PINOCCHIO",
+   "dove": [
+    "selva",
+    "gola"
+   ],
+   "dice": [
+    "CIAO! IO NON DICO MAI BUGIE.",
+    [
+     "dante",
+     "TI È APPENA CRESCIUTO IL NASO."
+    ],
+    "È NATO COSÌ. ANCHE QUESTO È VERO. AHI.",
+    [
+     "dante",
+     "NON PREOCCUPARTI. IL MIO È DI SERIE."
+    ]
+   ],
+   "dopo": "NON HO MARINATO LA SCUOLA! …AHI.",
+   "dono": "$$o"
+  },
+  {
+   "f": "ospiti/gatto",
+   "chi": "IL GATTO",
+   "dove": [
+    "avarizia"
+   ],
+   "dice": [
+    "SEMINA CINQUE FIORINI NEL CAMPO DEI MIRACOLI. DOMANI C'È L'ALBERO.",
+    [
+     "virgilio",
+     "NON FARLO."
+    ],
+    [
+     "dante",
+     "UN ALBERO DI FIORINI!"
+    ],
+    "BRAVO. ADESSO INNAFFIA E NON VOLTARTI."
+   ],
+   "dopo": "L'ALBERO? È TIMIDO. TORNA DOPODOMANI.",
+   "prezzo": 5
+  },
+  {
+   "f": "ospiti/volpe",
+   "chi": "LA VOLPE",
+   "dove": [
+    "malebolge"
+   ],
+   "dice": [
+    "PSST. CONOSCO UNA SCORCIATOIA PER L'USCITA.",
+    [
+     "virgilio",
+     "È LA DECIMA BOLGIA. QUELLA DEI FALSARI."
+    ],
+    "E ALLORA? SONO ONESTA: L'HO DETTO SUBITO CHE È UNA SCORCIATOIA."
+   ],
+   "dopo": "FIDATI. HO UNA FACCIA COSÌ.",
+   "dono": "$"
+  },
+  {
+   "f": "ospiti/grillo",
+   "chi": "IL GRILLO",
+   "dove": [
+    "limbo"
+   ],
+   "dice": [
+    "STUDIA, LAVORA E NON CORRERE CON LA PENNA IN MANO.",
+    [
+     "dante",
+     "SEMBRA MIA MADRE."
+    ],
+    "LEI ALMENO NON L'HAI MAI PRESA A MARTELLATE."
+   ],
+   "dopo": "CRI. L'HO DETTO PER IL TUO BENE.",
+   "dono": "ooo"
+  },
+  {
+   "f": "ospiti/orlando",
+   "chi": "ORLANDO",
+   "dove": [
+    "lussuria"
+   ],
+   "dice": [
+    "ANGELICA! DOVE SEI?! HO SRADICATO TRE PINI PER TE!",
+    [
+     "dante",
+     "SIGNORE, HA PERSO IL SENNO?"
+    ],
+    "SÌ. È SULLA LUNA. ASTOLFO È ANDATO A PRENDERLO, MA C'È TRAFFICO."
+   ],
+   "dopo": "SENTI UN IPPOGRIFO? NO? PECCATO.",
+   "dono": "L"
+  },
+  {
+   "f": "ospiti/abbondio",
+   "chi": "DON ABBONDIO",
+   "dove": [
+    "dite",
+    "acheronte"
+   ],
+   "dice": [
+    "NON SONO QUI. NON HO VISTO NIENTE. NON SPOSO NESSUNO.",
+    [
+     "dante",
+     "STIA TRANQUILLO, PADRE."
+    ],
+    "IL CORAGGIO, UNO, SE NON CE L'HA, MICA SE LO PUÒ DARE. TIENI IL MIO: È NUOVO, MAI USATO."
+   ],
+   "dopo": "SHHH. PASSANO I BRAVI.",
+   "dono": "+"
+  },
+  {
+   "f": "ospiti/pulcinella",
+   "chi": "PULCINELLA",
+   "dove": [
+    "paradiso"
+   ],
+   "dice": [
+    "SIGNURÌ, ADDÒ STA 'A CUCINA?",
+    [
+     "bea",
+     "IN PARADISO NON SI MANGIA."
+    ],
+    "E ALLORA CHE PARADISO È?"
+   ],
+   "dopo": "IO SCENGO CU VVUIE.",
+   "dono": "$$+"
+  }
+ ],
+ "livelli": [
+  {
+   "id": "balocchi",
+   "nome": "PAESE DEI BALOCCHI",
+   "sotto": "OGNI GIORNO È DOMENICA",
+   "eroe": "dante",
+   "terra": "gola",
+   "sfondo": "teatro",
+   "brano": "tarantella",
+   "pista": "legno",
+   "cartelli": [
+    "PAESE DEI BALOCCHI. SCUOLE: NESSUNA. ORECCHIE: LUNGHE.",
+    "CAMPO DEI MIRACOLI. SEMINARE FIORINI. SPERARE.",
+    "TEATRO DEI BURATTINI. NON TIRARE I FILI."
+   ],
+   "mappa": [
+    ".............................................................................................................................................................",
+    ".............................................................................................................................................................",
+    ".............................................................................................................................................................",
+    ".............................................................................................................................................................",
+    ".............................................................................................................................................................",
+    "................................................................P......................$$$$$.................................................................",
+    "............$.$.$...................o.....o....................===....................=======.....................o.o.o.................$.....$.....$........",
+    "...........=======.................===...===.....................................................................=======...............===...===...===.......",
+    "..........................................................===.......===..........====..........====..........................................................",
+    "..S..i..........Ａ...............ñ......................Ｂ................Ｃ......i.........................G....Ｄ........ф............i..........ф.......E.....",
+    "##############################..........ñ.......#####################################...#####...##################################.##########################",
+    "##############################................#######################################...#####...##################################.##########################"
+   ]
+  }
+ ]
+}
