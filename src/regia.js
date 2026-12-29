@@ -7,6 +7,7 @@ import { NOMI_NEMICI } from './mostri.js';
 import { MAKE } from './actors.js';
 import { LEVELS } from './levels.js';
 import { Play, go, trofeo, startLevel, MapScene, cutGate, cutFall, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutLimbo, cutLussuria, cutGola, cutIntro, Fine, FineDemo, barando } from './scenes.js';
+import { cutAvarizia, cutDite, cutMalebolge, cutCocito, cutStelle } from './basso.js';
 import { Giornale, Plus } from './premi.js';
 import { storeSave } from './core.js';
 import { SPOILER, DOPPIAGGIO, RECENSIONI } from './voci.js';
@@ -60,7 +61,7 @@ Object.assign(Play.prototype, {
   },
   // ---------- ombre che si allungano quando passa la lanterna ----------
   ombre(cx, cy) {
-    const p = this.p, wd = this.wd; if (save.noombre || this.def.biome === 'paradiso' || this.def.penna || (p.who !== 'virgilio' && p.partner !== 'virgilio')) return;
+    const p = this.p, wd = this.wd; if (save.noombre || this.def.biome === 'paradiso' || this.def.penna || this.def.pennarello || (p.who !== 'virgilio' && p.partner !== 'virgilio')) return;
     const q = p.who === 'virgilio' ? { x: p.cx + p.face * 7, y: p.feet - 14 } : p.resta ? { x: p.resta.x, y: p.resta.y - 14 } : p.trail.length ? { x: p.trail[0].x, y: p.trail[0].y - 14 } : null; if (!q) return; const f = Math.sin(this.t * .23) * 2 + Math.sin(this.t * .11) * 2, R = 46 + f, LX = q.x - cx, LY = q.y - cy;
     g.save(); g.fillStyle = '#f8b848'; for (const [r, a] of [[R, .08], [R * .72, .09], [R * .44, .1]]) { g.globalAlpha = a; for (let j = -r; j < r; j += 3) { const w = Math.floor(Math.sqrt(r * r - j * j) / 3) * 3; g.fillRect(Math.round(LX - w), Math.round(LY + j), w * 2, 3); } } g.globalAlpha = .3;
     const L = []; for (const e of wd.ents) { const n = e.deco && e.f ? e.f : e.enemy && e.fr && !e.ghost ? e.fr + (hasFrame(e.fr) ? '' : 0) : null; if (n) L.push([n, e.enemy ? e.x + e.w / 2 : e.x, e.enemy ? e.y + e.h : e.y]); } if (p.who !== 'virgilio' && !p.dead) L.push([p.frame(), p.cx, p.feet]);
@@ -82,7 +83,7 @@ Object.assign(Play.prototype, {
     if (D.palestra) { save.visti.palestra = 1; trofeo('ginnasta'); storeSave(); go(() => cutIntro(() => startLevel(0))); return; }
     if (i === 0 && fine) trofeo('evasa'); if (!this.hits && fine) trofeo('illeso'); if (i >= 0 && fine) save.level = Math.max(save.level, i + 1); if (i < 0 && fine) { save.plus = save.plus || {}; save.plus[D.id] = 1; trofeo('plus'); } storeSave();
     if (!fine) { const c = { terz: p.terz, rime: p.rime, maxHp: p.maxHp, partner: p.partner || (D.hero === 'bea' ? null : 'virgilio'), who: p.who, score: this.score, hits: this.hits, ciacco: !!this.ciacco, kills: this.kills, cadute: this.cadute, poteri: this.poteri, foto: this.foto, aiuti: this.aiuti, t0: this.t0, svenuto: 0 }; go(() => new Play(i < 0 ? D : i, { arena: true, carry: c, sfida: this.sfida })); return; }
-    const poi = i < 0 ? () => new Plus() : gia || this.def.alt && i > 0 || this.sfida ? () => new MapScene() : DEMO && i === 1 ? () => new FineDemo() : [() => cutGate(() => cutFall(() => cutCage(() => cutSelva(() => startLevel(1))))), () => cutPorta(() => startLevel(2)), () => cutBarca(() => cutBand(() => cutLimbo(() => startLevel(3)))), () => cutLussuria(() => startLevel(4)), () => cutGola(() => startLevel(5)), () => new Fine()][i], r = this.resoconto(); go(() => new Giornale(r, poi), 'pagina');
+    const poi = i < 0 ? () => new Plus() : gia || this.def.alt && i > 0 || this.sfida ? () => new MapScene() : DEMO && i === 1 ? () => new FineDemo() : [() => cutGate(() => cutFall(() => cutCage(() => cutSelva(() => startLevel(1))))), () => cutPorta(() => startLevel(2)), () => cutBarca(() => cutBand(() => cutLimbo(() => startLevel(3)))), () => cutLussuria(() => startLevel(4)), () => cutGola(() => startLevel(5)), () => cutAvarizia(() => startLevel(6)), () => cutDite(() => startLevel(7)), () => cutMalebolge(() => startLevel(8)), () => cutCocito(() => startLevel(9)), () => cutStelle(() => new Fine())][i], r = this.resoconto(); go(() => new Giornale(r, poi), 'pagina');
   },
   // ---------- palestra ----------
   lezione() {

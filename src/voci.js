@@ -130,7 +130,7 @@ export const TROFEI = [
   ['duello', 'PLETTRO D\'ORO', 'VINCI IL DUELLO', 'icone/chitarra'],
   ['postino', 'SALUTI DALL\'INFERNO', 'CREA UNA CARTOLINA', 'icone/cartolina'],
   ['duellante', 'GUANTO DI SFIDA', 'SFIDA UN AMICO', 'icone/aeroplanino'],
-  ['edizione2', 'OPERA OMNIA', 'TUTTE LE 18 PAGINE', 'icone/pagina'],
+  ['edizione2', 'OPERA OMNIA', 'LE 18 PAGINE DEI PRIMI SEI', 'icone/pagina'],
   ['arsenale', 'ARMATO FINO AI VERSI', 'PRENDI OTTO ARMI O MOSSE', 'icone/esclamativo'],
   ['tascapane', 'TASCHE PROFONDE', 'USA DIECI OGGETTI', 'icone/segnalibro'],
   ['annuncio', 'SI PREGA DI SBADIGLIARE', 'FERMA QUATTRO NEMICI COL MEGAFONO', 'icone/megafono'],

@@ -1,14 +1,14 @@
 // Mondo: mappa, urti, telecamera, particelle, disegno dello sfondo.
 import { g, W, H, TILE, PAL, spr, sprPart, sprFeet, sprBody, rect, text, hasFrame, frameSize, clamp, rnd, overlap, save } from './core.js';
-import { LEVEL_H } from './levels.js';
+import { corrente, drawCorrente, drawVagone, drawPennarello } from './ambienti.js';
 
 const SOLID = new Set(['#', 'X', 'D', 'v', '_']);
 // [ ] passerelle che le campane accendono e spengono, _ inchiostro che sparisce dietro ai passi, Δ portone tenuto aperto da una pedana.
-const KEEP = new Set(['#', '=', '^', 'w', 'X', 'D', '?', 'v', '[', ']', '_', 'Δ']);
+const KEEP = new Set(['#', '=', '^', 'w', 'X', 'D', '?', 'v', '[', ']', '_', 'Δ', '«', '»', '˄', '˅']);
 
 export class World {
   constructor(def) {
-    this.def = def; this.w = def.map[0].length; this.h = LEVEL_H;
+    this.def = def; this.w = def.map[0].length; this.h = def.map.length;
     this.grid = def.map.map(r => r.split(''));
     this.spawns = []; this.deco = []; this.dark = []; this.ents = []; this.parts = []; this.shots = []; this.bolts = [];
     this.cam = { x: 0, y: this.h * TILE - H, lock: null }; this.t = 0; this.shake = 0; this.reveal = 0; this.start = { x: 40, y: 160 };
@@ -89,6 +89,8 @@ export class World {
     const c = this.cam; let tx = p.x + p.w / 2 - W / 2 + (p.face || 1) * 18;
     if (c.lock !== null) tx = c.lock;
     tx = clamp(tx, 0, this.w * TILE - W);
+    // I livelli in verticale seguono anche in altezza.
+    if (this.h > 12) { const ty = clamp(p.y + p.h / 2 - H * .56, 0, this.h * TILE - H); if (instant) c.y = ty; else { const d = ty - c.y; if (Math.abs(d) > 10 || p.ground || p.scala) c.y += clamp(d * .08, -4, 4.8); } }
     if (instant) c.x = tx; else { const d = tx - c.x; c.x += clamp(d * .09, -3.2, 3.2); if (Math.abs(d) < .4) c.x = tx; }
     if (this.shake > 0) this.shake--;
   }
@@ -100,7 +102,7 @@ export class World {
     const { cx } = this.view(), d = this.def;
     if (d.penna) { rect(0, 0, W, H, 'e'); for (let y = 24; y < H; y += 9) rect(0, y, W, 1, '#c8d8e8'); rect(28 - cx % 640, 0, 1, H, 'p'); return; }
     // Lo sfondo scorre più piano e si ripete specchiato, così non si vede la giunta.
-    const off = Math.floor(cx * .25), n = Math.floor(off / W);
+    const off = Math.floor(cx * .25 + (d.treno ? this.t * 1.1 : 0)), n = Math.floor(off / W);
     for (let i = n; i <= n + 1; i++) spr(d.bg, i * W - off, 0, (i & 1) === 1);
     // Secondo strato, più vicino: si muove al doppio della velocità dello sfondo.
     const st = 'sfondi/strato_' + d.id, { cy } = this.view();
@@ -115,11 +117,12 @@ export class World {
     for (let ty = y0; ty <= y0 + 12; ty++) for (let tx = x0; tx <= x0 + 21; tx++) {
       const c = tx < 0 || tx >= this.w ? '.' : this.at(tx, ty); if (c === '.') continue;
       const X = tx * TILE - cx, Y = ty * TILE - cy;
+      if (corrente(c)) { drawCorrente(c, X, Y, this.t, !corrente(this.at(tx, ty - 1)) && c !== '˅'); continue; } if (d.pennarello && drawPennarello(this, c, tx, ty, X, Y)) continue; if (d.treno && c === '#') { drawVagone(this, tx, ty, X, Y); continue; }
       if (c === '#') {
         const up = this.at(tx, ty - 1) !== '#' || ty === 0;
         sprPart(d.biome + (up && ty > 0 ? '_top' : '_fill'), (tx & 1) * 16, (ty & 1) * 16, 16, 16, X, Y);
         // Ogni tanto, dentro i muri, un dettaglio: finestra, fossile, teschio.
-        if (!up && (tx * 7 + ty * 11) % 23 === 0 && ty < this.h - 2 && this.at(tx, ty + 1) === '#' && this.at(tx - 1, ty) === '#' && this.at(tx + 1, ty) === '#') spr('dettaglio_' + d.biome, X, Y);
+        if (!up && (tx * 7 + ty * 11) % 23 === 0 && ty < this.h - 2 && this.at(tx, ty + 1) === '#' && this.at(tx - 1, ty) === '#' && this.at(tx + 1, ty) === '#' && hasFrame('dettaglio_' + d.biome)) spr('dettaglio_' + d.biome, X, Y);
         const e = up ? 4 : 0;
         if (tx > 0 && this.at(tx - 1, ty) !== '#') rect(X, Y + e, 1, 16 - e, 'k');
         if (tx < this.w - 1 && this.at(tx + 1, ty) !== '#') rect(X + 15, Y + e, 1, 16 - e, 'k');
@@ -141,7 +144,7 @@ export class World {
           sprPart('nuvola', (l & 1) * 16, 0, 16, 12, X, Y - 1);
         } else { const l = this.at(tx - 1, ty) === '=', r = this.at(tx + 1, ty) === '='; sprPart(d.plat, l && r ? 16 : l ? 32 : 0, 0, 16, 8, X, Y); }
       } else if (c === '^') spr(d.spike || 'spine1', X, Y);
-      else if (c === 'w') { const su = this.at(tx, ty - 1) !== 'w'; const br = d.biome === 'gola' ? 'brodo' : 'acqua', c1 = d.biome === 'gola' ? 'S' : 'c', c2 = d.biome === 'gola' ? 'B' : 'u'; spr(br + (su ? wf : 'f'), X, Y); if ((tx * 5 + (this.t >> 4)) % 9 === 0) rect(X + 3, Y + (su ? 7 : 4), 7, 1, c1); else if ((tx * 3 + (this.t >> 5)) % 7 === 0) rect(X + 6, Y + 11, 5, 1, c2); }
+      else if (c === 'w') { const su = this.at(tx, ty - 1) !== 'w'; const fa = d.biome === 'gola' || d.biome === 'avarizia', br = fa ? 'brodo' : 'acqua', c1 = fa ? 'S' : 'c', c2 = fa ? 'B' : 'u'; spr(br + (su ? wf : 'f'), X, Y); if ((tx * 5 + (this.t >> 4)) % 9 === 0) rect(X + 3, Y + (su ? 7 : 4), 7, 1, c1); else if ((tx * 3 + (this.t >> 5)) % 7 === 0) rect(X + 6, Y + 11, 5, 1, c2); }
       else if (c === 'X') spr('crepa', X, Y);
       else if (c === 'D') { rect(X, Y, 16, 16, 'k'); rect(X + 2, Y, 3, 16, 'y'); rect(X + 10, Y, 3, 16, 'y'); rect(X + 5, Y, 1, 16, 'o'); rect(X + 13, Y, 1, 16, 'o'); if (ty & 1) rect(X, Y + 7, 16, 2, 'o'); }
     }

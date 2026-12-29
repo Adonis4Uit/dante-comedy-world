@@ -113,6 +113,9 @@ export function drawBollo(p, X, Y) {
 // ---------- aria: foglie, lucciole, piume, braci ----------
 const resto = (v, m) => ((v % m) + m) % m;
 export function aria(id, t, cx, cy, davanti) {
+  if (['teatro', 'biblioteca', 'sviluppo', 'pennarello', 'battito', 'treno', 'autogrill'].includes(id)) return;
+  if (id === 'cocito') { if (davanti) for (let i = 0; i < 18; i++) { const x = resto(i * 73 - cx * (.8 + (i % 3) * .2) + Math.sin(t * .02 + i) * 18, W + 20) - 10, y = resto(i * 41 + t * (.3 + (i % 4) * .14), 176); rect(x, y, i % 5 ? 1 : 2, i % 5 ? 1 : 2, i & 1 ? 'w' : 'c'); } return; }
+  if (id === 'ritorno') id = 'selva';
   if (id === 'paradiso') { if (davanti) for (let i = 0; i < 9; i++) { const x = resto(i * 97 - cx * (.7 + (i % 3) * .2) + Math.sin(t * .02 + i) * 14, W + 20) - 10, y = resto(i * 53 + t * (.18 + (i % 4) * .06), 150) + 8; rect(x, y, i % 3 ? 2 : 3, 1, 'w'); if (!(i % 3)) rect(x + 1, y + 1, 2, 1, 'w'); } return; }
   if (id === 'selva') {
     if (davanti) for (let i = 0; i < 11; i++) { const x = resto(i * 83 - cx * 1.05 - t * (.3 + (i % 3) * .12), W + 20) - 10, y = resto(i * 47 + t * (.35 + (i % 4) * .08), 170); rect(x, y, (t + i * 9 >> 4) & 1 ? 3 : 2, (t + i * 9 >> 4) & 1 ? 1 : 2, i % 2 ? 'b' : 'G'); }

@@ -197,6 +197,49 @@ const S = {};
     p2: arp(cTa, 12, '..1..2..1..2', 4), tr: arp(cTa, 12, '0--...2--...', 2), no: drums('k.hs.hk.hs.h', 8),
   };
   const once = o => Object.assign(o, { once: 1 });
+  // Avarizia: swing da cassaforte. Dite: marcia pesante. Malebolge: tarantella storta. Cocito: carillon gelato.
+  const cAv = 'Dm Dm Gm Gm A A Dm Dm F F Gm Gm Bb A Dm Dm';
+  S.avarizia = { t: 6, d1: .25, d2: .125,
+    p1: line('D4/2 F4/2 A4/2 D5/4 C5/2 A4/4 | F4/2 A4/2 D5/2 F5/4 E5/2 D5/4 | G4/2 A#4/2 D5/2 G5/4 F5/2 D5/4 | A#4/4 ./2 A4/2 G4/8 | E4/2 G4/2 A4/2 C#5/4 E5/2 C#5/4 | A4/4 ./2 G4/2 E4/8 | D4/2 F4/2 A4/2 D5/4 F5/2 A5/4 | D5/8 ./8 | C5/2 A4/2 C5/2 F5/4 E5/2 C5/4 | A4/4 ./2 C5/2 F5/8 | D5/2 A#4/2 D5/2 G5/4 F5/2 D5/4 | A#4/4 ./2 D5/2 G5/8 | F5/4 D5/4 A#4/4 F5/4 | E5/4 C#5/4 A4/4 G4/4 | F4/2 A4/2 D5/2 F5/4 E5/2 C#5/4 | D5/10 ./6'),
+    p2: arp(cAv, 16, '..1..1....1..12.', 3), tr: arp(cAv, 16, '0---2-0---3-2-1-', 2), no: drums('k..hs.hhk..hs.h.', 16) };
+  const cDi = 'Em F Em D# Em F G F# Em C B7 Em Am F B7 Em'.replace('D#', 'Em');
+  S.dite = { t: 6, d1: .5, d2: .5,
+    p1: line('E4/2 E4/1 E4/1 G4/2 E4/2 A#4/4 A4/4 | F4/2 F4/1 F4/1 A4/2 F4/2 C5/4 A4/4 | E4/2 E4/1 E4/1 G4/2 E4/2 B4/4 D5/4 | E5/6 D5/2 B4/8 | E4/2 E4/1 E4/1 G4/2 E4/2 A#4/4 A4/4 | F4/2 A4/2 C5/2 F5/2 E5/4 C5/4 | D5/4 B4/4 G4/4 D5/4 | C#5/4 A#4/4 F#4/8 | E5/4 G5/2 E5/2 B4/4 E5/4 | C5/4 E5/2 C5/2 G4/4 C5/4 | B4/4 D#5/4 F#5/4 A5/4 | G5/6 F#5/2 E5/8 | A4/4 C5/2 E5/2 A5/4 E5/4 | F5/4 C5/2 A4/2 F5/4 E5/4 | D#5/4 B4/4 F#4/4 A4/4 | E4/12 ./4'),
+    p2: arp(cDi, 16, '0-0-0-0-0-0-0-0-', 3), tr: arp(cDi, 16, '0-0000-00-0000-0', 2), no: drums('k.k.s.h.kkh.s.hh', 16) };
+  const cMa = 'Am Am E E Am Dm E Am C G Dm Am F Dm E Am';
+  S.malebolge = { t: 5, d1: .25, d2: .125,
+    p1: line('A4/2 C5/2 E5/2 A5/2 E5/2 C5/2 | A4/2 C5/2 E5/2 F5/2 E5/2 D5/2 | E5/2 B4/2 G#4/2 B4/2 D5/2 F5/2 | E5/6 ./2 E5/2 D5/2 | C5/2 E5/2 A5/2 C6/2 B5/2 A5/2 | F5/2 A5/2 F5/2 D5/2 F5/2 A5/2 | G#5/2 B5/2 G#5/2 E5/2 D5/2 B4/2 | A4/8 ./4 | G5/2 E5/2 C5/2 G5/2 A5/2 G5/2 | D5/2 B4/2 G4/2 D5/2 F5/2 D5/2 | F5/2 D5/2 A4/2 F5/2 G5/2 F5/2 | E5/2 C5/2 A4/2 E5/2 C5/2 A4/2 | A5/2 F5/2 C5/2 A5/2 G5/2 F5/2 | F5/2 E5/2 D5/2 C5/2 B4/2 A4/2 | G#4/2 B4/2 E5/2 G#5/2 B5/2 E5/2 | A5/8 ./4'),
+    p2: arp(cMa, 12, '..1.1...1.1.', 4), tr: arp(cMa, 12, '0---2-0---2-', 2), no: drums('k.hs.hk.hs.h', 16) };
+  const cCo = 'Bm G Em F# Bm D Em F# G D Em Bm G Em F# Bm';
+  S.cocito = { t: 8, d1: .125, d2: .125, soft: 1,
+    p1: line('F#5/4 ./2 D5/2 B4/4 ./4 | G5/4 ./2 D5/2 B4/8 | E5/4 ./2 G5/2 B5/4 ./4 | A#5/6 F#5/2 C#5/8 | D5/4 ./2 F#5/2 B5/4 ./4 | A5/6 F#5/2 D5/8 | G5/4 E5/2 B4/2 E5/4 G5/4 | F#5/12 ./4 | B5/4 ./2 G5/2 D5/4 G5/4 | A5/4 ./2 F#5/2 D5/8 | G5/4 F#5/2 E5/2 B4/8 | D5/6 C#5/2 B4/8 | D5/4 G5/4 B5/4 D6/4 | B5/6 G5/2 E5/8 | C#5/4 F#5/4 A#5/4 C#6/4 | B5/12 ./4'),
+    p2: arp(cCo, 16, '0.2.4.2.0.2.4.2.', 5), tr: arp(cCo, 16, '0-------2-------', 2), no: drums('h.......h...h...', 16) };
+  // Lucifero: coro stonato e chitarra.
+  const cFi = 'Dm Dm Bb Bb Gm Gm A A Dm F C Gm Bb Gm A Dm';
+  S.finale = { t: 5, d1: .5, d2: .25,
+    p1: line('D4/2 D4/2 D5/2 D4/2 C5/2 D4/2 A4/4 | D4/2 D4/2 F4/2 G4/2 G#4/4 A4/4 | A#4/2 A#4/2 D5/2 F5/2 E5/2 D5/2 C5/4 | A#4/8 ./8 | G4/2 G4/2 A#4/2 D5/2 G5/2 D5/2 A#4/4 | G5/2 F5/2 D#5/2 D5/2 C5/4 A#4/4 | A4/2 C#5/2 E5/2 G5/2 A5/4 E5/4 | C#5/8 A4/8 | D5/4 F5/2 A5/2 D6/4 A5/4 | C6/4 A5/2 F5/2 C5/4 F5/4 | E5/4 G5/2 C6/2 G5/4 E5/4 | D5/4 G5/2 A#5/2 A5/4 G5/4 | F5/2 D5/2 A#4/2 D5/2 F5/4 A#5/4 | A5/2 G5/2 D5/2 A#4/2 G4/4 A#4/4 | A4/2 A4/2 C#5/2 E5/2 A5/4 G5/4 | D5/4 A4/4 D4/8'),
+    p2: arp(cFi, 16, '1-1-1-1-1-1-1-1-', 3), tr: arp(cFi, 16, '0-0-0-0-0-0-0-0-', 2), no: drums('k.hks.hkk.hks.ss', 16) };
+  // Teatro: opera buffa. Treno: boogie delle rotaie. Bimbo: xilofono a due dita. Battito: funk. Natale: pastorale originale.
+  const cTe = 'F C7 F Bb F C7 F F Dm Gm C7 F Bb F C7 F';
+  S.teatro = { t: 6, d1: .25, d2: .25,
+    p1: line('F5/2 F5/2 E5/2 F5/2 A5/4 F5/4 | G5/2 G5/2 F#5/2 G5/2 A#5/4 G5/4 | A5/2 F5/2 C5/2 F5/2 A5/2 C6/2 A5/4 | A#5/4 F5/4 D5/8 | C5/1 D5/1 C5/1 A#4/1 A4/4 F5/4 A5/4 | G5/2 E5/2 C5/2 E5/2 G5/4 A#5/4 | A5/2 G5/2 F5/2 E5/2 F5/8 | F5/4 ./4 F5/2 ./2 F5/2 ./2 | D5/2 F5/2 A5/4 D5/2 F5/2 A5/4 | D5/2 G5/2 A#5/4 A5/2 G5/2 F5/4 | E5/2 G5/2 C6/4 A#5/2 G5/2 E5/4 | F5/2 A5/2 C6/2 A5/2 F5/8 | D5/2 F5/2 A#5/4 F5/2 D5/2 A#4/4 | C5/2 F5/2 A5/4 F5/2 C5/2 A4/4 | G4/2 C5/2 E5/2 G5/2 A#5/4 E5/4 | F5/4 ./4 F5/4 ./4'),
+    p2: arp(cTe, 16, '..1...2...1...2.', 4), tr: arp(cTe, 16, '0---2---0---2---', 2), no: drums('k...s...k...s.ss', 16) };
+  const cTr = 'E E E E A A E E B A E B';
+  S.treno = { t: 5, d1: .25, d2: .5,
+    p1: line('E5/2 G5/2 G#5/2 B5/4 G#5/2 E5/4 | E5/2 G5/2 G#5/2 B5/4 D6/2 B5/4 | E5/2 G5/2 G#5/2 B5/2 C#6/2 B5/2 G#5/4 | E5/8 ./8 | A5/2 C6/2 C#6/2 E6/4 C#6/2 A5/4 | A5/2 G5/2 E5/2 C#5/4 E5/2 A4/4 | E5/2 G5/2 G#5/2 B5/4 G#5/2 E5/4 | B4/2 D5/2 E5/12 | F#5/2 A5/2 B5/2 D#6/4 B5/2 F#5/4 | E5/2 G5/2 A5/2 C#6/4 A5/2 E5/4 | E5/2 G5/2 G#5/2 B5/2 D6/2 B5/2 G#5/4 | E5/4 D#5/4 F#5/4 B4/4'),
+    p2: arp(cTr, 16, '1-1-1-1-1-1-1-1-', 3), tr: arp(cTr, 16, '0-1-2-1-0-1-2-1-', 2), no: drums('k.hhs.hhk.hhs.hh', 12) };
+  const cBi = 'C G C F C G F C'.replace('F C', 'F C');
+  S.bimbo = { t: 7, d1: .5, d2: .125, soft: 1,
+    p1: line('C5/2 E5/2 G5/4 C5/2 E5/2 G5/4 | B4/2 D5/2 G5/4 F5/2 D5/2 B4/4 | C5/2 C5/2 E5/2 G5/2 A5/4 G5/4 | F5/2 A5/2 C6/4 A5/8 | G5/2 E5/2 C5/4 G5/2 E5/2 C5/4 | D5/2 G5/2 B5/4 A5/2 G5/2 F5/4 | A5/2 F5/2 C5/2 F5/2 A5/4 G5/4 | E5/4 G5/4 C6/4 ./4'),
+    p2: arp(cBi, 16, '0...1...2...1...', 4), tr: arp(cBi, 16, '0-------2-------', 3), no: drums('h...h...h...h.h.', 8) };
+  const cBt = 'Em Em Am Am Em Em C D';
+  S.battito = { t: 7, d1: .25, d2: .125,
+    p1: line('./4 E5/2 ./2 G5/2 E5/2 ./4 | ./4 B4/2 D5/2 E5/4 ./4 | ./4 A5/2 ./2 C6/2 A5/2 ./4 | ./4 E5/2 G5/2 A5/4 ./4 | ./4 E5/2 ./2 G5/2 B5/2 ./4 | ./4 D6/2 B5/2 G5/4 E5/4 | ./4 G5/2 ./2 E5/2 C5/2 ./4 | F#5/4 A5/4 D6/4 A5/4'),
+    p2: arp(cBt, 16, '1.1...1.1.1...1.', 4), tr: arp(cBt, 16, '0-..0-..2-..0-1-', 2), no: drums('k.h.s.h.k.k.s.hh', 8) };
+  const cNa = 'G D G C G C D G';
+  S.natale = { t: 9, d1: .25, d2: .125, soft: 1,
+    p1: line('D5/4 G5/2 A5/2 B5/4 | A5/4 F#5/2 D5/2 A5/4 | B5/4 D6/2 B5/2 G5/4 | E5/6 G5/2 C6/4 | B5/4 G5/2 B5/2 D6/4 | C6/4 A5/2 G5/2 E5/4 | F#5/4 A5/4 C6/4 | G5/12'),
+    p2: arp(cNa, 12, '0.1.2.1.2.1.', 5), tr: arp(cNa, 12, '0-----2-----', 3), no: drums('h.h.h.h.h.h.', 8) };
   S.vittoria = once({ t: 5, d1: .25, d2: .25, p1: line('D5/2 D5/2 D5/2 F#5/4 A5/2 F#5/2 A5/2 D5/1 F#5/1 A5/12 ./4'), p2: line('A4/2 A4/2 A4/2 D5/4 F#5/2 D5/2 F#5/2 A4/1 D5/1 F#5/12 ./4'), tr: line('D3/6 D3/4 A2/6 D3/2 D3/12 ./4'), no: drums('k.k.k.s...k.s.kks...........', 1) });
   S.svenuto = once({ t: 7, d1: .125, d2: .125, p1: line('A4/3 G#4/3 G4/3 F#4/3 F4/2 E4/2 D#4/2 D4/10'), p2: line('F4/3 E4/3 D#4/3 D4/3 C#4/2 C4/2 B3/2 A3/10'), tr: line('D3/6 C#3/6 C3/4 A2/10'), no: drums('............s..k........', 1) });
 }

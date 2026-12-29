@@ -9,6 +9,8 @@ import { nPezzi } from './compagni.js';
 import { inMano, dopoPasso, primaDiAttacco, amplifica, pesoBorsa, sottoEroe, sopraEroe, regalo, quantaRoba } from './armi.js';
 import { primaDelPasso, caduta, inAria, frenata, potereVuoto, litigio, posaBuffa, capelli, drawLite, festaNemici, bugiardino, sinistro, segnaSvenimento, cartello, stelle } from './scenette.js';
 
+import { ambiente, scivola, suScala, dopoCaduta } from './ambienti.js';
+
 const HERO = {
   dante: { w: 10, h: 27, max: 1.5, acc: .1, fric: .14, jump: -4.4, up: .19, down: .3, cut: .5, dbl: 0 },
   bea: { w: 10, h: 28, max: 1.85, acc: .14, fric: .16, jump: -4.4, up: .19, down: .3, cut: .5, dbl: -3.9 },
@@ -38,6 +40,7 @@ export class Player {
     if (this.angel > 0) this.stepAngel();
     if (!this.dead && primaDelPasso(this, gm)) { this.vy = Math.min(this.vy + .3, 4.6); wd.move(this, 0, this.vy); if (this.ground) this.vy = 0; dopoPasso(this, gm); return; }
     if (this.dead) { this.dead++; dopoPasso(this, gm); this.vy = Math.min(this.vy + .3, 5); if (this.y < wd.h * 16 + 60) wd.move(this, 0, this.vy); return; }
+    if (suScala(this, gm)) { dopoPasso(this, gm); return; }
     const free = gm.control && !this.auto, L = free ? pad.left : this.auto === 'left', R = free ? pad.right : this.auto === 'right';
     const A = free && hit.a, AH = free && pad.a, D = free && pad.down;
     this.look = false;
@@ -50,8 +53,8 @@ export class Player {
       else if (this.low && (!D || !this.ground) && this.canStand()) this.setLow(false);
       let dir = (R ? 1 : 0) - (L ? 1 : 0), m = this.max * (this.auto ? .8 : 1) * MODI.corsa * (this.gallina > 0 ? 1.15 : 1);
       if (this.low) { m = .72; if (this.who === 'virgilio' && dir) { this.face = dir; dir = 0; gm.comment('striscia'); } else if (dir) { if (this.anim % 16 === 0) sfx('struscia'); if (!gm.tunnel && wd.low(Math.floor(this.cx / 16), Math.floor((this.feet - 20) / 16))) { gm.tunnel = true; gm.stat('cunicoli'); gm.comment('cunicolo'); } } }
-      if (dir) { frenata(this, gm, dir); this.face = dir; this.vx += dir * this.acc * (this.vx * dir < 0 ? 2 : 1); this.vx = clamp(this.vx, -m, m); this.idle = 0; }
-      else { this.vx = Math.abs(this.vx) < this.fric ? 0 : this.vx - sign(this.vx) * this.fric * (this.ground ? 1 : .5); this.idle++; }
+      if (dir) { frenata(this, gm, dir); this.face = dir; this.vx += dir * this.acc * (this.vx * dir < 0 ? 2 : 1) * (scivola(this, gm) ? .5 : 1); this.vx = clamp(this.vx, -m, m); this.idle = 0; }
+      else { this.vx = Math.abs(this.vx) < this.fric * (scivola(this, gm) ? .16 : 1) ? 0 : this.vx - sign(this.vx) * this.fric * (scivola(this, gm) ? .16 : this.ground ? 1 : .5); this.idle++; }
       if (free && pad.up && this.ground && !dir && !this.low) { this.look = true; this.idle = 0; }
       if (A) this.buf = 7; else if (this.buf > 0) this.buf--;
       if (this.ground) { this.coyote = 7; this.jumps = 0; this.spin = 0; } else if (this.coyote > 0) this.coyote--;
@@ -73,7 +76,7 @@ export class Player {
     const wasG = this.gliding; this.gliding = (this.who === 'virgilio' || this.gallina > 0) && AH && this.vy > .3 && !this.ground && !this.hurtT; if (this.gliding && !wasG) sfx('plana');
     this.vy = this.angel > 0 ? Math.min(this.vy + .12, 1.1) : Math.min(this.vy + (this.vy < 0 ? this.up : this.down) * MODI.gravita, this.gliding ? .85 : 4.6);
     if (this.angel > 0 && this.y < 26) { this.y = 26; this.vy = Math.max(0, this.vy); }
-    if (this.ride) this.x += this.ride.dx || 0; if (this.ride && this.ride.spinge && !this.dead) this.ride.spinge(this, gm);
+    ambiente(this, gm); if (this.ride) this.x += this.ride.dx || 0; if (this.ride && this.ride.spinge && !this.dead) this.ride.spinge(this, gm);
     const aria = wd.vento && !this.dead ? wd.vento * (this.low ? 0 : this.ground ? .3 : this.gliding ? 1.05 : .72) : 0;
     const was = this.ground, vy = this.vy;
     wd.move(this, this.vx + aria, this.vy);
@@ -205,7 +208,7 @@ export class Player {
     if (!save.easy && !save.trucchi.cuori && !save.trucchi.eterno) this.hp--;
     if (this.low) this.setLow(false);
     if (this.hp <= 0) { this.faint(); return; }
-    this.x = this.safe.x; this.y = this.safe.y; this.vx = this.vy = 0; this.inv = 110; this.gm.flash = 10; sfx('ahi'); this.trail = []; this.gm.comment('cade', 1);
+    this.x = this.safe.x; this.y = this.safe.y; this.vx = this.vy = 0; this.inv = 110; this.gm.flash = 10; sfx('ahi'); this.trail = []; this.gm.comment('cade', 1); dopoCaduta(this.gm);
     if (this.haloOut) { this.haloOut = false; wd.shots = wd.shots.filter(s => s.kind !== 'aureola'); }
     if (this.gm.chase) this.gm.chase.x = Math.min(this.gm.chase.x, this.x - 120);
   }
@@ -227,11 +230,12 @@ export class Player {
     if (this.low) return w + (Math.abs(this.vx) > .1 ? 'striscia' + ((this.anim >> 3) & 1) : 'abbassa');
     if (this.throwT > 4) return w + 'lancia';
     if (this.spin > 0) return w + 'gira';
+    if (this.scala) return w + 'guarda'; if (this.volo) return w + (V ? 'plana' : B ? 'sfreccia' : 'cade');
     if (!this.ground) return w + (V ? (this.gliding ? 'plana' : 'salto') : this.vy < .4 ? 'salto' : B ? 'salto' : 'cade');
     if (this.charge > 4 && B) return w + 'piega';
     if (Math.abs(this.vx) > .25) return w + 'corsa' + (V ? Math.floor(this.x / 11) & 1 : Math.floor(this.x / (B ? 11 : 9)) & 3);
     if (!V && !B && this.gm.imp > 40) return w + 'impreca'; if (!V && !B && this.orec > 0) return w + 'orecchie';
-    if (this.look) return w + 'guarda';
+    if (this.look || this.scala) return w + 'guarda';
     const i = this.idle;
     if (B) return w + (i > 420 ? 'scuote' + ((i >> 3) & 1) : i > 240 ? 'aspetta' : i > 120 ? 'fermo1' : 'fermo0');
     if (V) return w + (i > 420 ? 'svenuto' : i > 150 && i % 200 > 120 ? 'clessidra' : 'fermo0');
@@ -254,7 +258,7 @@ export class Player {
     this.drawPartner(cx, cy);
     if (this.inv > 0 && !this.dead && !this.angel && this.swapT === 0 && (this.inv >> 1) & 1 && !this.hurtT) return;
     if (this.swapT > 12) return;
-    const f = this.frame(), flip = (this.frena > 0 && this.ground ? this.frenaF : this.face) < 0, X = this.cx - cx, Y = this.feet - cy + 1, B = this.who === 'bea';
+    const f = this.frame(), flip = (this.scala ? ((this.appeso >> 3) & 1 ? 1 : -1) : this.frena > 0 && this.ground ? this.frenaF : this.face) < 0, X = this.cx - cx, Y = this.feet - cy + 1, B = this.who === 'bea';
     if (this.lite > 0) { drawLite(this, X - 8, Y); return; } if (this.invis > 0 && !this.dead) { if (this.invis < 90 && (this.invis >> 2) & 1) { /* sta per finire */ } else g.globalAlpha = .38; } sottoEroe(this, X, Y); capelli(this, this.gm, X, Y, flip);
     const lv = this.charge > 0 ? this.level() : 0, tint = lv && (this.anim >> 2) & 1 ? (B ? [PAL.y, PAL.o, PAL.w][lv - 1] : this.charge >= 30 ? PAL.y : null) : this.hurtT > 16 && !this.dead ? PAL.w : null;
     if (f.endsWith('/gira')) { const k = (this.spin >> 2) & 3; const [a] = frameSize(f); spr(f, X - (a >> 1), Y - 30, k === 1 || k === 2 ? !flip : flip, tint, k >= 2); }
@@ -378,7 +382,7 @@ class Libro {
 }
 // ---------- piattaforme mobili ----------
 class Plat {
-  constructor(s, gm, vert) { this.plat = true; this.s = s; this.vert = vert; const raft = gm.def.id === 'acheronte' && !vert; this.mob = gm.def.mobile; this.f = this.mob ? this.mob + '0' : raft ? 'scena/zattera' : gm.def.plat; const [a] = frameSize(this.f); this.fw = a; this.w = raft ? a - 4 : 48; this.h = 8; this.x0 = s.x - this.w / 2; this.y0 = s.y - 14; this.x = this.x0; this.y = this.y0; this.raft = raft; this.dx = this.dy = 0; }
+  constructor(s, gm, vert) { this.plat = true; this.s = s; this.vert = vert; const raft = (gm.def.id === 'acheronte' || gm.def.zattere) && !vert; this.mob = gm.def.mobile; this.f = this.mob ? this.mob + '0' : raft ? 'scena/zattera' : gm.def.plat; const [a] = frameSize(this.f); this.fw = a; this.w = raft ? a - 4 : 48; this.h = 8; this.x0 = s.x - this.w / 2; this.y0 = s.y - 14; this.x = this.x0; this.y = this.y0; this.raft = raft; this.dx = this.dy = 0; }
   step(gm) {
     const t = gm.wd.t * .017, a = Math.sin(t + this.x0 * .01); const ox = this.x, oy = this.y;
     if (this.vert) this.y = Math.round(this.y0 + a * 26); else this.x = Math.round(this.x0 + a * 40);

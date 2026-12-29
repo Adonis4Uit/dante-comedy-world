@@ -1,7 +1,7 @@
 """Pezzi piccoli dei livelli nuovi, disegnati pixel per pixel: righe di pagina, nuvole a cuore, pedane, ghiande, schiuma, icone."""
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from varianti import img, art, out, bordo, disco, C
+from varianti import img, art, out, bordo, disco, C, R
 from PIL import Image
 # Una riga di pagina su cui si salta: carta, inchiostro e lettere finte.
 im = img(48, 8)
@@ -258,3 +258,35 @@ for y in range(12):
         t = 1 - x / 37
         if abs(y - 5) <= 6 * t * .92: im.putpixel((x, y), C['w' if y < 5 else 'l' if y < 7 else 'c'])
 out('scena/aereo', bordo(im))
+
+# ---------- 0.1.6: pavimenti nuovi e scarabocchi che si muovono ----------
+def piano(nome, f):
+    for parte in ('top', 'fill'):
+        im = img(32, 32)
+        for y in range(32):
+            for x in range(32):
+                c = f(x, y, parte == 'top')
+                if c: im.putpixel((x, y), tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) + (255,))
+        out(f'tiles/{nome}_{parte}', im)
+def assi(a, b, c, orlo, su):
+    def f(x, y, top):
+        if top and y < 5: return '000000' if y in (0, 4) else su if y == 1 else orlo
+        r = (y - (5 if top else 0)) // 8; k = (y - (5 if top else 0)) % 8; o = (x + r * 11) % 32
+        return '000000' if k == 7 or o == 0 else c if k == 0 else b if (o * 3 + k * 5) % 13 == 0 or k == 6 else a
+    return f
+def mattoni(a, b, c, orlo, su):
+    def f(x, y, top):
+        if top and y < 4: return '000000' if y == 3 else su if y == 0 else orlo
+        r = y // 8; k = y % 8; o = (x + (r & 1) * 8) % 16
+        return '000000' if k == 7 or o == 15 else c if k == 0 or o == 0 else b if (x * 7 + y * 3) % 17 == 0 or k == 6 else a
+    return f
+def asfalto(x, y, top):
+    if top and y < 4: return '000000' if y == 0 else 'f8d838' if (x // 8) % 2 == 0 and y < 3 else '585868'
+    return '20202c' if (x * 5 + y * 11) % 23 == 0 else '484858' if (x * 3 + y * 7) % 19 == 0 else '303040'
+piano('teatro', assi('8c4c1c', '6c3410', 'b87030', 'd82800', 'f87858')); piano('biblioteca', assi('5c3420', '442414', '80502c', 'c89850', 'f0d890')); piano('fogne', mattoni('3c5c40', '2c4430', '587c58', '78a860', 'b0e088')); piano('autogrill', asfalto)
+from PIL import Image as _I
+def mossa(n, m, k=2):
+    a = _I.open(f'{R}/scena/{n}.png').convert('RGBA'); out(f'nemici/{m}0', a); b = img(a.width + k, a.height)
+    for y in range(a.height): b.paste(a.crop((0, y, a.width, y + 1)), (round(k * (1 - y / a.height)), y))
+    out(f'nemici/{m}1', b)
+mossa('scaramostro', 'scaramostro'); mossa('scarauccello', 'scarauccello', 3); mossa('scarasole', 'scarasole', 3)

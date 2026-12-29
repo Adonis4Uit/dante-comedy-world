@@ -13,6 +13,9 @@ import { componi, ricolora, monta, MODI, varia, attivi } from './pacchi.js';
 import { Domanda, portaCiacco } from './compagni.js';
 import { STANZE, PALESTRA } from './cerchi.js';
 import { Alloro, neve, recensione, BATTUTE } from './regia.js';
+import { INTERVALLO } from './basso.js';
+import { stepLuogo, drawDietro, drawSopra } from './ambienti.js';
+import { stepVolo, drawCorsie } from './capi2.js';
 import { Album, Plus, Jukebox, leggiSfida, Sfidante } from './premi.js';
 import { Officina, riquadri } from './officina.js';
 import { FAINT_LINES } from './levels.js';
@@ -48,7 +51,7 @@ export function drawApp() {
 export const barando = () => Object.keys(save.trucchi).some(k => save.trucchi[k] && k !== 'effetto' && k !== 'fps') || attivi().some(p => Object.keys(p.valori).some(k => !['neve', 'buio', 'testa'].includes(k) && !(k === 'velocita' && p.valori[k] >= 1)));
 export function trofeo(id) { if (save.trofei[id] || barando()) return; const q = TROFEI.find(z => z[0] === id); if (!q) return; save.trofei[id] = 1; storeSave(); avvisi.push({ n: q[1], i: q[3], t: 0 }); }
 const nPagine = k => { const v = save.pages[k] || 0; return (v & 1) + (v >> 1 & 1) + (v >> 2 & 1); };
-export function sbloccato(id) { const L = LEVELS.slice(0, 3); return id === 'edizione' ? L.every(l => nPagine(l.id) === 3) : id === 'toppe' ? L.every(l => save.patches[l.id]) : id === 'edizione2' ? LEVELS.every(l => nPagine(l.id) === 3) : id === 'toppe6' ? LEVELS.every(l => save.patches[l.id]) : id === 'duello' ? !!save.trofei.duello : !!(save.plus && save.plus[id]); }
+export function sbloccato(id) { const L = LEVELS.slice(0, 3); return id === 'edizione' ? L.every(l => nPagine(l.id) === 3) : id === 'toppe' ? L.every(l => save.patches[l.id]) : id === 'edizione2' ? LEVELS.slice(0, 6).every(l => nPagine(l.id) === 3) : id === 'toppe6' ? LEVELS.slice(0, 6).every(l => save.patches[l.id]) : id === 'duello' ? !!save.trofei.duello : !!(save.plus && save.plus[id]); }
 
 // ---------- dialoghi ----------
 const VOICE = { matelda: 'voce2', bibliotecaria: 'voce2', amanti: 'voce2', chitarrista: 'voce3', direttore: 'voce3', minosse: 'voce3', cerbero: 'voce3', bea: 'voce2', dante: 'voce1', virgilio: 'voce3', caronte: 'voce3', lucifero: 'voce3', pietro: 'voce3' };
@@ -198,7 +201,7 @@ export class Card { constructor(d, then) { this.cinema = true; this.d = d; this.
 export class Play {
   // i = numero del cerchio, oppure la descrizione di un livello in più (PLUS, pacchetti, stanze dei libri).
   constructor(i, o = {}) {
-    const D = typeof i === 'number' ? LEVELS[i] : i; this.i = typeof i === 'number' ? i : -1; this.sfida = o.sfida || null; this.torna = o.torna || null; if (D.solaArena) o.arena = true; this.def = o.arena ? { ...D, map: D.arena, arenaRun: true } : D; this.base = D; if (!D.solo && !D.stanza && !D.palestra && D.hero !== 'bea' && save.level >= 3 && save.hero === 'bea') this.def = { ...this.def, hero: 'bea', alt: true };
+    let D = typeof i === 'number' ? LEVELS[i] : i; if (D.scegli) D = D.scegli(); this.i = typeof i === 'number' ? i : -1; this.sfida = o.sfida || null; this.torna = o.torna || null; if (D.solaArena) o.arena = true; this.def = o.arena ? { ...D, map: D.arena, arenaRun: true } : D; this.base = D; if (!D.solo && !D.stanza && !D.palestra && D.hero !== 'bea' && save.level >= 3 && save.hero === 'bea') this.def = { ...this.def, hero: 'bea', alt: true };
     this.colpi = 0; this.poteri = 0; this.cadute = 0; this.foto = null; this.chi = ''; this.dannoT = 0; this.ritmo = 1; this.aiuti = 0; this.svenuto = 0; this.noia = 0; this.taglio = null; this.domanda = null; this.ciacco = null; this.tempoS = D.stanza ? 1200 : 0; this.t0 = save.faints;
     this.arena = !!o.arena; this.carry = o.carry; this.t = 0; this.hits = 0; this.kills = 0; this.stop = 0; this.flash = 0; this.pops = []; this.control = true; this.pause = null; this.talk = null;
     this.obol = false; this.over = false; this.boss = null; this.score = (o.carry && o.carry.score) || 0; this.combo = 0; this.comboT = 0; this.fac = null; this.guida = null; this.guidaT = 0; this.ult = {}; this.facT = 0; this.build(null); app.ui = 'gioco'; if (o.carry) { this.hits = o.carry.hits || 0; for (const k of ['kills', 'cadute', 'poteri', 'foto', 'aiuti', 't0', 'svenuto']) if (o.carry[k] !== undefined) this[k] = o.carry[k]; }
@@ -253,7 +256,7 @@ export class Play {
   // Difficoltà che si adatta: chi sviene spesso riceve un aiuto, chi va fortissimo trova nemici più svegli.
   aiutino() { if (save.fissa || this.def.stanza) return; const p = this.p, n = this.svenuto; if (n >= 2) { p.shield = true; this.pop(p.cx, p.y - 14, 'PRENDI QUESTO ALLORO', 'g'); this.aiuti++; } if (n >= 3) p.terz = Math.max(p.terz, 1); if (n >= 4) p.maxHp = p.hp = Math.max(p.maxHp, 4 + (MODI.vite | 0)); this.ritmo = n >= 5 ? .75 : n >= 3 ? .88 : 1; }
   entraLibro(n) { const q = STANZE[((this.i < 0 ? 0 : this.i) + n) % STANZE.length]; this.sospeso = true; go(() => new Play(q, { torna: this }), 'pagina'); }
-  esceLibro() { const t = this.torna, n = this.presi || 0; go(() => { app.ui = 'gioco'; t.sospeso = false; t.score = Math.min(999999, t.score + this.score); t.p.terz = Math.max(t.p.terz, this.p.terz); play(''); play(t.def.music); t.pop(t.p.cx, t.p.y - 12, n ? n + ' FIORINI DAL LIBRO' : 'BEL LIBRO', 'y'); trofeo('segnalibro'); if (this.tutto) trofeo('divoratore'); return t; }, 'pagina'); }
+  esceLibro() { const t = this.torna, n = this.presi || 0; if (!t) { this.esceFesta(); return; } go(() => { app.ui = 'gioco'; t.sospeso = false; t.score = Math.min(999999, t.score + this.score); t.p.terz = Math.max(t.p.terz, this.p.terz); play(''); play(t.def.music); t.pop(t.p.cx, t.p.y - 12, this.def.festa ? 'BUONE FESTE!' : n ? n + ' FIORINI DAL LIBRO' : 'BEL LIBRO', 'y'); if (!this.def.festa) trofeo('segnalibro'); if (this.tutto) trofeo('divoratore'); return t; }, 'pagina'); }
   say(l, cb) { this.talk = new Talk(l, () => { this.talk = null; clearInput(); cb && cb(); }, true); }
   pop(x, y, s, c) { this.pops.push({ x, y, s, c, t: 0 }); if (this.pops.length > 4) this.pops.shift(); }
   bossStart() {
@@ -264,10 +267,10 @@ export class Play {
   }
   nextBoss() {
     const L = BOSSES[this.def.boss], n = this.bossI++;
-    const spawn = () => { this.boss = new L[n](this); this.control = true; play('boss'); this.p.haloOut = false; if (n === 0) { this.comment('boss', 1); this.p.occhi = 70; sfx('faccia'); } };
+    const spawn = () => { this.boss = new L[n](this); this.control = true; play(this.def.boss === 'lucifero' && n === 1 ? 'finale' : 'boss'); this.p.haloOut = false; if (n === 0) { this.comment('boss', 1); this.p.occhi = 70; sfx('faccia'); } };
     this.boss = null; this.wd.ents = this.wd.ents.filter(e => !e.enemy);
     if (n < L.length) {
-      if (n === 0 || this.def.alt) spawn();
+      if (n === 0 || (this.def.alt && this.def.boss === 'fiere')) spawn(); else if (INTERVALLO[this.def.boss]) { this.control = false; this.say(INTERVALLO[this.def.boss], () => { this.p.hp = Math.min(this.p.maxHp, this.p.hp + 1); sfx('cura'); spawn(); }); }
       else { this.control = false; this.say(n === 1 ? [['DANTE', 'dante1', 'NON MORDE! VUOLE SOLO… LE COCCOLE.'], ['VIRGILIO', 'virgilio2', 'NEL LIBRO SCRIVI CHE ERA FEROCE. ORA IL LEONE.']] : [['VIRGILIO', 'virgilio1', 'DUE SU TRE. LA LUPA È LA PEGGIORE.'], ['DANTE', 'dante3', 'LO DICI TU O LO DICO IO?'], ['VIRGILIO', 'virgilio0', 'LO DICI TU. NEL PRIMO CANTO.']], () => { this.p.hp = Math.min(this.p.maxHp, this.p.hp + 1); sfx('cura'); spawn(); }); }
       return;
     }
@@ -289,7 +292,7 @@ export class Play {
       const far = e.x + e.w < wd.cam.x - 130 || e.x > wd.cam.x + W + 130; if (far) { e.s.live = false; if (e.k === 'l' && e.on) e.s.on = true; if (e.k === 'G' && e.on) e.s.on = true; return false; } return true;
     });
   }
-  drawExit(s, cx, cy) { const X = s.x - cx, Y = s.y - cy + 1; if (this.i > 2 || this.i < 0) { if (this.def.biome === 'paradiso') sprFeet('scena/cancello', X + 20, Y); else { sprFeet('scena/porta', X + 18, Y); if ((this.t >> 4) & 1) spr('cursore', X - 8, Y - 52); } return; } if (this.i === 0) sprFeet('scena/cancello', X + 20, Y); else if (this.i === 1) { sprFeet('scena/cartello', X, Y); if ((this.t >> 4) & 1) spr('cursore', X + 12, Y - 22); } else { const b = Math.sin(this.t * .05) > 0 ? 1 : 0; spr('boss/caronte0', X + 24, Y - 34 + b, true); } }
+  drawExit(s, cx, cy) { const X = s.x - cx, Y = s.y - cy + 1; if (this.def.uscita) { sprFeet(this.def.uscita, X + 24, Y); if ((this.t >> 4) & 1) spr('cursore', X - 8, Y - 40); return; } if (this.i > 2 || this.i < 0) { if (this.def.biome === 'paradiso') sprFeet('scena/cancello', X + 20, Y); else { sprFeet('scena/porta', X + 18, Y); if ((this.t >> 4) & 1) spr('cursore', X - 8, Y - 52); } return; } if (this.i === 0) sprFeet('scena/cancello', X + 20, Y); else if (this.i === 1) { sprFeet('scena/cartello', X, Y); if ((this.t >> 4) & 1) spr('cursore', X + 12, Y - 22); } else { const b = Math.sin(this.t * .05) > 0 ? 1 : 0; spr('boss/caronte0', X + 24, Y - 34 + b, true); } }
   trigger(e) {
     const p = this.p;
     if (e.trig === '!') { e.gone2 = true; this.chase = new Pietro(this); play('punk'); this.comment('inseguimento', 1); this.pop(p.cx, p.y - 14, 'SIGNORINA!!', 'w'); sfx('telefono'); }
@@ -309,7 +312,7 @@ export class Play {
     if (this.talk) { this.talk.step(); this.wd.t++; return; }
     if (this.trans) { this.trans.stepTrans(); this.wd.step(); if (this.wd.shake > 0) this.wd.shake--; return; }
     if (this.stop > 0) { this.stop--; return; }
-    const wd = this.wd, p = this.p; wd.step(); this.hint = ''; this.guida = null; stile(p.who === 'bea' && !save.nopunk); this.soffio(); this.vivo(); vivoBuffo(this); narratore(this); if (this.def.palestra) this.lezione();
+    const wd = this.wd, p = this.p; wd.step(); this.hint = ''; this.guida = null; stile(p.who === 'bea' && !save.nopunk); this.soffio(); this.vivo(); vivoBuffo(this); narratore(this); stepLuogo(this); if (this.def.palestra) this.lezione();
     if (this.def.stanza && !this.uscito) { this.tempoS--; const resto = wd.spawns.some(s => '$oPζ'.includes(s.c) && !s.dead); if (!resto) this.tutto = true; if (this.tempoS === 180) sfx('telefono'); if (this.tempoS <= 0 || !resto) { this.uscito = true; this.pop(p.cx, p.y - 14, resto ? 'TEMPO!' : 'TUTTO PRESO!', 'y'); sfx('trofeo'); this.esceLibro(); } }
     if (this.obol) this.obolSaved = true;
     // Cancello del traghetto: si apre toccandolo con l'obolo in tasca.
@@ -318,13 +321,13 @@ export class Play {
       if (wd.at(tx, ty) === 'D') { if (this.obol) { wd.openDoor(); wd.shake = 10; sfx('leva'); this.pop(p.cx, p.y - 12, 'OBOLO ACCETTATO', 'y'); } else if (!this.nag || this.t - this.nag > 240) { this.nag = this.t; p.vx = 0; this.say([['CARONTE', 'caronte0', 'CANCELLO A PEDAGGIO. SERVE L\'OBOLO: È IN ALTO, POCO DOPO LE PRIME ZATTERE.']]); } }
     }
     for (const e of wd.ents) if (e.plat) e.step(this);
-    p.step();
+    p.step(); stepVolo(p, this);
     for (const e of wd.ents) if (!e.plat && !e.trig && !e.gone) e.step(this);
     for (const e of wd.ents) if (e.trig && !e.gone2 && Math.abs(p.cx - e.sx) < 10 && Math.abs(p.feet - e.sy) < 70) this.trigger(e);
     if (this.boss && !p.dead && !(this.sonno > 0)) this.boss.step(); if (this.chase) this.chase.step();
     stepShots(this); this.spawnNear(); wd.updateCam(p);
     this.hintT = this.hint ? Math.min(20, this.hintT + 1) : 0; this.guidaT = this.guida ? this.guidaT + 1 : 0; if (this.guida && this.fac && !this.fac.prio) this.fac = null;
-    wd.darkA += ((wd.inDark(p.cx) || MODI.buio ? 1 : 0) - wd.darkA) * .06;
+    wd.darkA += ((wd.inDark(p.cx) || MODI.buio || this.def.buia ? 1 : 0) - wd.darkA) * .06;
     if (p.dead && p.dead > 150) { if (hit.a || hit.b || hit.start || p.dead > 330) { this.prev = p; if (this.ciacco) p.ciacco = 1; storeSave(); go(() => { this.build(this.arena ? null : this.check); return this; }, 'strappo'); p.dead = 20000; } }
     if (this.win) { this.win++; p.pose = this.win > 14 && p.ground ? (nasoLungo(this) ? 'naso' : this.posaFesta()) : null; if (this.win === 90 && nasoLungo(this)) this.pop(p.cx, p.y - 18, 'HO FATTO TUTTO DA SOLO!', 'w'); if (this.win === 40) { const id = this.def.id, v = save.score[id] || 0; this.record = this.score > v; if (barando()) this.record = false; if (this.record) save.score[id] = this.score; if (!this.hits) this.add(2000); } if (this.win === 330 || (this.win > 70 && this.win < 330 && (hit.a || hit.start) && (this.win = 330))) this.finish(); }
   }
@@ -335,7 +338,7 @@ export class Play {
   }
   draw() {
     const wd = this.wd, p = this.p, { cx, cy } = wd.view();
-    wd.drawBack(); aria(this.def.id, wd.t, cx, cy, false); this.fumo = null; if (this.chase) this.chase.draw(cx, cy);
+    wd.drawBack(); aria(this.def.id, wd.t, cx, cy, false); this.fumo = null; drawDietro(this, cx, cy); if (this.volo) drawCorsie(this); if (this.chase) this.chase.draw(cx, cy);
     this.ombre(cx, cy); if (this.boss && this.boss.pass) this.boss.draw(cx, cy);
     for (const e of wd.ents) if (e.deco || e.k || e.trig) e.draw(this, cx, cy);
     wd.drawTiles();
@@ -343,10 +346,10 @@ export class Play {
     if (this.boss && !this.boss.pass) this.boss.draw(cx, cy);
     if (this.vis) sprBody('virgilio/lanterna', this.vis.x - cx, this.vis.y - cy + 1, true);
     if (this.trans) this.drawTrans(cx, cy); else if (this.entrata) this.drawEntrata(cx, cy); else if (this.corsa) drawCorsa(this, cx, cy); else p.draw(cx, cy);
-    drawShots(this, cx, cy); wd.drawParts(); aria(this.def.id, wd.t, cx, cy, true);
+    drawSopra(this, cx, cy); drawShots(this, cx, cy); wd.drawParts(); aria(this.def.id, wd.t, cx, cy, true);
     if (wd.darkA > .1) { const V = p.who === 'virgilio', L = [[p.cx - cx, p.cy - cy, V ? 104 : 44]]; if (p.partner === 'virgilio' && p.trail[0]) L.push([p.trail[0].x - cx, p.trail[0].y - 20 - cy, 40]); for (const s of wd.shots) L.push([s.x + 5 - cx, s.y + 5 - cy, 14]); darkness(L, wd.darkA); }
     for (const q of this.pops) if (q.t < 60 || (q.t >> 2) & 1) text(q.s, clamp(q.x - cx - q.s.length * 4, 4, W - q.s.length * 8 - 4), q.y - cy, q.c, 'k');
-    if (this.imp > 0 && !p.dead) this.drawImpreca(cx, cy); if (this.flash > 0) fade(this.flash / 10); if (MODI.neve) neve(this.t, cx); if (this.win > 14) this.festa();
+    if (this.imp > 0 && !p.dead) this.drawImpreca(cx, cy); if (this.flash > 0) fade(this.flash / 10); if (MODI.neve || this.def.nevica) neve(this.t, cx); if (this.win > 14) this.festa();
     if (this.fumo2) { const f = this.fumo2; if (--f.t < 0 || f.e.gone) this.fumo2 = null; else { f.n += 1; this.fumo = { x: f.e.x + 8 - cx, y: f.e.y - 6 - cy, s: f.s, n: f.n }; } }
     this.hud(); if (this.finale) { this.drawFinale(cx, cy); return; } if (this.sguardi) { this.drawSguardi(); return; } if (this.taglio) { this.drawTaglio(); return; } if (!this.talk && !this.win && !p.dead) { hudArmi(p, this); drawNarratore(this); } drawFoglio(this);
     if (!this.talk && !this.trans && !p.dead && !this.win) {
@@ -376,7 +379,7 @@ export class Play {
     for (let i = 0; i < 3; i++) if (i < p.terz) spr('onda0', x + 21 + i * 11, 4 + ((this.t >> 3) % 6 === i ? -1 : 0)); else rect(x + 25 + i * 11, 7, 2, 2, 'd');
     // Noia di Virgilio, vento in arrivo, sfida, tempo della stanza, trucchi.
     if (this.boss && p.partner === 'virgilio') { rect(156, 16, 18, 4, 'k'); rect(157, 17, 16, 2, 'd'); rect(157, 17, Math.round(16 * this.noia), 2, this.noia > .8 && (this.t >> 3) & 1 ? 'w' : 'c'); }
-    const vn = this.avvento || Math.sign(this.wd.vento); if (vn && ((this.t >> 3) & 1 || !this.avvento)) { const f = vn > 0 ? '>' : '<'; rect(132, 20, 56, 11, 'k'); text('VENTO', vn > 0 ? 136 : 146, 22, this.avvento ? 'y' : 'p'); for (let i = 0; i < 4; i++) { const X = vn > 0 ? 178 + i : 142 - i; rect(X, 22 + i, 1, 8 - i * 2, 'w'); } }
+    const vn = this.def.treno ? 0 : this.avvento || Math.sign(this.wd.vento); if (vn && ((this.t >> 3) & 1 || !this.avvento)) { const f = vn > 0 ? '>' : '<'; rect(132, 20, 56, 11, 'k'); text('VENTO', vn > 0 ? 136 : 146, 22, this.avvento ? 'y' : 'p'); for (let i = 0; i < 4; i++) { const X = vn > 0 ? 178 + i : 142 - i; rect(X, 22 + i, 1, 8 - i * 2, 'w'); } }
     if (this.sfida) { const s = 'DA BATTERE ' + this.sfida.p; rect(W - s.length * 8 - 4, 18, s.length * 8 + 4, 10, 'k'); text(s, W - s.length * 8 - 2, 19, this.score > this.sfida.p ? 'g' : 'p'); }
     if (this.def.stanza) { const q = Math.max(0, this.tempoS / 1200); rect(60, H - 13, 200, 10, 'k'); rect(61, H - 12, 198, 8, 'w'); rect(62, H - 11, Math.round(196 * q), 6, q < .25 && (this.t >> 2) & 1 ? 'r' : 'u'); }
     if (barando()) { rect(0, H - 9, 58, 9, 'k'); text('TRUCCHI', 1, H - 8, 'p'); }
@@ -662,7 +665,7 @@ export class Gallery {
 export class Fine {
   constructor() { this.t = 0; play('stelle'); app.ui = 'menu'; }
   step() { this.t++; if (this.t > 90 && (hit.a || hit.start)) go(() => new Titoli(() => new MapScene())); }
-  draw() { spr('sfondi/stelle', 0, 0); sprFeet('dante/svenuto', 100, 168); sprBody('virgilio/' + (this.t % 240 > 170 ? 'sbadiglia' : 'picnic'), 176, 168, true); sprFeet('nemici/ciacco' + ((this.t >> 5) & 1), 250, 168); sprFeet('comparse/gatto0', 46, 168); textC('FINE DELLA SECONDA PARTE', 24, 'y', 'k'); const n = Object.values(save.pages).reduce((a, b) => a + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0); if (this.t > 40) textC('SVENIMENTI: ' + save.faints, 44, 'w', 'k'); if (this.t > 60) textC('PAGINE PERDUTE: ' + n + ' SU 18', 56, 'w', 'k'); if (this.t > 80) textC('TOPPE ' + Object.keys(save.patches).length + ' SU 6, GATTI ' + Object.keys(save.gatti).length + ' SU 6', 68, 'w', 'k'); if (this.t > 110) textC('PROSSIMA FERMATA: AVARIZIA', 86, 'c', 'k'); if (this.t > 140) textC('SULLA MAPPA CI SONO I LIVELLI PLUS', 100, 'p', 'k'); textC(CREDITO, 172, 'l', 'k'); }
+  draw() { spr('sfondi/stelle', 0, 0); sprFeet('dante/svenuto', 100, 168); sprBody('virgilio/' + (this.t % 240 > 170 ? 'sbadiglia' : 'picnic'), 176, 168, true); sprFeet('nemici/ciacco' + ((this.t >> 5) & 1), 250, 168); sprFeet('comparse/gatto0', 46, 168); sprBody('bea/' + (this.t % 300 > 220 ? 'classica' : 'fermo' + ((this.t >> 5) & 1)), 134, 168, true); textC('E QUINDI USCIMMO A RIVEDER LE STELLE', 24, 'y', 'k'); const n = Object.values(save.pages).reduce((a, b) => a + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0); if (this.t > 40) textC('SVENIMENTI: ' + save.faints, 44, 'w', 'k'); if (this.t > 60) textC('PAGINE PERDUTE: ' + n + ' SU ' + LEVELS.length * 3, 56, 'w', 'k'); if (this.t > 80) textC('TOPPE ' + Object.keys(save.patches).length + ' SU ' + LEVELS.length + ', GATTI ' + Object.keys(save.gatti).length + ' SU ' + LEVELS.length, 68, 'w', 'k'); if (this.t > 110) textC('PROSSIMA FERMATA: IL PURGATORIO. FORSE.', 86, 'c', 'k'); if (this.t > 140) textC('SULLA MAPPA CI SONO I LIVELLI PLUS', 100, 'p', 'k'); textC(CREDITO, 172, 'l', 'k'); }
 }
 // Fine della dimostrazione: si vede cosa c'è dopo, e la partita continua nel gioco completo.
 export class FineDemo {
@@ -672,7 +675,7 @@ export class FineDemo {
   draw() {
     rect(0, 0, W, H, 'k'); const S = ['acheronte', 'limbo', 'lussuria', 'gola'], B = ['boss/caronte0', 'boss/minosse1', 'boss/amanti1', 'boss/cerbero0'], N = ['CARONTE', 'MINOSSE', 'AMANTI', 'CERBERO'];
     S.forEach((s, i) => { const x = 6 + i * 78, y = 40 + Math.max(0, 40 + i * 14 - this.t) * 4; rect(x, y, 74, 84, 'y'); g.save(); g.beginPath(); g.rect(x + 1, y + 1, 72, 82); g.clip(); sprPart('sfondi/' + s, 90, 60, 72, 82, x + 1, y + 1); sprFeet(B[i], x + 37, y + 76 - ((this.t >> 4) + i & 1)); g.restore(); textC(N[i].slice(0, 9), y + 88, 'l', null, x + 37); });
-    textC('FINE DELLA DEMO. L\'INFERNO CONTINUA!', 12, 'y'); textC('ALTRI QUATTRO CERCHI, I PLUS E SEI BOSS', 24, 'w'); this.o.forEach((s, i) => { const x = i ? 236 : 84; textC(s, 152, i === this.i ? 'w' : 'l', null, x); if (i === this.i) spr('cursore', x - s.length * 4 - 12, 152); }); textC('LA TUA PARTITA RIPRENDE DA QUI', 168, 'c');
+    textC('FINE DELLA DEMO. L\'INFERNO CONTINUA!', 12, 'y'); textC('ALTRI OTTO CERCHI, I PLUS E SEDICI BOSS', 24, 'w'); this.o.forEach((s, i) => { const x = i ? 236 : 84; textC(s, 152, i === this.i ? 'w' : 'l', null, x); if (i === this.i) spr('cursore', x - s.length * 4 - 12, 152); }); textC('LA TUA PARTITA RIPRENDE DA QUI', 168, 'c');
   }
 }
 // Prima partita: chi vuole prova i comandi in palestra, chi non vuole salta.

@@ -93,7 +93,7 @@ MAKE['ψ'] = s => new Fan(s);
 // Il gatto della panchina: uno per livello, sempre addormentato in un posto assurdo.
 class Gatto {
   constructor(s) { this.s = s; this.x = s.x; this.y = s.y; this.w = this.h = 1; this.t = Math.floor(rnd(90)); this.sv = 0; }
-  step(gm) { this.t++; if (this.sv > 0) this.sv--; if (vicino(gm, this, 16, 24) && !this.sv && !this.gia) { this.gia = 1; this.sv = 170; sfx('miao'); const id = gm.def.id, nuovo = !save.gatti[id]; if (nuovo) { save.gatti[id] = 1; gm.add(300); storeSave(); } const n = Object.keys(save.gatti).length; gm.pop(this.x, this.y - 26, nuovo ? 'GATTO ' + n + ' SU 6!' : 'MIAO. ANCORA TU.', 'o'); if (nuovo) gm.comment('gatto', 1); if (n >= 6) gm.trofeo('gattaro'); } if (!vicino(gm, this, 40, 60)) this.gia = 0; }
+  step(gm) { this.t++; if (this.sv > 0) this.sv--; if (vicino(gm, this, 16, 24) && !this.sv && !this.gia) { this.gia = 1; this.sv = 170; sfx('miao'); const id = gm.def.id, nuovo = !save.gatti[id]; if (nuovo) { save.gatti[id] = 1; gm.add(300); storeSave(); } const n = Object.keys(save.gatti).length; gm.pop(this.x, this.y - 26, nuovo ? 'GATTO ' + n + '!' : 'MIAO. ANCORA TU.', 'o'); if (nuovo) gm.comment('gatto', 1); if (n >= 6) gm.trofeo('gattaro'); } if (!vicino(gm, this, 40, 60)) this.gia = 0; }
   draw(gm, cx, cy) { const X = this.x - cx, Y = this.y - cy + 1; if (this.sv > 0) { sprFeet('comparse/gatto1', X, Y, gm.p.cx > this.x); return; } sprFeet('comparse/gatto0', X, Y + ((this.t >> 5) & 1 ? 0 : 0)); const k = this.t % 120; if (k < 80) text('Z', X + 8 + k * .12, Y - 16 - k * .2, k < 40 ? 'w' : 'c', 'k'); }
 }
 MAKE['γ'] = s => new Gatto(s);
