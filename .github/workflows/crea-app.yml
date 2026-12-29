@@ -102,7 +102,7 @@ jobs:
           exec > >(tee registro-computer.txt) 2>&1
           V=${{ needs.prepara.outputs.v }}; sudo apt-get update -qq && sudo apt-get install -y -qq nsis rpm zip >/dev/null
           mkdir -p corpo && cp desktop/main.js desktop/preload.js desktop/icona.png index.html corpo/ && sed "s/\"version\": \"[0-9.]*\"/\"version\": \"$V\"/" desktop/package.json > corpo/package.json
-          su(){ for i in 1 2 3; do gh release upload "v$V" "$1" --clobber && return 0; sleep $((i*10)); done; echo "::warning::$1 non caricato"; }
+          su(){ for i in 1 2 3 4 5; do gh release upload "v$V" "$1" --clobber && return 0; sleep $((i*15)); done; echo "::warning::$1 non caricato"; }
           P="npx -y @electron/packager@20 corpo"
           echo "== Windows"
           $P "Dante Comedy World" --platform=win32 --arch=x64 --electron-version=$ELECTRON --out uscita --overwrite --asar --app-version="$V" --icon=desktop/icona.ico --win32metadata.CompanyName="AdoniS4U (Adonis Gagliardi)" --win32metadata.ProductName="Dante Comedy World" --app-copyright="(c) 2026 AdoniS4U (Adonis Gagliardi)" \
@@ -134,7 +134,7 @@ jobs:
             npx -y @electron/packager@20 corpo "Dante Comedy World" --platform=darwin --arch=$A --electron-version=$ELECTRON --out uscita --overwrite --asar --app-version="$V" --icon=desktop/icona.icns --app-bundle-id=com.adonis4u.dantecomedyworld --app-category-type=public.app-category.games
             B="uscita/Dante Comedy World-darwin-$A/Dante Comedy World.app"; codesign --force --deep --sign - "$B"
             N="Dante-Comedy-World-$V-Mac-$([ $A = arm64 ] && echo AppleSilicon || echo Intel).zip"; ditto -c -k --keepParent "$B" "$N"
-            for i in 1 2 3; do gh release upload "v$V" "$N" --clobber && break; sleep 10; done
+            ok=; for i in 1 2 3 4 5; do gh release upload "v$V" "$N" --clobber && { ok=1; break; }; sleep $((i*15)); done; [ -n "$ok" ] || { echo "non caricato: $N"; exit 1; }
           done
       - name: Registro in caso di errore
         if: failure()
