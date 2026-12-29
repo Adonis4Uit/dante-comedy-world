@@ -108,7 +108,7 @@ jobs:
           $P "Dante Comedy World" --platform=win32 --arch=x64 --electron-version=$ELECTRON --out uscita --overwrite --asar --app-version="$V" --icon=desktop/icona.ico --win32metadata.CompanyName="AdoniS4U (Adonis Gagliardi)" --win32metadata.ProductName="Dante Comedy World" --app-copyright="(c) 2026 AdoniS4U (Adonis Gagliardi)" \
             || $P "Dante Comedy World" --platform=win32 --arch=x64 --electron-version=$ELECTRON --out uscita --overwrite --asar
           D="uscita/Dante Comedy World-win32-x64"; test -d "$D"
-          makensis -V2 -DVER="$V" "-DSRC=$PWD/$D" "-DOUT=$PWD/Dante-Comedy-World-$V-Windows-installa.exe" desktop/installa.nsi && su "Dante-Comedy-World-$V-Windows-installa.exe" || echo "::warning::installatore di Windows non creato"
+          makensis -V2 -DVER="$V" "-DICO=$PWD/desktop/icona.ico" "-DSRC=$PWD/$D" "-DOUT=$PWD/Dante-Comedy-World-$V-Windows-installa.exe" desktop/installa.nsi && su "Dante-Comedy-World-$V-Windows-installa.exe" || echo "::warning::installatore di Windows non creato"
           (cd uscita && zip -q -r -9 "../Dante-Comedy-World-$V-Windows-portatile.zip" "Dante Comedy World-win32-x64"); su "Dante-Comedy-World-$V-Windows-portatile.zip"
           echo "== Linux"
           $P "Dante Comedy World" --platform=linux --arch=x64 --electron-version=$ELECTRON --out uscita --overwrite --asar --app-version="$V" --executable-name=dante-comedy-world

@@ -1,5 +1,5 @@
 ; Programma di installazione per Windows (fatto con NSIS). Si installa senza permessi di amministratore.
-; Uso: makensis -DVER=0.1.1 -DSRC=<cartella dell'app> -DOUT=<file.exe> desktop/installa.nsi
+; Uso: makensis -DVER=0.1.1 -DICO=<icona.ico> -DSRC=<cartella dell'app> -DOUT=<file.exe> desktop/installa.nsi (percorsi completi)
 Unicode true
 SetCompressor /SOLID lzma
 !include "MUI2.nsh"
@@ -16,8 +16,8 @@ VIAddVersionKey "CompanyName" "AdoniS4U (Adonis Gagliardi)"
 VIAddVersionKey "LegalCopyright" "(c) 2026 AdoniS4U (Adonis Gagliardi)"
 VIAddVersionKey "FileDescription" "Installazione di ${NOME}"
 VIAddVersionKey "FileVersion" "${VER}"
-!define MUI_ICON "${__FILEDIR__}/icona.ico"
-!define MUI_UNICON "${__FILEDIR__}/icona.ico"
+!define MUI_ICON "${ICO}"
+!define MUI_UNICON "${ICO}"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${NOME}.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Gioca subito"
 !insertmacro MUI_PAGE_DIRECTORY
