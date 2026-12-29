@@ -11,6 +11,10 @@ Si apre nel titolo o in pausa con una combinazione segreta di nove mosse. L'indi
 
 Chi non usa l'officina trova i pacchetti anche sulla mappa: D, poi «Pacchetti: mod e DLC».
 
+## Dentro il gioco: il laboratorio
+
+È nel menu del titolo, senza segreti. **Il tuo eroe** veste un personaggio, **Le tue voci** registra i suoni (diventano il pacchetto «Le mie voci»), **Negozio delle mod** accende e spegne i pacchetti con l'anteprima, **Museo** apre le versioni vecchie. Foto e voci non partono mai dal dispositivo.
+
 ## Fuori dal gioco: il gestore
 
 `gestore.html` (anche su https://adonisgagliardi.com/dantecomedyworld/gestore.html). Legge e scrive l'archivio dello stesso dispositivo:
@@ -35,7 +39,11 @@ le modifiche si vedono subito nel gioco, e solo lì.
 | `colori` | `["nemici/rana", "#00a800", "#0078f8"]`: gruppo, colore vecchio, colore nuovo |
 | `varia` | versioni già presenti, per esempio `{"moneta": "cantuccio"}` |
 | `valori` | `corsa`, `salto`, `gravita`, `velocita`, `nemici` (1 = normale), `vite`, `testa`, `neve`, `buio` |
-| `effetto` | `bn`, `seppia`, `tascabile`, `notte`, `viola`, `negativo`, `mosaico`, `specchio`, `capovolto` |
+| `effetto` | `bn`, `seppia`, `tascabile`, `notte`, `viola`, `negativo`, `mosaico`, `specchio`, `capovolto`, `fumetto`, `tramonto`, `neon` |
 | `voci`, `svenimenti` | battute per personaggio e frasi quando si sviene |
+| `abiti` | come si veste un eroe: `{"dante": {"testa": "", "cappello": "cowboy", "viso": "baffi", "veste": 10, "pelle": 0, "capelli": 0, "olo": 0}}`. I nomi ammessi sono in `src/pacchi.js` (`TESTE_N`, `CAPPELLI`, `VISI`…); `olo: 1` = ologramma |
+| `ospiti` | personaggi che parlano: `f` immagine, `chi` nome, `dice` battute (`["dante", "…"]` se risponde un eroe), `dopo`, `dono` (`$` fiorino, `o` toscano…), `prezzo`, `dove` = cerchi della storia da visitare. Nei livelli del pacchetto si mettono con `Ａ`, `Ｂ`, `Ｃ`… |
+| `vociDi`, `cartelliDi`, `cibo` | battute, cartelli e nome del cibo cerchio per cerchio: `{"gola": …}` |
+| `suoni` | suoni registrati: 8000 Hz, 4 bit, in base64. Più comodo farli dal laboratorio |
 | `brani` | musica a quattro canali: `p1`, `p2`, `tr` con note tipo `C5/2`, `no` con `k h s .` |
-| `livelli` | mappe di 12 righe; il significato delle lettere è in cima a `src/levels.js` |
+| `livelli` | mappe di 12 righe, più `sfondo`, `pista` (tipo di passerelle) e `mobile` (immagine della piattaforma che si muove). `╳` = duello rapido; il significato delle lettere è in cima a `src/levels.js` |

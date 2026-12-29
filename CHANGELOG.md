@@ -1,5 +1,24 @@
 # Novità
 
+## 0.1.7
+**Il laboratorio: il tuo eroe, le tue voci, il negozio delle mod e il museo.** È una versione di prova.
+
+### Laboratorio (nel menu del titolo)
+- **Il tuo eroe**: testa, cappello, occhiali, colori e nome. Anche la testa da una tua foto, ridotta a 8 bit.
+- **Le tue voci**: registri o carichi un audio e lo dicono i personaggi. Foto e voci restano sul tuo dispositivo.
+- **Negozio delle mod**: anteprima, accendi, spegni, gioca.
+- **Museo delle versioni**: le prime tre versioni del gioco si possono ancora giocare, com'erano.
+
+### Pacchetti nuovi, già dentro
+- **Far West**: un livello, Caronte con la diligenza e i duelli rapidi (si aspetta «ORA!»).
+- **Futuro: anno 3300**: Firenze coi robot, Virgilio ologramma, monopattini volanti.
+- **Pinocchio e amici**: il Paese dei Balocchi, e i classici italiani che vengono a trovarti nei cerchi.
+- **Regioni**: ogni cerchio parla e cucina a modo suo. **Stile fumetto**: bianco e nero coi retini, SBAM!
+
+### Sotto il cofano
+- I pacchetti possono avere abiti, ospiti, cibi, cartelli e suoni: la guida è in `docs/MOD.md`.
+- Sei trofei nuovi. Il microfono si chiede solo quando premi Registra.
+
 ## 0.1.6
 **L'Inferno è completo: quattro cerchi nuovi, otto boss in più e dieci livelli Plus.** È una versione di prova.
 

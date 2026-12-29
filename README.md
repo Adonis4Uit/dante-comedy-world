@@ -51,7 +51,8 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - Livello 9, Cocito: ghiaccio, pinguini, Anteo da grattare e Lucifero
 - Quindici livelli Plus, album di figurine, juke-box, giornale del gufo, più di 80 trofei, 30 pagine perdute
 - Quindici armi e mosse, nove oggetti da tasca: si scelgono nella borsa, dalla pausa o dalla bottega
-- Officina segreta, gestore degli asset, mod e DLC: [docs/MOD.md](docs/MOD.md)
+- Laboratorio: creatore dell'eroe (anche da una foto), voci registrate, negozio delle mod, museo delle versioni
+- Otto pacchetti di casa, officina segreta, gestore degli asset, mod e DLC: [docs/MOD.md](docs/MOD.md)
 
 ## Regole 8 bit
 
@@ -67,6 +68,7 @@ index.html      il gioco pronto (generato)
 gestore.html    il gestore degli asset e dei pacchetti (generato)
 src/            codice: motore, livelli, testi, personaggi, boss, scene, sigla, cornice, audio, pacchetti, officina
 dlc/            pacchetti di casa (.dcw), buoni anche come esempio
+museo/          le prime tre versioni del gioco, com'erano (tools/museo.py)
 assets/         sprite, mattonelle, sfondi, ritratti, cornice da sala giochi (PNG) e foglio completo
 android/        app Android (una sola schermata, senza librerie)
 desktop/        app per Windows, Linux e Mac (Electron) e installatore per Windows
@@ -77,7 +79,7 @@ tests/          prove automatiche
 docs/           come installare e bozze
 ```
 
-Dopo una modifica: `python3 tools/pixel.py && python3 tools/ritocchi.py && python3 tools/varianti.py && python3 tools/nuovi.py && python3 tools/build.py`
+Dopo una modifica: `python3 tools/pixel.py && python3 tools/ritocchi.py && python3 tools/varianti.py && python3 tools/nuovi.py && python3 tools/teste.py && python3 tools/build.py`
 (serve Python con Pillow). Pacchetti di casa: `tools/dlc.py`. Trailer, foto e pagine: `tools/trailer.mjs`, `tools/foto.mjs`, `tools/pagine.py`.
 
 ## Nuova versione
@@ -96,6 +98,7 @@ Servono Node e Playwright.
 - `node tests/partita.mjs` gioca una partita intera, dalla sigla al finale
 - `node tests/capi.mjs` batte gli otto boss nuovi, ognuno col suo trucco
 - `node tests/luoghi.mjs` prova crollo, scale, correnti, teatro, treno, calendario
+- `node tests/laboratorio.mjs` prova creatore, foto, voci (microfono finto), negozio, pacchetti, duello rapido e museo
 - `node tests/folla.mjs` prova nemici e personaggi nuovi
 - `node tests/armi.mjs` prova ogni arma, ogni oggetto e le scenette
 - `node tests/meccaniche.mjs` prova portoni a due, vento, inchiostro, libri, officina, pacchetti e sfide
