@@ -15,6 +15,7 @@ import { notaRiff, tuttoRiff } from './liuteria.js';
 import { cuori9, passo9N } from './consigli.js';
 import { PESCE9, pelo9, spruzzo9 } from './cura.js';
 import { epocaDi, conEpoca, drawPixel } from './epoche.js';
+import { posaFigo } from './risate.js';
 import { mira, bocca, gira9, carica9, segnoCarica, posaMira } from './mira.js';
 import { ciabatta, passoCiabatta, drawCiabatta } from './segreti.js';
 import { inMano, dopoPasso, primaDiAttacco, amplifica, pesoBorsa, sottoEroe, sopraEroe, regalo, quantaRoba } from './armi.js';
@@ -239,6 +240,7 @@ export class Player {
   frame() {
     const w = this.who + '/', V = this.who === 'virgilio', B = this.who === 'bea';
     if (this.lite > 0 || this.piantato > 0) return w + (this.piantato > 0 ? 'piantato' : 'fermo0'); if (!this.dead && !this.pose && this.hurtT <= 0) { const q = posaBuffa(this, this.gm); if (q) return q; }
+    if (this.figo && !this.dead && this.hurtT <= 0) { const q = posaFigo(this); if (q) return q; }
     if (this.pose) return w + (V && this.pose === 'vittoria' ? 'boh' : this.pose);
     if (this.dead) return this.dead < 26 || !this.ground ? w + 'colpito' : w + (B ? 'colpito' : 'svenuto');
     if (this.trans) return w + (this.trans < 22 ? 'piega' : 'alza');

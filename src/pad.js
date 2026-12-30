@@ -1,4 +1,5 @@
 // Il controller sullo schermo: quindici versioni da scambiare al volo, tasti che cambiano con chi guida e coi menu, effetti mentre si gioca (0.1.9).
+import { usuraDi, drawUsura } from './risate.js';
 import { FRAMES } from './atlas.js';
 import { fonte, save, storeSave, sedici, FONT_ORDER, fontCanvas } from './core.js';
 import { app, Play } from './scenes.js';
@@ -90,7 +91,7 @@ export const bella9 = n => { const k = PARI[n] || n.replace('icone/', '').replac
 const ultIcona = {};
 // Un tasto: 40x44 unità, otto punti per unità, disco al centro in (20, 19). e = { icona, nome, giu, spento, quota (carica della mossa), taglio }
 export function tastoPad(k, e) {
-  const c = el('t' + k), key = JSON.stringify(e) + save.pad + sedici(); if (!c || disegnati[k] === key) return; disegnati[k] = key; const ic = (e.icona || '') + (e.nome || ''); if (ultIcona[k] !== undefined && ultIcona[k] !== ic && e.nome) { c.classList.remove('cambia'); void c.offsetWidth; c.classList.add('cambia'); } ultIcona[k] = ic;
+  const c = el('t' + k), key = JSON.stringify(e) + save.pad + sedici() + usuraDi(k); if (!c || disegnati[k] === key) return; disegnati[k] = key; const ic = (e.icona || '') + (e.nome || ''); if (ultIcona[k] !== undefined && ultIcona[k] !== ic && e.nome) { c.classList.remove('cambia'); void c.offsetWidth; c.classList.add('cambia'); } ultIcona[k] = ic;
   c.width = 320; c.height = 352; const q = c.getContext('2d'); q.scale(8, 8); const tema = TEMI[padOra().t], F = tema.forma, col = tema.col[k], [a, b, h] = col, forma = FORME[F], X = 20, r = 16.2, y = 18 + (e.giu ? 1.8 : 0), pieno = e.quota >= 1, G = (x0, y0, r0, r1, ...s) => { const w = q.createRadialGradient(x0, y0, r0, x0, y0, r1); s.forEach(([p, z]) => w.addColorStop(p, z)); return w; };
   if (F === 'filo') { // solo contorni
     q.globalAlpha = e.spento ? .45 : 1; forma(q, X, y, r); q.fillStyle = e.giu ? a : 'rgba(0,0,0,.28)'; q.fill(); if (e.quota !== undefined) { q.save(); forma(q, X, y, r); q.clip(); q.fillStyle = a; q.globalAlpha = .6; q.fillRect(0, y + r - 2 * r * Math.min(1, e.quota), 40, 40); q.restore(); } q.lineWidth = 3; q.strokeStyle = '#000'; forma(q, X, y, r); q.stroke(); q.lineWidth = 1.5; q.strokeStyle = h; q.stroke();
@@ -111,7 +112,7 @@ export function tastoPad(k, e) {
     if (F !== 'piatto' && F !== 'neon' && F !== 'roccia') { const l = q.createLinearGradient(0, y - R, 0, y - R * .1); l.addColorStop(0, 'rgba(255,255,255,.72)'); l.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = l; q.beginPath(); q.ellipse(X, y - R * .52, R * .74, R * .4, 0, 0, 7); q.fill(); }
     q.restore(); if (F === 'neon' || F === 'roccia') { q.lineWidth = 1.5; q.strokeStyle = e.spento ? misto(h, '#000000', .55) : F === 'neon' ? h : '#ff8828'; if (!e.spento) { q.shadowColor = F === 'neon' ? h : '#ff5000'; q.shadowBlur = 26; } forma(q, X, y, R * .97); q.stroke(); q.shadowBlur = 0; } else { q.lineWidth = .9; q.strokeStyle = misto(h, '#ffffff', .2); q.globalAlpha = .55; forma(q, X, y, R - .7); q.stroke(); q.globalAlpha = 1; }
     if (pieno) { q.lineWidth = 1.8; q.strokeStyle = '#ffffff'; q.shadowColor = h; q.shadowBlur = 30; forma(q, X, y, R); q.stroke(); q.shadowBlur = 0; }
-    if (e.spento && e.quota === undefined) { q.fillStyle = 'rgba(10,6,18,.5)'; forma(q, X, y, R + .4); q.fill(); }
+    drawUsura(q, k, X, y, R, forma); if (e.spento && e.quota === undefined) { q.fillStyle = 'rgba(10,6,18,.5)'; forma(q, X, y, R + .4); q.fill(); }
   }
   // Il disegno: grande, al centro della parte libera, con la sua ombra.
   const nome = e.nome || '', iy = y - (nome ? 2.6 : 0), largo = F === 'plettro' ? 21 : 22, alto = nome ? 17.5 : 21; q.globalAlpha = e.spento ? .5 : 1;

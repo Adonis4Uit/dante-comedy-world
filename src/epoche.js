@@ -7,11 +7,13 @@ import { app, Play, Card, go, trofeo } from './scenes.js';
 import { Faccia, ricco } from './quadri.js';
 import { caricaSuper } from './supera.js';
 import { passata } from './lente.js';
+import { salto9 } from './risate.js';
 import { PLUS } from './cerchi.js';
 import { VIAGGI } from './viaggi.js';
 import { Boss, BOSSES } from './bosses.js';
 import { BATTUTE } from './regia.js';
 import { join } from './levels.js';
+import { TROFEI } from './voci.js';
 import { makeEntity } from './actors.js';
 
 const vera = () => save.grafica === 32 && !SUP ? 16 : save.grafica, puo32 = () => !!SUP;
@@ -26,7 +28,7 @@ export const epocaDi = (gm, w) => { const q = gm.ep && gm.ep.eroi && gm.ep.eroi[
 export const epocaQui = (gm, x) => { const E = gm.ep; if (!E) return vera(); if (E.lama && E.lama.muri) return x < E.lama.x ? E.lama.a : E.lama.b; return E.tutto || vera(); };
 export function conEpoca(v, f) { if (!v) { f(); return; } const a = epoca; mettiEpoca(v); try { f(); } finally { mettiEpoca(a); } }
 // Un personaggio, un nemico o un oggetto con la sua epoca addosso.
-export function disegnaE(gm, e, cx, cy) { if (!e.ep9) { e.draw(gm, cx, cy); return; } conEpoca(e.ep9, () => e.draw(gm, cx, cy)); if (e.ep9 !== epocaDi(gm, gm.p.who)) { const X = e.x - cx, Y = e.y - cy; if (gm.t % 34 < 5) for (let i = 0; i < 4; i++) { const y = Y + rnd(e.h || 16); rect(X - 4 + rnd(8), y, (e.w || 16) + 4, 1 + rnd(2), ['c', 'p', 'w'][i % 3]); } } }
+export function disegnaE(gm, e, cx, cy) { const s9 = gm.legge ? salto9(gm, e) : 0; if (s9) cy += s9; if (!e.ep9) { e.draw(gm, cx, cy); return; } conEpoca(e.ep9, () => e.draw(gm, cx, cy)); if (e.ep9 !== epocaDi(gm, gm.p.who)) { const X = e.x - cx, Y = e.y - cy; if (gm.t % 34 < 5) for (let i = 0; i < 4; i++) { const y = Y + rnd(e.h || 16); rect(X - 4 + rnd(8), y, (e.w || 16) + 4, 1 + rnd(2), ['c', 'p', 'w'][i % 3]); } } }
 
 // ---------- la scena intera ----------
 let dentro = false;
@@ -85,7 +87,7 @@ class Cosa9 { // sta per terra, si tocca
   draw(gm, cx, cy) { if (this.f) sprFeet(this.f, this.cx - cx, this.feet - cy + 1 - (this.su ? Math.round(Math.sin(this.t * .07) * 2) + 3 : 0)); if (this.sopra) this.sopra(gm, cx, cy); }
 }
 const tieni = (gm, c) => { gm.wd.ents.push(c); return c; }, fatto = (gm, k) => { gm.ep.fatti[k] = 1; };
-const moneteDa = (gm, x, y, n, forza = 3) => { for (let i = 0; i < n; i++) gm.wd.ents.push(new Item({ c: '$', x, y, temp: true }, ITEM.$, [(i - (n - 1) / 2) * .42, -forza - (i % 3) * .5])); };
+const moneteDa = (gm, x, y, n, forza = 3) => { for (let i = 0; i < n; i++) gm.wd.ents.push(new Item({ c: '$', x, y, temp: true }, ITEM.$, [(i - (n - 1) / 2) * .26, -forza - (i % 3) * .5])); };
 // La crepa nel tempo: chi la tocca cambia epoca per venti secondi; le monete fuori tempo si prendono solo così.
 const PRESE_IN_GIRO = { 8: [['+', 1, 'MA QUANTI QUADRETTI HAI IN FACCIA?'], ['+', 2, 'SEMBRI UN MOSAICO DEL BAGNO.'], ['+', 1, 'TI SI CONTANO I PIXEL. SONO SESSANTA.']], 16: [['+', 1, 'SEI A METÀ STRADA TRA UN DISEGNO E UN TAPPETO.'], ['+', 2, 'CARINO. VINTAGE. COME LE MIE SCARPE.']], 32: [['+', 5, 'HAI LE OMBRE! E ANCHE I PORI!'], ['+', 1, 'SEMBRI UNA STATUINA DEL PRESEPE.']] };
 export function crepa(gm, x, y) {
@@ -152,7 +154,7 @@ export function preparaEpoche(gm) {
   const d = gm.def, vecchio = gm.ep; gm.ep = { tutto: 0, lama: null, eroi: {}, filtro: null, mos: 0, fatti: vecchio ? vecchio.fatti : {} }; gm.p.px9 = 0; const wd = gm.wd, F = gm.ep.fatti; const C = wd.spawns.filter(s => CEL9[s.c]); if (C.length) { gm.ep.celle = C.map(s => ({ x: s.tx, y: s.ty, v: CEL9[s.c], on: false, t: 0 })); wd.spawns = wd.spawns.filter(s => !CEL9[s.c]); muriEpoca(gm); for (const c of gm.ep.celle) c.t = 0; }
   if (d.epoca9 && !gm.arena) { gm.ep.tutto = d.epoca9 === vera() ? 0 : d.epoca9; if (gm.ep.celle) muriEpoca(gm); } if (d.lama9) gm.ep.zone = d.lama9.map(z => ({ ...z })); if ((d.epoca9 || d.sez9) && !SUP) caricaSuper();
   if (save.noepoche || gm.arena || gm.i < 0 || !gm.tappa && gm.i >= 0 && !save.interi || d.stanza || d.viaggio || d.palestra || d.sogno || d.solo || d.verticale || wd.h > 12 || gm.sfida) return; if (gm.i === 0 && gm.tappa < 3) return;
-  const n = gm.i * 3 + (gm.tappa || 1) + (save.stat.giriEp | 0) * 5, quale = GIRO9[n % GIRO9.length], w = wd.w; if (!gm.tappa) return; const P = (a, b, l, h) => posto(gm, Math.floor(w * a), Math.floor(w * b), l, h);
+  if (!gm.tappa) return; if (gm.epTipo === undefined) gm.epTipo = rnd() < .64 ? GIRO9[(save.stat.epN | 0) % GIRO9.length] : ''; const quale = gm.epTipo, w = wd.w, prima = wd.ents.length; if (!quale) return; const P = (a, b, l, h) => posto(gm, Math.floor(w * a), Math.floor(w * b), l, h);
   if (quale === 'crepa' && !F.crepa) { const q = P(.35, .7, 11, 5) || P(.3, .75, 6, 5); if (q) { crepa(gm, q[0] - 40, q[1]); const c = (wd.spawns.find(s => ENEMY_CHARS.includes(s.c) && !s.taglia && s.x < q[0]) || wd.spawns.find(s => ENEMY_CHARS.includes(s.c)) || {}).c; const m = posto(gm, Math.floor(q[0] / 16) + 9, Math.floor(q[0] / 16) + 26, 5, 4); if (c && m) mostroFuori(gm, m[0], m[1], c); } }
   else if (quale === 'tartaruga' && !F.gioco) { const q = P(.2, .6, 3, 4); if (q) tartaruga(gm, ...q); }
   else if (quale === 'lama' && !F.lama) { const q = P(.4, .75, 4, 5); if (q) lamaEvento(gm, q[0], q[1]); }
@@ -160,6 +162,7 @@ export function preparaEpoche(gm) {
   else if (quale === 'matita' && !F.matita) { const q = P(.3, .7, 3, 4); if (q) matita(gm, ...q); }
   else if (quale === 'specchio' && !F.specchio) { const q = P(.3, .8, 7, 8); if (q) specchio(gm, q[0] - 36, q[1]); }
   else if (quale === 'restauro' && !F.restauro) { const q = P(.2, .5, 4, 5); if (q) { const m = posto(gm, Math.floor(q[0] / 16) + 20, Math.floor(q[0] / 16) + 60, 9, 9); if (m) restauratore(gm, q[0], q[1], m[0] - 60); } }
+  if (wd.ents.length > prima && !gm.epMesso) { gm.epMesso = 1; save.stat.epN = (save.stat.epN | 0) + 1; } // così, partita dopo partita, si vedono tutti
 }
 // La porta dei secoli: davanti si preme su.
 class PortaSecoli { constructor(s, v) { this.k = 'porta9'; this.s = s; this.v = v; this.x = s.x - 14; this.y = s.y - 40; this.w = 28; this.h = 40; this.t = 0; }
@@ -191,9 +194,9 @@ function drawLettere(gm) {
 const carta9 = (w, fa) => { const R = Array.from({ length: 12 }, () => Array(w).fill('.')), M = (c, x, y, l = 1, h = 1) => { for (let j = 0; j < h; j++) for (let i = 0; i < l; i++) if (R[y + j] && x + i < w) R[y + j][x + i] = c; }, F = { M, terra: (a, b) => M('#', a, 10, b - a, 2), fossa: (a, l) => { M('^', a, 10, l); M('#', a, 11, l); }, buco: (a, l) => M('.', a, 10, l, 2), monete: (a, y, n, passo = 1) => { for (let i = 0; i < n; i++) M('$', a + i * passo, y); } }; fa(F); return R.map(r => r.join('')); };
 const SECOLI9 = carta9(214, ({ M, terra, buco, monete }) => {
   terra(0, 214); M('S', 3, 9); M('i', 7, 9); M('Ⅷ', 12, 9); buco(17, 10); M('⑧', 17, 10, 10); monete(18, 8, 8); M('o', 22, 6); M('G', 30, 9); // un ponte che esiste solo a 8 bit
-  M('Ⅹ', 34, 9); M('⑧', 39, 0, 1, 10); M('^', 42, 9, 9); M('⑯', 42, 7, 3); M('⑯', 47, 7, 3); monete(42, 6, 3); monete(47, 6, 3); M('t', 57, 9); M('⑯', 54, 6, 2); M('=', 57, 4, 4); M('P', 58, 3); M('$', 59, 3); // il muro e le pedane
-  M('G', 63, 9); M('Ⅽ', 66, 9); M('㉜', 69, 7, 3); M('=', 73, 5, 4); M('Ⅷ', 75, 4); M('⑧', 79, 4, 3); monete(79, 2, 3); M('#', 85, 3, 3, 7); M('T', 86, 2); M('b', 90, 5); M('+', 91, 9); // la scala di due secoli
-  M('G', 94, 9); M('i', 96, 9); M('Ⅽ', 99, 9); M('⑧', 103, 0, 1, 10); M('⑯', 104, 0, 1, 10); monete(106, 8, 3); M('Ⅹ', 111, 9); M('㉜', 116, 0, 1, 10); M('⑧', 117, 0, 1, 10); monete(119, 8, 3); M('t', 122, 9); M('Ⅷ', 125, 9); M('⑧', 127, 7, 2); M('=', 121, 4, 4); M('⑧', 125, 5); M('P', 122, 3); M('⑯', 131, 0, 1, 10); M('㉜', 132, 0, 1, 10); monete(134, 8, 3); // le tre dogane
+  M('Ⅹ', 34, 9); M('⑧', 39, 0, 1, 10); M('^', 42, 9, 9); M('⑯', 42, 8, 3); M('⑯', 47, 8, 3); monete(42, 6, 3); monete(47, 6, 3); M('t', 58, 9); M('⑯', 53, 6, 2); M('=', 57, 4, 4); M('P', 58, 3); M('$', 59, 3); // il muro e le pedane
+  M('G', 63, 9); M('Ⅽ', 66, 9); M('㉜', 69, 8, 3); M('=', 73, 6, 4); M('Ⅷ', 75, 5); M('⑧', 79, 5, 3); monete(79, 3, 3); M('#', 85, 3, 3, 7); M('T', 86, 2); M('b', 90, 5); M('+', 91, 9); // la scala di due secoli
+  M('G', 94, 9); M('i', 96, 9); M('Ⅽ', 99, 9); M('⑧', 103, 0, 1, 10); M('⑯', 104, 0, 1, 10); monete(106, 8, 3); M('Ⅹ', 111, 9); M('㉜', 116, 0, 1, 10); M('⑧', 117, 0, 1, 10); monete(119, 8, 3); M('t', 122, 9); M('Ⅷ', 125, 9); M('⑧', 127, 8, 2); M('=', 121, 4, 3); M('⑧', 125, 6); M('P', 122, 3); M('⑯', 131, 0, 1, 10); M('㉜', 132, 0, 1, 10); monete(134, 8, 3); // le tre dogane
   M('G', 138, 9); M('i', 140, 9); buco(147, 7); M('⑧', 147, 10, 7); monete(148, 8, 5); buco(158, 7); M('㉜', 158, 10, 7); monete(159, 8, 5); M('L', 167, 7); buco(169, 10); M('⑧', 169, 10, 5); M('㉜', 174, 10, 5); monete(170, 8, 8); M('P', 173, 5); // la lama
   M('G', 184, 9); M('Ⅷ', 189, 9); M('Ⅹ', 194, 9); M('Ⅽ', 199, 9); monete(188, 5, 12); M('H', 203, 9); M('E', 208, 9);
 });
@@ -202,11 +205,11 @@ VIAGGI.secoli = { hero: 'dante', extra: true, spike: 'spine1', guide: [], id: 's
 const STORIA9 = carta9(262, ({ M, terra, fossa, monete }) => {
   terra(0, 262); M('S', 3, 9); M('i', 7, 9); monete(11, 7, 4); M('#', 17, 8, 2, 2); M('#', 21, 6, 2, 4); fossa(25, 4); monete(25, 7, 4); M('=', 31, 7, 4); monete(31, 6, 4); M('b', 33, 4); // linee
   M('G', 38, 9); M('i', 41, 9); M('t', 47, 9); M('=', 49, 7, 4); M('=', 54, 4, 4); M('P', 56, 3); monete(49, 6, 4); fossa(60, 5); monete(60, 7, 5); M('t', 69, 9); // lettere
-  M('G', 74, 9); M('^', 80, 9, 2); M('^', 85, 9, 2); M('^', 90, 9, 2); monete(82, 7, 3); monete(87, 7, 3); M('#', 95, 7, 3, 3); M('b', 98, 4); M('+', 96, 6); M('m', 104, 5); // quattro colori
+  M('G', 74, 9); M('^', 80, 9, 2); M('^', 85, 9, 2); M('^', 90, 9, 2); monete(82, 7, 3); monete(87, 7, 3); M('#', 95, 8, 3, 2); M('b', 98, 4); M('+', 96, 7); M('m', 104, 5); // quattro colori
   M('G', 110, 9); M('i', 112, 9); M('=', 116, 7, 3); M('=', 121, 5, 3); M('=', 126, 3, 3); M('P', 127, 2); monete(116, 6, 3); monete(121, 4, 3); fossa(120, 9); M('t', 136, 9); monete(132, 8, 4); // quattro verdi
-  M('G', 146, 9); M('#', 151, 8, 1, 2); M('#', 154, 7, 1, 3); M('#', 157, 6, 1, 4); fossa(158, 6); M('#', 164, 6, 1, 4); monete(158, 4, 6); M('t', 170, 9); M('t', 174, 9); M('L', 164, 4); // 8 bit
+  M('G', 146, 9); M('#', 151, 9, 1, 1); M('#', 154, 8, 1, 2); M('#', 157, 7, 1, 3); fossa(158, 6); M('#', 164, 8, 1, 2); monete(158, 5, 6); M('t', 170, 9); M('t', 174, 9); M('L', 164, 4); // 8 bit
   M('G', 182, 9); M('=', 186, 7, 5); M('=', 193, 5, 5); M('=', 200, 7, 5); fossa(188, 14); monete(186, 6, 5); monete(193, 4, 5); monete(200, 6, 5); M('b', 197, 3); M('T', 195, 2); // 16 bit
-  M('G', 218, 9); M('i', 221, 9); M('t', 227, 9); M('#', 231, 7, 4, 3); M('P', 233, 5); fossa(238, 5); monete(238, 7, 5); M('H', 246, 9); M('i', 249, 9); M('E', 256, 9);
+  M('G', 218, 9); M('i', 221, 9); M('t', 227, 9); M('#', 231, 8, 4, 2); M('P', 233, 5); fossa(238, 5); monete(238, 7, 5); M('H', 246, 9); M('i', 249, 9); M('E', 256, 9);
 });
 VIAGGI.storia = { hero: 'dante', extra: true, spike: 'spine1', guide: [], id: 'storia9', name: 'LA STORIA DEI VIDEOGIOCHI', sub: 'CINQUANT\'ANNI IN TRE MINUTI', biome: 'miniera', biomeArena: 'biblioteca', bg: 'sfondi/circuiti', bgArena: 'sfondi/studio', music: 'epoche', plat: 'pass_ferro', map: STORIA9, boss: 'ladro', serve: s => s.level >= 6, come: 'FINISCI LA GOLA', balla: ['gente/pittore', 'celebri/robot', 'comparse/gatto'], sez9: [[0, 'vettori'], [37, 'lettere'], [73, 'quattro'], [109, 'verde'], [145, 8], [181, 16], [217, 32]],
   signs: ['BENVENUTI NELLA PREISTORIA. IL NERO È GRATIS, LE LINEE SI PAGANO.', 'LEGENDA: @ SEI TU. & SONO GUAI. $ LO SAI GIÀ.', 'VIETATO GIOCARE AL BUIO. TANTO SI VEDE POCO ANCHE CON LA LUCE.', 'QUI LE OMBRE SONO COMPRESE NEL PREZZO.', 'STUDIO DEL PITTORE. BUSSARE PRIMA DI RUBARE I COLORI.'], arena: join([`
@@ -239,7 +242,7 @@ class Ladro extends Boss {
     else if (this.st === 'corre') { const v = 1.7 + F * .28; this.x += this.face * v; if (this.k % 14 === 0) gm.wd.part(this.c9 - this.face * 16, PAV9, -this.face * .6, -.2, 16, { f: 'fumo' }); if ((this.face < 0 && this.x < 12) || (this.face > 0 && this.x > W - this.w - 12)) { this.x = clamp(this.x, 12, W - this.w - 12); this.face *= -1; this.n++; this.va(F >= 2 && this.n % 3 === 1 ? 'ride' : 'spara'); } }
     else if (this.st === 'spara') { this.face = sign(d) || 1; const N = 3 + F; if (this.k % 24 === 12 && this.k < 24 * N) { sfx('sparo'); const dx = clamp(d / 62, -3, 3) * (.8 + rnd(.4)); gm.wd.shots.push({ from: 'e', chi: 'boss', kind: 'pixel9', hard: false, x: this.c9 + this.face * 18, y: this.y + 12, w: 9, h: 9, vx: dx, vy: -3.2, g: .13, life: 200, art(s, X, Y, t) { rect(X - 1, Y - 1, 11, 11, 'k'); rect(X, Y, 9, 9, t & 4 ? 'l' : 'd'); rect(X + 1, Y + 1, 3, 3, 'w'); } }); } if (this.k > 24 * N + 14) this.va('secchio'); }
     else if (this.st === 'secchio') { if (this.k === 6) { const i = TORNA9[Math.min(3, F)]; this.sec = { i, x: clamp(this.c9 + (this.c9 < W / 2 ? 1 : -1) * (96 + rnd(50)), 50, W - 50), y: 20, vy: 0, chiuso: true, t: 0 }; sfx('fischio'); if (this.n < 3) gm.pop(this.sec.x, 60, 'UN SECCHIO! STAPPALO!', 'y'); } if (this.k > 84 - F * 8) this.va('aspira'); }
-    else if (this.st === 'aspira') { this.face = this.sec ? sign(this.sec.x - this.c9) || 1 : sign(d) || 1; if (this.k % 38 === 2) sfx('risucchio'); this.scie(gm); const tira = -sign(d) * (.62 + F * .1); if (sign(d) === this.face && Math.abs(d) > 24 && !p.dead) { const x = p.x + tira; if (gm.wd.fits(x, p.feet, p.w, p.h)) p.x = x; } const s = this.sec; if (s && this.k > 26) { s.x += -this.face * (.7 + this.k * .012); if (Math.abs(s.x - this.c9) < 26) { this.sec = null; if (s.chiuso) { sfx('botta'); gm.pop(this.c9, this.y - 10, 'TOC! ERA TAPPATO!', 'l'); this.va('ride'); } else { sfx('gloglo'); sfx('splash'); gm.pop(this.c9, this.y - 12, 'COFF! COFF! È ' + CV9[s.i][0] + '!', CV9[s.i][1]); this.tinta = CV9[s.i][1]; this.va('tossisce'); this.volta = (this.volta || 0) + 1; if (this.volta === 1) dice(gm, 'virgilio', 1, 'STA SOFFOCANDO! COLPISCILO ADESSO!'); } return; } } if (this.k > 230) this.va('corre'); }
+    else if (this.st === 'aspira') { this.face = this.sec ? sign(this.sec.x - this.c9) || 1 : sign(d) || 1; if (this.k % 38 === 2) sfx('risucchio'); this.scie(gm); const tira = -sign(d) * (.62 + F * .1); if (sign(d) === this.face && Math.abs(d) > 24 && !p.dead) { const x = p.x + tira; if (gm.wd.fits(x, p.feet, p.w, p.h)) p.x = x; } const s = this.sec; if (s && this.k > 26) { s.x += -this.face * (.7 + this.k * .012); if (Math.abs(s.x - this.c9) < 26) { this.sec = null; if (s.chiuso) { sfx('botta'); gm.pop(this.c9, this.y - 10, 'TOC! ERA TAPPATO!', 'l'); this.va('ride'); } else { sfx('gloglo'); sfx('splash'); gm.pop(this.c9, this.y - 34, 'COFF! COFF! È ' + CV9[s.i][0] + '!', CV9[s.i][1]); this.tinta = CV9[s.i][1]; this.va('tossisce'); this.volta = (this.volta || 0) + 1; if (this.volta === 1) dice(gm, 'virgilio', 1, 'STA SOFFOCANDO! COLPISCILO ADESSO!'); } return; } } if (this.k > 230) this.va('corre'); }
     else if (this.st === 'tossisce') { if (this.k % 16 === 4) { sfx('starnuto'); for (let i = 0; i < 5; i++) gm.wd.part(this.c9 + this.face * 18, this.y + 18, this.face * (1 + rnd(2)), -rnd(2), 40, { c: this.tinta, s: 3, g: .1 }); } if (this.k > 190 - F * 14) { this.va('corre'); this.face = this.x > W / 2 ? -1 : 1; } }
     else if (this.st === 'colpito') { this.x = clamp(this.x - this.face * Math.max(0, 2 - this.k * .06), 12, W - this.w - 12); if (this.k > 56) { this.va('corre'); this.face = this.x > W / 2 ? -1 : 1; } }
     const s = this.sec; if (s) { s.t++; if (s.y < PAV9) { s.vy += .16; s.y += s.vy; if (s.y >= PAV9) { s.y = PAV9; if (s.vy > 1.4) { sfx('atterra'); s.vy *= -.35; s.y -= 1; } else s.vy = 0; } } if (s.chiuso) { const Q = { x: s.x - 10, y: s.y - 19, w: 20, h: 19 }, col = gm.wd.shots.find(q => q.from === 'p' && overlap(q, Q)); if (col || (p.vy > .5 && !p.ground && overlap(p, Q))) { s.chiuso = false; sfx('tappo'); if (!col) p.vy = -3.4; else col.life = 0; gm.pop(s.x, s.y - 30, 'STAPPATO!', CV9[s.i][1]); for (let i = 0; i < 10; i++) gm.wd.part(s.x, s.y - 16, rnd(3) - 1.5, -1 - rnd(2), 40, { c: CV9[s.i][1], s: 2, g: .1 }); } } }
@@ -254,4 +257,5 @@ class Ladro extends Boss {
   }
 }
 Object.assign(BOSSES, { ladro: [Ladro] });
+TROFEI.push(['crepa', 'FUORI SECOLO', 'TOCCA TRE CREPE NEL TEMPO', 'icone/clessidra'], ['fuoritempo', 'RIPORTATO A CASA', 'BATTI UN MOSTRO FUORI TEMPO', 'icone/clessidra'], ['tascabile9', 'QUATTRO VERDI', 'PRENDI LA TARTARUGA TASCABILE', 'icone/clessidra'], ['schizzo', 'BRUTTA COPIA', 'FINISCI A MATITA', 'icone/penna'], ['dodicipixel', 'DODICI PIXEL', 'DIVENTA PICCOLISSIMO E SGRANATO', 'icone/specchio'], ['specchio9', 'LO SPECCHIO HA RAGIONE', 'SALTA SU QUELLO CHE NON SI VEDE', 'icone/specchio'], ['restauro', 'MECENATE', 'PORTA TRE COLORI AL RESTAURATORE', 'icone/calamaio'], ['affettato', 'AFFETTATO SOTTILE', 'ATTRAVERSA LA LAMA SEI VOLTE', 'icone/clessidra'], ['portinaio', 'PORTINAIO DEI SECOLI', 'USA VENTI PORTE DEI SECOLI', 'icone/clessidra'], ['ladro', 'A COLORI', 'BATTI IL LADRO DEI COLORI', 'icone/calamaio'], ['cittadino', 'CITTADINO MODELLO', 'UN MINUTO DI LEGGE SENZA MULTE', 'icone/m_trofei'], ['figo', 'FIGO PER SBAGLIO', 'INCIAMPA MENTRE TI VANTI', 'icone/stivali'], ['reclamo', 'IL CLIENTE HA TORTO', 'COMPILA UN RECLAMO', 'icone/calamaio'], ['scontrino', 'CHI ROMPE PAGA', 'RICEVI UNO SCONTRINO DEI DANNI', 'icone/fiorino'], ['bolletta', 'LUCE PAGATA', 'PAGA LA BOLLETTA DELLA LANTERNA', 'icone/fiorino']);
 BATTUTE.ladro = [['RESTAURATORE', 'pittore1', 'È LUI! IL LADRO DEI COLORI! MI HA LASCIATO SOLO IL BEIGE!'], ['IL LADRO DEI COLORI', 'ladro0', 'IL MONDO È TROPPO VIVACE. IO LO VOGLIO GRIGIO. COME IL LUNEDÌ.'], ['DANTE', 'dante3', 'MAESTRO, COME SI FERMA UNO CHE ASPIRA?'], ['RESTAURATORE', 'pittore0', 'TI BUTTO I MIEI SECCHI: TU STAPPALI. AL RESTO PENSA LA SUA INGORDIGIA.']];
