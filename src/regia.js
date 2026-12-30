@@ -89,7 +89,7 @@ Object.assign(Play.prototype, {
   lezione() {
     const p = this.p, L = LEZIONI, k = this.lez = this.lez || { i: 0, x: p.cx, n: 0, t: 0, cambi: save.stat.cambi | 0, libri: save.stat.libri | 0 }; if (k.ok > 0) { if (--k.ok === 0) { k.i++; k.n = 0; k.x = p.cx; k.cambi = save.stat.cambi | 0; k.libri = save.stat.libri | 0; } return; } const q = L[k.i]; if (!q) return; if (q[1](this, p, k)) { k.ok = 50; sfx('terzina'); this.pop(p.cx, p.y - 12, ['BRAVO!', 'PERFETTO!', 'COSÌ!', 'OTTIMO!'][k.i & 3], 'y'); }
   },
-  drawLezione() { const k = this.lez, q = k && LEZIONI[k.i]; if (!q) return; const h = ricco(q[0], 0, 0, 276, 'w', true) + 24; panel(8, 20, W - 16, h, 'y', 'n'); ricco(q[0], 22, 28, 276, k.ok ? 'g' : 'w'); for (let i = 0; i < LEZIONI.length; i++) rect(W / 2 - LEZIONI.length * 5 + i * 10, 20 + h - 9, 6, 4, i < k.i || (i === k.i && k.ok) ? 'g' : i === k.i ? 'y' : 'd'); },
+  drawLezione() { const k = this.lez, q = k && LEZIONI[k.i]; if (!q) return; const h = ricco(q[0], 0, 0, 276, 'w', true) + 24; panel(8, 26, W - 16, h, 'y', 'n'); ricco(q[0], 22, 34, 276, k.ok ? 'g' : 'w'); for (let i = 0; i < LEZIONI.length; i++) rect(W / 2 - LEZIONI.length * 5 + i * 10, 26 + h - 9, 6, 4, i < k.i || (i === k.i && k.ok) ? 'g' : i === k.i ? 'y' : 'd'); },
 });
 const LEZIONI = [
   ['BENVENUTO IN PALESTRA. {sx} {dx} CAMMINI. FAI DUE PASSI.', (gm, p, k) => Math.abs(p.cx - k.x) > 50],
@@ -99,5 +99,6 @@ const LEZIONI = [
   ['{b} ATTACCHI. QUEL TRONCO TI GUARDA MALE.', gm => gm.kills > 0 || !gm.wd.spawns.some(s => s.c === 't' && !s.dead)],
   ['TRE RIME FANNO UNA TERZINA. PRENDILE E PREMI {d} DAVANTI AL MURO CREPATO.', gm => gm.poteri > 0],
   ['{c} CAMBI: GUIDA VIRGILIO, DANTE SEGUE. PROVA.', (gm, p, k) => (save.stat.cambi | 0) > k.cambi],
+  ['{borsa} APRE LA BORSA VELOCE: IL GIOCO ASPETTA, TU SCEGLI ARMI E OGGETTI. APRILA E RICHIUDILA.', gm => gm.borsaVista && !gm.rapida],
   ['TUTTO QUI. ESCI DALLA PORTA: L\'INFERNO TI ASPETTA.', () => false],
 ];

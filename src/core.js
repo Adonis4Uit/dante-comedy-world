@@ -1,7 +1,7 @@
 // Nucleo: schermo, colori, comandi, disegno. Risoluzione vera 320x180, 60 passi al secondo.
 import { ATLAS_SRC, FRAMES, HD_SRC, HDF } from './atlas.js';
 
-export const VERSIONE = '0.1.7';
+export const VERSIONE = '0.1.8';
 // Versione dimostrativa: Paradiso e Selva, il resto nel gioco completo. La partita resta la stessa e continua di là.
 export const DEMO = !!window.DCWDemo || /[?&]demo\b/.test(location.search);
 export const W = 320, H = 180, TILE = 16;
@@ -60,6 +60,8 @@ export function fonte(k) {
   if (!z) z = smussa(a || punti(lett, f[0], f[1], f[2], f[3]), f[2], f[3]); if (bella && k !== 'font' && !k.startsWith('sfondi/')) z = ombreggia(z, w, h, /_(top|fill)|passerella|dettaglio/.test(k) ? 0 : 1);
   return (fonti[k] = [tela2(z, w, h), 0, 0, 2]);
 }
+// Raddoppia un'immagine sciolta (insegna, colonne) con gli stessi spigoli e le stesse ombre dei disegni.
+export function raddoppia(im) { const w = im.width, h = im.height, a = punti(leggi(im, w, h), 0, 0, w, h); return tela2(ombreggia(smussa(a, w, h), w * 2, h * 2, 0), w * 2, h * 2); }
 export function setAtlas(c) { atlas = c; lett = null; for (const k in fonti) delete fonti[k]; for (const k in tintCache) delete tintCache[k]; for (const k in fontCache) delete fontCache[k]; for (const f of svuota) f(); }
 export const svuota = []; // chi tiene copie di disegni si iscrive qui per rifarle
 
@@ -145,7 +147,7 @@ export function fade(t) {
 }
 
 // ---------- comandi ----------
-export const KEYS = ['left', 'right', 'up', 'down', 'a', 'b', 'c', 'd', 'start'];
+export const KEYS = ['left', 'right', 'up', 'down', 'a', 'b', 'c', 'd', 'start', 'borsa'];
 // Ultimo comando usato: le guide mostrano i tasti giusti (tocco, tastiera o gamepad).
 export const dev = { k: 'tasti' };
 const raw = {}, touch = {};
@@ -155,7 +157,7 @@ const MAP = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
   KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down',
   Space: 'a', KeyZ: 'a', KeyK: 'a', KeyX: 'b', KeyJ: 'b', KeyC: 'c', KeyL: 'c', KeyV: 'd', KeyI: 'd', ShiftLeft: 'd', ShiftRight: 'd',
-  Enter: 'start', Escape: 'start', KeyP: 'start',
+  KeyQ: 'borsa', Tab: 'borsa', Enter: 'start', Escape: 'start', KeyP: 'start',
 };
 // Gli eventi più corti di un fotogramma non vanno persi: restano in coda per un passo.
 const queued = {};
@@ -178,7 +180,7 @@ function pollPad() {
     const b = i => gp.buttons[i] && gp.buttons[i].pressed;
     if (b(14) || gp.axes[0] < -.4) p.left = 1; if (b(15) || gp.axes[0] > .4) p.right = 1;
     if (b(12) || gp.axes[1] < -.5) p.up = 1; if (b(13) || gp.axes[1] > .5) p.down = 1;
-    if (b(0)) p.a = 1; if (b(2)) p.b = 1; if (b(3) || b(4)) p.c = 1; if (b(1) || b(5)) p.d = 1; if (b(9)) p.start = 1;
+    if (b(0)) p.a = 1; if (b(2)) p.b = 1; if (b(3) || b(4)) p.c = 1; if (b(1) || b(5)) p.d = 1; if (b(9)) p.start = 1; if (b(8)) p.borsa = 1;
     for (const k in p) if (p[k]) { dev.k = 'pad'; break; }
   }
   return p;

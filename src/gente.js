@@ -93,10 +93,12 @@ const DICE = {
 class Comparsa {
   constructor(s) { this.s = s; this.deco = true; this.x = s.x; this.y = s.y; this.w = this.h = 1; [this.n, this.d] = DICE[s.c]; this.t = Math.floor(rnd(200)); this.f = 0; this.i = Math.floor(s.x / 16) % this.d.length; }
   step(gm) { this.t++; const d = Math.abs(gm.p.cx - this.x), v = d < 26 && Math.abs(gm.p.feet - this.y) < 44; if (v && !this.v) { this.f = 1; if (this.gia) this.i = (this.i + 1) % this.d.length; this.gia = true; sfx('bla'); } this.v = v; if (this.f) this.f++; if (!v && this.f > 150) this.f = 0; }
-  draw(gm, cx, cy) { const X = this.x - cx, Y = this.y - cy + 1; sprFeet((this.n.includes('/') ? '' : 'comparse/') + this.n + ((this.t % 90 < 45 ? 0 : 1)), X, Y + (this.s.c === 'K' ? 6 : this.s.c === 'I' ? Math.round(Math.sin(this.t * .05) * 2) - 2 : 0), this.s.c !== 'g' && gm.p.cx > this.x && this.s.c !== 'e' && this.s.c !== 'K'); if (this.f && !gm.guida) gm.fumo = { x: X, y: Y - 32, s: this.d[this.i], n: this.f }; }
+  draw(gm, cx, cy) { const X = this.x - cx, Y = this.y - cy + 1; sprFeet((this.n.includes('/') ? '' : 'comparse/') + this.n + ((this.t % 90 < 45 ? 0 : 1)), X, Y + (this.s.c === 'K' ? 6 : this.s.c === 'I' ? Math.round(Math.sin(this.t * .05) * 2) - 2 : 0), this.s.c !== 'g' && gm.p.cx > this.x && this.s.c !== 'e' && this.s.c !== 'K'); if (this.f && !gm.guida) gm.fumo = { x: X, y: Y - 32, s: this.d[this.i], n: this.f, f: (this.n.includes('/') ? '' : 'comparse/') + this.n + '0' }; }
 }
 for (const c in DICE) MAKE[c] = s => new Comparsa(s);
-// Nuvoletta di chi chiacchiera: una sola alla volta, sempre dentro lo schermo.
+// Chi chiacchiera ha solo un fumettino coi puntini: le parole vanno nella striscia, così non coprono chi gioca.
+export function drawPuntini(f, t) { const x = clamp(Math.round(f.x), 10, W - 12), y = Math.max(28, f.y - 6) - ((t >> 4) & 1); rect(x - 7, y - 8, 15, 10, 'k'); rect(x - 6, y - 7, 13, 8, 'w'); rect(x - 1, y + 1, 3, 3, 'k'); rect(x - 1, y, 2, 2, 'w'); for (let i = 0; i < 3; i++) if ((t >> 3) % 4 > i) rect(x - 4 + i * 4, y - 4, 2, 2, 'k'); }
+// La nuvoletta grande delle prime versioni resta per il museo e per i pacchetti.
 export function drawFumo(gm) {
   const f = gm.fumo; if (!f) return; const L = []; let r = ''; for (const w of f.s.split(' ')) { if (r && (r + ' ' + w).length > 18) { L.push(r); r = w; } else r = r ? r + ' ' + w : w; } L.push(r);
   const w = Math.max(...L.map(s => s.length)) * 8 + 10, h = L.length * 9 + 7, x = clamp(Math.round(f.x - w / 2), 3, W - w - 3), y = Math.max(20, f.y - h); rect(x, y + 1, w, h - 2, 'k'); rect(x + 1, y, w - 2, h, 'k'); rect(x + 1, y + 1, w - 2, h - 2, 'w'); const tx = clamp(f.x, x + 6, x + w - 8); for (let i = 0; i < 4; i++) { rect(tx - 1, y + h - 1 + i, 6 - i, 1, 'k'); if (i < 3) rect(tx, y + h - 2 + i, 4 - i, 1, 'w'); }

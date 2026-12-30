@@ -7,13 +7,16 @@ import { PLUS, STANZE, PALESTRA } from './cerchi.js';
 import { cose, varianti, varia, scegli, indietro, avanti, originale, nomeCosa, quanti, tuttiPacchi, acceso, attivi, installa, prepara, rifai, modi, MODI, gruppo, COSE } from './pacchi.js';
 import { app, go, Title, Play, Card } from './scenes.js';
 import { apri } from './premi.js';
+import { chiediPassword, chiaveOk } from './blocco.js';
 
 // ---------- combinazione segreta: tre su, tre giù, sinistra, destra e D. Nove mosse, come i cerchi ----------
 const COMBI = ['up', 'up', 'up', 'down', 'down', 'down', 'left', 'right', 'd']; let combi = 0;
 export function segreto() {
   const s = app.scene; if (!(s instanceof Title || (s instanceof Play && s.pause))) { combi = 0; return; } let k = null; for (const q of ['left', 'right', 'up', 'down', 'a', 'b', 'c', 'd', 'start']) if (hit[q]) k = q; if (!k) return;
-  combi = k === COMBI[combi] ? combi + 1 : k === COMBI[0] ? (combi >= 3 && COMBI[combi - 1] === 'up' ? 3 : 1) : 0; if (combi < COMBI.length) return; combi = 0; hit.d = false; save.officina = 1; storeSave(); sfx('tuono'); const torna = s; go(() => new Officina(s instanceof Play ? () => torna : () => new Title()));
+  combi = k === COMBI[combi] ? combi + 1 : k === COMBI[0] ? (combi >= 3 && COMBI[combi - 1] === 'up' ? 3 : 1) : 0; if (combi < COMBI.length) return; combi = 0; hit.d = false; const torna = s; entraOfficina(s instanceof Play ? () => torna : () => new Title());
 }
+// La combinazione porta alla porta. Per aprirla serve la password dello sviluppatore.
+export function entraOfficina(torna) { clearInput(); chiediPassword(() => { clearInput(); save.officina = 1; storeSave(); sfx('tuono'); go(() => new Officina(torna)); }, () => clearInput()); }
 // ---------- effetti sull'immagine intera ----------
 export const EFFETTI = [['', 'NESSUNO'], ['bn', 'BIANCO E NERO'], ['seppia', 'SEPPIA'], ['tascabile', 'CONSOLE TASCABILE'], ['notte', 'NOTTE'], ['viola', 'TUTTO VIOLA'], ['negativo', 'NEGATIVO'], ['mosaico', 'MOSAICO'], ['specchio', 'ALLO SPECCHIO'], ['capovolto', 'A TESTA IN GIÙ'], ['fumetto', 'FUMETTO IN BIANCO E NERO'], ['tramonto', 'TRAMONTO'], ['neon', 'NEON']];
 const tmp = document.createElement('canvas'); tmp.width = W * Z; tmp.height = H * Z; const tq = tmp.getContext('2d'); tq.imageSmoothingEnabled = false;

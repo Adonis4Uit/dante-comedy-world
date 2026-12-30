@@ -19,7 +19,7 @@ export const OGGETTI = [
   ['cantuccio', 'CANTUCCIO INVISIBILE', 'cantucci', 8, 'NESSUNO TI VEDE, FINCHÉ NON ATTACCHI. MASTICA PIANO.'], ['specchio', 'SPECCHIO TASCABILE', 'specchio', 8, 'RIMANDA INDIETRO COLPI, LAMPI E SGUARDI.'], ['gomma', 'GOMMA DA CANCELLARE', 'gomma', 8, 'TOGLIE L\'OSTACOLO DAVANTI. ERA DISEGNATO MALE.'], ['segnalibro', 'SEGNALIBRO', 'segnalibro', 12, 'UN PUNTO DI RITORNO DOVE VUOI TU. UNO PER LIVELLO.'], ['clessidra', 'CLESSIDRA DA TASCHINO', 'clessidra', 15, 'TORNI INDIETRO DI TRE SECONDI. COI CUORI DI ALLORA.'],
   ['aereo', 'AEROPLANINO DI CARTA', 'aeroplanino', 10, 'CI SALI SOPRA E PLANI PER UN TRATTO. {su} {giu} LO GUIDI.'], ['fischietto', 'FISCHIETTO PER PICCIONI', 'fischietto', 8, 'UN PICCIONE INFERNALE TI PORTA L\'OGGETTO PIÙ VICINO.'], ['tappo', 'TAPPO DI SUGHERO', 'tappo', 6, 'CHIUDE GETTI E BOCCHE CHE SPARANO. POI SI GONFIANO.'], ['aglio', 'COLLANA D\'AGLIO', 'aglio', 8, 'TIENE LONTANI I NEMICI. E ANCHE VIRGILIO.'],
 ];
-const DI = id => OGGETTI.find(q => q[0] === id);
+export const DI = id => OGGETTI.find(q => q[0] === id);
 export const icona = n => 'icone/' + n;
 export const inMano = who => (save.arma || {})[who] || '';
 export const quantaRoba = () => Object.values(save.borsa || {}).reduce((a, b) => a + (b | 0), 0);
@@ -180,9 +180,8 @@ export function sopraEroe(p, X, Y) {
 }
 export function hudArmi(p, gm) {
   const id = tasca(), a = inMano(p.who); let y = 28; if (a && !gm.boss || id) { if (a) { const q = ARMI[p.who].find(z => z[0] === a); if (q) { rect(2, y, 18, 18, 'k'); rect(3, y + 1, 16, 16, 'd'); centra(q[2], 11, y + 9); y += 20; } } if (id) { rect(2, y, 18, 18, 'k'); rect(3, y + 1, 16, 16, 'n'); centra(DI(id)[2], 11, y + 9); text(String(save.borsa[id]), 14, y + 11, 'w', 'k'); } }
-  if (gm.annuncio) { const L = wrap(gm.annuncio.s, 34); panel(16, 24, W - 32, 12 + L.length * 10, 'r', 'k'); L.forEach((s, i) => textC(s, 30 + i * 10, 'e')); }
 }
-const centra = (n, x, y) => { const f = icona(n); if (!hasFrame(f)) return; const [w, h] = frameSize(f); if (w > 17 || h > 17) { const k = 15 / Math.max(w, h); g.save(); g.translate(Math.round(x - w * k / 2), Math.round(y - h * k / 2)); g.scale(k, k); spr(f, 0, 0); g.restore(); } else spr(f, x - (w >> 1), y - (h >> 1)); };
+export const centra = (n, x, y) => { const f = icona(n); if (!hasFrame(f)) return; const [w, h] = frameSize(f); if (w > 17 || h > 17) { const k = 15 / Math.max(w, h); g.save(); g.translate(Math.round(x - w * k / 2), Math.round(y - h * k / 2)); g.scale(k, k); spr(f, 0, 0); g.restore(); } else spr(f, x - (w >> 1), y - (h >> 1)); };
 
 // ---------- la borsa: si apre dalla pausa, dalla mappa e dalla bottega ----------
 export class Borsa {

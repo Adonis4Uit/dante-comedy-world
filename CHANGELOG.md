@@ -1,5 +1,37 @@
 # Novità
 
+## 0.1.8
+**I sedici bit: grafica nuova, botteghe, borsa veloce e una guida che aspetta te.** È una versione di prova.
+
+### Grafica
+- **8 bit o 16 bit**: si sceglie in Opzioni › Schermo e tutto cambia sul momento. A 16 bit personaggi, boss, facce e oggetti hanno il doppio della definizione, con luci e ombre, e ogni cerchio ha uno sfondo dipinto nuovo. A 8 bit resta tutto com'era.
+- **Logo nuovo**, anche sull'insegna del telefono. Quello di prima si rimette dalle opzioni.
+- **Super mosse** con la faccia grande, il nome e che cosa fanno. **Combo finale** rifatta: chi attacca, l'illustrazione a tutto schermo, tre colpi, botto.
+- Niente più lampi bianchi pieni: gli effetti sono più morbidi.
+
+### Si capisce di più
+- **I testi non coprono più**: le battute stanno in una striscia sotto la barra, che si sposta dove non c'è nessuno. Le spiegazioni lunghe fermano il gioco finché non hai letto.
+- **Barra in alto rifatta**: facce grandi, arma in mano, oggetto in tasca, compagno, super mosse pronte. Le caselle si toccano.
+- **Borsa veloce** (Q, o il pulsante con la borsa): il gioco aspetta, tu dai armi e oggetti a Dante, Virgilio o Beatrice, e li compri lì.
+- **Guida in sei pagine** nel menu, nella pausa e nelle opzioni. In palestra c'è anche la lezione sulla borsa.
+- **Nuvola a cuore** più chiara: conta fino a tre, parte da sola, le frecce dicono come salire e scendere, e non sbatte più contro i muri.
+- **A fine livello** chi balla si presenta, uno alla volta.
+- **Menu sul telefono**: pulsanti più grandi e comandi ai lati, così non coprono più le scritte.
+- La **versione di Beatrice** si spiega da sola la prima volta che la scegli.
+
+### Da toccare
+- **Botteghe in cui entrare**, una in quasi ogni cerchio: panini, cuori, terzine, armi scontate e il sacco a sorpresa.
+- **Sacchi di fiorini**, fontane dei desideri, panchine per fare due chiacchiere, distributori da prendere a pugni.
+- **Più di cento battute nuove**, che non si ripetono finché non sono uscite tutte, e **28 domande nuove** per Brunetto.
+
+### Sistemato
+- Virgilio non resta più a mezz'aria e Ciacco non sparisce più: camminano sulle orme di chi guida, anche su zattere, scale e nuvole.
+- Quando sei invulnerabile il personaggio diventa trasparente invece di lampeggiare.
+
+### Per chi sviluppa
+- L'officina e il gestore si aprono con una password.
+- Il **museo** ha tutte le versioni dalla 0.1.0 alla 0.1.7, con i livelli già aperti e un salvataggio a parte.
+
 ## 0.1.7
 **Il laboratorio: il tuo eroe, le tue voci, il negozio delle mod e il museo.** È una versione di prova.
 

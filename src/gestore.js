@@ -1,5 +1,6 @@
 // Il gestore esterno: cambia gli asset del gioco, tiene tutte le versioni, crea e carica pacchetti. Lavora sullo stesso archivio del gioco.
 import { FRAMES } from './atlas.js';
+import { chiediPassword, chiaveOk } from './blocco.js';
 import { VERSIONE, base, atlas, loadAtlas, loadSave, save, storeSave, ganci, clamp } from './core.js';
 import { originali, COSE, gruppo, varianti, varia, scegli, indietro, avanti, originale, nomeCosa, archivio, leggiArchivio, prepara, componi, monta, tuttiPacchi, acceso, installa, salvaVariante, controlla } from './pacchi.js';
 
@@ -155,7 +156,8 @@ function paginaGuida() {
 const PAG = [['asset', 'Asset', paginaAsset], ['pacchi', 'Pacchetti', paginaPacchi], ['storia', 'Cronologia', paginaStoria], ['sito', 'Sito', paginaSito], ['guida', 'Guida', paginaGuida]];
 function apriPagina(id) { for (const [k, , f] of PAG) { const s = $('#p-' + k); s.hidden = k !== id; if (k === id) f(); else s.replaceChildren(); } $('#menu').replaceChildren(...PAG.filter(q => q[0] !== 'sito' || sito).map(([k, n]) => E('button', { type: 'button', testo: n, 'aria-current': k === id, su: { click: () => { aperta = null; apriPagina(k); } } }))); }
 async function via() {
-  loadSave(); await loadAtlas(); ganci.aspetto = () => monta(componi()[0]); await rifaiTutto(); elenca(); $('#sotto').textContent = 'Dante Comedy World ' + VERSIONE + ' · tutto resta su questo dispositivo'; const f = dalFoglio('ritratti/dante2', true); $('#faccia').getContext('2d').drawImage(f, (32 - f.width) >> 1, 32 - f.height);
+  loadSave(); if (!chiaveOk() && location.hash !== '#prova') { await new Promise(r => chiediPassword(r, () => { const N = window.DCWApp; if (N && N.gioco) N.gioco(); else location.href = 'index.html'; })); }
+  await loadAtlas(); ganci.aspetto = () => monta(componi()[0]); await rifaiTutto(); elenca(); $('#sotto').textContent = 'Dante Comedy World ' + VERSIONE + ' · tutto resta su questo dispositivo'; const f = dalFoglio('ritratti/dante2', true); $('#faccia').getContext('2d').drawImage(f, (32 - f.width) >> 1, 32 - f.height);
   if (/^https?:$/.test(location.protocol) && !window.DCWApp) try { const r = await fetch('api/gestore/stato', { cache: 'no-store' }); if (r.ok) sito = await r.json(); } catch (e) { sito = null; }
   apriPagina(['asset', 'pacchi', 'storia', 'guida'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'asset'); if (location.hash === '#prova') window.GEST = { save, scegli, nuovaVersione, get voci() { return VOCI_G; }, installa, archivio, sprite, tela };
 }

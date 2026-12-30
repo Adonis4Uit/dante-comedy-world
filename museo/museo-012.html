@@ -49,6 +49,7 @@ canvas{display:none;image-rendering:crisp-edges;image-rendering:pixelated;pointe
 <div class="pillola" id="ts" title="Pausa"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="#fcfcfc"><path d="M1 1h2v6H1zM5 1h2v6H5z"/></svg></div>
 <div class="pillola" id="pieno" title="Schermo intero"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="#fcfcfc"><path d="M0 0h3v1H1v2H0zM5 0h3v3H7V1H5zM0 5h1v2h2v1H0zM7 5h1v3H5V7h2z"/></svg></div>
 </div>
+<script>try{if(!localStorage.getItem('dcw-museo-012'))localStorage.setItem('dcw-museo-012','{"level":3}')}catch(e){}</script>
 <script>
 (() => {
 "use strict";
@@ -2620,7 +2621,7 @@ class Sigla {
 
 
 const nube = { on: false, codice: '', stato: '', t: 0 };
-const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CHIAVE = 'dcw1_codice', NUMERI = ['level', 'faints', 'florins'], GRUPPI = ['trofei', 'score', 'stat', 'seen', 'pages', 'patches', 'best', 'own'];
+const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CHIAVE = 'dcw-museo-012-codice', NUMERI = ['level', 'faints', 'florins'], GRUPPI = ['trofei', 'score', 'stat', 'seen', 'pages', 'patches', 'best', 'own'];
 const numero = v => Number.isFinite(v) ? clamp(Math.floor(v), 0, 9999999) : 0;
 // Quello che viaggia: i progressi. Volumi e grafica restano di ogni dispositivo.
 function estrai() { const o = { hero: save.hero === 'bea' ? 'bea' : 'dante', wear: { ...save.wear } }; for (const k of NUMERI) o[k] = save[k]; for (const k of GRUPPI) o[k] = { ...save[k] }; return o; }

@@ -163,7 +163,7 @@ export class Player {
   // Livello di chitarra raggiunto con la carica attuale.
   level() { return this.who === 'bea' ? clamp(1 + Math.floor((this.charge - 1) / 30), 1, this.terz) : 1; }
   unleash(lv = 1) {
-    const wd = this.gm.wd, gm = this.gm; this.terz -= lv; this.throwT = this.who === 'dante' ? 20 : 0; gm.stat('poteri'); gm.poteri++; if (lv < 3) gm.primoPiano(this.who); bugiardino(gm);
+    const wd = this.gm.wd, gm = this.gm; this.terz -= lv; this.throwT = this.who === 'dante' ? 20 : 0; gm.stat('poteri'); gm.poteri++; if (lv < 3) gm.primoPiano(this.who, lv); bugiardino(gm);
     const ring = d => wd.shots.push({ kind: 'riff', x: this.cx, y: this.cy, w: 0, h: 0, vx: 0, vy: 0, r: 6, life: 28 + (this.who === 'bea' ? nPezzi() * 4 : 0), dmg: d, pierce: true, from: 'p', hits: new Map() });
     if (this.who === 'dante') {
       sfx('boom'); wd.shake = 14; gm.pop(this.cx, this.y - 14, 'TERZINA!', 'y');
@@ -264,10 +264,9 @@ export class Player {
   }
   draw(cx, cy) {
     this.drawPartner(cx, cy);
-    if (this.inv > 0 && !this.dead && !this.angel && this.swapT === 0 && (this.inv >> 1) & 1 && !this.hurtT) return;
     if (this.swapT > 12) return;
     const f = this.frame(), flip = (this.scala ? ((this.appeso >> 3) & 1 ? 1 : -1) : this.frena > 0 && this.ground ? this.frenaF : this.face) < 0, X = this.cx - cx, Y = this.feet - cy + 1, B = this.who === 'bea';
-    if (this.lite > 0) { drawLite(this, X - 8, Y); return; } if (this.invis > 0 && !this.dead) { if (this.invis < 90 && (this.invis >> 2) & 1) { /* sta per finire */ } else g.globalAlpha = .38; } sottoEroe(this, X, Y); capelli(this, this.gm, X, Y, flip);
+    if (this.lite > 0) { drawLite(this, X - 8, Y); return; } if (this.invis > 0 && !this.dead) { if (this.invis < 90 && (this.invis >> 2) & 1) { /* sta per finire */ } else g.globalAlpha = .38; } if (this.inv > 0 && !this.dead && !this.angel && this.swapT === 0 && !this.hurtT && (this.inv >> 3) & 1) g.globalAlpha = .5; sottoEroe(this, X, Y); capelli(this, this.gm, X, Y, flip);
     const lv = this.charge > 0 ? this.level() : 0, tint = lv && (this.anim >> 2) & 1 ? (B ? [PAL.y, PAL.o, PAL.w][lv - 1] : this.charge >= 30 ? PAL.y : null) : this.hurtT > 16 && !this.dead ? PAL.w : null;
     if (f.endsWith('/gira')) { const k = (this.spin >> 2) & 3; const [a] = frameSize(f); spr(f, X - (a >> 1), Y - 30, k === 1 || k === 2 ? !flip : flip, tint, k >= 2); }
     else if (this.nudo && this.who === 'dante' && !tint) spoglio(f, X, Y, flip); else sprBody(f, X, Y, flip, tint);
@@ -432,11 +431,11 @@ export const DECO = { C: 'scena/colonna', k: 'scena/cespuglio', a: 'scena/albero
 // ---------- guide: chi spiega i comandi ----------
 class Guida {
   constructor(s, gm) { this.k = 'A'; this.s = s; this.x = s.x; this.y = s.y; this.w = 1; this.h = 1; this.t = Math.floor(s.x); this.info = (gm.def.guide || [])[s.gui] || null; }
-  step(gm) { this.t++; const p = gm.p, d = Math.abs(p.cx - this.x); this.near = d < 30 && !p.dead && p.feet > this.y - 60; if (this.near && this.info) { gm.guida = this.info; if (!this.s.letta) { this.s.letta = true; sfx('faccia'); gm.stat('guide'); } } }
+  step(gm) { this.t++; const p = gm.p, d = Math.abs(p.cx - this.x); this.near = d < 30 && !p.dead && p.feet > this.y - 60; if (this.near && this.info) { if (!this.s.letta) { this.s.letta = true; gm.stat('guide'); } if (!gm.apriGuida(this.info, 'g' + gm.def.id + this.s.gui) && hit.up && p.ground && gm.control && !gm.scheda) { hit.up = false; gm.mostraGuida(this.info); } } }
   draw(gm, cx, cy) {
     const b = Math.round(Math.sin(this.t * .06) * 3), X = this.x - cx, Y = this.y - cy - 30 + b; if (X < -40 || X > W + 40) return;
     spr('nuvola', X - 16, Y + 1); sprFeet(gm.def.guidaSpr + ((this.t >> 4) & 1), X, Y + 5, gm.p.cx > this.x);
-    if (!this.s.letta) { rect(X - 5, Y - 34 + ((this.t >> 3) & 1), 10, 11, 'k'); rect(X - 4, Y - 33 + ((this.t >> 3) & 1), 8, 9, 'y'); text('?', X - 4, Y - 32 + ((this.t >> 3) & 1), 'k'); }
+    if (!this.s.letta) { rect(X - 5, Y - 34 + ((this.t >> 3) & 1), 10, 11, 'k'); rect(X - 4, Y - 33 + ((this.t >> 3) & 1), 8, 9, 'y'); text('?', X - 4, Y - 32 + ((this.t >> 3) & 1), 'k'); } else if (this.near) tasto('su', X - 5, Y - 36);
   }
 }
 class Deco { constructor(s) { this.s = s; this.x = s.x; this.y = s.y; this.w = 1; this.h = 1; this.f = DECO[s.c]; this.deco = true; } step() { } draw(gm, cx, cy) { sprFeet(this.f, this.x - cx, this.y - cy + 1); if (this.s.c === 'R' && !(gm.wd.t % 9)) gm.wd.part(this.x + rnd(8) - 4, this.y - 20, 0, -.6, 20, { c: 'y', s: 1 }); } }

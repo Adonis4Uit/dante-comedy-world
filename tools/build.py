@@ -43,11 +43,11 @@ def foglioHD(gr):
     s2 = Image.new('RGBA', (2048, Y + H2), (0, 0, 0, 0))
     for n, im in gr: s2.paste(im, P[n]); hdf[n.split('/')[-1] if n.split('/')[0] in ('ui', 'fx', 'tiles') else n] = [len(hdsrc), *P[n]]
     v = png(s2); hdsrc.append('data:image/png;base64,' + base64.b64encode(v).decode()); print('HD', s2.size, len(gr), 'fotogrammi', len(v) // 1024, 'KB')
-foglioHD([t for t in L if not t[0].startswith('sfondi/')])
+foglioHD([t for t in L if not t[0].startswith('sfondi/') and os.path.exists(f'{A}/hd/{t[0]}.png')])
 # Gli sfondi dipinti restano separati, uno per immagine: 640x360, WebP.
 n0 = len(hdsrc)
-for f in sorted(glob.glob(A + '/hd/sfondi/*')):
-    n = 'sfondi/' + os.path.basename(f).rsplit('.', 1)[0]; im = Image.open(f)
+for f in sorted(glob.glob(A + '/hd/sfondi/*.png')) + sorted(glob.glob(A + '/hd/**/*.webp', recursive=True)):
+    n = os.path.relpath(f, A + '/hd').replace(os.sep, '/').rsplit('.', 1)[0]; im = Image.open(f)
     if n not in dict(items): continue
     assert im.size == tuple(2 * v for v in dict(items)[n].size), ('misura sfondo', n, im.size)
     hdf[n] = [len(hdsrc), 0, 0]; hdsrc.append(f"data:image/{'webp' if f.endswith('webp') else 'png'};base64," + base64.b64encode(open(f, 'rb').read()).decode())
@@ -55,7 +55,7 @@ print('sfondi dipinti', len(hdsrc) - n0, sum(len(v) for v in hdsrc[n0:]) // 1024
 # La cornice da sala giochi (insegna, pannello, fiancate) resta fuori dal foglio: serve solo alla pagina.
 pelle = {os.path.basename(f)[:-4]: 'data:image/png;base64,' + base64.b64encode(open(f, 'rb').read()).decode() for f in sorted(glob.glob(A + '/pelle/*.png'))}
 open(R + '/src/atlas.js', 'w').write('// Generato da tools/build.py: non modificare a mano.\nexport const FRAMES = ' + json.dumps(frames, separators=(',', ':')) + ';\nexport const ATLAS_SRC = "' + src + '";\nexport const HD_SRC = ' + json.dumps(hdsrc) + ';\nexport const HDF = ' + json.dumps(hdf, separators=(',', ':')) + ';\nexport const TESTE = ' + open(A + '/teste.json').read() + ';\nexport const PELLE = ' + json.dumps(pelle) + ';\nexport const CASA = ' + json.dumps([json.load(open(f)) for f in sorted(glob.glob(R + '/dlc/*.dcw'))], ensure_ascii=False, separators=(',', ':')) + ';\n')
-order = ['atlas', 'core', 'pacchi', 'audio', 'levels', 'cerchi', 'voci', 'world', 'quadri', 'seguito', 'actors', 'gente', 'compagni', 'mostri', 'bosses', 'capi', 'capi2', 'scenes', 'armi', 'scenette', 'folla', 'ambienti', 'ospiti', 'duello', 'premi', 'regia', 'basso', 'extra', 'sigla', 'nuvola', 'officina', 'laboratorio', 'pelle', 'main']
+order = ['atlas', 'core', 'pacchi', 'audio', 'levels', 'cerchi', 'voci', 'world', 'quadri', 'seguito', 'actors', 'gente', 'compagni', 'mostri', 'bosses', 'capi', 'capi2', 'scenes', 'armi', 'scenette', 'folla', 'ambienti', 'ospiti', 'duello', 'premi', 'regia', 'basso', 'extra', 'messaggi', 'rapida', 'botteghe', 'battute', 'blocco', 'sigla', 'nuvola', 'officina', 'laboratorio', 'pelle', 'main']
 js = []
 for m in order:
     p = f'{R}/src/{m}.js'
@@ -78,4 +78,4 @@ print(len(items), 'fotogrammi, foglio', sheet.size, len(b.getvalue()) // 1024, '
 def modulo(m):
     s = open(f'{R}/src/{m}.js').read(); s = re.sub(r"^import .*?;\s*$", '', s, flags=re.M | re.S); return re.sub(r'^export (?=const|let|function|class|async)', '', s, flags=re.M)
 ges = open(R + '/src/gestore.html').read().split('/*GESTORE*/')
-open(R + '/gestore.html', 'w').write(ges[0] + '(() => {\n"use strict";\n' + '\n'.join(re.sub(r'const HD_SRC = .*?;\n', 'const HD_SRC = [];\n', modulo(m), count=1) if m == 'atlas' else modulo(m) for m in ('atlas', 'core', 'pacchi', 'gestore')) + '\n})();' + ges[1])
+open(R + '/gestore.html', 'w').write(ges[0] + '(() => {\n"use strict";\n' + '\n'.join(re.sub(r'const HD_SRC = .*?;\n', 'const HD_SRC = [];\n', modulo(m), count=1) if m == 'atlas' else modulo(m) for m in ('atlas', 'core', 'pacchi', 'blocco', 'gestore')) + '\n})();' + ges[1])

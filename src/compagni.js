@@ -29,8 +29,8 @@ class Ciacco {
   dice(gm, s) { gm.fumo2 = { e: this, s, n: 1, t: 150 }; }
   step(gm) {
     const p = gm.p, wd = gm.wd, X = this.x + 8, d = p.cx - X, vic = Math.abs(d) < 26 && Math.abs(p.feet - this.y - 26) < 30 && !p.dead; this.t++; if (this.cura > 0) this.cura--;
-    this.pronto = vic; if (vic && !this.ciao) { this.ciao = 1; this.dice(gm, this.segue ? 'ALTRO PANINO? OFFRI TU.' : 'IO SONO CIACCO. PANINO? 5 FIORINI.'); sfx('voce3'); }
-    if (vic && hit.up && p.ground) {
+    this.pronto = vic && (!this.segue || (save.florins >= 5 && !p.ride && p.hp < p.maxHp)); if (vic && !this.ciao) { this.ciao = 1; this.dice(gm, this.segue ? 'ALTRO PANINO? OFFRI TU.' : 'IO SONO CIACCO. PANINO? 5 FIORINI.'); sfx('voce3'); }
+    if (vic && hit.up && p.ground && !p.ride && (!this.segue || p.hp < p.maxHp || save.florins >= 5)) {
       if (save.florins < 5) { this.dice(gm, 'SENZA SOLDI NON SI MANGIA. LEGGE DEL GIRONE.'); sfx('no'); }
       else { save.florins -= 5; gm.stat('panini'); p.hp = Math.min(p.maxHp, p.hp + 1); sfx('cura'); gm.pop(p.cx, p.y - 10, '+ PANINO', 'y'); gm.trofeo('panino'); const n = save.stat.panini; this.dice(gm, !this.segue ? 'METÀ A TE, METÀ A ME. ORA SIAMO SOCI.' : n === 5 ? 'BURP. ORA TIRO ANCHE LE POLPETTE GROSSE.' : n === 12 ? 'SEI IL MIO MIGLIORE CLIENTE. TI PARO IO.' : 'GNAM. NE VALE LA PENA. L\'ETERNA.'); this.segue = true; this.s.temp = true; gm.ciacco = this; }
     }
@@ -68,8 +68,10 @@ export const QUIZ = [
   ['CHI TRAGHETTA LE ANIME?', 'CARONTE', 'UN BATTELLO TURISTICO', 'NESSUNO, C\'È SCIOPERO'], ['COM\'È SCRITTO IL GIUSTO MOTTO DELLA PORTA?', 'LASCIATE OGNE SPERANZA', 'SPINGERE, NON TIRARE', 'TORNO FRA CINQUE MINUTI'], ['QUANTI CERCHI HA L\'INFERNO?', 'NOVE', 'SETTE PIÙ IL GARAGE', 'TROPPI'],
   ['CHI STA IN FONDO ALL\'INFERNO?', 'LUCIFERO', 'IL MINISTERO', 'LO STAGISTA'], ['CON COSA FINISCONO LE TRE CANTICHE?', 'CON LA PAROLA «STELLE»', 'CON I RINGRAZIAMENTI', 'CON UN CLIFFHANGER'], ['CHE COSA ASCOLTA MINOSSE?', 'I PECCATI DELLE ANIME', 'LA RADIO', 'SOLO CHI HA IL NUMERO'],
 ];
+// Le domande escono tutte, in ordine sparso, prima di ricominciare.
+export function nuovaDomanda() { save.quizFatti = save.quizFatti || []; let L = QUIZ.map((_, i) => i).filter(i => !save.quizFatti.includes(i)); if (!L.length) { save.quizFatti = []; L = QUIZ.map((_, i) => i); } const i = L[Math.floor(rnd(L.length))]; save.quizFatti.push(i); return QUIZ[i]; }
 MAKE['β'] = s => new Tipo(s, { subito: true, raggio: 40, nasc: !s.fatto, fr() { return 'comparse/brunetto' + (this.t < 60 ? 1 : 0); }, usa(gm) {
-  this.s.fatto = true; this.nasc = false; this.t = 0; gm.p.vx = 0; gm.wd.burst(this.x, this.y - 16, 8); gm.wd.part(this.x, this.y - 14, 0, 0, 20, { f: 'fumo' }); sfx('campana'); const n = (save.stat.quiz = (save.stat.quiz || 0) + 1) - 1, q = QUIZ[(n * 5 + (save.faints || 0)) % QUIZ.length], g = Math.floor(rnd(3)), o = [q[2], q[3]]; o.splice(g, 0, q[1]);
+  this.s.fatto = true; this.nasc = false; this.t = 0; gm.p.vx = 0; gm.wd.burst(this.x, this.y - 16, 8); gm.wd.part(this.x, this.y - 14, 0, 0, 20, { f: 'fumo' }); sfx('campana'); const n = (save.stat.quiz = (save.stat.quiz || 0) + 1) - 1, q = nuovaDomanda(), g = Math.floor(rnd(3)), o = [q[2], q[3]]; o.splice(g, 0, q[1]);
   gm.chiedi(new Domanda({ chi: 'BRUNETTO LATINI', f: 'ritratti/brunetto0', q: 'ALIGHIERI! INTERROGATO! ' + q[0], opz: o, fine: k => { gm.chiedi(null); if (k === g) { sfx('trofeo'); gm.trofeo('secchione'); gm.say([['BRUNETTO LATINI', 'brunetto0', 'ESATTO. SETTE PIÙ. IL PIÙ È PER LA FACCIA TOSTA.']], () => { for (let i = 0; i < 6; i++) butta(gm, i === 2 ? 'o' : '$', this.x, this.y - 20, (i - 2.5) * .5, -3 - (i & 1)); this.via(gm); }); } else { sfx('no'); gm.say([['BRUNETTO LATINI', 'brunetto0', 'ASINO! LA RISPOSTA ERA: ' + q[1] + '. TORNI A SETTEMBRE!'], [gm.p.who === 'bea' ? 'BEATRICE' : 'DANTE', gm.p.who === 'bea' ? 'bea3' : 'dante5', 'MA SIAMO MORTI! CIOÈ, LUI È MORTO!']], () => { gm.p.bollo = 60; gm.p.bolloF = 'foto'; this.via(gm); }); } } }));
 }, via() { this.viaT = 1; }, sempre(gm) { if (this.viaT && ++this.viaT === 90) { gm.wd.part(this.x, this.y - 14, 0, 0, 20, { f: 'fumo' }); sfx('svanisce'); this.nasc = true; } } });
 // Farinata: dà indizi solo se gli parli male dei Ghibellini.
@@ -120,16 +122,16 @@ class Budino {
 MAKE['ñ'] = s => new Budino(s);
 // ---------- nuvola a cuore: la cavalchi e la guidi con su e giù ----------
 class NuvolaCuore {
-  constructor(s) { this.plat = true; this.s = s; this.w = 32; this.h = 8; this.x0 = this.x = s.x - 16; this.y0 = this.y = s.y - 16; this.dx = this.dy = 0; this.t = 0; this.st = 0; }
-  onRide() { if (!this.st) { this.st = 1; sfx('plana'); } this.sopra = 3; }
+  constructor(s) { this.nuvolaCuore = true; this.plat = true; this.s = s; this.w = 32; this.h = 8; this.x0 = this.x = s.x - 16; this.y0 = this.y = s.y - 16; this.dx = this.dy = 0; this.t = 0; this.st = 0; }
+  onRide() { if (!this.st) { this.st = 1; this.via = 50; this.fermata = 0; sfx('plana'); } this.sopra = 3; }
   step(gm) {
     this.t++; const ox = this.x, oy = this.y, p = gm.p, wd = gm.wd; if (this.sopra > 0) this.sopra--;
-    if (this.st === 1) { const v = wd.vento; this.x += 1.35 + (v > 0 ? .5 : v < 0 ? -.35 : 0); if (this.sopra) { if (pad.up) this.y -= 1.05; else if (pad.down) this.y += 1.05; } this.y = clamp(this.y, 34, wd.h * 16 - 34); const tx = Math.floor((this.x + this.w) / 16), ty = Math.floor((this.y + 4) / 16); if (wd.isSolid(tx, ty) || wd.isSolid(Math.floor((this.x + 16) / 16), Math.floor((this.y + 14) / 16))) this.st = 2; if (!this.sopra) { if (++this.solo > 100) this.st = 2; } else this.solo = 0; if (this.t % 12 === 0) wd.part(this.x + 4, this.y + 12, -.6, .3, 26, { ch: '♥', c: 'p' }); }
+    if (this.st === 1 && this.via > 0) { this.via--; this.y = this.y0 + (this.via >> 2 & 1); if (!this.sopra && this.via < 30) { this.st = 0; } } else if (this.st === 1) { const v = wd.vento, passo = 1.25 + (v > 0 ? .4 : v < 0 ? -.3 : 0), muro = (X, Y) => wd.isSolid(Math.floor((X + this.w) / 16), Math.floor((Y + 4) / 16)) || wd.isSolid(Math.floor((X + 16) / 16), Math.floor((Y + 14) / 16)) || (this.sopra && [2, 14, p.h - 3].some(z => wd.isSolid(Math.floor((p.x + p.w + 1 + X - this.x) / 16), Math.floor((p.y + z + Y - this.y) / 16)) || wd.isSolid(Math.floor((p.x + X - this.x) / 16), Math.floor((p.y + z + Y - this.y) / 16)))); if (!muro(this.x + passo, this.y)) { this.x += passo; this.fermata = 0; } if (this.sopra) p.vx *= .8; if (this.sopra) { if (pad.up) { if (!muro(this.x, this.y - 1.3)) this.y -= 1.3; } else if (pad.down && !muro(this.x, this.y + 1.3)) this.y += 1.3; } this.y = clamp(this.y, 34, wd.h * 16 - 34); if (!this.sopra) { if (++this.solo > 100) this.st = 2; } else this.solo = 0; if (this.t % 12 === 0) wd.part(this.x + 4, this.y + 12, -.6, .3, 26, { ch: '♥', c: 'p' }); }
     else if (this.st === 2) { this.gone = true; wd.part(this.x + 16, this.y + 8, 0, 0, 16, { f: 'fumo' }); sfx('svanisce'); this.st = 3; this.t = 0; }
     else if (this.st === 3) { if (this.t > 70) { this.st = 0; this.gone = false; this.x = this.x0; this.y = this.y0; wd.part(this.x + 16, this.y + 8, 0, 0, 16, { f: 'fumo' }); } this.dx = this.dy = 0; return; }
     else this.y = this.y0 + Math.round(Math.sin(this.t * .05) * 2); this.dx = this.x - ox; this.dy = this.y - oy;
   }
-  draw(gm, cx, cy) { if (!this.gone) spr('scena/nuvolacuore', this.x - 4 - cx, this.y - 4 - cy); }
+  draw(gm, cx, cy) { if (this.gone) return; const X = this.x - cx, Y = this.y - cy; spr('scena/nuvolacuore', X - 4, Y - 4); if (this.st === 1 && this.sopra) { const k = (this.t >> 3) & 1; if (this.via > 0) text(String(Math.ceil(this.via / 17)), X + 12, Y - 50, 'w', 'k'); else { tasto('su', X + 38, Y - 26 - k); tasto('giu', X + 38, Y - 10 + k); } } else if (!this.st && Math.abs(gm.p.cx - this.x - 16) < 90 && (this.t >> 4) & 1) spr('cursore', X + 12, Y - 16); }
 }
 MAKE['η'] = s => new NuvolaCuore(s);
 // ---------- ascensore di Virgilio: due cesti, uno sale e l'altro scende. Virgilio è un'ombra: pesa zero ----------

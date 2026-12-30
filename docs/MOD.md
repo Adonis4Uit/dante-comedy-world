@@ -47,3 +47,9 @@ le modifiche si vedono subito nel gioco, e solo lì.
 | `suoni` | suoni registrati: 8000 Hz, 4 bit, in base64. Più comodo farli dal laboratorio |
 | `brani` | musica a quattro canali: `p1`, `p2`, `tr` con note tipo `C5/2`, `no` con `k h s .` |
 | `livelli` | mappe di 12 righe, più `sfondo`, `pista` (tipo di passerelle) e `mobile` (immagine della piattaforma che si muove). `╳` = duello rapido; il significato delle lettere è in cima a `src/levels.js` |
+
+## Pacchetti e grafica a 16 bit
+
+I disegni dei pacchetti restano a 8 bit (un punto per pixel). Con la grafica a 16 bit il gioco li raddoppia da solo, smussa gli spigoli e aggiunge luci e ombre. Se un pacchetto cambia solo i colori di un personaggio, il gioco ricolora il disegno grande.
+
+Il gestore si apre con la password dello sviluppatore.

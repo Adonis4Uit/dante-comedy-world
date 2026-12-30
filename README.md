@@ -1,6 +1,6 @@
 # Dante Comedy World
 
-Platform comico in stile 8 bit. Beatrice, chitarrista punk, evade dal Paradiso perché ci si annoia, si intrufola nell'Inferno e viene catturata da Lucifero. Tocca a Dante, che sviene per un nonnulla, scendere a riprenderla con un Virgilio che ha fatto questo tour troppe volte.
+Platform comico in pixel, a 8 o a 16 bit (si sceglie nelle opzioni). Beatrice, chitarrista punk, evade dal Paradiso perché ci si annoia, si intrufola nell'Inferno e viene catturata da Lucifero. Tocca a Dante, che sviene per un nonnulla, scendere a riprenderla con un Virgilio che ha fatto questo tour troppe volte.
 
 ![Dante Comedy World](docs/copertina.png)
 
@@ -22,6 +22,8 @@ Presentazione, trailer e libretto: **https://adonisgagliardi.com/dantecomedyworl
 | Attaccare: parole, aureola, lanterna | **B** | X | X |
 | Scambiare Dante e Virgilio | **C** | C | Y |
 | Potere: terzina, chitarra, scudo di luce | **D** | V, Maiusc | B |
+| Borsa veloce: il gioco aspetta | Pulsante con la borsa | Q, Tab | Select |
+| Entrare, parlare, leggere | Su | Su | Su |
 | Usare l'oggetto in tasca | Su + D | Su + V | Su + B |
 | Beatrice: amplificatore, lancio nel pubblico (in aria) | Giù + B | Giù + X | Giù + X |
 | Scendere da una passerella | Giù + A | Giù + Spazio | Giù + A |
@@ -50,14 +52,17 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - Livello 8, Malebolge: ponti a campane, il Minotauro e Gerione in volo
 - Livello 9, Cocito: ghiaccio, pinguini, Anteo da grattare e Lucifero
 - Quindici livelli Plus, album di figurine, juke-box, giornale del gufo, più di 80 trofei, 30 pagine perdute
-- Quindici armi e mosse, nove oggetti da tasca: si scelgono nella borsa, dalla pausa o dalla bottega
+- Quindici armi e mosse, nove oggetti da tasca: si scelgono con la borsa veloce mentre il gioco aspetta
+- Botteghe in cui entrare, sacchi di fiorini, fontane, panchine e distributori
+- Guida in sei pagine e schede che spiegano le cose la prima volta che succedono
 - Laboratorio: creatore dell'eroe (anche da una foto), voci registrate, negozio delle mod, museo delle versioni
 - Otto pacchetti di casa, officina segreta, gestore degli asset, mod e DLC: [docs/MOD.md](docs/MOD.md)
 
-## Regole 8 bit
+## Regole della grafica
 
 - 320×180 pixel, ingranditi di numeri interi quando lo schermo lo permette; eroi alti 32 pixel, mattonelle 16×16
 - Personaggi, oggetti e mattonelle usano una tavolozza comune di 24 colori; gli sfondi ne hanno pochi in più
+- A 16 bit ogni disegno ha il doppio dei punti (`assets/hd/`), con luci e ombre calcolate dal motore, e gli sfondi sono dipinti a 640×360
 - 60 passi al secondo fissi, al massimo tre versi sullo schermo
 - Quattro canali audio: due onde quadre, una triangolare, un rumore. Tutte le musiche sono originali; il tema dei boss cita il *Dies irae* medievale
 
@@ -68,7 +73,7 @@ index.html      il gioco pronto (generato)
 gestore.html    il gestore degli asset e dei pacchetti (generato)
 src/            codice: motore, livelli, testi, personaggi, boss, scene, sigla, cornice, audio, pacchetti, officina
 dlc/            pacchetti di casa (.dcw), buoni anche come esempio
-museo/          le prime tre versioni del gioco, com'erano (tools/museo.py)
+museo/          tutte le versioni di prima, com'erano (tools/museo.py)
 assets/         sprite, mattonelle, sfondi, ritratti, cornice da sala giochi (PNG) e foglio completo
 android/        app Android (una sola schermata, senza librerie)
 desktop/        app per Windows, Linux e Mac (Electron) e installatore per Windows

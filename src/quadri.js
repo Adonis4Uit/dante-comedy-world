@@ -4,7 +4,7 @@ import { sfx } from './audio.js';
 
 // ---------- tasti ----------
 export const TASTO = { a: ['A', 'g', 'G'], b: ['B', 'r', 'R'], c: ['C', 'u', 'n'], d: ['D', 'y', 'o'] };
-const PADN = { a: 'A', b: 'X', c: 'Y', d: 'B' }, KBN = { a: 'SPAZIO', b: 'X', c: 'C', d: 'V', start: 'INVIO' };
+const PADN = { a: 'A', b: 'X', c: 'Y', d: 'B' }, KBN = { a: 'SPAZIO', b: 'X', c: 'C', d: 'V', start: 'INVIO', borsa: 'Q' };
 const FRECCIA = { su: [0, -1], giu: [0, 1], sx: [-1, 0], dx: [1, 0] };
 // Il volto di chi parla: il ritratto se c'è, altrimenti il personaggio intero dentro al riquadro.
 export function volto(f, x, y) {
@@ -19,6 +19,7 @@ export function tasto(k, x, y) {
     return 12;
   }
   if (dev.k === 'tasti') { const s = KBN[k], w = s.length * 8 + 4; rect(x, y, w, 11, 'k'); rect(x + 1, y + 1, w - 2, 8, 'w'); rect(x + 1, y + 9, w - 2, 1, 'l'); text(s, x + 2, y + 2, 'k'); return w + 1; }
+  if (k === 'borsa') { rect(x, y, 11, 11, 'k'); rect(x + 1, y + 1, 9, 9, 'l'); rect(x + 3, y + 5, 5, 4, 'k'); rect(x + 4, y + 3, 3, 1, 'k'); rect(x + 3, y + 4, 1, 1, 'k'); rect(x + 7, y + 4, 1, 1, 'k'); return 12; }
   if (k === 'start') { rect(x, y, 11, 11, 'k'); rect(x + 1, y + 1, 9, 9, 'l'); rect(x + 3, y + 3, 2, 5, 'k'); rect(x + 6, y + 3, 2, 5, 'k'); return 12; }
   const [n, c, q] = TASTO[k]; rect(x + 2, y, 8, 12, 'k'); rect(x, y + 2, 12, 8, 'k'); rect(x + 1, y + 1, 10, 10, 'k'); rect(x + 2, y + 1, 8, 10, q); rect(x + 1, y + 2, 10, 8, q); rect(x + 2, y + 1, 8, 8, c); rect(x + 1, y + 2, 10, 7, c);
   text(dev.k === 'pad' ? PADN[k] : n, x + 2.5, y + 2, k === 'd' ? 'k' : 'w'); return 13;
@@ -34,7 +35,7 @@ export function ricco(s, x, y, w, c = 'w', soloMisura) {
 
 // ---------- dimostrazioni animate delle guide ----------
 // Una scenetta di 64x50 pixel: si vede la mossa, poi si prova.
-function scenetta(tipo, X, Y, t, gm) {
+export function scenetta(tipo, X, Y, t, gm) {
   const d = gm.def, h = gm.p.who === 'virgilio' ? 'dante' : gm.p.who, B = h === 'bea', y0 = Y + 45, suolo = (a = 0, b = 64) => { for (let i = a; i < b; i += 16) sprPart(d.biome + '_top', 0, 0, Math.min(16, b - i), 8, X + i, y0 - 1); };
   const run = `${h}/corsa${(t >> 3) & 3}`, k = t % 120, arco = (q, a) => -4 * a * q * (1 - q);
   rect(X, Y, 64, 52, B ? 'c' : d.id === 'selva' ? 'n' : 'd');
@@ -62,7 +63,7 @@ export function drawGuida(info, t, gm, sotto) {
 
 // ---------- facce a fumetto ----------
 export class Faccia {
-  constructor(who, e, s, prio) { this.who = who; this.f = 'ritratti/' + who + e; this.l = wrap(s, 24); this.n = this.l.join('').length; this.t = 0; this.prio = prio; this.dur = 110 + this.n * 1.6; }
+  constructor(who, e, s, prio) { this.who = who; this.f = 'ritratti/' + who + e; this.s = s; this.l = wrap(s, 24); this.n = this.l.join('').length; this.t = 0; this.prio = prio; this.dur = 110 + this.n * 1.6; }
   step() { this.t++; if (this.t === 4) sfx('faccia'); if (this.t < this.n * .7 && this.t % 6 === 0) sfx(this.who === 'bea' ? 'voce2' : this.who === 'dante' ? 'voce1' : 'voce3'); return this.t < this.dur; }
   draw() {
     const t = this.t, inn = t < 8 ? (8 - t) * (8 - t) * 3 : t > this.dur - 8 ? (t - this.dur + 8) ** 2 * 3 : 0, X = 4 - inn, Y = 21, j = t < 26 ? ((t >> 2) & 1 ? 1 : -1) : 0;

@@ -104,6 +104,7 @@ export class World {
     // Lo sfondo scorre più piano e si ripete specchiato, così non si vede la giunta.
     const off = Math.floor(cx * .25 + (d.treno ? this.t * 1.1 : 0)), n = Math.floor(off / W);
     for (let i = n; i <= n + 1; i++) spr(d.bg, i * W - off, 0, (i & 1) === 1);
+    if (d.bg === 'sfondi/selva' && hasFrame('scena/luna')) { const [a, b] = frameSize('scena/luna'); spr('scena/luna', 236 - (cx * .03) % 260, 28); }
     // Secondo strato, più vicino: si muove al doppio della velocità dello sfondo.
     const st = 'sfondi/strato_' + d.id, { cy } = this.view();
     if (d.id === 'acheronte' && this.t % 640 < 9 && !save.still) drawBolt(60 + (Math.floor(this.t / 640) * 83) % 200, 104, this.t);
