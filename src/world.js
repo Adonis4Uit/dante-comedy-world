@@ -1,11 +1,22 @@
 // Mondo: mappa, urti, telecamera, particelle, disegno dello sfondo.
-import { g, W, H, TILE, PAL, spr, sprPart, sprFeet, sprBody, rect, text, hasFrame, frameSize, clamp, rnd, overlap, save } from './core.js';
+import { drawAcqua9 } from './cura.js';
+import { g, W, H, TILE, PAL, spr, sprPart, sprFeet, sprBody, rect, text, hasFrame, frameSize, clamp, rnd, overlap, save, svuota, sedici } from './core.js';
+import { DECO } from './actors.js';
 import { corrente, drawCorrente, drawVagone, drawPennarello } from './ambienti.js';
 
 const SOLID = new Set(['#', 'X', 'D', 'v', '_', '⇒', '⇐']);
 // [ ] passerelle che le campane accendono e spengono, _ inchiostro che sparisce dietro ai passi, Δ portone tenuto aperto da una pedana.
 const KEEP = new Set(['#', '=', '^', 'w', 'X', 'D', '?', 'v', '[', ']', '_', 'Δ', '«', '»', '˄', '˅', '♪', '⇒', '⇐']);
 
+// Una nuvola lunga quanto serve, con le due punte tonde: prima si ripeteva un pezzo da due caselle e restava tagliata (0.1.15).
+const NUV9 = {}; svuota.push(() => { for (const k in NUV9) delete NUV9[k]; });
+function nuvolone(n) {
+  const z = sedici() ? 2 : 1, k = n + '.' + z; if (NUV9[k]) return NUV9[k]; const w = n * 16 * z, h = 16 * z, c = document.createElement('canvas'); c.width = w; c.height = h; c.z = z; const q = c.getContext('2d'), I = q.createImageData(w, h), B = [];
+  const N = Math.max(2, Math.round(n * 1.6)), passo = (n * 16 - 11) / (N - 1); for (let i = 0; i < N; i++) { const x = 5.5 + i * passo; B.push([x, 6.4 - (i % 3 === 1 ? 0 : .3), i === 0 || i === N - 1 ? 4.4 : i % 3 === 1 ? 5.6 : 5], [x + (i < N - 1 ? passo / 2 : 0), 8.4, 4]); }
+  const dentro = (x, y) => B.some(([a, b, r]) => (x - a) ** 2 + (y - b) ** 2 < r * r), M = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) M[y * w + x] = dentro((x + .5) / z, (y + .5) / z) ? 1 : 0;
+  const m = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : M[y * w + x]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (!m(x, y)) continue; const o = (y * w + x) * 4, orlo = !m(x - 1, y) || !m(x + 1, y) || !m(x, y - 1) || !m(x, y + 1), sotto = !m(x, y + 2 * z) || !m(x + z, y + 2 * z), mezzo = z > 1 && (!m(x, y + 3 * z) || !m(x + z, y + 3 * z)), col = orlo ? [0, 0, 0] : sotto ? [164, 212, 252] : mezzo ? [214, 236, 252] : [252, 252, 252]; I.data[o] = col[0]; I.data[o + 1] = col[1]; I.data[o + 2] = col[2]; I.data[o + 3] = 255; }
+  q.putImageData(I, 0, 0); return (NUV9[k] = c);
+}
 export class World {
   constructor(def) {
     this.def = def; this.w = def.map[0].length; this.h = def.map.length;
@@ -18,13 +29,23 @@ export class World {
       this.grid[y][x] = '.'; if (c === '~' && def.map[y][x - 1] === '~') continue;
       this.spawns.push({ c, x: x * TILE + 8, y: (y + 1) * TILE, tx: x, ty: y, live: false, dead: false });
     }
+    // Dove una lettera stava dentro l'acqua o dentro una passerella, la casella torna acqua o passerella: niente buchi.
+    for (const s of this.spawns) { const { tx: x, ty: y } = s, a = this.at(x - 1, y), b = this.at(x + 1, y); if (this.grid[y][x] !== '.') continue; if (a === 'w' && b === 'w' || s.c === 'f' && (a === 'w' || b === 'w' || this.at(x, y + 1) === 'w' && this.at(x - 1, y + 1) !== '.')) { if (a === 'w' || b === 'w') this.grid[y][x] = 'w'; } else if (a === '=' && b === '=') this.grid[y][x] = '='; }
     // I cartelli si numerano da sinistra a destra.
     this.spawns.sort((a, b) => a.x - b.x);
     for (const s of this.spawns) { if (s.c === 'i') s.sign = sign++; if (s.c === 'P') s.idx = page++; if (s.c === 'A') s.gui = gui++; s.num = num[s.c] = (num[s.c] || 0) + 1; }
     const o = this.spawns.filter(s => s.c === '('), c = this.spawns.filter(s => s.c === ')');
     o.forEach((a, i) => this.dark.push([a.x, c[i] ? c[i].x : 1e9]));
     const fa = this.spawns.filter(s => s.c === '{'), fc = this.spawns.filter(s => s.c === '}'); fa.forEach((a, i) => this.fogli.push([a.x - 8, a.y - 16, fc[i] ? fc[i].x + 8 : a.x + 200]));
-    this.spawns = this.spawns.filter(s => !'(){}'.includes(s.c));
+    this.spawns = this.spawns.filter(s => !'(){}'.includes(s.c)); for (const s of this.spawns) this.posa(s);
+  }
+  // Quello che sta per terra, sta per terra (0.1.15): scende fino al primo appoggio e si sposta se ha mezza base nel vuoto.
+  regge(tx, ty) { const c = this.at(tx, ty); return SOLID.has(c) || c === '=' || c === 'Δ'; }
+  posa(s) {
+    const deco = DECO[s.c] && !'5▓'.includes(s.c), altro = 'iElhGγლ'.includes(s.c); if (!deco && !altro) return; const giu = tx => { let y = s.ty + 1; if (this.isSolid(tx, s.ty)) return -1; while (y < this.h && !this.regge(tx, y)) y++; return y < this.h ? y : -1; };
+    let y = giu(s.tx), tx = s.tx; if (y < 0) for (let k = 1; k < 9 && y < 0; k++) for (const v of [-k, k]) { const q = giu(s.tx + v); if (q > 0) { y = q; tx = s.tx + v; break; } } if (y < 0) return;
+    s.tx = tx; s.ty = y - 1; s.x = tx * TILE + 8; s.y = y * TILE; const [w] = frameSize(deco ? DECO[s.c] : s.c === 'γ' ? 'comparse/gatto0' : 'scena/cartello'), m = Math.min(w * .36, 22), ok = x => { for (const q of [x - m, x, x + m]) { const t = Math.floor(q / TILE); if (!this.regge(t, y) || this.isSolid(t, y - 1)) return false; } return true; };
+    if (!ok(s.x)) for (let k = 2; k < 40; k += 2) { if (ok(s.x + k)) { s.x += k; break; } if (ok(s.x - k)) { s.x -= k; break; } }
   }
   at(tx, ty) { if (tx < 0 || tx >= this.w) return '#'; if (ty < 0 || ty >= this.h) return '.'; return this.grid[ty][tx]; }
   isSolid(tx, ty) { const c = this.at(tx, ty); return SOLID.has(c) || (c === 'Δ' && !this.porta); }
@@ -112,7 +133,7 @@ export class World {
   }
   drawTiles() {
     const { cx, cy } = this.view(), d = this.def, x0 = Math.floor(cx / TILE), y0 = Math.floor(cy / TILE);
-    const wf = (this.t >> 4) & 1; if (d.penna) { this.drawPenna(cx, cy, x0, y0); return; }
+    if (d.penna) { this.drawPenna(cx, cy, x0, y0); return; }
     // Fogli giganti dietro alle righe su cui si salta.
     for (const [a, y, b] of this.fogli) { const X = a - cx, Y = y - cy, w = b - a, h = this.h * TILE - 40 - y; if (X > W || X + w < 0) continue; rect(X + 3, Y + 3, w, h, '#100820'); rect(X, Y, w, h, 'k'); rect(X + 1, Y + 1, w - 2, h - 2, '#d8c898'); rect(X + 2, Y + 2, w - 5, h - 5, 'e'); for (let k = 12; k < h - 6; k += 8) rect(X + 14, Y + k, w - 24 - (k * 7) % 40, 1, '#c0b080'); rect(X + 9, Y + 2, 1, h - 5, 'p'); }
     for (let ty = y0; ty <= y0 + 12; ty++) for (let tx = x0; tx <= x0 + 21; tx++) {
@@ -143,11 +164,10 @@ export class World {
         if (!vis) { if ((this.t + tx * 9) % 70 < 6) spr('scintilla0', X + 4, Y, false); continue; }
         if (c === '?') { rect(X, Y, 16, 1, 'w'); rect(X, Y + 1, 16, 4, (this.t >> 3) & 1 ? 'c' : 'y'); rect(X, Y + 5, 16, 1, 'k'); continue; }
         if (d.plat === 'nuvola') {
-          let l = 0; while (this.at(tx - l - 1, ty) === '=') l++;
-          sprPart('nuvola', (l & 1) * 16, 0, 16, 12, X, Y - 1);
+          let l = 0, n = 1; while (this.at(tx - l - 1, ty) === '=') l++; while (this.at(tx + n, ty) === '=') n++; n += l; const q = nuvolone(n); g.drawImage(q, l * 16 * q.z, 0, 16 * q.z, 16 * q.z, X, Y - 2, 16, 16);
         } else { const l = this.at(tx - 1, ty) === '=', r = this.at(tx + 1, ty) === '='; sprPart(d.plat, l && r ? 16 : l ? 32 : 0, 0, 16, 8, X, Y); }
       } else if (c === '^') spr(d.spike || 'spine1', X, Y);
-      else if (c === 'w') { const su = this.at(tx, ty - 1) !== 'w'; if (d.lava) { const q = Math.round(Math.sin(this.t * .05 + tx * .9) * 1.5); rect(X, Y + (su ? 3 + q : 0), 16, 16, 'R'); rect(X, Y + (su ? 5 + q : 0), 16, 16, 'r'); if (su) { rect(X, Y + 3 + q, 16, 2, 'y'); rect(X, Y + 5 + q, 16, 1, 'o'); if ((tx * 5 + (this.t >> 5)) % 7 === 0) rect(X + 5, Y - 1 + q, 4, 3, 'o'); } if ((tx * 7 + ty * 3 + (this.t >> 5)) % 6 === 0) rect(X + 3, Y + 9, 7, 2, 'o'); continue; } const fa = d.biome === 'gola' || d.biome === 'avarizia', br = fa ? 'brodo' : 'acqua', c1 = fa ? 'S' : 'c', c2 = fa ? 'B' : 'u'; spr(br + (su ? wf : 'f'), X, Y); if ((tx * 5 + (this.t >> 4)) % 9 === 0) rect(X + 3, Y + (su ? 7 : 4), 7, 1, c1); else if ((tx * 3 + (this.t >> 5)) % 7 === 0) rect(X + 6, Y + 11, 5, 1, c2); }
+      else if (c === 'w') drawAcqua9(this, tx, ty, X, Y);
       else if (c === 'X') spr('crepa', X, Y);
       else if (c === 'D') { rect(X, Y, 16, 16, 'k'); rect(X + 2, Y, 3, 16, 'y'); rect(X + 10, Y, 3, 16, 'y'); rect(X + 5, Y, 1, 16, 'o'); rect(X + 13, Y, 1, 16, 'o'); if (ty & 1) rect(X, Y + 7, 16, 2, 'o'); }
     }

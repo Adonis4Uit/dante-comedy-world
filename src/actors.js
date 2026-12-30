@@ -9,6 +9,9 @@ import { MODI, quanti, varia } from './pacchi.js';
 import { nPezzi } from './compagni.js';
 import { passo9, passoC9, visino9, rovinato } from './carattere.js';
 import { notaRiff, tuttoRiff } from './liuteria.js';
+import { cuori9, passo9N } from './consigli.js';
+import { PESCE9, pelo9, spruzzo9 } from './cura.js';
+import { mira, bocca, gira9, carica9, segnoCarica } from './mira.js';
 import { ciabatta, passoCiabatta, drawCiabatta } from './segreti.js';
 import { inMano, dopoPasso, primaDiAttacco, amplifica, pesoBorsa, sottoEroe, sopraEroe, regalo, quantaRoba } from './armi.js';
 import { primaDelPasso, caduta, inAria, frenata, potereVuoto, litigio, posaBuffa, capelli, drawLite, festaNemici, bugiardino, sinistro, segnaSvenimento, cartello, stelle } from './scenette.js';
@@ -28,7 +31,7 @@ const LOW = 19; // altezza di chi striscia: passa sotto una lastra bassa (24 pix
 export class Player {
   constructor(gm, who) {
     this.orme = new Orme(); this.scia = new Seguace(this.orme, 17); Object.assign(this, HERO[who]); this.gm = gm; this.who = who; this.partner = null; this.x = 0; this.y = 0; this.vx = 0; this.vy = 0; this.face = 1; this.nudge = true;
-    this.maxHp = 3 + (MODI.vite | 0); this.hp = this.maxHp; this.resta = null; this.sopra = null; this.nudo = false; this.inv = 0; this.hurtT = 0; this.coyote = 0; this.buf = 0; this.anim = 0; this.throwT = 0; this.charge = 0;
+    this.maxHp = 3 + (MODI.vite | 0) + cuori9(); this.hp = this.maxHp; this.resta = null; this.sopra = null; this.nudo = false; this.inv = 0; this.hurtT = 0; this.coyote = 0; this.buf = 0; this.anim = 0; this.throwT = 0; this.charge = 0;
     this.shield = false; this.pen = 0; this.rime = 0; this.terz = 0; this.dead = 0; this.jumps = 0; this.spin = 0; this.idle = 0; this.letter = 0; this.safe = null; this.auto = null; this.pose = null;
     this.haloOut = false; this.ground = false; this.riffT = 0; this.angel = 0; this.trans = 0; this.riffPose = 'elettrica';
     this.low = false; this.drop = 0; this.look = false; this.guard = 0; this.guardT = 0; this.trail = []; this.swapT = 0; this.waitB = 0; this.gliding = false; this.bollo = 0;
@@ -139,22 +142,22 @@ export class Player {
   // ---------- attacchi ----------
   attack() {
     const wd = this.gm.wd, sy = this.low ? 4 : 9; if (primaDiAttacco(this, this.gm)) return; const n0 = wd.shots.length, arma = this.angel > 0 ? '' : inMano(this.who);
-    if (arma && USA[arma]) USA[arma](this, this.gm);
+    const m9 = mira(this); if (hit.b) this.suT = m9[1] < 0 ? 12 : 0; carica9(this, this.gm, arma); if (arma && USA[arma]) { USA[arma](this, this.gm); gira9(this, wd, n0); }
     else if (hit.b && this.throwT <= 4) {
       this.idle = 0;
       if (this.who === 'dante') {
         if (wd.shots.filter(s => s.kind === 'verso').length < 3) {
           const ch = VERSE[this.letter++ % VERSE.length]; this.throwT = 14; sfx('verso'); this.gm.colpi++;
-          wd.shots.push({ kind: 'verso', ch, x: this.cx + this.face * 10 - 4, y: this.y + sy, w: 8, h: 8, vx: this.face * 3.6 + this.vx * .3, vy: 0, life: 42, dmg: 1, pierce: this.pen > 0, gold: this.pen > 0, from: 'p' });
+          wd.shots.push({ kind: 'verso', ch, ...(bocca(this, m9, 8, 8, 8) || { x: this.cx + this.face * 10 - 4, y: this.y + sy }), w: 8, h: 8, vx: m9[0] * 3.6 + this.vx * .3, vy: m9[1] * 3.8, life: 42, dmg: 1, pierce: this.pen > 0, gold: this.pen > 0, from: 'p' });
         }
       } else if (this.who === 'virgilio') {
         this.throwT = 18; sfx('remo');
-        wd.shots.push({ kind: 'lume', x: this.cx + (this.face > 0 ? 4 : -34), y: this.y - 2, w: 30, h: 28, vx: 0, vy: 0, life: 10, dmg: 2, pierce: true, from: 'p', face: this.face, hits: new Map() });
+        wd.shots.push({ kind: 'lume', m: m9[1] ? m9 : null, x: this.cx + (this.face > 0 ? 4 : -34), y: this.y - 2, w: 30, h: 28, vx: 0, vy: 0, life: 10, dmg: 2, pierce: true, from: 'p', face: this.face, hits: new Map() });
       } else if (this.angel > 0) {
         this.throwT = 8; notaRiff(this.letter++); for (const v of [-.7, 0, .7]) wd.shots.push({ kind: 'corda', f: 'plettro', noflip: true, x: this.cx + this.face * 14 - 4, y: this.y + 12, w: 8, h: 8, vx: this.face * 4.6, vy: v, life: 60, dmg: 2, pierce: false, from: 'p' });
       } else if (!this.haloOut) {
         this.haloOut = true; this.throwT = 14; notaRiff(this.letter++); this.gm.colpi++;
-        wd.shots.push({ kind: 'aureola', x: this.cx + this.face * 8 - 7, y: this.y + sy - 1, w: 14, h: 9, vx: this.face * 4.4, vy: 0, life: 200, back: 0, dmg: 1, pierce: true, from: 'p', hits: new Map() });
+        wd.shots.push({ kind: 'aureola', ...(bocca(this, m9, 9, 14, 9) || { x: this.cx + this.face * 8 - 7, y: this.y + sy - 1 }), w: 14, h: 9, vx: m9[0] * 4.4, vy: m9[1] * 4.4, life: 200, back: 0, dmg: 1, pierce: true, from: 'p', hits: new Map() });
       }
     }
     amplifica(this, this.gm, n0);
@@ -214,8 +217,7 @@ export class Player {
   }
   fall() {
     if (this.dead) return; const wd = this.gm.wd; if (this.angel > 0) { this.y = wd.h * 16 - 70; this.vy = -2.3; return; }
-    sfx('splash'); this.gm.hits++; this.gm.buzz(60); this.gm.chi = 'buco'; this.gm.cadute++; wd.rifaiInchiostro(); if (this.resta) this.riunisci();
-    for (let i = 0; i < 8; i++) wd.part(this.cx, wd.h * 16 - 20, rnd(3) - 1.5, -2 - rnd(2), 40, { f: 'goccia', g: .18 });
+    sfx('splash'); { const q = pelo9(wd, this.cx, this.feet - 8); if (q !== null) spruzzo9(wd, this.cx, q, 15, 1.4); } this.gm.hits++; this.gm.buzz(60); this.gm.chi = 'buco'; this.gm.cadute++; wd.rifaiInchiostro(); if (this.resta) this.riunisci();
     if (!save.easy && !save.trucchi.cuori && !save.trucchi.eterno) this.hp--;
     if (this.low) this.setLow(false);
     if (this.hp <= 0) { this.faint(); return; }
@@ -239,7 +241,7 @@ export class Player {
     if (this.angel > 0) return w + (this.angel < 90 && (this.angel >> 2) & 1 ? 'salto' : this.throwT > 0 ? 'strimpella' : Math.abs(this.vx) > 1.2 && !this.ground ? 'sfreccia' : 'vola' + ((this.anim >> 3) & 1));
     if (this.riffT > 0) return w + (V ? 'lanterna' : this.riffPose);
     if (this.low) return w + (Math.abs(this.vx) > .1 ? 'striscia' + ((this.anim >> 3) & 1) : 'abbassa');
-    if (this.throwT > 4) return w + 'lancia';
+    if (this.throwT > 4) return w + (this.suT > 0 ? 'guarda' : 'lancia');
     if (this.spin > 0) return w + 'gira';
     if (this.scala) return w + 'guarda'; if (this.volo) return w + (V ? 'plana' : B ? 'sfreccia' : 'cade');
     if (!this.ground) return w + (V ? (this.gliding ? 'plana' : 'salto') : this.vy < .4 ? 'salto' : B ? 'salto' : 'cade');
@@ -279,6 +281,7 @@ export class Player {
     if (MODI.testa > 1) testona(f, X, Y, flip, tint); drawBollo(this, X, Y); g.globalAlpha = 1; if (this.gm.cappello && !this.low && !this.dead) spr('icone/giullare', X - 10, Y - (B ? 42 : 38) + ((this.anim >> 3) & 1 && Math.abs(this.vx) > .3 ? 1 : 0), flip); sopraEroe(this, X, Y);
     if (this.shield) { const a = this.anim * .08; for (let i = 0; i < 4; i++) spr('foglia', X + Math.cos(a + i * 1.57) * 17 - 2, Y - 15 + Math.sin(a + i * 1.57) * 15 - 2); }
     if (this.guard > 0 && (this.guardT > 120 || (this.guardT >> 2) & 1)) for (let i = 0; i < 6 * this.guard; i++) { const a = i / (6 * this.guard) * 6.283 + this.anim * .05; rect(X + Math.cos(a) * 21, Y - 15 + Math.sin(a) * 21, 2, 2, 'cw'[i & 1]); }
+    segnoCarica(this, X, Y); if (this.suT > 0) this.suT--;
     if (this.charge > 3) {
       const n = B ? this.terz : 1, wT = n * 16; rect(X - wT / 2 - 1, Y - 48, wT + 1, 5, 'k');
       for (let i = 0; i < n; i++) rect(X - wT / 2 + i * 16, Y - 47, clamp((this.charge - i * 30) / 30, 0, 1) * 15, 3, 'yow'[i]);
@@ -294,10 +297,10 @@ export function stepShots(gm) {
   for (const s of wd.shots) {
     s.life--; s.t = (s.t || 0) + 1; s.x += s.vx; s.y += s.vy; if (s.g) s.vy += s.g;
     if (s.kind === 'verso') s.y += Math.sin(s.t * .5) * .5; passoCiabatta(s, p);
-    if (s.kind === 'lume') { s.x = p.cx + (s.face > 0 ? 4 : -34); s.y = p.y - 2; }
+    if (s.kind === 'lume') { if (s.m) { s.x = p.cx - 15 + s.m[0] * 18; s.y = p.cy - 14 + s.m[1] * 24; } else { s.x = p.cx + (s.face > 0 ? 4 : -34); s.y = p.y - 2; } }
     if (s.passo) s.passo(s, gm); if (s.wait > 0) { s.wait--; if (s.wait === 0) { sfx('colpo'); if (wd.breakAt(s.x + 9, s.y + 24, 20)) sfx('botta'); } continue; }
     if (s.kind === 'aureola') {
-      if (s.t > 13 || (Math.sign(s.vx) !== 0 && wd.isSolid(Math.floor((s.x + (s.vx > 0 ? s.w : 0)) / 16), Math.floor((s.y + 4) / 16)))) s.back = 1;
+      if (s.t > (s.grande ? 26 : 13) || !s.grande && ((Math.sign(s.vx) !== 0 && wd.isSolid(Math.floor((s.x + (s.vx > 0 ? s.w : 0)) / 16), Math.floor((s.y + 4) / 16))) || Math.abs(s.vy) > 1 && !s.back && wd.isSolid(Math.floor((s.x + 7) / 16), Math.floor((s.y + (s.vy > 0 ? s.h : 0)) / 16)))) s.back = 1; if (s.grande && wd.breakAt(s.x + 13, s.y + 9, 14)) sfx('botta');
       if (s.back) { const ax = p.cx - s.x - 7, ay = p.y + 4 - s.y, d = Math.hypot(ax, ay) || 1, v = Math.min(5.2, 1 + (s.t - 10) * .3); s.vx = ax / d * v; s.vy = ay / d * v; if (d < 12) { s.life = 0; p.haloOut = false; } if (s.life <= 1) p.haloOut = false; }
       if (!(s.t % 14)) s.hits.clear();
       for (const e of wd.ents) if (e.item && !(e.ph && e.t < 16) && overlap(s, e)) e.take(gm);
@@ -323,11 +326,13 @@ export function drawShots(gm, cx, cy) {
   for (const s of gm.wd.shots) {
     const X = s.x - cx, Y = s.y - cy, f = ((s.t || 0) >> 2) & 1;
     if (s.wait > 0) continue;
+    if (s.kind === 'lume' && s.m) { const k = s.t / 10, cl = LUME[varia('lume')] || 'wyo', c = Math.atan2(s.m[1], s.m[0]); for (let i = 0; i < 9; i++) { const a = c + (-.9 + k * 1 + i * .12) * s.face, R = 26; rect(X + 15 - s.m[0] * 18 + Math.cos(a) * R, Y + 14 - s.m[1] * 24 + Math.sin(a) * R, 4, 4, cl[i > 6 ? 0 : i > 3 ? 1 : 2]); } continue; }
     if (s.kind === 'lume') { const k = s.t / 10, cl = LUME[varia('lume')] || 'wyo'; for (let i = 0; i < 9; i++) { const a = -1.5 + k * 1.6 + i * .16, R = 24; rect(X + (s.face > 0 ? 0 : 30) + Math.cos(a) * R * s.face, Y + 15 + Math.sin(a) * R, 4, 4, cl[i > 6 ? 0 : i > 3 ? 1 : 2]); } continue; }
     if (s.kind === 'fuoco') { const [q, h] = frameSize('scena/fuoco'); spr('scena/fuoco', X + 9 - q / 2, Y + 50 - h, f); continue; }
     if (ciabatta(s)) { drawCiabatta(s, X, Y); continue; }
     if (s.kind === 'verso' && nCol) { const q = 'colpod' + ((s.t >> 2) % nCol), [a, b] = frameSize(q); spr(q, X + 4 - (a >> 1), Y + 4 - (b >> 1), s.vx < 0, s.gold && f ? PAL.y : null); }
     else if (s.kind === 'verso') { rect(X - 1, Y - 1, 10, 9, 'k'); text(s.ch, X + .5, Y, s.gold ? (f ? 'w' : 'y') : f ? 'y' : 'w'); }
+    else if (s.grande) { g.save(); g.translate(X + 13, Y + 9); g.scale(2, 2); spr('aureola0', -7, -4 + f); g.restore(); for (let i = 0; i < 4; i++) { const a = s.t * .5 + i * 1.57; rect(X + 13 + Math.cos(a) * 17, Y + 9 + Math.sin(a) * 10, 2, 2, 'yw'[i & 1]); } }
     else if (s.kind === 'aureola') { if (f) spr('aureola0', X, Y); else spr('aureola1', X + 4, Y - 1); }
     else if (s.kind === 'onda') spr('onda0', X, Y, f);
     else if (s.kind === 'riff') { for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283; rect(X + s.r + Math.cos(a) * s.r, Y + s.r + Math.sin(a) * s.r, 3, 3, (i + f) & 1 ? 'y' : 'r'); } }
@@ -469,7 +474,7 @@ export class Enemy {
     if (this.tappo > 0) { if (++this.tappo % 12 === 0) this.gonfia = (this.gonfia || 0) + 1; if (this.tappo > 130) { this.stomp = true; this.para = null; this.hurt(99, 0, gm); sfx('boom'); gm.pop(this.x + this.w / 2, this.y - 6, 'POP!', 'y'); return; } this.touch(gm); return; }
     if (this.fermo > 0) { this.fermo--; if (overlap(this, gm.p) && gm.p.vy > .6) this.touch(gm); return; }
     if (this.segue && this.segue.t > 0) { this.segue.t--; const d = this.segue.x - this.x - this.w / 2; if (Math.abs(d) > 3) { this.face = sign(d); gm.wd.move(this, sign(d) * .9, this.vy ? 1 : 0); } else this.face = -1; return; }
-    const vero = gm.p; if (vero.invis > 0) gm.p = Object.create(vero, { x: { value: -9000, writable: true }, y: { value: 0, writable: true } }); this.giri = (this.giri || 0) + MODI.nemici * gm.ritmo * (stelle('lenti') ? .85 : 1); while (this.giri >= 1 && !this.gone) { this.giri--; this.ai(gm); } gm.p = vero; if (!(vero.invis > 0) || (vero.vy > .6 && overlap(this, vero))) this.touch(gm);
+    const vero = gm.p; if (vero.invis > 0) gm.p = Object.create(vero, { x: { value: -9000, writable: true }, y: { value: 0, writable: true } }); this.giri = (this.giri || 0) + MODI.nemici * gm.ritmo * passo9N() * (stelle('lenti') ? .85 : 1); while (this.giri >= 1 && !this.gone) { this.giri--; this.ai(gm); } gm.p = vero; if (!(vero.invis > 0) || (vero.vy > .6 && overlap(this, vero))) this.touch(gm);
   }
   draw(gm, cx, cy) { if (this.sotto) this.sotto(gm, cx, cy); if (MODI.testa > 1) { const f = this.fr + (this.fi ? this.fi() : (this.t >> 3) & 1); sprFeet(f, this.x + this.w / 2 - cx, this.y + this.h - cy + 1, this.face > 0); testona(f, this.x + this.w / 2 - cx, this.y + this.h - cy + 1, this.face > 0); return; } const X = this.x + this.w / 2 - cx, Y = this.y + this.h - cy + 1 - (this.festaY || 0), f = this.fr + (this.fi ? this.fi() : (this.fermo > 0 ? 0 : this.t >> 3) & 1); if (this.tappo > 0) { const k = 1 + Math.min(.6, this.tappo / 200) + (this.tappo > 90 ? (this.t & 2) * .03 : 0); g.save(); g.translate(Math.round(X), Math.round(Y)); g.scale(k, k); sprFeet(f, 0, 0, this.face > 0, this.t & 4 ? PAL.r : null); g.restore(); spr('icone/tappo', X + this.face * 8 - 5, Y - this.h * .7 - 5); return; } sprFeet(f, X, Y, this.face > 0, this.flash & 2 ? PAL.w : null); if (this.fermo > 0 && (this.t >> 4) & 1) text(this.sbad ? 'Z' : '…', X - 4, Y - this.h - 10, 'w', 'k'); }
 }
@@ -488,7 +493,7 @@ export const MAKE = {
   t: s => new Enemy(s, { fr: 'nemici/tronco', w: 16, h: 17, hp: 2, ai(gm) { walker(this, gm, .45); } }),
   b: s => new Enemy(s, { fr: 'nemici/pipistrello', w: 14, h: 12, st: 0, ai(gm) { const p = gm.p; if (!this.st) { if (Math.abs(p.cx - this.x) < 92) { this.st = 1; this.face = sign(p.cx - this.x) || -1; this.k = 0; sfx('verso'); } } else { this.k++; this.x += this.face * 1.35; this.y = this.y0 + Math.min(this.k * 1.1, clamp(p.cy - 6 - this.y0, 10, 90)) + Math.sin(this.k * .12) * 12; if (this.k > 260) this.gone = true; } }, fi() { return this.st ? (this.t >> 2) & 1 : 1; } }),
   m: s => new Enemy(s, { fr: 'nemici/mosca', w: 16, h: 13, ai(gm) { const p = gm.p, k = this.t % 120; this.face = sign(p.cx - this.x) || -1; if (k === 0) { this.tx = clamp(p.cx - 8, this.x0 - 70, this.x0 + 70); this.ty = clamp(p.y - 4, this.y0 - 10, this.y0 + 60); sfx('voce3'); } if (this.tx !== undefined && k < 50) { this.x += (this.tx - this.x) * .06; this.y += (this.ty - this.y) * .06; } else { this.x += Math.sin(this.t * .3) * .6; this.y += Math.cos(this.t * .2) * .6 + (this.y0 - this.y) * .015; } }, fi() { return (this.t >> 1) & 1; } }),
-  f: s => new Enemy(s, { fr: 'nemici/pesce', w: 16, h: 15, stomp: true, ai(gm) { const k = this.t % 130; if (k === 0) { this.y = this.y0 + 18; this.vy = -5.4; sfx('splash'); for (let i = 0; i < 4; i++) gm.wd.part(this.x + 8, this.y0 - 4, rnd(2) - 1, -1.5 - rnd(1.5), 26, { f: 'goccia', g: .15 }); } if (k < 100) { this.y += this.vy; this.vy += .15; this.ghost = false; if (this.y > this.y0 + 24) { this.y = this.y0 + 24; this.ghost = true; } } else this.ghost = true; } }),
+  f: s => new Enemy(s, { ...PESCE9 }),
   d: s => new Enemy(s, { fr: 'boss/diavolo', w: 16, h: 26, hp: 3, stomp: true, ai(gm) { const p = gm.p, d = Math.abs(p.cx - this.x); this.k = (this.k || 0) + 1; if (this.k > 110 && d < 130 && Math.abs(p.feet - this.y - this.h) < 50) { this.face = sign(p.cx - this.x) || -1; if (this.k === 130) { sfx('aureola'); gm.wd.shots.push({ kind: 'forca', c: 'l', f: 'forca', x: this.x, y: this.y + 8, w: 10, h: 6, vx: this.face * 2, vy: 0, life: 120, from: 'e' }); } if (this.k > 146) this.k = 0; } else { if (this.k > 146) this.k = 0; walker(this, gm, .55); } }, fi() { return this.k > 110 ? 1 : (this.t >> 4) & 1 ? 0 : 0; } }),
 };
 MAKE['~'] = s => new Vanish(s);

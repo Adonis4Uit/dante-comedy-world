@@ -77,7 +77,7 @@ export const FESTE = { dantedi: 'IL 25 MARZO, GIORNO DI DANTE', halloween: 'HALL
 export const laFesta = () => (save.trucchi && save.trucchi.festa) || festaOggi();
 MAKE['Ю'] = s => new Tipo(s, { raggio: 26, alto: 58, guarda: false, fatto: () => false, fr: () => 'scena/portadata', sempre(gm) { if (laFesta() && this.t % 12 === 0) gm.wd.part(this.x + rnd(36) - 18, this.y - rnd(44), 0, -.5, 30, { f: 'scintilla' }); }, usa(gm) {
   gm.p.vx = 0; const f = laFesta(); if (!f) { sfx('no'); gm.say([['PORTA', 'portadata', 'MI APRO SOLO TRE VOLTE L\'ANNO: IL 25 MARZO, A HALLOWEEN E A NATALE.'], ['DANTE', 'dante2', 'È L\'UNICA PORTA CON PIÙ FERIE DI ME.']]); return; }
-  sfx('leva'); gm.trofeo('calendario'); gm.entraFesta(f);
+  const k9 = f + new Date().getFullYear(), P9 = save.porta9 = save.porta9 || {}; if ((P9[k9] | 0) >= 2) { sfx('no'); gm.say([['PORTA', 'portadata', 'DUE VISITE A FESTA. È SCRITTO IN PICCOLO, DIETRO DI ME.'], ['DANTE', 'dante2', 'DIETRO DI TE C\'È IL MURO.'], ['PORTA', 'portadata', 'APPUNTO. CI VEDIAMO ALLA PROSSIMA FESTA.']]); return; } P9[k9] = (P9[k9] | 0) + 1; storeSave(); sfx('leva'); gm.trofeo('calendario'); gm.entraFesta(f);
 } });
 MAKE['Щ'] = s => new Tipo(s, { raggio: 22, alto: 30, guarda: false, fr: () => 'scena/valigie', usa(gm) {
   this.s.fatto = true; const p = gm.p, k = laFesta() + new Date().getFullYear(), primo = !(save.feste = save.feste || {})[k]; save.feste[k] = 1; storeSave(); sfx('trofeo'); gm.wd.burst(this.x, this.y - 16, 10); for (let i = 0; i < (primo ? 12 : 5); i++) butta(gm, i % 6 === 5 ? 'o' : '$', this.x, this.y - 20, (i % 7 - 3) * .5, -3 - rnd(1)); p.shield = true; p.terz = 3; gm.pop(this.x, this.y - 40, primo ? 'REGALO DELL\'ANNO!' : 'AVEVI GIÀ SCARTATO QUELLO GROSSO', 'y'); } });

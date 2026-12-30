@@ -5,7 +5,8 @@ import { sfx, play } from './audio.js';
 import { tasto, tastoW, ricco, scenetta, avvisi } from './quadri.js';
 import { ARMI, OGGETTI, centra, inMano, tasca, DI } from './armi.js';
 import { app, Play, bigText, trofeo, barando } from './scenes.js';
-import { drawEnergia } from './energia.js';
+import { barraDentro, icona9 } from './barra.js';
+import { grado9 } from './consigli.js';
 
 // ---------- bollini dei tasti: piccoli, colorati come i pulsanti ----------
 const BOL = { a: ['g', 'w'], b: ['r', 'w'], c: ['u', 'w'], d: ['y', 'k'], borsa: ['l', 'k'] }, BKB = { a: 'Z', b: 'X', c: 'C', d: 'V', borsa: 'Q' }, BPD = { a: 'A', b: 'X', c: 'Y', d: 'B', borsa: '☰' };
@@ -13,12 +14,13 @@ export function bollino(k, x, y) {
   const [c, t] = BOL[k]; rect(x + 1, y, 9, 11, 'k'); rect(x, y + 1, 11, 9, 'k'); rect(x + 1, y + 1, 9, 9, c); if (k === 'borsa' && dev.k !== 'tasti') { rect(x + 3, y + 5, 5, 4, 'k'); rect(x + 4, y + 3, 3, 1, 'k'); rect(x + 3, y + 4, 1, 1, 'k'); rect(x + 7, y + 4, 1, 1, 'k'); return; }
   text(dev.k === 'tasti' ? BKB[k] : dev.k === 'pad' ? BPD[k] : k.toUpperCase(), x + 2, y + 2, t);
 }
-const CORNICE = { paradiso: 'y', selva: 'g', limbo: 'c', lussuria: 'p', gola: 'o', avarizia: 'y', dite: 'r', malebolge: 'v', cocito: 'c' };
-export const ALTO = 23; // altezza della barra
-export const CASELLE = { compagno: [112, 24], arma: [138, 24], tasca: [164, 24], borsa: [190, 16] };
+export const CORNICE = { paradiso: 'y', selva: 'g', limbo: 'c', lussuria: 'p', gola: 'o', avarizia: 'y', dite: 'r', malebolge: 'v', cocito: 'c' };
+// altezza della barra dentro lo schermo (2 se la barra sta fuori)
+export let ALTO = 23;
+export function mettiAlto(v) { ALTO = v; }
 
 // ---------- striscia dei messaggi: un posto solo, sotto la barra; se lì c'è chi gioca, scende in basso ----------
-function messaggio(gm) {
+export function messaggio(gm) {
   if (gm.annuncio) return { id: gm.annuncio, f: 'nemici/segretaria0', s: gm.annuncio.s, col: 'r', nome: 'ANNUNCIO' };
   if (gm.fac && !gm.p.dead) { const q = gm.fac; return { id: q, f: q.f, s: q.s, col: q.who === 'bea' ? 'p' : q.who === 'dante' ? 'o' : 'c', k: Math.floor((q.t - 6) * 1.2), fine: q.dur - q.t, da: 'eroe', who: q.who }; }
   if (gm.fumo && gm.fumo.s) { const q = gm.fumo; return { id: q.s, f: q.f || 'nemici/ciacco0', s: q.s, col: 'e', k: q.n, da: 'altri', x: q.x, y: q.y }; }
@@ -42,12 +44,11 @@ function nuvoletta(gm, m) {
   rect(x + 2, y + h - 2, w - 4, 1, m.col === 'e' ? 'B' : m.col); let n = m.k === undefined ? 999 : m.k; const vela = c.a < .72; if (vela) g.globalAlpha = k; L.forEach((r, i) => { const s9 = r.slice(0, Math.max(0, n)); if (vela) scritta9(s9, x + 6, y + 4 + i * 9, 'w'); else text(s9, x + 6, y + 4 + i * 9, 'k'); n -= r.length; }); g.restore();
 }
 export function drawStriscia(gm) {
-  const m = app.zitto ? null : messaggio(gm); if (!m) { gm.stri = null; gm.nuv = null; return; } if (m.da && save.testi !== 'striscia') { gm.stri = null; nuvoletta(gm, m); return; } gm.nuv = null; const { cy } = gm.wd.view(), p = gm.p, alto = p.y - cy < 66; let c = gm.stri;
+  const m = app.zitto ? null : messaggio(gm); if (!m || app.fuori && !(m.da && save.testi !== 'striscia')) { gm.stri = null; gm.nuv = null; return; } if (m.da && save.testi !== 'striscia') { gm.stri = null; nuvoletta(gm, m); return; } gm.nuv = null; const { cy } = gm.wd.view(), p = gm.p, alto = p.y - cy < 66; let c = gm.stri;
   if (!c || c.id !== m.id) c = gm.stri = { id: m.id, t: 0, giu: c ? c.giu : alto, cam: 0 }; c.t++; if (alto !== c.giu) { if (++c.cam > 16) { c.giu = alto; c.cam = 0; c.t = Math.min(c.t, 2); } } else c.cam = 0;
-  const stretto = c.giu && app.tocco && !app.ritto, X = stretto ? 52 : 3, w = stretto ? 216 : W - 6, L = wrap(m.s, Math.floor((w - 40) / 8)), h = Math.max(26, 8 + L.length * 10), k = Math.min(1, c.t / 7, m.fine === undefined ? 1 : Math.max(0, m.fine / 8)), Y = c.giu ? H - 3 - h * k : ALTO + 2 - (1 - k) * h;
-  g.save(); if (!c.giu) { g.beginPath(); g.rect(0, ALTO + 1, W, H); g.clip(); } g.globalAlpha = .82; rect(X + 1, Y, w - 2, h, 'k'); rect(X, Y + 1, w, h - 2, 'k'); g.globalAlpha = 1; rect(X + 2, Y + h - 2, w - 4, 1, m.col); rect(X + 2, Y + 1, w - 4, 1, m.col);
-  rect(X + 3, Y + 3, 24, h - 6, m.col === 'e' || m.col === 'B' ? '#2c2018' : m.col); g.save(); g.beginPath(); g.rect(X + 3, Y + 3, 24, h - 6); g.clip(); const [a, b] = frameSize(m.f); if (m.f.startsWith('ritratti/')) sprPart(m.f, 4, m.f.includes('bea') ? 7 : 4, 26, 26, X + 2, Y + 2); else spr(m.f, X + 15 - (a >> 1), Y + h - 3 - Math.min(b, h + 6) + (b > h ? 6 : 0)); g.restore();
-  let n = m.k === undefined ? 999 : m.k; L.forEach((r, i) => { text(r.slice(0, Math.max(0, n)), X + 33, Y + ((h - L.length * 10) >> 1) + 1 + i * 10, 'w'); n -= r.length; }); g.restore();
+  const stretto = c.giu && app.tocco && !app.ritto, X = stretto ? 52 : 3, w = stretto ? 216 : W - 6, L = wrap(m.s, Math.floor((w - 44) / 8)), h = Math.max(28, 9 + L.length * 10), k = Math.min(1, c.t / 7, m.fine === undefined ? 1 : Math.max(0, m.fine / 10)), Y = c.giu ? H - 9 - h : ALTO + 2;
+  g.save(); g.globalAlpha = .88 * k; rect(X + 1, Y, w - 2, h, 'k'); rect(X, Y + 1, w, h - 2, 'k'); g.globalAlpha = k; rect(X + 2, Y + h - 2, w - 4, 1, m.col); rect(X + 2, Y + 1, w - 4, 1, m.col); icona9(m, X + 3, Y + 3, 32, h - 6);
+  let n = m.k === undefined ? 999 : m.k; L.forEach((r, i) => { text(r.slice(0, Math.max(0, n)), X + 40, Y + ((h - L.length * 10) >> 1) + 1 + i * 10, 'w'); n -= r.length; }); g.restore();
 }
 
 // ---------- schede: la prima volta che succede qualcosa il gioco si ferma e lo spiega ----------
@@ -65,7 +66,7 @@ export const SCHEDE = {
 };
 export function scheda(gm, id, extra) { const q = extra || SCHEDE[id]; if (!q) return false; gm.scheda = { q, t: 0, id }; gm.ultScheda = gm.t || 1; clearInput(); sfx('faccia'); return true; }
 // Una volta sola per partita salvata. Dalle opzioni si possono spegnere o far ripartire.
-export function consiglio(gm, id, extra) { if (save.schede === 0 || gm.scheda || gm.talk || gm.domanda || gm.p.dead || gm.win || gm.trans || gm.finale || gm.taglio) return false; save.lette = save.lette || {}; if (save.lette[id] || (gm.ultScheda && gm.t - gm.ultScheda < 480 && id !== 'nuvola')) return false; save.lette[id] = 1; storeSave(); return scheda(gm, id, extra); }
+export function consiglio(gm, id, extra) { if (save.schede === 0 || grado9() === 3 && !['potere', 'poterebea', 'cambio', 'angelo'].includes(id) || gm.scheda || gm.talk || gm.domanda || gm.p.dead || gm.win || gm.trans || gm.finale || gm.taglio) return false; save.lette = save.lette || {}; if (save.lette[id] || (gm.ultScheda && gm.t - gm.ultScheda < 480 && id !== 'nuvola')) return false; save.lette[id] = 1; storeSave(); return scheda(gm, id, extra); }
 export function drawScheda(gm) {
   const s = gm.scheda, q = s.q, t = s.t, k = Math.min(1, t / 8), hT = ricco(q[2], 0, 0, 172, 'w', true), h = Math.max(100, hT + 54), Y = ((H - h) >> 1) + Math.round((1 - k) * 40); fade(.62 * k);
   panel(14, Y, W - 28, h, 'y', 'n'); rect(17, Y + 3, W - 34, 15, 'k'); textC(q[0], Y + 7, 'y'); g.save(); g.beginPath(); g.rect(22, Y + 24, 82, 66); g.clip(); g.translate(23, Y + 25); g.scale(1.25, 1.25); q[1](0, 0, t, gm); g.restore(); rect(22, Y + 23, 82, 1, 'k'); rect(22, Y + 90, 82, 1, 'k');
@@ -90,31 +91,13 @@ const chiE = n => CHI_BALLA[n.split('/').pop().replace(/\d$/, '')] || [n.split('
 Object.assign(Play.prototype, {
   // ---------- barra in alto ----------
   hud() {
-    const p = this.p, B = this.def.id, t = this.t, C = CORNICE[B] || 'r'; rect(0, 0, W, ALTO - 1, 'k'); rect(0, ALTO - 1, W, 1, C);
-    // Chi guida: faccia grande e leggibile, con l'espressione del momento.
-    const e = p.dead ? (p.who === 'dante' ? 4 : p.who === 'bea' ? 7 : 5) : p.hurtT > 0 ? (p.who === 'dante' ? 7 : p.who === 'bea' ? 2 : 4) : p.angel > 0 ? 5 : p.hp === 1 && p.maxHp > 1 && (t >> 5) & 1 ? (p.who === 'dante' ? 5 : 3) : umore9(p, this);
-    rect(1, 0, 32, 32, 'k'); rect(2, 1, 30, 30, 'w'); rect(3, 2, 28, 28, p.who === 'bea' ? 'p' : p.who === 'dante' ? 'o' : 'c'); sprPart('ritratti/' + p.who + e, 2, p.who === 'bea' ? 3 : 2, 28, 28, 3, 2);
-    for (let i = 0; i < p.maxHp; i++) spr('cuore' + (i < p.hp ? 1 : 0), 37 + i * 9, 2 - (p.hp === 1 && i === 0 && (t >> 4) & 1 ? 1 : 0));
-    // Rime raccolte (tre tacche) e super mosse pronte.
-    for (let i = 0; i < 3; i++) { rect(37 + i * 6, 13, 5, 7, 'l'); rect(38 + i * 6, 14, 3, 5, i < p.rime % 3 ? 'y' : 'k'); }
-    for (let i = 0; i < 3; i++) if (i < p.terz) spr('onda0', 57 + i * 11, 13 - ((t >> 3) % 8 === i ? 1 : 0)); else { rect(60 + i * 11, 16, 3, 2, 'd'); } if (p.terz > 0) bollino('d', 92, 11 - ((t >> 4) & 1));
-    drawEnergia(this);
-    // Caselle: compagno, arma, oggetto in tasca, borsa. Si toccano anche col dito.
-    const cas = (k, x, w, col) => { rect(x, 1, 20, 20, 'k'); rect(x + 1, 2, 18, 18, col); rect(x + 2, 3, 16, 16, 'k'); }, Q = CASELLE;
-    if (p.partner) { cas('compagno', Q.compagno[0], 20, 'l'); rect(Q.compagno[0] + 2, 3, 16, 16, 'n'); sprPart('ritratti/' + p.partner + 0, 7, p.partner === 'bea' ? 9 : 5, 16, 16, Q.compagno[0] + 2, 3); bollino('c', Q.compagno[0] + 13, 12); if (this.boss && p.partner === 'virgilio') { rect(Q.compagno[0] + 2, 1, 16, 2, 'd'); rect(Q.compagno[0] + 2, 1, Math.round(16 * this.noia), 2, 'c'); } }
-    const a = (ARMI[p.who] || []).find(z => z[0] === inMano(p.who)); cas('arma', Q.arma[0], 20, 'R'); if (a) centra(a[2], Q.arma[0] + 10, 11); bollino('b', Q.arma[0] + 13, 12);
-    const id = tasca(); cas('tasca', Q.tasca[0], 20, 'n'); if (id) { centra(DI(id)[2], Q.tasca[0] + 9, 10); text(String(save.borsa[id]), Q.tasca[0] + 12, 12, 'w', 'k'); } else rect(Q.tasca[0] + 8, 10, 4, 2, 'd'); if (app.ui !== 'demo') bollino('borsa', Q.borsa[0], 7);
-    // Pagine, fiorini, punti.
-    const n = save.pages[B] || 0; for (let k = 0; k < 3; k++) { rect(206 + k * 9, 2, 8, 9, n >> k & 1 ? 'B' : 'd'); rect(207 + k * 9, 3, 6, 7, n >> k & 1 ? 'e' : 'k'); }
-    spr('soldo', 206, 12); text(String(save.florins), 215, 13, 'y'); const pt = String(this.score).padStart(6, '0'); text(pt, W - 50, 3, this.comboT > 60 && (t >> 3) & 1 ? 'y' : 'w');
-    if (this.combo > 1 && this.comboT > 0) { text('X' + this.combo, W - 50, 13, 'yorp'[Math.min(3, this.combo - 2)]); rect(W - 32, 15, Math.round(30 * this.comboT / 110), 3, 'yorp'[Math.min(3, this.combo - 2)]); }
-    if (this.obol) { rect(W - 72, 3, 9, 10, 'o'); rect(W - 71, 4, 7, 8, 'y'); }
+    const p = this.p, t = this.t; if (!app.fuori) barraDentro(this);
     // Vento in arrivo, sfida, tempo della stanza, trucchi, boss.
     const vn = this.def.treno ? 0 : this.avvento || Math.sign(this.wd.vento); if (vn) { const yv = this.stri && !this.stri.giu ? ALTO + 31 : ALTO + 2; rect(W - 62, yv, 58, 12, 'k'); text('VENTO', vn > 0 ? W - 59 : W - 49, yv + 2, this.avvento ? 'y' : 'p'); const f = this.avvento ? (t >> 3) & 1 : 0; for (let i = 0; i < 4; i++) { const X = vn > 0 ? W - 16 + i + f : W - 52 - i - f; rect(X, yv + 2 + i, 1, 8 - i * 2, 'w'); } }
     if (this.sfida) { const s = 'DA BATTERE ' + this.sfida.p; rect(W - s.length * 8 - 4, ALTO + 1, s.length * 8 + 4, 10, 'k'); text(s, W - s.length * 8 - 2, ALTO + 2, this.score > this.sfida.p ? 'g' : 'p'); }
     if (this.def.stanza) { const q = Math.max(0, this.tempoS / 1200); rect(60, H - 13, 200, 10, 'k'); rect(61, H - 12, 198, 8, 'w'); rect(62, H - 11, Math.round(196 * q), 6, q < .25 && (t >> 3) & 1 ? 'r' : 'u'); }
-    if (barando()) { rect(0, 33, 58, 9, 'k'); text('TRUCCHI', 1, 34, 'p'); }
-    if (this.boss) { const b = this.boss, m = Math.min(6, Math.floor(130 / b.max)), n2 = b.max * m, L = b.name.length * 8, X0 = (W - L - n2 - 14) >> 1, X = X0 + L + 6; rect(X0 - 6, H - 17, L + n2 + 20, 15, 'k'); text(b.name, X0, H - 13, 'w'); rect(X - 1, H - 14, n2 + 1, 9, 'd'); for (let i = 0; i < b.max; i++) rect(X + i * m, H - 13, m - 1, 7, i < b.hp ? 'r' : 'k'); }
+    if (barando()) { rect(0, ALTO + 1, 58, 9, 'k'); text('TRUCCHI', 1, ALTO + 2, 'p'); }
+    if (this.boss && !app.fuori) { const b = this.boss, m = Math.min(6, Math.floor(130 / b.max)), n2 = b.max * m, L = b.name.length * 8, X0 = (W - L - n2 - 14) >> 1, X = X0 + L + 6; rect(X0 - 6, H - 17, L + n2 + 20, 15, 'k'); text(b.name, X0, H - 13, 'w'); rect(X - 1, H - 14, n2 + 1, 9, 'd'); for (let i = 0; i < b.max; i++) rect(X + i * m, H - 13, m - 1, 7, i < b.hp ? 'r' : 'k'); }
   },
   // Le guide fermano il gioco la prima volta; poi si rileggono con SU.
   apriGuida(info, k) { save.lette = save.lette || {}; if (save.schede !== 0 && !save.lette[k] && this.control && this.p.ground && !this.talk && !this.boss) { save.lette[k] = 1; storeSave(); return this.mostraGuida(info); } return false; },

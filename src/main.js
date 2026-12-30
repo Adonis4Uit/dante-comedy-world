@@ -21,8 +21,8 @@ import { portaCiacco, QUIZ, nuovaDomanda } from './compagni.js';
 import { Manuale, Rapida } from './rapida.js';
 import { Bottega } from './botteghe.js';
 import { chiediPassword, impronta } from './blocco.js';
-import { caricaPelle, vestiPelle, insegna, pannello, el } from './pelle.js';
-import { PADS, padOra, cambiaPad, tastoPad, direzioni, etichette, fxPremi, fxPad, azioneRapida } from './pad.js';
+import { caricaPelle, vestiPelle, insegna, pannello, el, SKIN, skinOra, cambiaSkin, luci9, icone9, ganciSkin } from './pelle.js';
+import { PADS, padOra, cambiaPad, mettiPad, tastoPad, direzioni, etichette, fxPremi, fxPad, azioneRapida } from './pad.js';
 import { SPECIALI, speciale, caricaE } from './energia.js';
 import { LEVELS } from './levels.js';
 import { GIOCHI, apriGioco, SalaGiochi } from './giochi.js';
@@ -30,6 +30,9 @@ import { CELEBRI, VIAGGIATORI, PORTALI } from './portali.js';
 import { DUE, COPIE } from './mondi.js';
 import { tappa, CartaTappa, tappaMax } from './tappe.js';
 import { avviaNube, nube, Salvataggio } from './nuvola.js';
+import { BW, BH, barraFuori, disegnaBarra, toccaBarra, BARRE, barraOra, cambiaBarra } from './barra.js';
+import { SceltaGrado, mettiGrado, APRE } from './consigli.js';
+import { CambioArma, SceltaGrafica, SceltaGrado, mettiGrado, APRE, GRAFICHE, mettiGrafica } from './scelte.js';
 
 const cv = el('schermo'), cx2 = cv.getContext('2d'), root = el('gioco');
 // Nelle app (APK, Windows, Linux, Mac) il contenitore mette a disposizione DCWApp.
@@ -38,16 +41,18 @@ const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in win
 root.classList.toggle('tocco', isTouch); if (isTouch) dev.k = 'tocco';
 
 // ---------- disposizione ----------
-let ritto = false, luci = 0;
+let ritto = false;
 const metti = (id, x, y, w, h, on = true) => { const s = el(id).style; s.display = on ? 'block' : 'none'; s.left = Math.round(x) + 'px'; s.top = Math.round(y) + 'px'; s.width = Math.round(w) + 'px'; s.height = Math.round(h) + 'px'; };
-let misure = null, eraLettura = null;
+let misure = null, eraLettura = null, luceQ = null;
 // Quando si legge (menu, borsa, guide, dialoghi) i comandi vanno ai lati e non coprono niente; quando si gioca tornano grandi.
-const lettura = () => { const s = app.scene; return !(s instanceof Play) ? app.ui === 'gioco' ? 0 : 2 : s.scheda || s.rapida || s.pause || s.talk || s.domanda || s.win > 60 || (s.p.dead > 60 && s.faintMsg) ? 1 : 0; };
+const lettura = () => { const s = app.scene; return !(s instanceof Play) ? app.ui === 'gioco' ? 0 : 2 : s.scheda || s.rapida || s.pause || s.talk || s.domanda || s.win > 190 || (s.p.dead > 60 && s.faintMsg) ? 1 : 0; };
 // Mette croce e tasti ai loro posti, secondo il pad scelto. u = un tasto; cyS = altezza del gruppo di sinistra, se diversa.
 function disponi({ sx, dx, cy, cyS, u, w, on }) {
-  const P = padOra(), [tipo, z] = P.s, largo = tipo === 'frecce' || tipo === 'verso', cw = u * z, ch = largo ? cw * .667 : cw; if (P.specchio) { sx = w - sx; dx = w - dx; } const yS = cyS || cy; metti('croce', clamp(sx - cw / 2, 3, w - cw - 3), yS - ch / 2, cw, ch, on);
-  for (const k of ['a', 'b', 'c', 'd', 'e', 'f', 'g']) { const q = P.p[k]; if (!q) { metti('t' + k, 0, 0, 0, 0, false); continue; } const t = u * q[2]; metti('t' + k, clamp(dx + q[0] * u * (P.specchio ? -1 : 1) - t / 2, 2, w - t - 2), cy + q[1] * u - t * .52, t, t * 1.05, on); }
+  const P = padOra(), [tipo, z] = P.s, largo = tipo === 'frecce' || tipo === 'verso', cw = u * z, ch = largo ? cw * .667 : cw, orlo = Math.min(...Object.values(P.p).map(q => dx + q[0] * u - u * q[2] / 2)); sx = Math.max(cw / 2 + 3, Math.min(sx, orlo - 5 - cw / 2)); if (P.specchio) { sx = w - sx; dx = w - dx; } const yS = cyS || cy; metti('croce', clamp(sx - cw / 2, 3, w - cw - 3), yS - ch / 2, cw, ch, on);
+  for (const k of ['a', 'b', 'c', 'd', 'e', 'f', 'g']) { const q = P.p[k]; if (!q) { metti('t' + k, 0, 0, 0, 0, false); continue; } const t = u * q[2]; metti('t' + k, clamp(dx + q[0] * u * (P.specchio ? -1 : 1) - t / 2, 2, w - t - 2), cy + q[1] * u - t * .45, t, t * 1.1, on); }
 }
+// Quanto spazio prende in alto e in basso il gruppo di destra, in unità di tasto (il disegno di un tasto è alto 1.1 e il suo centro sta a 0.45).
+const sporge = P => { const L = Object.values(P.p); return [Math.min(...L.map(q => q[1] - q[2] * .45)), Math.max(...L.map(q => q[1] + q[2] * .65))]; };
 // Sul computer: i tasti di adesso, scritti dove non danno fastidio (sotto, oppure di lato).
 let ultLeg = '';
 const NT = { a: 'Spazio', b: 'X', c: 'C', d: 'V', e: 'E', f: 'G', g: 'R', borsa: 'Q', start: 'Esc' };
@@ -56,23 +61,27 @@ function scriviLegenda() { if (isTouch || el('legenda').style.display !== 'block
 function fit() {
   const w = innerWidth, h = innerHeight, d = devicePixelRatio || 1, z = getComputedStyle(el('bordi')), S = k => parseFloat(z['padding' + k]) || 0, st = S('Top'), sb = S('Bottom'), sl = S('Left'), sr = S('Right');
   ritto = h > w * 1.05; const cab = ritto && isTouch; app.tocco = isTouch; app.ritto = ritto; root.classList.toggle('ritto', ritto); root.classList.toggle('cabinato', cab); let gw, gh, gx, gy;
+  const larghi = ['tz', 'tar', 'tv', 'tn', 'ts']; let luce = null;
   if (cab) {
-    // In verticale: insegna in alto, schermo al centro, pannello coi comandi sotto.
-    const b = 6; gw = w - b * 2; gh = gw * H / W; const libero = h - st - gh - b * 2, pan = Math.max(Math.min(230 + sb, libero), libero - w * 240 / 360), ins = libero - pan; gx = b; gy = st + ins + b;
-    metti('insegna', 0, st, w, ins, ins > 30); metti('pannello', 0, gy + gh + b, w, h - gy - gh - b); metti('latoS', 0, 0, 0, 0, false); metti('latoD', 0, 0, 0, 0, false);
-    const py = gy + gh + b, ph = h - py - sb, riga = 44; misure = { ins, w, pan: h - py };
-    disponi({ sx: w * .275, dx: w * .73, cy: py + (ph - riga) * .52, u: Math.min(w * .18, (ph - riga) * .27, 98), w, on: true });
-    const L = ['pieno', 'tp', 'tz', 'tar', 'tn', 'ts'].filter(k => k !== 'pieno' || app.full), pw = Math.min(62, (w - 16) / L.length - 5), x0 = (w - L.length * (pw + 5) + 5) / 2; metti('pieno', 0, 0, 0, 0, false); L.forEach((k, i) => metti(k, x0 + i * (pw + 5), py + ph - riga + 2, pw, 36));
+    // In verticale: insegna in alto, barra, schermo al centro con le luci attorno, pannello coi comandi sotto.
+    const b = 8; gw = w - b * 2; gh = gw * H / W; let hb = Math.round((w - 4) * BH / BW); const resto = h - st - gh - b * 2 - 3; if (resto - hb < 214 + sb || save.barra === 'stretta') hb = 0; const libero = resto - hb, pan = Math.max(Math.min(Math.min(326, h * .398) + sb, libero), libero - w * 240 / 360), ins = libero - pan; gx = b; gy = st + ins + (hb ? hb + 3 : 0) + b; barraFuori(hb > 0); metti('barra', 2, st + ins + 2, w - 4, hb, hb > 0);
+    metti('insegna', 0, st, w, ins, ins > 30); const py = gy + gh + b; metti('pannello', 0, py, w, h - py); metti('latoS', 0, 0, 0, 0, false); metti('latoD', 0, 0, 0, 0, false);
+    const ph = h - py - sb, riga = clamp(ph * .2, 54, 66), alt = ph - riga; misure = { ins, w, pan: h - py }; luce = [0, st, w, py - st, gx, gy - st, gw, gh, ins];
+    const [y0, y1] = sporge(padOra()), su = Math.min(14, alt * .05), u = Math.min(w * .186, (alt - su - 4) / (y1 - y0), alt * .29, 98); disponi({ sx: w * .275, dx: Math.min(w * .73, w - 5 - u * Math.max(...Object.values(padOra().p).map(q => q[0] + q[2] / 2))), cy: py + su + (alt - su - 3 - (y1 - y0) * u) / 2 - y0 * u, cyS: py + alt * .545, u, w, on: true });
+    const pw = Math.min(76, (w - 14) / larghi.length - 5), x0 = (w - larghi.length * (pw + 5) + 5) / 2; metti('pieno', 0, 0, 0, 0, false); larghi.forEach((k, i) => metti(k, x0 + i * (pw + 5), py + ph - riga, pw, riga - 6)); const d = clamp(u * .64, 38, 50); metti('tp', w * (padOra().specchio ? .592 : .408) - d / 2, py + Math.max(5, alt * .02), d, d);
   } else {
     const leg = isTouch ? (eraLettura = lettura()) : 0, largo = leg === 2 ? w - 2 * clamp(h * .19, 58, 84) : w, tutto = save.fill && !leg, k = Math.min(largo / W, h / H); gw = tutto ? w : W * k; gh = tutto ? h : H * k; gx = (w - gw) / 2; gy = (h - gh) / 2; const lato = gx, cor = save.frame && lato >= 40;
-    metti('latoS', 0, 0, lato, h, cor); metti('latoD', w - lato, 0, lato, h, cor); metti('insegna', 0, 0, 0, 0, false); metti('pannello', 0, 0, 0, 0, false); misure = null;
+    if (cor && !isTouch && lato > 60 && skinOra().id) { const m = Math.min(16, h * .02); gw -= m * 2 * W / H; gh -= m * 2; gx = (w - gw) / 2; gy = m; luce = [gx - m, 0, gw + m * 2, h, m, m, gw, gh, 0]; }
+    barraFuori(false); metti('barra', 0, 0, 0, 0, false); metti('latoS', 0, 0, lato, h, cor); metti('latoD', w - lato, 0, lato, h, cor); metti('insegna', 0, 0, 0, 0, false); metti('pannello', 0, 0, 0, 0, false); misure = null;
     const on = isTouch, by = Math.max(8, sb + 4); root.classList.toggle('leggo', !!leg);
     if (leg) { // Mentre si legge: comandi piccoli, nei margini.
       const m = Math.max(54, Math.min(gx - 4, 150)), dm = Math.min(m, h * .36), a = Math.min(m * .92, h * .2, 78), q = Math.min(m / 2 - 2, a * .62), xr = w - 2 - m / 2, y0 = h - by - 4, largo2 = ['frecce', 'verso'].includes(padOra().s[0]); for (const k of ['te', 'tf', 'tg']) metti(k, 0, 0, 0, 0, false);
-      metti('croce', 2 + (m - dm) / 2, y0 - dm * (largo2 ? .67 : 1), dm, dm * (largo2 ? .67 : 1), on); metti('ta', xr - a / 2, y0 - a, a, a * 1.05, on); metti('tb', xr - a / 2, y0 - a * 2 - 6, a, a * 1.05, on); metti('tc', xr - q - 2, y0 - a * 2 - q - 14, q, q * 1.05, on); metti('td', xr + 2, y0 - a * 2 - q - 14, q, q * 1.05, on);
-    } else { const u = Math.min(68, h * .176, w * .1), P = padOra(), cr = u * P.s[1]; disponi({ sx: Math.max(4, sl) + cr / 2, dx: w - Math.max(8, sr + 4) - u * 1.36, cy: h - by - u * 1.36, cyS: h - by - cr * (P.s[0] === 'frecce' || P.s[0] === 'verso' ? .34 : .5), u, w, on }); }
-    { const yp = Math.max(8, st + 4), px = w - Math.max(6, sr + 3) - 54, qx = Math.max(6, sl + 3); ['ts', 'tz', 'tar', 'tn'].forEach((k, i) => metti(k, px, yp + i * 37, 54, 33, on)); metti('pieno', qx, yp, 54, 33, on && !!app.full); metti('tp', qx, yp + (app.full ? 37 : 0), 54, 33, on); } if (!isTouch) legenda(w, h, gx, gy, gw, gh);
+      metti('croce', 2 + (m - dm) / 2, y0 - dm * (largo2 ? .67 : 1), dm, dm * (largo2 ? .67 : 1), on); metti('ta', xr - a / 2, y0 - a, a, a * 1.1, on); metti('tb', xr - a / 2, y0 - a * 2.1 - 6, a, a * 1.1, on); metti('tc', xr - q - 2, y0 - a * 2.1 - q - 14, q, q * 1.1, on); metti('td', xr + 2, y0 - a * 2.1 - q - 14, q, q * 1.1, on);
+    } else { const u = Math.min(68, h * .176, w * .1), P = padOra(), cr = u * P.s[1]; disponi({ sx: Math.max(4, sl) + cr / 2, dx: w - Math.max(8, sr + 4) - u * Math.max(...Object.values(P.p).map(q => q[0] + q[2] / 2)), cy: h - by - u * sporge(P)[1], cyS: h - by - cr * (P.s[0] === 'frecce' || P.s[0] === 'verso' ? .34 : .5), u, w, on }); }
+    // Menu ai due lati, in alto: a sinistra pausa, negozio e pad, a destra quello che si usa giocando.
+    const yp = Math.max(6, st + 4), pw = clamp(gx - Math.max(sl, sr) - 6, 56, 72), ph = clamp(h * .118, 40, 52), px = w - Math.max(4, sr + 2) - pw, qx = Math.max(4, sl + 2); ['tz', 'tar', 'tv'].forEach((k, i) => metti(k, px, yp + i * (ph + 5), pw, ph, on)); ['ts', 'tn'].forEach((k, i) => metti(k, qx, yp + i * (ph + 5), pw, ph, on)); metti('tp', app.full ? qx : qx + (pw - ph) / 2, yp + 2 * (ph + 5), ph, ph, on); metti('pieno', qx + ph + 4, yp + 2 * (ph + 5), ph + 6, ph, on && !!app.full); if (!isTouch) legenda(w, h, gx, gy, gw, gh);
   }
+  metti('luci', ...(luce ? luce.slice(0, 4) : [0, 0, 0, 0]), !!luce); luceQ = luce; mettiScelta();
   // Multipli interi quando si può; altrimenti si disegna più grande e si riduce appena.
   const k = Math.min(8, Math.max(1, Math.ceil(gw * d / (W * Z) - .02)) * Z); cv.width = W * k; cv.height = H * k; cx2.imageSmoothingEnabled = false; metti('schermo', gx, gy, gw, gh); metti('vetro', gx, gy, gw, gh);
   root.classList.toggle('linee', !!save.scan); vesti(true);
@@ -86,7 +95,7 @@ const puoPieno = !(NATIVO && NATIVO.schermo) && document.fullscreenEnabled && !(
 if (puoPieno) app.full = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } } catch (e) { /* non consentito qui */ } };
 app.buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* senza vibrazione */ } };
 if (NATIVO && NATIVO.esci) app.esci = () => { storeSave(); NATIVO.esci(); };
-app.fit = fit; app.sigla = () => new Sigla(() => new Title());
+app.fit = fit; ganciSkin.fatto = fit; app.sigla = () => new Sigla(() => new Title());
 el('pieno').addEventListener('click', () => { if (app.full) app.full(); });
 addEventListener('keydown', e => { initAudio(); if ((e.code === 'KeyF' || e.code === 'F11') && !e.repeat && app.full) { e.preventDefault(); app.full(); } });
 
@@ -104,22 +113,38 @@ function qualeTasto(x, y, largo) { let best = null, bd = 1e9; for (const k of TA
 function sync() {
   const on = new Set(); for (const f of dita.values()) for (const k of f.k) on.add(k); if (![...dita.values()].some(f => f.t === 'c')) leva = null; if (padOra().s[0] === 'verso' && app.verso && etichette().gioco) on.add(app.verso < 0 ? 'left' : 'right');
   for (const k of TASTI) if (on.has(k) && !premuti.has(k)) { const q = centro('t' + k); if (q) fxPremi(k, q.x, q.y); }
-  for (const k of ['left', 'right', 'up', 'down', ...TASTI, 'start', 'borsa', 'armi', 'negozio']) { if (k === 'armi' || k === 'negozio') { if (on.has(k) && !premuti.has(k)) apriRapido(k); continue; } if (on.has(k) && !pad[k] && save.vib && k.length === 1) app.buzz(8); setTouch(k, on.has(k)); }
-  direzioni(['left', 'right', 'up', 'down'].filter(k => on.has(k)), leva); for (const [i, k] of [['ts', 'start'], ['tz', 'borsa'], ['tar', 'armi'], ['tn', 'negozio']]) el(i).classList.toggle('giu', on.has(k)); premuti = on; vesti(true);
+  for (const k of ['left', 'right', 'up', 'down', ...TASTI, 'start', 'borsa', 'armi', 'negozio', 'zaino']) { if (k === 'armi' || k === 'negozio' || k === 'zaino') { if (on.has(k) && !premuti.has(k)) apriRapido(k); continue; } if (on.has(k) && !pad[k] && save.vib && k.length === 1) app.buzz(8); setTouch(k, on.has(k)); }
+  direzioni(['left', 'right', 'up', 'down'].filter(k => on.has(k)), leva); for (const [i, k] of [['ts', 'start'], ['tz', 'borsa'], ['tar', 'armi'], ['tn', 'negozio'], ['tv', 'zaino']]) el(i).classList.toggle('giu', on.has(k)); premuti = on; vesti(true);
 }
 let premuti = new Set();
+// Scelta di pad e copertina: si vede subito il risultato, il gioco intanto aspetta.
+let scelta9 = false;
+function apriScelta(si) { if (si && !app.fermo) { clearInput(); dita.clear(); } scelta9 = si; app.fermo = si; sfx(si ? 'ok' : 'menu'); mettiScelta(); if (!si) storeSave(); }
+const frase9 = s => s.toLowerCase().replace(/(^|[.!?…] )(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/dante|beatrice|virgilio|cocito/g, m => m[0].toUpperCase() + m.slice(1));
+function mettiScelta() {
+  const q = el('scelta'); if (!scelta9) { q.style.display = 'none'; return; } const P = padOra(), K = skinOra(), r = el('schermo').getBoundingClientRect(), w = Math.min(innerWidth - 12, 440), h = ritto ? 0 : innerHeight - 12;
+  q.innerHTML = `<div class="r"><u data-s="pad" data-d="-1">◀</u><div><small>Pad ${PADS.indexOf(P) + 1} di ${PADS.length}</small><strong>${P.n}</strong><p>${frase9(P.d)}</p></div><u data-s="pad" data-d="1">▶</u></div><div class="r"><u data-s="skin" data-d="-1">◀</u><div><small>Copertina ${SKIN.indexOf(K) + 1} di ${SKIN.length}</small><strong>${K.n}</strong><p>${frase9(K.d)}</p></div><u data-s="skin" data-d="1">▶</u></div>${ritto ? `<div class="r"><u data-s="barra" data-d="-1">◀</u><div><small>Barra in alto ${BARRE.indexOf(barraOra()) + 1} di ${BARRE.length}</small><strong>${barraOra().n}</strong><p>${frase9(barraOra().d)}</p></div><u data-s="barra" data-d="1">▶</u></div>` : ''}<u class="ok" data-s="fine">Fatto</u>`;
+  Object.assign(q.style, { display: 'block', width: w + 'px', left: (innerWidth - w) / 2 + 'px' }); const hq = q.offsetHeight, y = ritto ? Math.max(4, r.top + r.height / 2 - hq / 2) : Math.max(6, (innerHeight - hq) / 2); q.style.top = y + 'px'; q.style.maxHeight = (h || innerHeight - 8) + 'px';
+}
+function toccaScelta(t) { const u = t.closest('[data-s]'); if (!u) return; const d = +u.dataset.d; if (u.dataset.s === 'fine') { apriScelta(false); return; } sfx('ok'); if (u.dataset.s === 'pad') cambiaPad(d); else if (u.dataset.s === 'barra') cambiaBarra(d); else cambiaSkin(d); }
 // Negozio e armi anche in mezzo a un livello: il gioco aspetta e poi si torna dove si era.
-function apriRapido(k) { const s = app.scene; if (s instanceof Play) { if (!etichette().gioco && !s.pause) return; s.pause = null; if (k === 'armi') { s.apriBorsa(0); return; } if (s.boss || s.volo) { s.pop(s.p.cx, s.p.y - 14, 'ORA? COL BOSS?', 'r'); return; } sfx('ok'); s.sospeso = true; go(() => new Shop(() => { app.ui = 'gioco'; s.sospeso = false; clearInput(); play(''); play(s.def.music); return s; }), 'pagina'); } else if (s instanceof MapScene) { sfx('ok'); go(() => k === 'armi' ? new Borsa(() => new MapScene()) : new Shop()); } }
+function apriRapido(k) {
+  const s = app.scene; if (s instanceof Play) {
+    if (s.rapida && s.rapida instanceof CambioArma && k === 'armi') { s.rapida.gira(1); return; } if (!etichette().gioco && !s.pause) return; s.pause = null; if (k === 'armi') { s.apriArmi(); return; } if (s.boss || s.volo) { s.pop(s.p.cx, s.p.y - 14, 'ORA? COL BOSS?', 'r'); return; }
+    const torna = () => { app.ui = 'gioco'; s.sospeso = false; clearInput(); play(''); play(s.def.music); return s; }; sfx('ok'); s.sospeso = true; go(() => k === 'zaino' ? new Borsa(torna) : new Shop(torna), 'pagina');
+  } else if (s instanceof MapScene) { sfx('ok'); go(() => k === 'negozio' ? new Shop() : new Borsa(() => new MapScene())); }
+}
 function toccaSchermo(x, y) {
   const r = cv.getBoundingClientRect(), s = app.scene; if (!s || (!s.cinema && (x < r.left || x > r.right || y < r.top || y > r.bottom))) return;
   const px = (x - r.left) / r.width * W, py = (y - r.top) / r.height * H; if (s instanceof Play && padOra().id === 'unamano' && etichette().gioco && !s.talk && !s.domanda && !s.pause) { press('a'); setTimeout(() => release('a'), 240); return; } if (!s.tap || s.tap(px, py)) { press('a'); setTimeout(() => release('a'), 60); }
 }
 root.addEventListener('pointerdown', e => {
-  initAudio(); if (e.target.closest('#pieno')) return; e.preventDefault(); const x = e.clientX, y = e.clientY;
+  initAudio(); if (e.target.closest('#pieno')) return; e.preventDefault(); const x = e.clientX, y = e.clientY; if (scelta9) { if (e.target.closest('#scelta')) toccaScelta(e.target); else if (!e.target.closest('.t')) apriScelta(false); return; }
   if (isTouch && e.pointerType !== 'mouse') {
-    if (e.target.closest('#tp')) { cambiaPad(1); sfx('ok'); mostraPad(); return; } for (const [i, k] of [['tar', 'armi'], ['tn', 'negozio']]) if (e.target.closest('#' + i)) { dita.set(e.pointerId, { t: 's', k: [k] }); sync(); return; }
+    if (e.target.closest('#tp')) { apriScelta(true); return; } for (const [i, k] of [['tar', 'armi'], ['tn', 'negozio'], ['tv', 'zaino']]) if (e.target.closest('#' + i)) { dita.set(e.pointerId, { t: 's', k: [k] }); sync(); return; }
     if (e.target.closest('#tz')) { dita.set(e.pointerId, { t: 's', k: ['borsa'] }); sync(); return; }
     if (e.target.closest('#ts')) { dita.set(e.pointerId, { t: 's', k: ['start'] }); sync(); return; }
+    if (app.fuori && e.target.closest('#barra')) { const r = el('barra').getBoundingClientRect(), k = toccaBarra((x - r.left) / r.width * BW, (y - r.top) / r.height * BH); if (k === 'cambio') { press('c'); setTimeout(() => release('c'), 60); } else if (k === 'borsa') { press('borsa'); setTimeout(() => release('borsa'), 60); } else if (k) apriRapido(k); return; }
     const c = centro('croce'), t = qualeTasto(x, y, root.classList.contains('leggo') ? 6 : 20); if (t && !visNascosti()) { dita.set(e.pointerId, { t: 'b', k: [t] }); sync(); return; }
     if (c && !visNascosti() && Math.hypot(x - c.x, y - c.y) < c.r * (root.classList.contains('leggo') ? 1.1 : 1.45)) { dita.set(e.pointerId, { t: 'c', k: versi(x, y) }); sync(); return; }
     if (ritto && y > centro('schermo').y + centro('schermo').r) return;
@@ -129,8 +154,6 @@ root.addEventListener('pointerdown', e => {
 const visNascosti = () => !ritto && root.classList.contains('cinema');
 root.addEventListener('pointermove', e => { const f = dita.get(e.pointerId); if (!f || f.t === 's') return; if (f.t === 'c') f.k = versi(e.clientX, e.clientY); else { const t = qualeTasto(e.clientX, e.clientY, 34); f.k = t ? [t] : []; } sync(); });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (dita.delete(e.pointerId)) sync(); });
-// Nome del pad appena scelto, per un attimo.
-let tPad = 0; function mostraPad() { const P = padOra(), q = el('legenda'); clearTimeout(tPad); q.className = ''; q.innerHTML = `<div style="display:inline-block;background:#000;border:2px solid #f8d838;color:#f8d838;padding:7px 12px;font-weight:700">Pad ${PADS.indexOf(P) + 1} di ${PADS.length}: ${P.n.toLowerCase()}</div>`; const r = el('croce').getBoundingClientRect(); Object.assign(q.style, { display: 'block', left: '0', width: '100%', bottom: 'auto', top: Math.max(8, r.top - 46) + 'px' }); tPad = setTimeout(() => { q.style.display = 'none'; }, 1500); }
 root.addEventListener('contextmenu', e => e.preventDefault()); root.addEventListener('touchstart', e => { if (!e.target.closest('#pieno')) e.preventDefault(); }, { passive: false });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { clearInput(); dita.clear(); const s = app.scene; if (s instanceof Play && !s.pause && !s.talk && !s.win && !s.p.dead) s.pause = { i: 0 }; storeSave(); } });
 // Il tasto «indietro» di Android vale come pausa.
@@ -140,23 +163,23 @@ window.DCWIndietro = () => { press('start'); setTimeout(() => release('start'), 
 function vesti(subito) {
   const s = app.scene; if (!s) return; root.classList.toggle('cinema', !!s.cinema); if (!isTouch) { scriviLegenda(); return; }
   vestiPelle(); const E = etichette(); for (const k of TASTI) { const q = E[k] || {}; tastoPad(k, { ...q, icona: q.icona === 'icone/libro' ? 'icone/pagina' : q.icona, giu: premuti.has(k) }); }
-  direzioni(['left', 'right', 'up', 'down'].filter(k => premuti.has(k)), leva); if (misure) { if (misure.ins > 30) insegna(misure.w, misure.ins, luci); pannello(misure.w, misure.pan, padOra().t); }
+  direzioni(['left', 'right', 'up', 'down'].filter(k => premuti.has(k)), leva); if (misure) { if (misure.ins > 30) insegna(misure.w, misure.ins); pannello(misure.w, misure.pan, padOra().t); }
 }
 
-let last = 0, acc = 0; const STEP = 1000 / 60;
+let last = 0, acc = 0, giriL = 0; const STEP = 1000 / 60;
 function giro(t) {
-  requestAnimationFrame(giro); if (window.DCW && DCW.ferma) return; let dt = t - last; last = t; if (dt > 120) dt = STEP; acc += dt * (app.scene instanceof Play ? MODI.velocita : 1); let n = 0;
+  requestAnimationFrame(giro); if (window.DCW && DCW.ferma) return; if (luceQ && !(++giriL % 4)) luci9(luceQ, giriL >> 2, app.scene); if (app.fermo) { last = t; acc = 0; vesti(); return; } let dt = t - last; last = t; if (dt > 120) dt = STEP; acc += dt * (app.scene instanceof Play ? MODI.velocita : 1); let n = 0;
   if (isTouch && !ritto && eraLettura !== lettura()) fit();
   while (acc >= STEP - .5 && n < 5) { stepInput(); segreto(); stepApp(); acc -= STEP; n++; } if (n === 5) acc = 0;
-  if (n) { drawApp(); effetti(); cx2.drawImage(buf, 0, 0, cv.width, cv.height); if (!(app.t % 6)) { luci = Math.floor(app.t / 18) % 3; vesti(); } if (isTouch) fxPad(); }
+  if (n) { if (app.fuori) disegnaBarra(); drawApp(); effetti(); cx2.drawImage(buf, 0, 0, cv.width, cv.height); if (!(app.t % 6)) vesti(); if (isTouch) fxPad(); }
 }
 async function start() {
   loadSave(); await loadAtlas(); await caricaPelle(); ganci.aspetto = applySkins; await leggiArchivio(); await prepara(); applySkins(); applyOpz();
   const sf = leggiSfida(location.hash); if (sf) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* file locale */ } } app.dopoSigla = sf ? () => new Sfidante(sf) : null;
-  app.scene = NATIVO ? new Sigla(() => new Loading()) : new Gettone(); if (NATIVO) initAudio(); fit();
+  icone9(); app.scene = NATIVO ? new Sigla(() => new Loading()) : new Gettone(); if (NATIVO) initAudio(); fit();
   avviaNube();
   app.Guida = Manuale; app.Plus = Plus;
-  if (location.hash === '#prova') window.DCW = { FRAMES9: FRAMES, SalaAttesa, Gemma9, mettiGemma, AL9, annota, Diario, Cinema9, PUNTATE, tavolaDi, SVENI9, Svenimenti, Liuteria, Registratore, Torneo, Sfondi9, remixOra, ARMI, Asta, Patentino, contratta, passaCella, Cella, Gabbia, Lettere, Copertina, Copertine, LibroBianco, cutSalva, Compagni, AMICI, BAND, tifosi, affi, SOGNO, sognoNuovo, SCALATA, Cielo, interessi, obiettivi, fatti9, Enciclopedia, Foto9, Segnala, Bacheca, Riassunto, Giro, FineVeloce, partiVeloce, TROFEI, mancanti, GIOCHI, apriGioco, SalaGiochi, CELEBRI, VIAGGIATORI, PORTALI, DUE, COPIE, tappa, CartaTappa, tappaMax, MapScene, startLevel, PADS, cambiaPad, SPECIALI, speciale, caricaE, Shop, g, portaCiacco, QUIZ, nuovaDomanda, Manuale, Rapida, Bottega, impronta, misura: frameSize, Talk, preparaFoto, ascolta, CIBI, VOCI_DI, salva: storeSave, Laboratorio, Sartoria, TueVoci, Negozio, Museo, testina, app, nube, Salvataggio, Officina, Album, Plus, Jukebox, Giornale, Duello, PLUS, STANZE, PALESTRA, DI_CASA, installa, scegli, indietro, attivi, ALBUM, Borsa, Oroscopo, Classifica, Intervista, Titoli, go, MODI, rifai, effetti, FineDemo, nota, disegni: { big, bigText, textC, text, rect, spr, sprBody, sprFeet, sprPart }, play, sfx, fissaMusica, initAudio, MAKE, Item, segreto, leggiSfida, firma, cut: { cutGate, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutFall, cutAvarizia, cutDite, cutMalebolge, cutCocito, cutStelle }, Gallery, Options, Title, Sigla, Loading, pad, hit, dev, startLevel, LEVELS, save, Play, stepInput, stepApp, drawApp, press, release, cv, fit, disegna() { drawApp(); effetti(); cx2.drawImage(buf, 0, 0, cv.width, cv.height); vesti(true); } };
+  if (location.hash === '#prova') window.DCW = { CambioArma, SceltaGrafica, SceltaGrado, mettiGrado, APRE, GRAFICHE, mettiGrafica, SKIN, cambiaSkin, mettiPad, luci9: (n) => luceQ && luci9(luceQ, n, app.scene), apriScelta, FRAMES9: FRAMES, SalaAttesa, Gemma9, mettiGemma, AL9, annota, Diario, Cinema9, PUNTATE, tavolaDi, SVENI9, Svenimenti, Liuteria, Registratore, Torneo, Sfondi9, remixOra, ARMI, Asta, Patentino, contratta, passaCella, Cella, Gabbia, Lettere, Copertina, Copertine, LibroBianco, cutSalva, Compagni, AMICI, BAND, tifosi, affi, SOGNO, sognoNuovo, SCALATA, Cielo, interessi, obiettivi, fatti9, Enciclopedia, Foto9, Segnala, Bacheca, Riassunto, Giro, FineVeloce, partiVeloce, TROFEI, mancanti, GIOCHI, apriGioco, SalaGiochi, CELEBRI, VIAGGIATORI, PORTALI, DUE, COPIE, tappa, CartaTappa, tappaMax, MapScene, startLevel, PADS, cambiaPad, SPECIALI, speciale, caricaE, Shop, g, portaCiacco, QUIZ, nuovaDomanda, Manuale, Rapida, Bottega, impronta, misura: frameSize, Talk, preparaFoto, ascolta, CIBI, VOCI_DI, salva: storeSave, Laboratorio, Sartoria, TueVoci, Negozio, Museo, testina, app, nube, Salvataggio, Officina, Album, Plus, Jukebox, Giornale, Duello, PLUS, STANZE, PALESTRA, DI_CASA, installa, scegli, indietro, attivi, ALBUM, Borsa, Oroscopo, Classifica, Intervista, Titoli, go, MODI, rifai, effetti, FineDemo, nota, disegni: { big, bigText, textC, text, rect, spr, sprBody, sprFeet, sprPart }, play, sfx, fissaMusica, initAudio, MAKE, Item, segreto, leggiSfida, firma, cut: { cutGate, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutFall, cutAvarizia, cutDite, cutMalebolge, cutCocito, cutStelle }, Gallery, Options, Title, Sigla, Loading, pad, hit, dev, startLevel, LEVELS, save, Play, stepInput, stepApp, drawApp, press, release, cv, fit, disegna() { if (app.fuori) disegnaBarra(); drawApp(); effetti(); cx2.drawImage(buf, 0, 0, cv.width, cv.height); vesti(true); } };
   el('attesa').remove(); requestAnimationFrame(t => { last = t; giro(t); });
 }
 start();

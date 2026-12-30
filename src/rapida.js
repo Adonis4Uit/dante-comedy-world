@@ -6,7 +6,8 @@ import { sfx, play } from './audio.js';
 import { tasto, tastoW, ricco, scenetta } from './quadri.js';
 import { ARMI, OGGETTI, MOSSE, centra, inMano, tasca, DI, usaOggetto } from './armi.js';
 import { app, go, Play, Title, bigText } from './scenes.js';
-import { bollino, CASELLE, ALTO, scheda } from './messaggi.js';
+import { bollino, ALTO, scheda } from './messaggi.js';
+import { CASELLE } from './barra.js';
 
 const NOMI3 = { dante: 'DANTE', bea: 'BEATRICE', virgilio: 'VIRGILIO' };
 export class Rapida {
@@ -44,7 +45,7 @@ Play.prototype.apriBorsa = function (riga) { this.rapida = new Rapida(this, riga
 {
   const prima = Play.prototype.tap; Play.prototype.tap = function (x, y) {
     if (this.scheda) return true; if (this.rapida) return this.rapida.tap(x, y); if (this.domanda || this.pause || this.talk || this.win || this.p.dead) return prima.call(this, x, y);
-    if (y < ALTO + 2 && this.control) { const Q = CASELLE, su = k => x >= Q[k][0] - 2 && x < Q[k][0] + Q[k][1] + 2, p = this.p; if (su('borsa') || su('tasca')) { this.apriBorsa(); return false; } if (su('arma')) { const L = ARMI[p.who].filter(a => !a[0] || save.armi[a[0]]); if (L.length < 2) { this.apriBorsa(); return false; } const i = L.findIndex(a => a[0] === inMano(p.who)); save.arma[p.who] = L[(i + 1) % L.length][0]; this.pop(p.cx, p.y - 12, L[(i + 1) % L.length][1], 'w'); sfx('ok'); storeSave(); return false; } if (su('compagno') && p.partner && p.ground) { p.swap(); return false; } }
+    if (y < ALTO + 2 && this.control) { const Q = CASELLE, su = k => Q[k] && !app.fuori && x >= Q[k][0] && x < Q[k][0] + Q[k][1], p = this.p; if (su('borsa') || su('tasca')) { this.apriBorsa(); return false; } if (su('arma')) { const L = ARMI[p.who].filter(a => !a[0] || save.armi[a[0]]); if (L.length < 2) { this.apriBorsa(); return false; } const i = L.findIndex(a => a[0] === inMano(p.who)); save.arma[p.who] = L[(i + 1) % L.length][0]; this.pop(p.cx, p.y - 12, L[(i + 1) % L.length][1], 'w'); sfx('ok'); storeSave(); return false; } if (su('compagno') && p.partner && p.ground) { p.swap(); return false; } }
     return prima.call(this, x, y);
   };
 }
