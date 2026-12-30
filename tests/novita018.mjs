@@ -27,7 +27,7 @@ const R = await pg.evaluate(() => {
   // Combo finale con le sue illustrazioni.
   gm = S(new D.Play(1, { arena: true })); for (let i = 0; i < 500 && !gm.boss; i++) P(i % 12 < 3 ? ['a'] : []); gm.p.inv = 1e6; gm.finale = { B: gm.boss, t: 0, coppia: 'virgilio' }; for (let i = 0; i < 230 && gm.finale; i++) { P(); D.disegna(); } R['combo finale'] = !gm.finale && gm.boss && gm.boss.hp <= 0;
   // Guida e mappa di Beatrice.
-  const g2 = S(new D.Manuale(() => new D.Title())); let ok = true; for (let i = 0; i < 13; i++) { tocca('right'); try { D.disegna(); } catch (e) { ok = false; } } R['guida in tredici pagine'] = ok && g2.i === 0;
+  const g2 = S(new D.Manuale(() => new D.Title())); let ok = true; for (let i = 0; i < 15; i++) { tocca('right'); try { D.disegna(); } catch (e) { ok = false; } } R['guida in quindici pagine'] = ok && g2.i === 0;
   return R;
 });
 // Password: quella sbagliata non apre, quella giusta sì (si passa da fuori: DCW_CHIAVE=… node tests/novita018.mjs).

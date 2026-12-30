@@ -114,6 +114,7 @@ export class Player {
   // ---------- cambio di protagonista ----------
   swap() {
     if (this.partner && !this.angel && !this.trans && (this.resta || this.sopra)) { this.dividi(); return; }
+    if (this.partner && bronci(this.gm)) { sfx('no'); this.gm.pop(this.cx, this.y - 14, 'VIRGILIO TIENE IL BRONCIO', 'l'); return; }
     if (!this.partner || this.angel || this.trans) { if (!this.partner) sfx('no'); return; }
     if (this.low && !this.canStand()) { sfx('no'); this.gm.comment('stretto'); return; }
     if (this.low) this.setLow(false); if (this.gallina > 0 || this.gancio || this.aereo > 0 || this.martello) return; if (litigio(this, this.gm)) return;
@@ -215,7 +216,7 @@ export class Player {
     if (!save.easy && !save.trucchi.cuori && !save.trucchi.eterno) this.hp--;
     if (this.low) this.setLow(false);
     if (this.hp <= 0) { this.faint(); return; }
-    this.x = this.safe.x; this.y = this.safe.y; this.vx = this.vy = 0; this.inv = 110; this.gm.flash = 10; sfx('ahi'); this.trail = []; this.gm.comment('cade', 1); dopoCaduta(this.gm);
+    this.x = this.safe.x; this.y = this.safe.y; this.vx = this.vy = 0; this.inv = 110; this.gm.flash = 10; sfx('ahi'); this.trail = []; this.gm.comment('cade', 1); dopoCaduta(this.gm); cadutaMaestra(this.gm);
     if (this.haloOut) { this.haloOut = false; wd.shots = wd.shots.filter(s => s.kind !== 'aureola'); }
     if (this.gm.chase) this.gm.chase.x = Math.min(this.gm.chase.x, this.x - 120);
   }

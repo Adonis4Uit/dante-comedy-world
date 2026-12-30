@@ -114,6 +114,10 @@ public class MainActivity extends Activity {
                 if (nostra(u)) {
                     try { return new WebResourceResponse("text/html", "utf-8", getAssets().open(u.getPath().substring(1))); } catch (IOException e) { return vuoto(); }
                 }
+                // Le immagini che le sale del museo hanno in comune.
+                if (CASA.equals(u.getHost()) && "/museo-immagini.js".equals(u.getPath())) {
+                    try { return new WebResourceResponse("text/javascript", "utf-8", getAssets().open("museo-immagini.js")); } catch (IOException e) { return vuoto(); }
+                }
                 // Unica porta aperta: l'indirizzo dei salvataggi e dei pacchetti.
                 if ("https".equals(u.getScheme()) && u.toString().startsWith(SITO + "api/")) return null;
                 return vuoto();
@@ -151,7 +155,7 @@ public class MainActivity extends Activity {
         web.requestFocus();
     }
 
-    private static boolean nostra(Uri u) { return CASA.equals(u.getHost()) && u.getPath() != null && u.getPath().matches("/(index|gestore|museo-\\d{3})\\.html"); }
+    private static boolean nostra(Uri u) { return CASA.equals(u.getHost()) && u.getPath() != null && u.getPath().matches("/(index|gestore|museo-\\d{3,4})\\.html"); }
 
     @Override
     public void onRequestPermissionsResult(int cosa, String[] p, int[] esiti) {

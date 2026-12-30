@@ -1,5 +1,33 @@
 # Novità
 
+## 0.1.11
+**Beatrice in gabbia, una band da mettere insieme, dieci copertine dipinte e gli amici a scelta.** È una versione di prova.
+
+### Beatrice non aspetta nessuno
+- **La gabbia**: fra un cerchio e l'altro si gioca lei che prova a scappare. Cinque tentativi: il cucchiaio, la lezione di chitarra al carceriere, la pesca della chiave, la ninna nanna alle guardie, il tunnel.
+- **Il muro della cella**: ogni fuga riuscita lascia un graffito.
+- **Finale doppio**: con cinque graffiti cambia chi salva chi.
+- **La band**: un batterista, un bassista e un tastierista da trovare e convincere. Poi suonano a fine livello.
+- **Le lettere di Dante**, dieci, corrette in rosso da lei.
+- **Duetto**: una mossa speciale nuova per Dante e per Beatrice, insieme.
+
+### Il libro
+- **Dieci copertine dipinte**, una per capitolo, da collezionare.
+- **Il libro bianco**: dopo il finale racconta la tua partita, coi tuoi numeri.
+- **Correzioni a penna**: trovata una copia della Commedia si può cambiare una parola, e il livello cambia davvero.
+- **Il venditore di copie pirata** di «Dante Allegri» da rincorrere, e **il lettore** fermo a pagina tre da quattrocento anni.
+
+### Amici
+- **Compagno a scelta**: il gatto porta i fiorini, il gufo fa luce e indica i segreti, Ciacco mangia i colpi.
+- **Affiatamento** con Virgilio: chi gioca bene in coppia ha le mosse in coppia. Chi lo cambia di continuo si becca il broncio.
+- **Fantasma maestro**: dopo tre cadute nello stesso punto fa vedere il salto.
+- **Salvadanaio di Cerbero**: tre teste, tre fessure, tre sorprese.
+- **Tribuna**: contro Lucifero fanno il tifo tutti quelli che hai incontrato.
+
+### Anche
+- I progressi nuovi (obiettivi, incontri, enciclopedia, copertine) viaggiano col salvataggio sul sito.
+- Due pagine nuove nella guida, quattordici trofei. Il museo ha anche la 0.1.10 e pesa meno.
+
 ## 0.1.10
 **Livelli di tutt'altro tipo, tre obiettivi per tappa, gente nuova e la fotografia in pausa.** È una versione di prova.
 

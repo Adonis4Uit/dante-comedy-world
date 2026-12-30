@@ -10,6 +10,7 @@ import { Negozio } from './laboratorio.js';
 import { app, go, Play, Title, MapScene, Shop, startLevel, bigText, trofeo, SKINS, Card } from './scenes.js';
 import { Duello } from './duello.js';
 import { Cielo } from './bonus.js';
+import { Gabbia } from './cella.js';
 import { Officina } from './officina.js';
 import { Intervista } from './scenette.js';
 
@@ -82,7 +83,7 @@ export class Plus {
     const a = Math.max(0, this.i - 8); this.L.slice(a, a + 9).forEach((q, j) => { const i = a + j, y = 28 + j * 12, fatto = save.plus && save.plus[q.d.id]; text(q.ok ? q.n.slice(0, 30) : '? ? ?', 30, y, i === this.i ? 'w' : q.ok ? 'c' : 'd'); if (i === this.i) spr('cursore', 18, y); if (fatto) spr('scintilla0', W - 22, y); }); const q = this.L[this.i], j = this.no > 0 ? ((this.no-- >> 2) & 1 ? 2 : -2) : 0; panel(8 + j, 136, W - 16, 38, q.ok ? 'y' : 'r', 'k'); textC(q.ok ? q.d.sub : 'PER APRIRLO:', 144, q.ok ? 'y' : 'l'); wrap(q.ok ? (q.da ? 'DAL PACCHETTO ' + q.da.toUpperCase() : q.pac ? 'ACCENDI, SPEGNI O CARICA CONTENUTI NUOVI' : 'PREMI PER GIOCARE') : q.come, 36).slice(0, 2).forEach((s, i) => textC(s, 155 + i * 9, 'w'));
   }
 }
-export function apri(d) { if (d.cielo) go(() => new Cielo(() => new Plus())); else if (d.duello) go(() => new Duello()); else go(() => new Card(d, () => new Play(d))); }
+export function apri(d) { if (d.cella) go(() => new Gabbia(() => new Plus())); else if (d.cielo) go(() => new Cielo(() => new Plus())); else if (d.duello) go(() => new Duello()); else go(() => new Card(d, () => new Play(d))); }
 
 // ---------- juke-box di Caronte ----------
 export const DISCHI = [['titolo', 'TEMA DEL TITOLO'], ['sigla', 'SIGLA DI TESTA'], ['paradiso', 'ARPE FINO ALLE 17', 'paradiso'], ['punk', 'FUGA PUNK', 'paradiso'], ['selva', 'MI RITROVAI', 'selva'], ['acheronte', 'REMI E RIMORSI', 'acheronte'], ['boss', 'TRE FIERE IN FILA', 'acheronte'], ['limbo', 'MINUETTO DEI POETI', 'limbo'], ['lussuria', 'TANGO NELLA BUFERA', 'lussuria'], ['gola', 'POLCA DELLA DIGESTIONE', 'gola'], ['penna', 'RAGTIME A MARGINE', 'limbo'], ['coro', 'ALLELUIA (QUASI)', 'prove'], ['duello', 'PLETTRO D\'ORO', 'duello'], ['angelica', 'PER LE CORDE DEL CIELO', 'lussuria'], ['tarantella', 'TARANTELLA DEI GATTI', 'gatti'], ['stelle', 'A RIVEDER LE STELLE', 'gola'], ['avarizia', 'SWING DEL CONTO ROSSO', 'avarizia'], ['dite', 'MARCIA DI DITE', 'dite'], ['malebolge', 'TARANTELLA STORTA', 'malebolge'], ['cocito', 'CARILLON GELATO', 'cocito'], ['finale', 'TRIO SENZA INTONAZIONE', 'cocito'], ['teatro', 'OPERA BUFFA', 'teatro'], ['treno', 'BOOGIE DELLE ROTAIE', 'treno'], ['bimbo', 'XILOFONO A DUE DITA', 'pennarello'], ['battito', 'FUNK SUL DUE', 'battito'], ['natale', 'PASTORALE DEL GHIACCIO', 'cocito']];

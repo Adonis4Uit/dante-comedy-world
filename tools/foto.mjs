@@ -11,6 +11,8 @@ const X = await pg.evaluate(() => { const D = DCW, o = {}, foto = n => { D.diseg
   let gm = metti(new D.Play(D.PLUS.find(q => q.id === 'epoche'))); for (let q = 0; q < 6000 && !(gm.asc && gm.asc.i === 3 && gm.asc.st === 'piano' && gm.asc.t > 210); q++) { if (gm.asc && gm.asc.i < 3) for (const e of gm.wd.ents) if (e.enemy) e.gone = true; P(gm, 1); } gm.fac = null; gm.p.place(120, 160); P(gm, 4); gm.p.inv = 0; gm.pops = []; foto('ascensore');
   gm = metti(new D.Play(D.SCALATA)); gm.p.partner = 'virgilio'; P(gm, 20); { const y = 40; let ty = y; while (!gm.wd.grid[ty].includes('=')) ty--; gm.p.place([...gm.wd.grid[ty]].join('').indexOf('=') * 16 + 30, ty * 16); } gm.wd.updateCam(gm.p, true); gm.spawnNear(true); P(gm, 40); gm.sca.g = gm.p.feet + 52; gm.fac = null; gm.pops = []; gm.p.inv = 0; foto('scalata');
   gm = metti(new D.Play(D.sognoNuovo(), { torna: new D.Play(1, { tappa: 1 }) })); P(gm, 190, i => ['right', ...(i % 40 < 22 ? ['a'] : [])]); gm.pops = []; gm.p.inv = 0; foto('sogno');
-  gm = metti(new D.Cielo(() => 0)); P(gm, 40); gm.st = 'gioca'; for (const q of gm.C[2].slice(0, 6)) { gm.x = q[0]; gm.y = q[1]; gm.tocca(); } P(gm, 10); foto('cielo'); return o; });
+  gm = metti(new D.Cielo(() => 0)); P(gm, 40); gm.st = 'gioca'; for (const q of gm.C[2].slice(0, 6)) { gm.x = q[0]; gm.y = q[1]; gm.tocca(); } P(gm, 10); foto('cielo');
+  D.save.fughe = 7; gm = metti(new D.Cella(1, () => 0)); gm.st = 'gioca'; gm.t = 0; P(gm, 230, () => gm.no.some(q => !q.via && Math.abs(q.x - 90) < 4) ? ['a'] : []); foto('gabbia');
+  D.save.fughe = 0; D.save.schede = 0; gm = metti(new D.Play(5, { tappa: 1 })); { const s = gm.wd.spawns.find(q => q.c === 'Բ'); gm.p.place(s.x - 40, s.y); gm.wd.updateCam(gm.p, true); gm.spawnNear(true); P(gm, 40); gm.fac = null; gm.p.inv = 0; gm.pops = []; } foto('band'); return o; });
 for (const n in X) fs.writeFileSync(`${out}/${n}.png`, Buffer.from(X[n], 'base64'));
-console.log('foto', F.length + 4, err.slice(0, 3)); await b.close();
+console.log('foto', F.length + 6, err.slice(0, 3)); await b.close();
