@@ -11,8 +11,9 @@ on:
 permissions:
   contents: write
 
+# Ogni versione finisce per conto suo: pubblicarne una nuova non ferma i pacchetti di quella prima.
 concurrency:
-  group: app
+  group: app-${{ github.sha }}
   cancel-in-progress: true
 
 env:
