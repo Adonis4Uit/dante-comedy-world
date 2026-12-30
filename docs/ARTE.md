@@ -41,6 +41,9 @@ Pose di chi mira (in su, in diagonale, in giù, naso al cielo) per Dante, Virgil
 **Ritratti**: il naso deve essere lo stesso in tutte le espressioni. Rifare un volto alla volta lo cambia: si mandano tutti insieme in griglia, dicendo quale fa da modello.
 **Abiti e tinte**: `ricolora()` in `pacchi.js` vale anche per la super grafica (`ZONE4`, `tingi`): si trova la zona che somiglia al colore di partenza e la si tinge. Foto di controllo: `node tools/prove/tinte.mjs`.
 
+## Disegni della 0.1.19
+In `tools/arte/sandbox/`: `epoche19.py` (richieste: prima il foglio in 2.5D, poi lo stesso foglio rifatto in pixel dando come stile i nostri sprite ingranditi), `foglio2d.py` + `ric19.json` (**taglio generico**: una ricetta dice foglio, gemello a pixel, griglia, nome e misura di ogni cella; fa in un colpo 2.5D e 16 bit), `facce19.py` (ritratti ritagliati dalle figure intere). Qui: `python3 tools/arte/epoche19.py cartella` riempie le tre grafiche e il foglio `s8`. Per un disegno nuovo conviene partire da questi. Fotografie: `node tools/prove/ep19.mjs`, `ep19b.mjs`, `ris19.mjs`.
+
 ## Cornice, pad e copertine
 - Fondali dei pad: 4:3, centro liscio e vuoto, decorazioni solo sui bordi → `tools/arte/sandbox/pannelli.py` → `assets/pelle/pan_<tema>.webp`.
 - Copertine: ognuna ha tre tagli. Larga (21:9) e alta (3:2): `copertine2.py` dà le richieste partendo dalla 16:9, i file vanno in `assets/copertine/<id>_w.webp` e `<id>_t.webp`, poi `python3 tools/copertine.py`. Le colonne laterali del computer sono `lato_dante_s` e `lato_virgilio_s`.

@@ -1,5 +1,40 @@
 # Novità
 
+## 0.1.19
+**La grafica impazzisce.** È una versione di prova. Nasce da un'idea di Adonis: personaggi e mondo che cambiano epoca all'improvviso.
+
+### Mentre giochi può capitare
+Una sorpresa alla volta, in circa due tappe su tre, sempre diversa. Si spengono da Opzioni, Gioco, Risate e sorprese.
+- **La crepa nel tempo**: chi la tocca torna a 8 bit per venti secondi, gli altri restano com'erano e lo prendono in giro. Ci sono monete «di un altro tempo» che si prendono solo così.
+- **Il mostro fuori tempo**: un nemico a 8 bit in un mondo in 2.5D. Per batterlo bisogna essere della sua epoca.
+- **La lama**: attraversa lo schermo, di qua è 8 bit e di là 2.5D. Cambiano tutti, mostri compresi.
+- **La tartaruga tascabile**: venti secondi con quattro verdi. Muri finti e cose nascoste lampeggiano solo lì.
+- **La matita**: il mondo torna uno schizzo, con le note rosse di chi l'ha disegnato («naso: accorciare?»).
+- **Dodici pixel**: Dante diventa piccolissimo e passa nel buco del masso. Il naso resta fuori.
+- **Lo specchio d'epoca**: nel vetro si vede un forziere che fuori non c'è. Però c'è.
+- **Il restauratore**: portagli rosso, verde e blu e ti dipinge un ponte.
+
+### Due livelli nuovi
+Arrivano da soli fra un cerchio e l'altro, poi si rifanno dai livelli Plus.
+- **Le porte dei secoli**, dopo il Limbo: porta a 8 bit, a 16 bit, in 2.5D. Muri e ponti esistono solo nella loro epoca. In fondo c'è una lama che va e viene.
+- **La storia dei videogiochi**, dopo la Gola: solo linee, solo lettere (Dante è una chiocciola), quattro colori, quattro verdi, 8 bit, 16 bit, 2.5D. Ogni epoca ha la sua orchestra.
+- **Il ladro dei colori**, boss: ruba tutti i colori, e con loro gli strumenti della musica. Stappa i secchi di vernice: lui li ingoia, si strozza, e a ogni batosta torna un colore.
+
+### Risate
+- **La regola del minuto**: Virgilio annuncia una legge assurda («vietato andare a sinistra») e vale per tutti, mostri compresi. Chi sbaglia paga una multa.
+- **Scontrino dei danni** a fine livello, con lo sconto fedeltà. **Bolletta della lanterna**, ogni tanto. **Ufficio reclami** dopo tre svenimenti, con risposta inutile.
+- **Dante fa il figo** dopo tre nemici di fila. Una volta su quattro inciampa.
+
+### Opzioni nuove
+- **Tasti che si consumano** (spento di serie): quelli che usi di più si lucidano e si graffiano. Si rifanno nuovi quando vuoi.
+- **Il terreno vibra**: ghiaccio, fango, vento e binari si sentono in mano, ognuno a modo suo. Si spegne.
+- Gli elenchi lunghi delle opzioni ora scorrono: prima l'ultima riga finiva sotto «Torna al predefinito».
+- Quindici trofei nuovi e una pagina nuova nella guida.
+
+### Corretto
+- Col telefono sdraiato, nelle pagine da leggere, il tasto «Schermo» non copre più l'inizio delle righe.
+- Il **museo delle versioni** si bloccava aprendolo (dalla 0.1.18). Ora si apre, e una prova controlla tutte le sale.
+
 ## 0.1.18
 **Naso all'insù.** È una versione di prova.
 

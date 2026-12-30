@@ -36,7 +36,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 
 ## Com'è fatto
 - `src/*.js` sono moduli ES **uniti in un file solo** da `tools/build.py` (toglie `import` ed `export`). Quindi: ogni nome a livello alto deve essere **unico in tutto `src/`** (il costruttore avvisa «nome doppio», tranne nelle dichiarazioni con più nomi sulla stessa riga: lì lo dice la sintassi); gli `import` in cima; un solo `export` per riga e a inizio riga. L'ordine dei file è in `tools/build.py` (`order`): un file nuovo va aggiunto lì.
-- Schermo logico **320×180**, mattonelle 16×16, 60 passi al secondo fissi, buffer 640×360 (`Z = 2`; in super grafica 1280×720, `Z = 4`, o `Z = 3` se il telefono fatica). `Z` cambia mentre si gioca: non salvarlo in una costante. Disegni a 8 bit in `assets/`, a 16 bit (doppi) in `assets/hd/` con gli stessi nomi. `sedici()` dice quale si usa. `fonte(nome)` dà immagine, posizione e punti per pixel.
+- Schermo logico **320×180**, mattonelle 16×16, 60 passi al secondo fissi, buffer 640×360 (`Z = 2`; in super grafica 1280×720, `Z = 4`, o `Z = 3` se il telefono fatica). `Z` cambia mentre si gioca: non salvarlo in una costante. Disegni a 8 bit in `assets/`, a 16 bit (doppi) in `assets/hd/` con gli stessi nomi. `sedici()` dice quale si usa. `fonte(nome)` dà immagine, posizione e punti per pixel. Per disegnare un pezzo in un'altra epoca: `conEpoca(8|16|32, () => …)` (dentro non si chiama mai `mettiZ`).
 - **Super grafica 2.5D** (`save.grafica === 32`, `superG()`): fotogrammi in `assets/super/s*.webp` + `super.json` (nome → foglio, x, y, larghezza, altezza, margine sinistro, margine sopra), chiusi da `python3 tools/super.py` in `museo/super-grafica.js`, caricato da `caricaSuper()` solo quando serve. Chi non ha il disegno usa quello a 16 bit ingrandito. Gli oggetti senza sprite (disegnati a rettangoli dal codice) hanno `cosaS(nome, x, y, w, h)` con i disegni `cosa/*`; i colpi dei boss passano da `COLPI` in `supera.js`. `pulviscolo(true)` trasforma i rettangolini in puntini morbidi. Vestiti e varianti: `vestitoS` in `pacchi.js`.
 - **Pacchetti a parte** accanto alla pagina (stessa cartella quando il gioco è installato, `museo/` nella repo): `museo-immagini.js`, `super-grafica.js`, `copertine.js`. Un file nuovo così va aggiunto anche in `MainActivity.java`.
 - `assets/pelle/` = immagini fuori dal foglio, per la cornice: `pan_*` fondali dei pad, `sk_*` copertine, `ic_*` icone dipinte.
@@ -56,6 +56,9 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `supera.js` | super grafica: caricamento, terreni, luci, ombre, acqua, primo piano, colpi |
 | `abilita.js` | super salto, Dante che plana, tesori alti |
 | `viaggi.js` | livelli con `viaggio: 'nuoto'\|'volo'\|'binari'` nella definizione: come ci si muove, nemici, mappe, quando partono (`DOPO9`) |
+| `epoche.js` | la grafica impazzisce (0.1.19): `gm.ep` è lo stato (epoca di tutta la scena, di un personaggio, lama, filtro, blocchi ⑧ ⑯ ㉜ che esistono in una sola epoca); eventi nelle tappe, porte, livelli `secoli` e `storia`, boss `ladro` |
+| `lente.js` | la scena finita ridisegnata dalla scheda grafica (WebGL2): quattro verdi, matita, colori rubati, linee, quadrettoni. `passata({tipo, forza, a})`; senza WebGL ci sono dei veli |
+| `risate.js` | regola del minuto, scontrino, bolletta, reclami, Dante fa il figo, tasti consumati, vibrazione del terreno |
 | `cartoline.js` | scelta della cartolina a fine livello |
 | `mira.js` | mira, colpo caricato e pose di chi mira (`posaMira`) |
 | `barra.js`, `pad.js`, `pelle.js` | barra in alto coi suoi vestiti (`VESTIB`), venti pad (le levette belle in `levaBella`), copertine e luci del cabinato |

@@ -1,7 +1,7 @@
 // La grafica impazzisce (0.1.19), da un'idea di Adonis: personaggi e mondo che cambiano epoca all'improvviso. Crepe nel tempo, porte dei secoli, lame, schermini verdi, matite, dodici pixel.
 // gm.ep = stato della partita: tutto (epoca di tutta la scena), eroi (epoca di un personaggio, a tempo), lama (due epoche insieme), filtro (la lente), celle (muri che esistono in una sola epoca).
 import { g, W, H, SUP, epoca, mettiEpoca, save, storeSave, rect, spr, sprFeet, sprBody, text, textC, scritta9, tondaS, frameSize, hasFrame, clamp, sign, rnd, overlap, pad, hit, superG, PAL } from './core.js';
-import { sfx, play, nota } from './audio.js';
+import { sfx, play, nota, orchestra } from './audio.js';
 import { MAKE, DECO, ENEMY_CHARS, Item, ITEM } from './actors.js';
 import { app, Play, Card, go, trofeo } from './scenes.js';
 import { Faccia, ricco } from './quadri.js';
@@ -52,7 +52,7 @@ export function mosaico(gm, n = 26) { gm.ep.mos = gm.ep.mosM = n; }
 export function passoEpoche(gm) {
   const E = gm.ep; if (!E) return; const p = gm.p, d = gm.def; if (E.mos > 0) E.mos--;
   for (const w in E.eroi) { const q = E.eroi[w]; if (q.t > 0) { if (--q.t === 0) { sfx('svanisce'); gm.wd.burst(p.cx, p.cy, 8); if (w === p.who) { gm.pop(p.cx, p.y - 14, 'SONO TORNATO!', 'c'); gm.stat('epoche'); } } else if (w === p.who && gm.t % 7 === 0) gm.wd.part(p.cx + rnd(18) - 9, p.y + rnd(p.h), 0, -.5, 20, { c: ['c', 'w', 'p'][gm.t % 3], s: 2 }); } }
-  if (E.filtro) { E.filtro.k = (E.filtro.k || 0) + 1; if (E.filtro.tipo === 'verde') gm.wd.reveal = Math.max(gm.wd.reveal, 3); if (--E.filtro.t <= 0) { E.filtro = null; sfx('svanisce'); } }
+  if (E.filtro) { E.filtro.k = (E.filtro.k || 0) + 1; if (E.filtro.tipo === 'verde') gm.wd.reveal = Math.max(gm.wd.reveal, 3); if (E.filtro.k === 2) orchestra(E.filtro.tipo); if (--E.filtro.t <= 0) { E.filtro = null; orchestra(0); sfx('svanisce'); } }
   if (d.parla9 && !gm.arena && !(E.sezT > 0)) { const B = d.parla9; E.detto = E.detto || 0; while (E.detto < B.length && p.cx > B[E.detto][0] * 16) { const q = B[E.detto++]; dice(gm, q[1], q[2], q[3]); } }
   if (E.zone && !gm.arena) for (const z of E.zone) if (!E.lama && !z.fatta && p.cx > z.da && p.cx < z.fino) E.lama = { ...z, muri: 1, t: 0, x: gm.wd.cam.x + 160 };
   if (E.lama) passoLama(gm, E.lama); if (d.sez9 && !gm.arena) passoSezioni(gm); if (E.celle) muriEpoca(gm); if (p.px9 > 0) passoPixel(gm); if (E.note && !E.filtro) E.note = null;
@@ -67,7 +67,7 @@ function passoLama(gm, L) {
 // ---------- muri che esistono in una sola epoca ----------
 const CEL9 = { '⑧': 8, '⑯': 16, '㉜': 32 };
 function muriEpoca(gm) {
-  const wd = gm.wd, p = gm.p; let nuovi = false; for (const c of gm.ep.celle) { const on = epocaQui(gm, c.x * 16 + 8) === c.v || (c.v === 32 && epocaQui(gm, c.x * 16 + 8) === 16 && false); if (on !== c.on) { c.on = on; c.t = 14; wd.grid[c.y][c.x] = on ? '¤' : '.'; nuovi = nuovi || on; } if (c.t > 0) c.t--; }
+  const wd = gm.wd, p = gm.p; let nuovi = false; for (const c of gm.ep.celle) { const on = epocaQui(gm, c.x * 16 + 8) === c.v || (c.v === 32 && epocaQui(gm, c.x * 16 + 8) === 16 && false); if (on !== c.on) { c.on = on; c.t = 14; wd.grid[c.y][c.x] = on ? '▦' : '.'; nuovi = nuovi || on; } if (c.t > 0) c.t--; }
   if (nuovi && !p.dead) { const libero = y => wd.fits(p.x, y, p.w, p.h); if (!libero(p.feet)) { let k = 0; while (k < 56 && !libero(p.feet - k)) k += 2; if (k < 56) { p.y -= k; p.vy = Math.min(p.vy, -1.5); } } }
 }
 export function drawCelle(gm, cx, cy) {
@@ -151,7 +151,7 @@ function posto(gm, da, a, largo = 3, alto = 5) { // un pezzo di terra piatto e l
   for (let x = da; x < a; x++) for (let y = 4; y < wd.h; y++) if (wd.isSolid(x, y)) { if (ok(x, y)) return [(x + largo / 2) * 16, y * 16]; break; } return null;
 }
 export function preparaEpoche(gm) {
-  const d = gm.def, vecchio = gm.ep; gm.ep = { tutto: 0, lama: null, eroi: {}, filtro: null, mos: 0, fatti: vecchio ? vecchio.fatti : {} }; gm.p.px9 = 0; const wd = gm.wd, F = gm.ep.fatti; const C = wd.spawns.filter(s => CEL9[s.c]); if (C.length) { gm.ep.celle = C.map(s => ({ x: s.tx, y: s.ty, v: CEL9[s.c], on: false, t: 0 })); wd.spawns = wd.spawns.filter(s => !CEL9[s.c]); muriEpoca(gm); for (const c of gm.ep.celle) c.t = 0; }
+  const d = gm.def, vecchio = gm.ep; gm.ep = { tutto: 0, lama: null, eroi: {}, filtro: null, mos: 0, fatti: vecchio ? vecchio.fatti : {} }; gm.p.px9 = 0; orchestra(0); const wd = gm.wd, F = gm.ep.fatti; const C = wd.spawns.filter(s => CEL9[s.c]); if (C.length) { gm.ep.celle = C.map(s => ({ x: s.tx, y: s.ty, v: CEL9[s.c], on: false, t: 0 })); wd.spawns = wd.spawns.filter(s => !CEL9[s.c]); muriEpoca(gm); for (const c of gm.ep.celle) c.t = 0; }
   if (d.epoca9 && !gm.arena) { gm.ep.tutto = d.epoca9 === vera() ? 0 : d.epoca9; if (gm.ep.celle) muriEpoca(gm); } if (d.lama9) gm.ep.zone = d.lama9.map(z => ({ ...z })); if ((d.epoca9 || d.sez9) && !SUP) caricaSuper();
   if (save.noepoche || gm.arena || gm.i < 0 || !gm.tappa && gm.i >= 0 && !save.interi || d.stanza || d.viaggio || d.palestra || d.sogno || d.solo || d.verticale || wd.h > 12 || gm.sfida) return; if (gm.i === 0 && gm.tappa < 3) return;
   if (!gm.tappa) return; if (gm.epTipo === undefined) gm.epTipo = rnd() < .64 ? GIRO9[(save.stat.epN | 0) % GIRO9.length] : ''; const quale = gm.epTipo, w = wd.w, prima = wd.ents.length; if (!quale) return; const P = (a, b, l, h) => posto(gm, Math.floor(w * a), Math.floor(w * b), l, h);
@@ -173,7 +173,7 @@ Object.assign(MAKE, { 'Ⅷ': s => new PortaSecoli(s, 8), 'Ⅹ': s => new PortaSe
 // ---------- la corsa nella storia: ogni pezzo di livello ha la sua grafica ----------
 const NOMI_S = { vettori: ['SOLO LINEE', 'LA CORRENTE COSTAVA CARA'], lettere: ['SOLO LETTERE', 'SEI UNA CHIOCCIOLA. SENZA OFFESA'], quattro: ['QUATTRO COLORI', 'E NEANCHE I PIÙ BELLI'], verde: ['QUATTRO VERDI', 'SI GIOCA SOTTO LE COPERTE'], 8: ['8 BIT', 'OTTO! TUTTI PER NOI!'], 16: ['16 BIT', 'IL DOPPIO DEI BIT, LA STESSA NONNA'], 32: ['2.5D', 'DUE DIMENSIONI E UN PEZZO'] };
 function passoSezioni(gm) {
-  const E = gm.ep, S = gm.def.sez9, x = gm.p.cx / 16; let k = 0; while (k + 1 < S.length && x >= S[k + 1][0]) k++; if (E.sezT > 0) E.sezT--; if (E.sez === k) return; const primo = E.sez === undefined, v = S[k][1]; E.sez = k; E.sezT = 210; if (typeof v === 'string') { E.sezF = v; E.sezE = 8; E.tutto = 0; } else { E.sezF = null; E.tutto = v === vera() ? 0 : v; } if (!primo) { mosaico(gm, 30); sfx('riff'); gm.wd.shake = 5; if (k > (E.sezMax || 0)) { E.sezMax = k; gm.stat('secoli'); } }
+  const E = gm.ep, S = gm.def.sez9, x = gm.p.cx / 16; let k = 0; while (k + 1 < S.length && x >= S[k + 1][0]) k++; if (E.sezT > 0) E.sezT--; if (E.sez === k) return; const primo = E.sez === undefined, v = S[k][1]; orchestra(v); E.sez = k; E.sezT = 210; if (typeof v === 'string') { E.sezF = v; E.sezE = 8; E.tutto = 0; } else { E.sezF = null; E.tutto = v === vera() ? 0 : v; } if (!primo) { mosaico(gm, 30); sfx('riff'); gm.wd.shake = 5; if (k > (E.sezMax || 0)) { E.sezMax = k; gm.stat('secoli'); } }
 }
 export function drawSezione(gm) { const E = gm.ep; if (!E || !(E.sezT > 0) || gm.talk || gm.win) return; const N = NOMI_S[gm.def.sez9[E.sez][1]], a = Math.min(1, E.sezT / 20, (210 - E.sezT) / 12); g.save(); g.globalAlpha = a; const w = Math.max(N[0].length * 8, N[1].length * 8) + 20; tondaS(160 - w / 2, 34, w, 27, 5, '#100818'); tondaS(161 - w / 2, 35, w - 2, 25, 4, '#281848'); textC(N[0], 39, 'y'); textC(N[1], 50, 'w'); g.restore(); }
 
@@ -236,7 +236,7 @@ class Ladro extends Boss {
   hurt(n, gm) { if (this.dying) return; if (!this.vuln) { if (!(this.t % 5)) { sfx('no'); } if (!this.avv || this.t - this.avv > 260) { this.avv = this.t; gm.pop(this.c9, this.y - 10, this.st === 'ride' ? 'AH AH! FA IL SOLLETICO!' : 'PRIMA FAGLI INGOIARE LA VERNICE!', 'c'); } return; } const a = Math.ceil(this.hp / 3); super.hurt(Math.min(n, 3), gm); const b = Math.ceil(this.hp / 3); if (b < a && this.hp > 0) this.rende(gm); }
   rende(gm) { const i = TORNA9[this.resi++]; this.meta[i] = 0; sfx('segreto'); gm.flash = 10; gm.wd.shake = 14; gm.pop(160, 60, 'TORNA IL ' + CV9[i][0] + '!', CV9[i][1]); for (let k = 0; k < 26; k++) gm.wd.part(this.c9, this.y + 16, rnd(6) - 3, -rnd(4), 60, { c: CV9[i][1], s: 2 + rnd(2), g: .1 }); this.va('colpito'); }
   ai() {
-    const gm = this.gm, p = gm.p, E = gm.ep, F = this.resi; this.k++; const R = E.rubati || (E.rubati = [0, 0, 0, 0]); for (let i = 0; i < 4; i++) R[i] += clamp(this.meta[i] - R[i], -.03, .014); const d = p.cx - this.c9;
+    const gm = this.gm, p = gm.p, E = gm.ep, F = this.resi; this.k++; const R = E.rubati || (E.rubati = [0, 0, 0, 0]); for (let i = 0; i < 4; i++) R[i] += clamp(this.meta[i] - R[i], -.03, .014); if (this.t % 20 === 0) orchestra({ p1: 1 - R[3] * .35, p2: 1 - R[1], tr: 1 - R[2], no: 1 - R[0] }); const d = p.cx - this.c9;
     if (this.st === 'ruba') { this.face = -1; if (this.k === 12) { gm.pop(this.c9, this.y - 10, 'SLUUUURP!', 'w'); sfx('risucchio'); this.meta = [1, 1, 1, 1]; } if (this.k > 12 && this.k < 100) this.scie(gm); if (this.k % 40 === 20) sfx('risucchio'); if (this.k === 104) { this.va('ride'); dice(gm, '*', 5, 'HA RUBATO TUTTI I COLORI! SEMBRO UN GIORNALE!'); } }
     else if (this.st === 'ride') { if (this.k === 4) sfx('trombetta'); if (this.k > 50) { this.va('corre'); this.face = this.x > W / 2 ? -1 : 1; } }
     else if (this.st === 'corre') { const v = 1.7 + F * .28; this.x += this.face * v; if (this.k % 14 === 0) gm.wd.part(this.c9 - this.face * 16, PAV9, -this.face * .6, -.2, 16, { f: 'fumo' }); if ((this.face < 0 && this.x < 12) || (this.face > 0 && this.x > W - this.w - 12)) { this.x = clamp(this.x, 12, W - this.w - 12); this.face *= -1; this.n++; this.va(F >= 2 && this.n % 3 === 1 ? 'ride' : 'spara'); } }
@@ -249,7 +249,7 @@ class Ladro extends Boss {
   }
   scie(gm) { if (this.t % 2) return; const a = rnd(W), y = 40 + rnd(116), x = this.c9 + this.face * 26, Y = this.y + 16, n = 26; gm.wd.part(a, y, (x - a) / n, (Y - y) / n, n, { c: ['r', 'g', 'u', 'y', 'p', 'o'][Math.floor(rnd(6))], s: 2 }); }
   touch() { if (this.st === 'colpito' || this.st === 'ruba' || this.st === 'tossisce') return; super.touch(); }
-  end() { const gm = this.gm, E = gm.ep; this.sec = null; if (E.rubati) for (let i = 0; i < 4; i++) E.rubati[i] = Math.max(0, E.rubati[i] - .02); if (this.dying === 40) { gm.flash = 16; sfx('segreto'); gm.pop(160, 58, 'TUTTI I COLORI SONO TORNATI!', 'y'); } if (this.dying > 40 && this.dying < 120 && this.dying % 3 === 0) for (let i = 0; i < 4; i++) gm.wd.part(this.c9, this.y + 20, rnd(7) - 3.5, -1 - rnd(4), 70, { c: 'rgyupo'[Math.floor(rnd(6))], s: 2 + rnd(3), g: .1 }); if (this.dying === 96) gm.pop(this.c9, this.y - 6, 'PERÒ… IL ROSSO MI DONA!', 'p'); if (this.dying > 210) { this.gone = true; E.rubati = null; gm.nextBoss(); } }
+  end() { const gm = this.gm, E = gm.ep; this.sec = null; if (E.rubati) for (let i = 0; i < 4; i++) E.rubati[i] = Math.max(0, E.rubati[i] - .02); if (this.dying === 40) { gm.flash = 16; sfx('segreto'); gm.pop(160, 58, 'TUTTI I COLORI SONO TORNATI!', 'y'); } if (this.dying > 40 && this.dying < 120 && this.dying % 3 === 0) for (let i = 0; i < 4; i++) gm.wd.part(this.c9, this.y + 20, rnd(7) - 3.5, -1 - rnd(4), 70, { c: 'rgyupo'[Math.floor(rnd(6))], s: 2 + rnd(3), g: .1 }); if (this.dying === 96) gm.pop(this.c9, this.y - 6, 'PERÒ… IL ROSSO MI DONA!', 'p'); if (this.dying > 210) { this.gone = true; E.rubati = null; orchestra(0); gm.nextBoss(); } }
   draw(cx, cy) {
     const s = this.sec, X = this.c9 - cx, Y = this.y + this.h - cy + 1; if (s) { const x = s.x - cx, y = s.y - cy + 1; sprFeet('epoche/' + CV9[s.i][2], x, y); if (CV9[s.i][0] === 'GIALLO') { rect(x - 7, y - 17, 14, 3, 'y'); rect(x - 5, y - 14, 3, 4, 'y'); rect(x + 2, y - 14, 3, 6, 'y'); } if (s.chiuso) { rect(x - 10, y - 21, 20, 5, 'k'); rect(x - 9, y - 20, 18, 3, 'l'); rect(x - 2, y - 23, 4, 3, 'k'); if ((s.t >> 4) & 1) { rect(x - 2, y - 36, 5, 6, 'k'); rect(x - 4, y - 31, 9, 3, 'k'); rect(x - 1, y - 35, 3, 6, 'y'); rect(x - 3, y - 30, 7, 1, 'y'); rect(x - 1, y - 28, 3, 1, 'y'); } } }
     const f = this.dying ? (this.dying < 60 ? 6 : 7) : { ruba: 3, ride: 4, corre: 1 + ((this.t >> 3) & 1), spara: 0, secchio: 0, aspira: 3, tossisce: 5, colpito: 6 }[this.st], j = this.st === 'aspira' || this.st === 'ruba' ? ((this.t >> 1) & 1) : 0, su = this.st === 'corre' ? ((this.t >> 3) & 1) * 2 : this.st === 'ride' ? Math.abs(Math.sin(this.k * .3)) * 3 : 0; sprFeet('boss/ladro' + f, X + j, Y - su, this.face < 0, this.flash & 2 ? PAL.w : null);

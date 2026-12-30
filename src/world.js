@@ -6,9 +6,9 @@ import { DECO } from './actors.js';
 import { flusso9 } from './viaggi.js';
 import { corrente, drawCorrente, drawVagone, drawPennarello } from './ambienti.js';
 
-const SOLID = new Set(['#', 'X', 'D', 'v', '_', '⇒', '⇐', '¤']); // ¤ = blocco che esiste solo nella sua epoca (epoche.js)
+const SOLID = new Set(['#', 'X', 'D', 'v', '_', '⇒', '⇐', '▦']); // ▦ = blocco che esiste solo nella sua epoca (epoche.js)
 // [ ] passerelle che le campane accendono e spengono, _ inchiostro che sparisce dietro ai passi, Δ portone tenuto aperto da una pedana.
-const KEEP = new Set(['#', '=', '^', 'w', 'X', 'D', '?', 'v', '[', ']', '_', 'Δ', '«', '»', '˄', '˅', '♪', '⇒', '⇐', '¤']);
+const KEEP = new Set(['#', '=', '^', 'w', 'X', 'D', '?', 'v', '[', ']', '_', 'Δ', '«', '»', '˄', '˅', '♪', '⇒', '⇐', '▦']);
 
 // Una nuvola lunga quanto serve, con le due punte tonde: prima si ripeteva un pezzo da due caselle e restava tagliata (0.1.15).
 const NUV9 = {}; svuota.push(() => { for (const k in NUV9) delete NUV9[k]; });

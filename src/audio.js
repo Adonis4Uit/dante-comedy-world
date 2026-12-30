@@ -305,6 +305,9 @@ function pump() {
 }
 // Con un cuore solo l'orchestra si spaventa e stona un poco.
 let stonato = 0;
+// Ogni epoca ha la sua orchestra (0.1.19): quali voci suonano, quanto forte e con che onda. Le note sono sempre le nostre.
+const ORCH = { vettori: { p2: 0, tr: 0, no: .7, d: .125 }, lettere: { p1: 1.15, p2: 0, tr: 0, no: 0, d: .5 }, quattro: { p2: .8, tr: 0, no: 0, d: .5 }, verde: { p2: .9, tr: .7, no: .5, d: .25 }, matita: { p1: .5, p2: 0, tr: .5, no: 0, d: .125 }, 16: { p2: 1.5, tr: 1.15 }, 32: { p2: 1.7, tr: 1.3 } }; let orch = null;
+export function orchestra(k) { orch = !k ? null : typeof k === 'object' ? k : ORCH[k] || null; }
 export function stonatura(k) { stonato = k; }
 const stona = (v, T) => { if (v.src.detune) v.src.detune.setValueAtTime(stonato && Math.random() < .45 ? Math.round(Math.random() * 90 - 45) : 0, T); };
 function frame(T) {
@@ -323,7 +326,7 @@ function frame(T) {
       if (q.n === null) v.gain.setValueAtTime(0, T);
       else if (c === 'no') v.src.playbackRate.setValueAtTime(q.n === 'k' ? .09 : q.n === 's' ? .42 : 1.5, T);
       else if (c === 'tr') { stona(v, T); v.src.frequency.setValueAtTime(freq(q.n), T); }
-      else { v.src.setPeriodicWave(duties[P ? .5 : c === 'p1' ? s.d1 : s.d2]); stona(v, T); v.src.frequency.setValueAtTime(freq(q.n), T); }
+      else { v.src.setPeriodicWave(duties[P ? .5 : orch && orch.d ? orch.d : c === 'p1' ? s.d1 : s.d2]); stona(v, T); v.src.frequency.setValueAtTime(freq(q.n), T); }
     }
     if (q.n !== null) {
       // Volume a sedici gradini, aggiornato a ogni scatto.
@@ -334,7 +337,7 @@ function frame(T) {
       else vol = q.left <= 1 ? 0 : Math.max(4, 13 - q.age * .5);
       if (c === 'p2') vol *= .55;
       if (c === 'p2' && T < duckUntil) vol = 0;
-      vol = Math.max(0, Math.round(vol)) / 15;
+      vol = Math.max(0, Math.round(vol)) / 15; if (orch && orch[c] !== undefined) vol *= orch[c];
       v.gain.setValueAtTime(vol * (c === 'tr' ? .5 : c === 'no' ? .32 : .26), T);
       if (c === 'p1' && q.age > 12 && q.len > 20) v.src.frequency.setValueAtTime(freq(q.n + .18 * Math.sin(q.age * .7)), T);
     }

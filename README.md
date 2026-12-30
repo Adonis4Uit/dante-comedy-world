@@ -47,6 +47,10 @@ Fra un cerchio e l'altro ci sono quattro viaggi (poi si rifanno dai livelli Plus
 | In volo su Gerione | si pilota ovunque | avvitamento: schiva e rovina chi tocca | versi |
 | Sui binari | avanti accelera, indietro frena, giù ci si abbassa, su o giù scelgono lo scambio | salto | versi |
 
+## Quando la grafica impazzisce
+
+Nelle tappe capitano crepe nel tempo, lame di luce, matite giganti e tartarughe tascabili che cambiano epoca a un personaggio o a tutto lo schermo (8 bit, 16 bit, 2.5D, quattro verdi, schizzo, dodici pixel). Due livelli ci giocano sopra: **Le porte dei secoli** (davanti a una porta si preme **Su**: muri e ponti esistono solo nella loro epoca) e **La storia dei videogiochi**, col boss **Il ladro dei colori**. Si spegne da Opzioni, Gioco, Risate e sorprese.
+
 ## La chitarra di Beatrice
 
 Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**, più ne usi:
