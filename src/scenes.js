@@ -30,6 +30,10 @@ import { vaiAlSogno, sognoNuovo, passoSogno, stepAscensore, drawAscensore, hudAs
 import { passoIncontri, drawIncontri } from './incontri.js';
 import { fatti9, preparaOb, chiudiOb, drawOb, scegliTaglia, drawTaglia, segnaNemico, drawPercorso, drawFreccia, lavagna, Foto9, Segnala, Enciclopedia, Bacheca, Riassunto, manca9 } from './aiuti.js';
 import { stepLista, drawLista } from './affari.js';
+import { annota, stepPuntata, stepTavola, drawTavola, drawTavolaSopra, passaTavola, Diario, Cinema9 } from './vignette.js';
+import { stepCarattere, reagisci, umore9, drawFinestre, ombreLunghe, frenaSveni, drawSvieni, Svenimenti } from './carattere.js';
+import { coro9, stepNatura, scegliRemix, coloreChitarra } from './liuteria.js';
+import { Torneo, stepRuoli, Sfondi9 } from './torneo.js';
 import { stepStrade, drawStrade, hudStrade, drawTerzineSopra, drawCarriola } from './strade.js';
 import { stepMaestro, drawMaestro, stepPenna, stepAmico, drawAmico, luceAmico, stepAffi, drawTribuna, Compagni } from './amici.js';
 import { Lettere, Copertine, Copertina, LibroBianco } from './cella.js';
@@ -236,7 +240,7 @@ export class Play {
     if (old) for (const s of old.spawns) if (s.dead && !ENEMY_CHARS.includes(s.c)) { const q = wd.spawns.find(z => z.tx === s.tx && z.ty === s.ty); if (q) q.dead = true; }
     if (old) for (const s of old.spawns) if (s.used || s.letta) { const q = wd.spawns.find(z => z.tx === s.tx && z.ty === s.ty); if (q) { q.used = s.used; q.letta = s.letta; } }
     const pr = this.prev || this.carry, p = this.p = new Player(this, this.torna ? this.torna.p.who : pr && pr.partner ? pr.who : this.def.hero); if (pr) { p.terz = pr.terz; p.rime = pr.rime; p.maxHp = Math.max(pr.maxHp, 3 + (MODI.vite | 0)); p.hp = p.maxHp; p.partner = pr.partner; }
-    if (!p.partner && !this.def.solo && !this.def.stanza && (this.i >= 2 || (this.tappa > 1 && this.i === 1) || (this.arena && this.i >= 1) || this.def.alt || (this.i < 0 && this.def.hero !== 'bea'))) p.partner = 'virgilio';
+    if (!p.partner && !this.def.solo && !this.def.stanza && (this.i >= 2 || (this.tappa > 1 && this.i === 1) || (this.arena && this.i >= 1) || this.def.alt || (this.i < 0 && this.def.hero !== 'bea'))) p.partner = p.who === 'virgilio' ? 'dante' : 'virgilio';
     const s = wd.spawns.find(z => z.c === 'S'); this.check = check || { x: s.x, y: s.y }; p.place(this.check.x, this.check.y); if (this.obolSaved) this.obol = true;
     if (old && check) for (const q of wd.spawns) if (q.c === 'G' && q.x === check.x) q.on = true;
     this.chase = null; this.over = false; this.control = true; this.pops = []; this.boss = null; this.bossI = 0; wd.updateCam(p, true); this.hint = ''; this.hintT = 0; this.spawnNear(true);
@@ -254,12 +258,13 @@ export class Play {
   kill(e, c) {
     segnaNemico(e, c);
     if (c === 'r') trofeo('critico'); if (e.fr) this.ultimo = hasFrame(e.fr + '0') ? e.fr + '0' : e.fr;
-    ono(this, e.x + e.w / 2, e.y, 'fine'); this.kills++; this.combo = this.comboT > 0 ? this.combo + 1 : 1; this.comboT = 110; const n = 100 * this.combo, x = e.x + e.w / 2, y = e.y - 4; this.add(n); this.stat('nemici');
+    ono(this, e.x + e.w / 2, e.y, 'fine'); this.kills++; this.combo = this.comboT > 0 ? this.combo + 1 : 1; this.comboT = 110; const n = 100 * this.combo, x = e.x + e.w / 2, y = e.y - 4; this.add(n); this.stat('nemici'); coro9(this, x, y);
     if (this.combo > 1) { this.pop(x, y, COMBO[Math.min(this.combo, 8)] + ' ' + n, 'yorp'[Math.min(3, this.combo - 2)]); sfx('moneta'); } else this.pop(x, y, '100', 'w');
     if (this.combo === 3) this.comment('combo'); if (this.combo === 4) trofeo('quartina');
   }
   // Chi guida commenta quello che succede. prio 1 passa davanti; le battute non si ripetono di fila.
   comment(k, prio = 0) {
+    reagisci(this, k);
     const Z = VOCI_DI[this.def.id], L = (Z && Z[this.p.who] && Z[this.p.who][k]) || VOCI[this.p.who][k]; if (!L || this.talk || this.p.dead || this.win) return; if (this.fac && (this.fac.prio >= prio || this.fac.t < 50)) return; if (!prio && this.facT > 0) return;
     if (this.ult[k + 'T'] && this.t - this.ult[k + 'T'] < (prio ? 200 : 420)) return; this.ult[k + 'T'] = this.t;
     const vk = this.p.who + k, gia = dette[vk] = dette[vk] || []; let libere = L.map((_, j) => j).filter(j => !gia.includes(j)); if (!libere.length) { const u = gia[gia.length - 1]; gia.length = 0; libere = L.map((_, j) => j).filter(j => L.length < 2 || j !== u); } const i = libere[Math.floor(rnd(libere.length))]; gia.push(i); this.fac = new Faccia(this.p.who, L[i][0], L[i][1], prio); this.facT = 540;
@@ -300,9 +305,9 @@ export class Play {
       else { this.control = false; this.say(n === 1 ? [['DANTE', 'dante1', 'NON MORDE! VUOLE SOLO… LE COCCOLE.'], ['VIRGILIO', 'virgilio2', 'NEL LIBRO SCRIVI CHE ERA FEROCE. ORA IL LEONE.']] : [['VIRGILIO', 'virgilio1', 'DUE SU TRE. LA LUPA È LA PEGGIORE.'], ['DANTE', 'dante3', 'LO DICI TU O LO DICO IO?'], ['VIRGILIO', 'virgilio0', 'LO DICI TU. NEL PRIMO CANTO.']], () => { this.p.hp = Math.min(this.p.maxHp, this.p.hp + 1); sfx('cura'); spawn(); }); }
       return;
     }
-    this.over = true; this.control = false; this.p.vx = 0; play('vittoria'); this.win = 1; this.add(3000); trofeo(this.def.boss); save.battuti = save.battuti || {}; save.battuti[this.def.boss] = 1;
+    this.over = true; this.control = false; this.p.vx = 0; play('vittoria'); this.win = 1; this.add(3000); trofeo(this.def.boss); save.battuti = save.battuti || {}; save.battuti[this.def.boss] = 1; annota('boss', this, this.def.boss);
   }
-  onFaint(msg) { this.faintMsg = msg; this.control = false; this.svenuto++; this.trombe = 0; if (this.svenuto === 10) this.cappello = true; this.voto = recensione(this.chi); }
+  onFaint(msg) { annota('svengo', this); this.faintMsg = msg; this.control = false; this.svenuto++; this.trombe = 0; if (this.svenuto === 10) this.cappello = true; this.voto = recensione(this.chi); }
   spawnNear(all) {
     const wd = this.wd, a = wd.cam.x - 48, b = wd.cam.x + W + 48;
     for (const s of wd.spawns) {
@@ -332,7 +337,8 @@ export class Play {
   step() {
     if (this.pause) { this.stepPause(); return; } if (this.entrata) { this.t++; this.wd.step(); this.stepEntrata(); return; } if (this.finale) { this.stepFinale(); return; } if (this.sguardi) { this.stepSguardi(); return; } if (this.corsa) { this.t++; stepCorsa(this); this.wd.step(); for (const q of this.pops) { q.t++; q.y -= q.t < 24 ? .5 : 0; } return; } if (this.domanda) { this.wd.t++; this.t++; this.domanda.step(); return; } if (this.sospeso) return;
     if (this.taglio) { if (++this.taglio.t > (this.taglio.dur || 54) || (this.taglio.t > 26 && (hit.a || hit.b))) this.taglio = null; return; }
-    if (hit.start && !this.talk && !this.win && !this.p.dead) { this.pause = { i: 0 }; sfx('ok'); return; }
+    if (frenaSveni(this)) return;
+    if (hit.start && !this.talk && !this.win && !this.p.dead && !this.def.tavola) { this.pause = { i: 0 }; sfx('ok'); return; }
     this.t++; if (this.flash > 0) this.flash--; if (this.comboT > 0) this.comboT--; if (this.facT > 0) this.facT--; if (this.imp > 0) this.imp--; if (this.fac && !this.fac.step()) { this.fac = null; if (this.coda) { const c = this.coda.shift(); if (!this.coda.length) this.coda = null; if (!this.p.dead) this.fac = new Faccia(...c); } }
     for (const q of this.pops) { q.t++; q.y -= q.t < 24 ? .5 : 0; } this.pops = this.pops.filter(q => q.t < 80);
     if (this.talk) { this.talk.step(); this.wd.t++; return; }
@@ -348,7 +354,7 @@ export class Play {
       if (wd.at(tx, ty) === 'D') { if (this.obol) { wd.openDoor(); wd.shake = 10; sfx('leva'); this.pop(p.cx, p.y - 12, 'OBOLO ACCETTATO', 'y'); } else if (!this.nag || this.t - this.nag > 240) { this.nag = this.t; p.vx = 0; this.say([['CARONTE', 'caronte0', 'CANCELLO A PEDAGGIO. SERVE L\'OBOLO: È IN ALTO, POCO DOPO LE PRIME ZATTERE.']]); } }
     }
     for (const e of wd.ents) if (e.plat) e.step(this);
-    primaMezzo(this); p.step(); passoMondo(this); stepMagia(this); passoSogno(this); stepAscensore(this); stepScalata(this); passoIncontri(this); passoFinezze(this); stepMaestro(this); stepPenna(this); stepAmico(this); stepAffi(this); stepLista(this); stepStrade(this); stepVolo(p, this);
+    primaMezzo(this); p.step(); passoMondo(this); stepMagia(this); passoSogno(this); stepAscensore(this); stepScalata(this); passoIncontri(this); passoFinezze(this); stepMaestro(this); stepPenna(this); stepAmico(this); stepAffi(this); stepLista(this); stepStrade(this); stepCarattere(this); stepNatura(this); stepPuntata(this); stepTavola(this); stepRuoli(this); if (this.t % 30 === 1) scegliRemix(this); stepVolo(p, this);
     for (const e of wd.ents) if (!e.plat && !e.trig && !e.gone) e.step(this);
     for (const e of wd.ents) if (e.trig && !e.gone2 && Math.abs(p.cx - e.sx) < 10 && Math.abs(p.feet - e.sy) < 70) this.trigger(e);
     if (this.boss && !p.dead && !(this.sonno > 0)) this.boss.step(); if (this.chase) this.chase.step();
@@ -356,7 +362,7 @@ export class Play {
     this.hintT = this.hint ? Math.min(20, this.hintT + 1) : 0; this.guidaT = this.guida ? this.guidaT + 1 : 0; if (this.guida && this.fac && !this.fac.prio) this.fac = null;
     wd.darkA += ((wd.inDark(p.cx) || MODI.buio ? 1 : this.def.muta ? (wd.suono > 0 ? 0 : .5) : this.def.buia ? 1 : 0) - wd.darkA) * .06;
     if (p.dead && p.dead > 150) { if (hit.a || hit.b || hit.start || p.dead > 330) { this.prev = p; if (this.ciacco) p.ciacco = 1; storeSave(); if (vaiAlSogno(this)) { this.sospeso = true; go(() => new Play(sognoNuovo(), { torna: this }), 'strappo'); } else go(() => { this.build(this.arena ? null : this.check); return this; }, 'strappo'); p.dead = 20000; } }
-    if (this.win) { this.win++; p.pose = this.win > 14 && p.ground ? (nasoLungo(this) ? 'naso' : this.posaFesta()) : null; if (this.win === 90 && nasoLungo(this)) this.pop(p.cx, p.y - 18, 'HO FATTO TUTTO DA SOLO!', 'w'); if (this.win === 40) { chiudiOb(this); const id = this.def.id, v = save.score[id] || 0; this.record = this.score > v; if (barando()) this.record = false; if (this.record) save.score[id] = this.score; if (!this.hits) this.add(2000); } if (this.win === 460 || (this.win > 90 && this.win < 460 && (hit.a || hit.start) && (this.win = 460))) this.finish(); }
+    if (this.win) { this.win++; p.pose = this.win > 14 && p.ground ? (nasoLungo(this) ? 'naso' : this.posaFesta()) : null; if (this.win === 90 && nasoLungo(this)) this.pop(p.cx, p.y - 18, 'HO FATTO TUTTO DA SOLO!', 'w'); if (this.win === 40) { chiudiOb(this); if (this.tappa && !this.arena && !this.def.extra) annota('tappa', this); const id = this.def.id, v = save.score[id] || 0; this.record = this.score > v; if (barando()) this.record = false; if (this.record) save.score[id] = this.score; if (!this.hits) this.add(2000); } if (this.win === 460 || (this.win > 90 && this.win < 460 && (hit.a || hit.start) && (this.win = 460))) this.finish(); }
   }
   stepPause() {
     const q = this.pause, n = 8; if (hit.start || hit.b) { this.pause = null; sfx('menu'); return; }
@@ -365,10 +371,10 @@ export class Play {
   }
   draw() {
     const wd = this.wd, p = this.p, { cx, cy } = wd.view();
-    const zP = zoomPelo(this); if (zP > 1) { const X = p.cx - cx, Y = p.cy - cy; g.save(); g.translate(clamp(W / 2, W - zP * (W - X), zP * X), clamp(H * .56, H - zP * (H - Y), zP * (Y - 17) + 17)); g.scale(zP, zP); g.translate(-X, -Y); } if (this.def.ascensore) drawAscensore(this); else if (this.def.sale9) drawPelo9(cy); else wd.drawBack(); aria(this.def.id, wd.t, cx, cy, false); this.fumo = null; drawDietro(this, cx, cy); drawTribuna(this, cx, cy); if (this.volo) drawCorsie(this); if (this.chase) this.chase.draw(cx, cy);
+    const zP = zoomPelo(this); if (zP > 1) { const X = p.cx - cx, Y = p.cy - cy; g.save(); g.translate(clamp(W / 2, W - zP * (W - X), zP * X), clamp(H * .56, H - zP * (H - Y), zP * (Y - 17) + 17)); g.scale(zP, zP); g.translate(-X, -Y); } if (this.def.ascensore) drawAscensore(this); else if (this.def.sale9) drawPelo9(cy); else wd.drawBack(); aria(this.def.id, wd.t, cx, cy, false); this.fumo = null; drawFinestre(this, cx, cy); drawTavola(this, cx, cy); drawDietro(this, cx, cy); drawTribuna(this, cx, cy); if (this.volo) drawCorsie(this); if (this.chase) this.chase.draw(cx, cy);
     this.ombre(cx, cy); if (this.boss && this.boss.pass) this.boss.draw(cx, cy);
     for (const e of wd.ents) if (e.deco || e.k || e.trig) e.draw(this, cx, cy);
-    wd.drawTiles(); drawOrme(this, cx, cy); drawMucchi(this, cx, cy);
+    wd.drawTiles(); drawOrme(this, cx, cy); drawMucchi(this, cx, cy); drawTavolaSopra(this, cx, cy); ombreLunghe(this, cx, cy);
     for (const e of wd.ents) if (!(e.deco || e.k || e.trig) && !e.gone) e.draw(this, cx, cy);
     if (this.boss && !this.boss.pass) this.boss.draw(cx, cy);
     if (this.vis) sprBody('virgilio/lanterna', this.vis.x - cx, this.vis.y - cy + 1, true);
@@ -379,13 +385,13 @@ export class Play {
     if (this.imp > 0 && !p.dead) this.drawImpreca(cx, cy); if (this.flash > 0) fade(Math.min(.35, this.flash / 24)); if (MODI.neve || this.def.nevica) neve(this.t, cx); if (this.win > 14) this.festa();
     if (this.fumo2) { const f = this.fumo2; if (--f.t < 0 || f.e.gone) this.fumo2 = null; else { f.n += 1; this.fumo = { x: f.e.x + 8 - cx, y: f.e.y - 6 - cy, s: f.s, n: f.n, f: f.f }; } }
     if (this.fumo && !this.scheda && save.testi === 'striscia') drawPuntini(this.fumo, this.t);
-    if (!this.taglio && !this.finale) drawOno(this, cx, cy); drawPelo(this, cx, cy); drawFreccia(this, cx, cy); if (zP > 1) g.restore(); this.hud(); drawMagia(this); hudAscensore(this); hudStrade(this); drawLista(this); drawVeloce(this); drawIncontri(this); if (!this.boss) drawPercorso(this); if (this.finale) { this.drawFinale(cx, cy); return; } if (this.sguardi) { this.drawSguardi(); return; } if (this.taglio) { this.drawTaglio(); return; } if (!this.talk && !this.win && !p.dead) { drawStriscia(this); } drawFoglio(this);
+    if (!this.taglio && !this.finale) drawOno(this, cx, cy); drawPelo(this, cx, cy); drawFreccia(this, cx, cy); if (zP > 1) g.restore(); if (p.dead && p.dead < 400) drawSvieni(save.svenimento, p.dead - 26 > 0 && p.ground ? p.dead - 26 : save.svenimento === 'lento' ? p.dead : 0, p.cx - cx, p.feet - cy + 1, this.t, W, H, p.who + (p.who === 'bea' ? '/colpito' : '/svenuto')); this.hud(); drawMagia(this); hudAscensore(this); hudStrade(this); drawLista(this); drawVeloce(this); drawIncontri(this); if (!this.boss) drawPercorso(this); if (this.finale) { this.drawFinale(cx, cy); return; } if (this.sguardi) { this.drawSguardi(); return; } if (this.taglio) { this.drawTaglio(); return; } if (!this.talk && !this.win && !p.dead) { drawStriscia(this); } drawFoglio(this);
     if (!this.talk && !this.trans && !p.dead && !this.win) {
       if (this.def.palestra && !this.guida) this.drawLezione();
     }
     if (save.trucchi.hitbox) riquadri(this, cx, cy);
     if (this.talk) this.talk.draw(); if (this.domanda) this.domanda.draw();
-    if (this.faintMsg && p.dead > 60) { const l = wrap('«' + this.faintMsg + '»', 34); panel(16, 58, W - 32, 34 + l.length * 10, 'r'); l.forEach((s, i) => textC(s, 66 + i * 10, 'w')); textC('SVENIMENTO N. ' + save.faints, 72 + l.length * 10, 'y'); if (this.voto && p.dead > 90) { const v = this.voto; panel(16, 104, W - 32, 48, 'y', 'n'); text(v.nome.slice(0, 26), 26, 111, 'c'); for (let i = 0; i < 5; i++) text('*', 26 + i * 9, 121, i < v.stelle ? 'y' : 'd'); v.righe.forEach((s, i) => text(s, 26, 131 + i * 9, 'w')); } }
+    const r9 = save.svenimento ? 66 : 0; if (this.faintMsg && p.dead > 60 + r9) { const l = wrap('«' + this.faintMsg + '»', 34); panel(16, 58, W - 32, 34 + l.length * 10, 'r'); l.forEach((s, i) => textC(s, 66 + i * 10, 'w')); textC('SVENIMENTO N. ' + save.faints, 72 + l.length * 10, 'y'); if (this.voto && p.dead > 90 + r9) { const v = this.voto; panel(16, 104, W - 32, 48, 'y', 'n'); text(v.nome.slice(0, 26), 26, 111, 'c'); for (let i = 0; i < 5; i++) text('*', 26 + i * 9, 121, i < v.stelle ? 'y' : 'd'); v.righe.forEach((s, i) => text(s, 26, 131 + i * 9, 'w')); } }
     if (this.win > 60) { this.drawConto(); drawOb(this); }
     if (this.pause) this.drawPause();
   }
@@ -397,7 +403,7 @@ export class Play {
   hud() {
     const p = this.p, B = this.def.id; rect(0, 0, W, 17, 'k'); rect(0, 16, W, 1, B === 'paradiso' ? 'y' : B === 'selva' ? 'g' : 'r');
     // Chi guida, cuori, tacche di rima e terzine pronte.
-    const e = p.dead ? (p.who === 'dante' ? 4 : p.who === 'bea' ? 7 : 5) : p.hurtT > 0 ? (p.who === 'dante' ? 7 : p.who === 'bea' ? 2 : 4) : p.angel > 0 ? 5 : p.hp === 1 && p.maxHp > 1 && (this.t >> 5) & 1 ? (p.who === 'dante' ? 5 : 3) : 0;
+    const e = p.dead ? (p.who === 'dante' ? 4 : p.who === 'bea' ? 7 : 5) : p.hurtT > 0 ? (p.who === 'dante' ? 7 : p.who === 'bea' ? 2 : 4) : p.angel > 0 ? 5 : p.hp === 1 && p.maxHp > 1 && (this.t >> 5) & 1 ? (p.who === 'dante' ? 5 : 3) : umore9(p, this);
     rect(1, 0, 26, 24, 'k'); rect(2, 1, 24, 22, 'w'); rect(3, 2, 22, 20, p.who === 'bea' ? 'p' : p.who === 'dante' ? 'o' : 'c'); sprPart('ritratti/' + p.who + e, p.who === 'bea' ? 5 : 4, p.who === 'bea' ? 10 : 7, 22, 20, 3, 2);
     for (let i = 0; i < p.maxHp; i++) { const q = p.hp === 1 && i === 0 && (this.t >> 3) & 1; spr('cuore' + (i < p.hp ? 1 : 0), 30 + i * 9, 4 - (q ? 1 : 0)); }
     const x = 34 + p.maxHp * 9; for (let i = 0; i < 3; i++) { rect(x + i * 6, 4, 5, 8, 'l'); rect(x + i * 6 + 1, 5, 3, 6, i < p.rime % 3 ? 'y' : 'k'); }
@@ -430,7 +436,7 @@ export class Play {
   drawPause() { fade(.5); panel(74, 14, 172, 122); textC('PAUSA', 20, 'y'); lavagna(this); const o = ['RIPRENDI', 'BORSA VELOCE', 'GUIDA', 'OPZIONI', 'DAL GRAFFITO', 'FOTOGRAFIA', 'SEGNALA UN BUG', this.def.palestra ? 'SALTA LA PROVA' : 'VAI ALLA MAPPA']; if (this.arena) o[4] = 'RICOMINCIA'; o.forEach((s, i) => { const y = 33 + i * 13; if (i === this.pause.i) { rect(80, y - 3, 160, 13, '#3c1c50'); spr('cursore', 86, y); } text(s, 100, y, i === this.pause.i ? 'w' : 'l'); }); }
 }
 
-export function startLevel(i, n) { if (!save.interi) { const k = n || 1; const via = () => new CartaTappa(i, k, () => { const g2 = new Play(i, { tappa: k }); g2.entra(); if (stelle('terzina')) g2.p.terz = Math.max(1, g2.p.terz); if (stelle('alloro')) g2.p.shield = true; return g2; }); return k === 1 ? new Copertina(i, via) : via(); } const d = LEVELS[i]; return new Card(d, () => { const g2 = new Play(i); g2.entra(); if (stelle('terzina')) g2.p.terz = Math.max(1, g2.p.terz); if (stelle('alloro')) g2.p.shield = true; return g2; }); }
+export function startLevel(i, n) { if (!save.interi) { const k = n || 1; const via = () => new CartaTappa(i, k, () => { const g2 = new Play(i, { tappa: k }); g2.entra(); if (stelle('terzina')) g2.p.terz = Math.max(1, g2.p.terz); if (stelle('alloro')) g2.p.shield = true; return g2; }); return k === 1 ? new Copertina(i, () => passaTavola(i, via)) : via(); } const d = LEVELS[i]; return new Card(d, () => { const g2 = new Play(i); g2.entra(); if (stelle('terzina')) g2.p.terz = Math.max(1, g2.p.terz); if (stelle('alloro')) g2.p.shield = true; return g2; }); }
 
 // ---------- caricamento ----------
 export const CREDITO = '© 2026 ADONIS4U (ADONIS GAGLIARDI)';
@@ -522,7 +528,7 @@ export class Title {
   tap(x, y) { if (this.menu) { const k = this.opts().findIndex((_, i) => { const [a, b, w, h] = this.casella(i); return x >= a && x < a + w && y >= b - 1 && y <= b + h + 1; }); if (k < 0) { if (y < 58) { if (this.pag) this.torna(); return false; } return false; } if (k !== this.i) this.sure = false; this.i = k; } return true; }
   torna() { this.pag = ''; this.i = 0; sfx('menu'); }
   opts() {
-    if (this.pag === 'RICORDI') return ['TROFEI', 'ALBUM', 'INCONTRI', 'ENCICLOPEDIA', 'OROSCOPO', 'MUSICA', 'MUSEO', 'BACHECA', 'LETTERE', 'COPERTINE']; if (this.pag === 'GIOCHI') return ['SALA GIOCHI', 'TRE MINUTI', 'LIVELLI PLUS', 'GIRO D\'ONORE', 'COMPAGNI']; if (this.pag === 'ALTRO') return this.altro();
+    if (this.pag === 'RICORDI') return ['TROFEI', 'ALBUM', 'INCONTRI', 'ENCICLOPEDIA', 'OROSCOPO', 'MUSICA', 'MUSEO', 'BACHECA', 'LETTERE', 'COPERTINE', 'DIARIO', 'CINEMA', 'SVENIMENTI', 'SFONDI']; if (this.pag === 'GIOCHI') return ['SALA GIOCHI', 'TRE MINUTI', 'LIVELLI PLUS', 'GIRO D\'ONORE', 'COMPAGNI', 'TORNEO']; if (this.pag === 'ALTRO') return this.altro();
     const o = save.level > 0 || tappaMax(0) > 1 ? ['CONTINUA', this.sure ? 'DAVVERO?' : 'NUOVA PARTITA', 'GIOCHI', 'BOTTEGA'] : ['GIOCA', 'GUIDA', 'GIOCHI']; o.push('RICORDI', 'LABORATORIO'); if (o[0] === 'CONTINUA') o.push('GUIDA'); o.push('OPZIONI'); if (this.altro().length) o.push(this.altro().length === 1 ? this.altro()[0] : 'ALTRO'); return o;
   }
   altro() { const o = []; if (save.officina) o.push('OFFICINA'); if (app.nube) o.push('SALVATAGGIO'); if (nube.nuova) o.push('NOVITÀ ' + nube.nuova); if (app.esci) o.push('ESCI'); return o; }
@@ -535,9 +541,9 @@ export class Title {
   }
   apre(s) {
     const T = () => new Title(this.pag || 'RICORDI');
-    if (s === 'CONTINUA') go(() => manca9() ? new Riassunto(() => new MapScene()) : new MapScene()); else if (s === 'TRE MINUTI') go(() => partiVeloce()); else if (s === 'LIVELLI PLUS') go(() => new app.Plus()); else if (s === 'GIRO D\'ONORE') go(() => new Giro(T)); else if (s === 'ENCICLOPEDIA') go(() => new Enciclopedia(T)); else if (s === 'BACHECA') go(() => new Bacheca(T)); else if (s === 'LETTERE') go(() => new Lettere(T)); else if (s === 'COPERTINE') go(() => new Copertine(T)); else if (s === 'COMPAGNI') go(() => new Compagni(T)); else if (s === 'RICORDI' || s === 'ALTRO' || s === 'GIOCHI') { this.pag = s; this.i = 0; } else if (s === 'SALA GIOCHI') go(() => new SalaGiochi()); else if (s === 'BOTTEGA') go(() => new Shop(() => new Title())); else if (s === 'INCONTRI') go(() => new Incontri(T)); else if (s === 'MUSICA') go(() => new Jukebox(T)); else if (s === 'MUSEO') go(() => new Museo(T));
+    if (s === 'CONTINUA') go(() => manca9() ? new Riassunto(() => new MapScene()) : new MapScene()); else if (s === 'TRE MINUTI') go(() => partiVeloce()); else if (s === 'LIVELLI PLUS') go(() => new app.Plus()); else if (s === 'GIRO D\'ONORE') go(() => new Giro(T)); else if (s === 'ENCICLOPEDIA') go(() => new Enciclopedia(T)); else if (s === 'BACHECA') go(() => new Bacheca(T)); else if (s === 'LETTERE') go(() => new Lettere(T)); else if (s === 'COPERTINE') go(() => new Copertine(T)); else if (s === 'COMPAGNI') go(() => new Compagni(T)); else if (s === 'DIARIO') go(() => new Diario(T)); else if (s === 'CINEMA') go(() => new Cinema9(T)); else if (s === 'SVENIMENTI') go(() => new Svenimenti(T)); else if (s === 'SFONDI') go(() => new Sfondi9(T)); else if (s === 'TORNEO') go(() => new Torneo(T)); else if (s === 'RICORDI' || s === 'ALTRO' || s === 'GIOCHI') { this.pag = s; this.i = 0; } else if (s === 'SALA GIOCHI') go(() => new SalaGiochi()); else if (s === 'BOTTEGA') go(() => new Shop(() => new Title())); else if (s === 'INCONTRI') go(() => new Incontri(T)); else if (s === 'MUSICA') go(() => new Jukebox(T)); else if (s === 'MUSEO') go(() => new Museo(T));
     else if (s === 'LABORATORIO') go(() => new Laboratorio()); else if (s === 'OPZIONI') go(() => new Options()); else if (s === 'GUIDA') go(() => new app.Guida()); else if (s === 'TROFEI') go(() => new Trofei()); else if (s === 'ALBUM') go(() => new Album()); else if (s === 'OROSCOPO') go(() => new Oroscopo()); else if (s === 'OFFICINA') entraOfficina(() => new Title()); else if (s === 'SALVATAGGIO') go(() => app.nube()); else if (s === 'ESCI') app.esci(); else if (s.startsWith('NOVITÀ')) scaricaNuova(); else if (s === 'NUOVA PARTITA') this.sure = true;
-    else { Object.assign(save, { level: 0, faints: 0, florins: 0, pages: {}, patches: {}, score: {}, dischi: {}, gatti: {}, pezzi: 0, plus: {}, battuti: {}, tappa: {}, copie: {}, ob: {}, giro: 0, banca: null, fughe: 0, band: 0, coperte: {}, hero: 'dante' }); storeSave(); go(() => new Scelta()); }
+    else { Object.assign(save, { level: 0, faints: 0, florins: 0, pages: {}, patches: {}, score: {}, dischi: {}, gatti: {}, pezzi: 0, plus: {}, battuti: {}, tappa: {}, copie: {}, ob: {}, giro: 0, banca: null, fughe: 0, band: 0, coperte: {}, liuto: 0, puntata: 0, tavole: {}, diario: [], pegno: null, sconto: 0, hero: 'dante' }); storeSave(); go(() => new Scelta()); }
   }
   // Lo sfondo: il quadro dei tre regni. Nel Laboratorio si rimettono quelli di prima, anche quello che segue i progressi.
   sfondo() { const v = varia('titolo'); return v === 'cammino' ? ['selva', 'selva', 'acheronte', 'limbo', 'lussuria', 'gola'][save.level] || 'palco' : v || 'regni'; }
@@ -654,7 +660,7 @@ export class Shop {
   }
 }
 // Gli abiti cambiano i colori direttamente nel foglio degli sprite, come un cambio di tavolozza. Prima si montano varianti e pacchetti.
-export function applySkins() { const [c, q] = componi(); for (const s of SKINS) if (s.map.length && save.wear && save.wear[s.w] === s.id) { ricolora(q, s.w + '/', s.map); ricolora(q, 'ritratti/' + s.w, s.map); } monta(c); applicaTesti(); }
+export function applySkins() { const [c, q] = componi(); for (const s of SKINS) if (s.map.length && save.wear && save.wear[s.w] === s.id) { ricolora(q, s.w + '/', s.map); ricolora(q, 'ritratti/' + s.w, s.map); } coloreChitarra(ricolora, q); monta(c); applicaTesti(); }
 // Battute, frasi da svenimento e musiche dei pacchetti accesi. Quelle del gioco restano da parte e tornano appena si spegne il pacchetto.
 export const VOCI_DI = {}, CIBI = {}; // battute e cibo di un solo cerchio, dai pacchetti
 const TESTI_VERI = {}, SVENI_VERI = FAINT_LINES.slice();
@@ -664,7 +670,7 @@ function applicaTesti() {
   FAINT_LINES.push(...(S.length ? S : SVENI_VERI)); montaSuoni(U);
 }
 // ---------- opzioni ----------
-const OPZ_BASE = { nofreccia: false, contorni: 1, percorso: 1, nozoom: false, nosogni: false, interi: 0, pad: '', padfx: 1, testi: '', legenda: 1, sp: {}, nonovita: false, fissa: false, nopiani: false, noombre: false, nopunk: false, mus: 4, fx: 4, mute: false, fill: false, frame: true, scan: false, still: false, vib: true, easy: false, grafica: 16, logo: '', schede: 1 };
+const OPZ_BASE = { nopassi: false, nofacce: false, norovina: false, nofinestre: false, nolunghe: false, nostorie: false, notavole: false, nonatura: false, nocoro: false, noremix: false, svenimento: '',  nofreccia: false, contorni: 1, percorso: 1, nozoom: false, nosogni: false, interi: 0, pad: '', padfx: 1, testi: '', legenda: 1, sp: {}, nonovita: false, fissa: false, nopiani: false, noombre: false, nopunk: false, mus: 4, fx: 4, mute: false, fill: false, frame: true, scan: false, still: false, vib: true, easy: false, grafica: 16, logo: '', schede: 1 };
 export function applyOpz() { setVol(save.mus, save.fx); setMute(save.mute); if (app.fit) app.fit(); }
 // Opzioni in quattro pagine con righe alte, comode anche col dito.
 const PAG_OPZ = ['SCHERMO', 'SUONO', 'GIOCO', 'PAD', 'TASTI'];
@@ -677,10 +683,11 @@ export class Options {
       { n: 'GRAFICA', forte: 1, v: () => sedici() ? '16 BIT' : '8 BIT', f: () => this.trasforma() }, { n: 'LOGO', v: () => save.logo === 'primo' ? 'IL PRIMO' : 'NUOVO', f: () => { save.logo = save.logo === 'primo' ? '' : 'primo'; } },
       ...(app.full ? [{ n: 'SCHERMO INTERO', v: () => app.isFull() ? 'SÌ' : 'NO', f: () => app.full() }] : []), { n: 'IMMAGINE', v: () => save.fill ? 'ALLARGATA' : 'INTERA', f: () => { save.fill = !save.fill; } }, sn('CORNICE DA SALA GIOCHI', 'frame'), sn('LINEE DA TV', 'scan'), sn('SCOSSE DELLO SCHERMO', 'still', true), sn('PRIMI PIANI NELLE SUPER', 'nopiani', true)],
     [vol('MUSICA', 'mus'), vol('EFFETTI', 'fx'), sn('SENZA AUDIO', 'mute'), sn('MUSICA PUNK CON BEATRICE', 'nopunk', true)],
-    [sn('MODALITÀ FACILE', 'easy'), sn('DIFFICOLTÀ CHE SI ADATTA', 'fissa', true), { n: 'SCHEDE CHE SPIEGANO', v: () => save.schede === 0 ? 'NO' : 'SÌ', f: () => { save.schede = save.schede === 0 ? 1 : 0; } }, { n: 'RIVEDI TUTTE LE SCHEDE', f: () => { save.lette = {}; save.superViste = {}; save.schede = 1; this.dico('RICOMINCIANO'); } }, { n: 'ALTRI AIUTI…', f: () => { this.P[2] = this.aiuti9(); this.i = 0; } }, sn('VIBRAZIONE', 'vib'), sn('AVVISI DALLA RETE', 'nonovita', true), { n: 'LIVELLI', v: () => save.interi ? 'INTERI' : 'IN TRE TAPPE', f: () => { save.interi = save.interi ? 0 : 1; } }],
+    [sn('MODALITÀ FACILE', 'easy'), sn('DIFFICOLTÀ CHE SI ADATTA', 'fissa', true), { n: 'SCHEDE CHE SPIEGANO', v: () => save.schede === 0 ? 'NO' : 'SÌ', f: () => { save.schede = save.schede === 0 ? 1 : 0; } }, { n: 'RIVEDI TUTTE LE SCHEDE', f: () => { save.lette = {}; save.superViste = {}; save.schede = 1; this.dico('RICOMINCIANO'); } }, { n: 'ALTRI AIUTI…', f: () => { this.P[2] = this.aiuti9(); this.i = 0; } }, { n: 'SCENE E CARATTERE…', f: () => { this.P[2] = this.scene9(); this.i = 0; } }, sn('VIBRAZIONE', 'vib'), sn('AVVISI DALLA RETE', 'nonovita', true), { n: 'LIVELLI', v: () => save.interi ? 'INTERI' : 'IN TRE TAPPE', f: () => { save.interi = save.interi ? 0 : 1; } }],
     [{ n: 'COMANDI SUL TELEFONO', v: () => padOra().n, f: d => cambiaPad(d || 1) }, { n: 'EFFETTI DEL PAD', v: () => save.padfx === 0 ? 'NO' : 'SÌ', f: () => { save.padfx = save.padfx === 0 ? 1 : 0; } }, { n: 'TESTI IN GIOCO', v: () => save.testi === 'striscia' ? 'STRISCIA' : 'FUMETTI', f: () => { save.testi = save.testi === 'striscia' ? '' : 'striscia'; } }, { n: 'LEGENDA DEI TASTI (PC)', v: () => save.legenda === 0 ? 'NO' : 'SÌ', f: () => { save.legenda = save.legenda === 0 ? 1 : 0; } }, ...['dante', 'virgilio', 'bea'].map(w => ({ n: 'SPECIALE ' + (w === 'bea' ? 'BEATRICE' : w.toUpperCase()), v: () => { const n = speciale(w).n; return n.length > 16 ? n.split(' ')[0] : n; }, f: d => cambiaSpeciale(w, d || 1) }))],
     [{ n: '', tasti: 1 }]];
   }
+  scene9() { const si = (n, k) => ({ n, v: () => save[k] ? 'NO' : 'SÌ', f: () => { save[k] = !save[k]; } }); return [{ n: 'TORNA INDIETRO', forte: 1, f: () => { this.make(); this.i = 0; } }, si('CAMMINATE COL CARATTERE', 'nopassi'), si('FACCE CHE REAGISCONO', 'nofacce'), si('VESTITI CHE SI ROVINANO', 'norovina'), si('FINESTRE ABITATE', 'nofinestre'), si('OMBRE LUNGHE', 'nolunghe'), si('STORIA A PUNTATE', 'nostorie'), si('TAVOLE A FUMETTI', 'notavole'), si('SUONI DELLA NATURA', 'nonatura'), si('CORO DEI NEMICI', 'nocoro'), si('REMIX DEI LIVELLI', 'noremix')]; }
   aiuti9() { const s0 = (n, k) => ({ n, v: () => save[k] === 0 ? 'NO' : 'SÌ', f: () => { save[k] = save[k] === 0 ? 1 : 0; } }), si = (n, k) => ({ n, v: () => save[k] ? 'NO' : 'SÌ', f: () => { save[k] = !save[k]; } }); return [{ n: 'TORNA INDIETRO', forte: 1, f: () => { this.make(); this.i = 0; } }, { n: 'APRI LA GUIDA', f: () => { const me = this; go(() => new app.Guida(() => me)); } }, si('FRECCIA SE TI PERDI', 'nofreccia'), s0('CONTORNO D\'ORO', 'contorni'), s0('STRISCIA DEL PERCORSO', 'percorso'), si('ZOOM «PER UN PELO»', 'nozoom'), si('SOGNI QUANDO SVIENI', 'nosogni')]; }
   get r() { return this.P[this.pg]; }
   dico(s) { this.ok = { s, t: 90 }; }

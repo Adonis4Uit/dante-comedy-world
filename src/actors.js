@@ -7,6 +7,8 @@ import { VERSE, FAINT_LINES, FAINT_BEA } from './levels.js';
 import { drawBollo } from './gente.js';
 import { MODI, quanti, varia } from './pacchi.js';
 import { nPezzi } from './compagni.js';
+import { passo9, passoC9, visino9, rovinato } from './carattere.js';
+import { notaRiff, tuttoRiff } from './liuteria.js';
 import { inMano, dopoPasso, primaDiAttacco, amplifica, pesoBorsa, sottoEroe, sopraEroe, regalo, quantaRoba } from './armi.js';
 import { primaDelPasso, caduta, inAria, frenata, potereVuoto, litigio, posaBuffa, capelli, drawLite, festaNemici, bugiardino, sinistro, segnaSvenimento, cartello, stelle } from './scenette.js';
 
@@ -148,9 +150,9 @@ export class Player {
         this.throwT = 18; sfx('remo');
         wd.shots.push({ kind: 'lume', x: this.cx + (this.face > 0 ? 4 : -34), y: this.y - 2, w: 30, h: 28, vx: 0, vy: 0, life: 10, dmg: 2, pierce: true, from: 'p', face: this.face, hits: new Map() });
       } else if (this.angel > 0) {
-        this.throwT = 8; nota(this.letter++ % 6); for (const v of [-.7, 0, .7]) wd.shots.push({ kind: 'corda', f: 'plettro', noflip: true, x: this.cx + this.face * 14 - 4, y: this.y + 12, w: 8, h: 8, vx: this.face * 4.6, vy: v, life: 60, dmg: 2, pierce: false, from: 'p' });
+        this.throwT = 8; notaRiff(this.letter++); for (const v of [-.7, 0, .7]) wd.shots.push({ kind: 'corda', f: 'plettro', noflip: true, x: this.cx + this.face * 14 - 4, y: this.y + 12, w: 8, h: 8, vx: this.face * 4.6, vy: v, life: 60, dmg: 2, pierce: false, from: 'p' });
       } else if (!this.haloOut) {
-        this.haloOut = true; this.throwT = 14; nota(this.letter++ % 6); this.gm.colpi++;
+        this.haloOut = true; this.throwT = 14; notaRiff(this.letter++); this.gm.colpi++;
         wd.shots.push({ kind: 'aureola', x: this.cx + this.face * 8 - 7, y: this.y + sy - 1, w: 14, h: 9, vx: this.face * 4.4, vy: 0, life: 200, back: 0, dmg: 1, pierce: true, from: 'p', hits: new Map() });
       }
     }
@@ -173,7 +175,7 @@ export class Player {
     } else if (this.who === 'virgilio') {
       sfx('scudo'); this.riffT = 34; this.guard = 3; this.guardT = 720; gm.pop(this.cx, this.y - 14, 'FIAT LUX!', 'c'); ring(2); gm.flash = 6;
     } else if (lv === 1) {
-      nota(3, true); wd.shake = 16; this.riffT = 34; this.riffPose = 'elettrica'; gm.pop(this.cx, this.y - 14, 'DRAAANG!', 'r'); ring(3);
+      if (!tuttoRiff()) nota(3, true); wd.shake = 16; this.riffT = 34; this.riffPose = 'elettrica'; gm.pop(this.cx, this.y - 14, 'DRAAANG!', 'r'); ring(3);
     } else if (lv === 2) {
       sfx('boom'); wd.shake = 26; this.riffT = 44; this.riffPose = 'infernale'; gm.pop(this.cx, this.y - 14, 'SKREEEOOOW!', 'o'); ring(3);
       for (let i = 0; i < 6; i++) wd.shots.push({ kind: 'fuoco', x: this.cx + this.face * (26 + i * 30) - 9, y: this.feet - 46, w: 18, h: 48, vx: 0, vy: 0, wait: i * 5, life: 40 + i * 5, dmg: 4, pierce: true, from: 'p', hits: new Map() });
@@ -241,10 +243,11 @@ export class Player {
     if (this.scala) return w + 'guarda'; if (this.volo) return w + (V ? 'plana' : B ? 'sfreccia' : 'cade');
     if (!this.ground) return w + (V ? (this.gliding ? 'plana' : 'salto') : this.vy < .4 ? 'salto' : B ? 'salto' : 'cade');
     if (this.charge > 4 && B) return w + 'piega';
+    if (Math.abs(this.vx) > .25) { const z = passo9(this, this.gm); if (z) return z; }
     if (Math.abs(this.vx) > .25) return w + 'corsa' + (V ? Math.floor(this.x / 11) & 1 : Math.floor(this.x / (B ? 11 : 9)) & 3);
     if (!V && !B && this.gm.imp > 40) return w + 'impreca'; if (!V && !B && this.orec > 0) return w + 'orecchie';
     if (this.look || this.scala) return w + 'guarda';
-    const i = this.idle;
+    const i = this.idle, vz = visino9(this, this.gm); if (vz) return vz;
     if (B) return w + (i > 420 ? 'scuote' + ((i >> 3) & 1) : i > 240 ? 'aspetta' : i > 120 ? 'fermo1' : 'fermo0');
     if (V) return w + (i > 420 ? 'svenuto' : i > 150 && i % 200 > 120 ? 'clessidra' : 'fermo0');
     return w + 'fermo' + (i > 110 && i % 220 > 150 ? 1 : 0);
@@ -261,7 +264,7 @@ export class Player {
     // Nei cunicoli l'ombra passa dentro la pietra, in piedi e con dignità.
     if (q.low && V) { g.globalAlpha = .42; sprBody(w + (q.vx > .25 ? 'corsa' + (Math.floor(q.x / 11) & 1) : 'fermo0'), q.x - cx, q.y - cy + 1, q.face < 0); g.globalAlpha = 1; return; }
     let f; const x = q.x, still = q.vx < .25 && q.g;
-    if (q.low) f = 'striscia' + ((this.anim >> 3) & 1); else if (!q.g) f = V ? (q.vy > .6 ? 'plana' : 'salto') : q.vy < .4 || w === 'bea/' ? 'salto' : 'cade'; else if (!still) f = 'corsa' + (V ? Math.floor(q.x / 11) & 1 : Math.floor(q.x / 9) & 3); else f = V && this.idle > 300 ? 'clessidra' : 'fermo0';
+    if (q.low) f = 'striscia' + ((this.anim >> 3) & 1); else if (!q.g) f = V ? (q.vy > .6 ? 'plana' : 'salto') : q.vy < .4 || w === 'bea/' ? 'salto' : 'cade'; else if (!still && passoC9(this, this.gm, w, q.x)) f = passoC9(this, this.gm, w, q.x).slice(w.length); else if (!still) f = 'corsa' + (V ? Math.floor(q.x / 11) & 1 : Math.floor(q.x / 9) & 3); else f = V && this.idle > 300 ? 'clessidra' : 'fermo0';
     sprBody(w + f, x - cx, q.y - cy + 1, q.face < 0);
   }
   draw(cx, cy) {
@@ -271,7 +274,7 @@ export class Player {
     if (this.lite > 0) { drawLite(this, X - 8, Y); return; } if (this.invis > 0 && !this.dead) { if (this.invis < 90 && (this.invis >> 2) & 1) { /* sta per finire */ } else g.globalAlpha = .38; } if (this.inv > 0 && !this.dead && !this.angel && this.swapT === 0 && !this.hurtT && (this.inv >> 3) & 1) g.globalAlpha = .5; sottoEroe(this, X, Y); capelli(this, this.gm, X, Y, flip);
     const lv = this.charge > 0 ? this.level() : 0, tint = lv && (this.anim >> 2) & 1 ? (B ? [PAL.y, PAL.o, PAL.w][lv - 1] : this.charge >= 30 ? PAL.y : null) : this.hurtT > 16 && !this.dead ? PAL.w : null;
     if (f.endsWith('/gira')) { const k = (this.spin >> 2) & 3; const [a] = frameSize(f); spr(f, X - (a >> 1), Y - 30, k === 1 || k === 2 ? !flip : flip, tint, k >= 2); }
-    else if (this.nudo && this.who === 'dante' && !tint) spoglio(f, X, Y, flip); else sprBody(f, X, Y, flip, tint);
+    else if (this.nudo && this.who === 'dante' && !tint) spoglio(f, X, Y, flip); else if (tint || !rovinato(this, f, X, Y, flip)) sprBody(f, X, Y, flip, tint);
     if (MODI.testa > 1) testona(f, X, Y, flip, tint); drawBollo(this, X, Y); g.globalAlpha = 1; if (this.gm.cappello && !this.low && !this.dead) spr('icone/giullare', X - 10, Y - (B ? 42 : 38) + ((this.anim >> 3) & 1 && Math.abs(this.vx) > .3 ? 1 : 0), flip); sopraEroe(this, X, Y);
     if (this.shield) { const a = this.anim * .08; for (let i = 0; i < 4; i++) spr('foglia', X + Math.cos(a + i * 1.57) * 17 - 2, Y - 15 + Math.sin(a + i * 1.57) * 15 - 2); }
     if (this.guard > 0 && (this.guardT > 120 || (this.guardT >> 2) & 1)) for (let i = 0; i < 6 * this.guard; i++) { const a = i / (6 * this.guard) * 6.283 + this.anim * .05; rect(X + Math.cos(a) * 21, Y - 15 + Math.sin(a) * 21, 2, 2, 'cw'[i & 1]); }

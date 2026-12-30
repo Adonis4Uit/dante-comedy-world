@@ -38,7 +38,7 @@ export const SOGNO = { id: 'sogno', name: 'IL SOGNO DELLO SVENUTO', sub: 'VENTI 
 PLUS.push(SOGNO);
 const PENSIERI = ['LAURA? NO, QUELLA È DI PETRARCA.', 'STO VOLANDO! …HO CHIUSO IL GAS?', 'BEATRICE MI SORRIDE. È UN SOGNO.', 'SONO IN MUTANDE ALLA LEZIONE DI BRUNETTO.', 'IL MIO LIBRO È PRIMO IN CLASSIFICA!'];
 export function vaiAlSogno(gm) { // true se stavolta si sogna
-  if (gm.arena || gm.def.stanza || gm.def.extra || save.nosogni || gm.sognato || Math.random() > (save.stat.sogni ? .22 : .5)) return false; gm.sognato = true; save.stat.sogni = (save.stat.sogni | 0) + 1; storeSave(); trofeo('sogno'); return true;
+  if (gm.arena || gm.def.stanza || gm.def.extra || save.nosogni || gm.sognato || Math.random() > (save.stat.sogni ? .22 : .5)) return false; gm.sognato = true; save.stat.sogni = (save.stat.sogni | 0) + 1; annota('sogno', gm); storeSave(); trofeo('sogno'); return true;
 }
 export function passoSogno(gm) { // aria densa: si cade piano e si può saltare anche a mezz'aria
   if (!gm.def.sogno) return; const p = gm.p; if (p.vy > 1.3) p.vy = 1.3; if (!p.ground && hit.a && (p.salti9 | 0) < 3) { p.salti9 = (p.salti9 | 0) + 1; p.vy = -3.4; p.bounced = true; hit.a = false; p.buf = 0; sfx('plin'); for (let i = 0; i < 5; i++) gm.wd.part(p.cx + rnd(12) - 6, p.feet, rnd(1) - .5, .5, 24, { f: 'piuma' }); } if (p.ground) p.salti9 = 0; if (gm.t === 40) gm.pop(p.cx, p.y - 14, 'ZZZ…', 'c'); if (gm.t === 90) gm.pop(p.cx, p.y - 18, PENSIERI[(save.stat.sogni | 0) % PENSIERI.length], 'w'); if (gm.t % 40 === 0) gm.wd.part(gm.wd.cam.x + rnd(W), gm.wd.cam.y + H - 6, rnd(.4) - .2, -.6, 160, { ch: 'Z', c: 'c' });

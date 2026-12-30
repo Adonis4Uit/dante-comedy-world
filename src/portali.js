@@ -39,7 +39,7 @@ export const VIAGGIATORI = {
 };
 function incontra(gm, x, y, id, L, poi) {
   const w = gm.p.who, V = VISO[w], q = L[id], r = w === 'bea' && q[6] ? q[6] : q[2]; gm.p.vx = 0; const f = id + '0'; gm.say([[q[0], f, q[1]], [V[0], V[1], r], [q[0], id + '1', q[3]]], () => {
-    [...q[4]].forEach((c, i) => butta(gm, c, x, y - 22, (i - q[4].length / 2) * .6, -3 - (i & 1) * .5)); sfx('trofeo'); caricaE(gm, 30); save.incontri = save.incontri || {}; if (!save.incontri[id]) { save.incontri[id] = 1; gm.add(500); const n = Object.keys(save.incontri).length; gm.pop(x, y - 48, 'INCONTRO ' + n + ' DI 24', 'y'); if (n >= 6) trofeo('salotto'); if (n >= 24) trofeo('accademia'); storeSave(); } poi && poi(); });
+    [...q[4]].forEach((c, i) => butta(gm, c, x, y - 22, (i - q[4].length / 2) * .6, -3 - (i & 1) * .5)); sfx('trofeo'); caricaE(gm, 30); save.incontri = save.incontri || {}; if (!save.incontri[id]) { save.incontri[id] = 1; annota('incontro', gm, id); gm.add(500); const n = Object.keys(save.incontri).length; gm.pop(x, y - 48, 'INCONTRO ' + n + ' DI 24', 'y'); if (n >= 6) trofeo('salotto'); if (n >= 24) trofeo('accademia'); storeSave(); } poi && poi(); });
 }
 // Celebrità sul percorso: prima quelle che non hai ancora incontrato.
 MAKE['ო'] = (s, gm) => {
@@ -58,7 +58,7 @@ class Portale9 {
     if (this.pronto && hit.up && p.ground && gm.control && !gm.talk) this.entra(gm);
   }
   entra(gm) {
-    const p = gm.p, s = this.s; p.vx = 0; gm.stat('portali'); if (s.cilecca) { sfx('boom'); gm.wd.shake = 14; gm.flash = 8; for (let i = 0; i < 12; i++) gm.wd.part(this.x + rnd(30) - 15, this.y - rnd(40), rnd(2) - 1, -rnd(1.5), 40, { f: 'fumo' }); gm.pop(this.x, this.y - 58, 'CILECCA!', 'r'); const L = Object.keys(VIAGGIATORI).filter(k => hasFrame('celebri/' + k + '0')), gia = save.incontri || {}, N = L.filter(k => !gia[k]); if (!L.length) { s.cilecca = false; return; } this.scena = { t: 0, id: (N.length ? N : L)[Math.floor(rnd((N.length || L.length)))] }; trofeo('cilecca'); return; }
+    const p = gm.p, s = this.s; p.vx = 0; gm.stat('portali'); if (s.cilecca) { annota('cilecca', gm); sfx('boom'); gm.wd.shake = 14; gm.flash = 8; for (let i = 0; i < 12; i++) gm.wd.part(this.x + rnd(30) - 15, this.y - rnd(40), rnd(2) - 1, -rnd(1.5), 40, { f: 'fumo' }); gm.pop(this.x, this.y - 58, 'CILECCA!', 'r'); const L = Object.keys(VIAGGIATORI).filter(k => hasFrame('celebri/' + k + '0')), gia = save.incontri || {}, N = L.filter(k => !gia[k]); if (!L.length) { s.cilecca = false; return; } this.scena = { t: 0, id: (N.length ? N : L)[Math.floor(rnd((N.length || L.length)))] }; trofeo('cilecca'); return; }
     s.fatto = true; sfx('eroe'); gm.flash = 10; gm.pop(this.x, this.y - 58, PORTALI[s.tipo][0] + '!', PORTALI[s.tipo][1]); trofeo('portale'); const k = s.tipo;
     if (k === 'gioco') { const i = (save.stat.minigiochi | 0) % GIOCHI.length; save.stat.minigiochi = (save.stat.minigiochi | 0) + 1; gm.sospeso = true; go(() => apriGioco(GIOCHI[i].id, () => { app.ui = 'gioco'; gm.sospeso = false; play(''); play(gm.def.music); return gm; }, gm), 'pagina'); }
     else if (k === 'negozio') { gm.sospeso = true; go(() => new Shop(() => { app.ui = 'gioco'; gm.sospeso = false; play(''); play(gm.def.music); return gm; })); }

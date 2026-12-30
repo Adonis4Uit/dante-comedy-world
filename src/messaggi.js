@@ -1,6 +1,6 @@
 // Quello che si legge mentre si gioca (0.1.8): barra in alto, striscia dei messaggi che non copre, schede che fermano il gioco,
 // presentazione delle super mosse, combo finale, nomi di chi festeggia.
-import { g, W, H, PAL, spr, sprPart, sprBody, sprFeet, rect, text, textC, wrap, panel, hit, pad, dev, save, storeSave, clamp, sign, rnd, hasFrame, frameSize, clearInput, fade } from './core.js';
+import { g, W, H, PAL, spr, sprPart, sprBody, sprFeet, rect, text, scritta9, textC, wrap, panel, hit, pad, dev, save, storeSave, clamp, sign, rnd, hasFrame, frameSize, clearInput, fade } from './core.js';
 import { sfx, play } from './audio.js';
 import { tasto, tastoW, ricco, scenetta, avvisi } from './quadri.js';
 import { ARMI, OGGETTI, centra, inMano, tasca, DI } from './armi.js';
@@ -36,10 +36,10 @@ function nuvoletta(gm, m) {
     c.O = O; const V = [], P = (x, y, k = 0) => V.push([clamp(x, 3, W - w - 3), clamp(y, ALTO + 9, H - h - 6), k]); for (const dy of [-8, -26, -46]) for (const dx of [-w / 2, -w - 6, 8]) P(ax + dx, ay - h + dy, 0); P(3, ALTO + 9, 60); P(W - w - 3, ALTO + 9, 40); P((W - w) / 2, ALTO + 9, 50); P(p.face > 0 ? 3 : W - w - 3, H - h - 6, 130);
     const costo = ([x, y, k]) => { let s = k + Math.hypot(x + w / 2 - ax, y + h - ay) * .8; for (const [a, b, d, e, q] of O) { const u = Math.min(x + w, a + d) - Math.max(x, a), v = Math.min(y + h, b + e) - Math.max(y, b); if (u > 0 && v > 0) s += u * v * q * .3; } return s; }; let best = V[0], bc = 1e9; for (const q of V) { const z = costo(q); if (z < bc) { bc = z; best = q; } } if (c.x === undefined) { c.x = best[0]; c.y = best[1]; c.mx = best[0]; c.my = best[1]; } else if (bc < costo([c.mx, c.my, 0]) * .72 - 8) { c.mx = best[0]; c.my = best[1]; }
   }
-  c.x += (c.mx - c.x) * .16; c.y += (c.my - c.y) * .16; let sotto = false; for (const [a, b, d, e, q] of c.O || []) if (q >= 6 && a < c.x + w && a + d > c.x && b < c.y + h && b + e > c.y) sotto = true; c.a += ((sotto ? .42 : .95) - c.a) * .15;
+  c.x += (c.mx - c.x) * .16; c.y += (c.my - c.y) * .16; let sotto = false; for (const [a, b, d, e, q] of c.O || []) if (q >= 6 && a < c.x + w && a + d > c.x && b < c.y + h && b + e > c.y) sotto = true; c.a += ((sotto ? .3 : .95) - c.a) * .15;
   const k = Math.min(1, c.t / 6, m.fine === undefined ? 1 : Math.max(0, m.fine / 8)), x = Math.round(c.x), y = Math.round(c.y); g.save(); g.globalAlpha = c.a * k; g.translate(x + w / 2, y + h); g.scale(.7 + .3 * k, .7 + .3 * k); g.translate(-x - w / 2, -y - h);
   const tx = clamp(ax, x + 7, x + w - 8), giu = ay > y + h - 2, B = (o, col) => { rect(x + 2 - o, y - o, w - 4 + o * 2, h + o * 2, col); rect(x - o, y + 2 - o, w + o * 2, h - 4 + o * 2, col); rect(x + 1 - o, y + 1 - o, w - 2 + o * 2, h - 2 + o * 2, col); }; B(1, 'k'); if (giu) { const n = Math.min(9, Math.max(3, ay - y - h)); for (let i = 0; i <= n; i++) { const q = i / n, X = tx + (ax - tx) * q, z = Math.max(1, Math.round((1 - q) * 5)); rect(X - z / 2 - 1, y + h + i, z + 2, 1, 'k'); } } B(0, 'w'); if (giu) { const n = Math.min(9, Math.max(3, ay - y - h)) - 1; for (let i = -1; i < n; i++) { const q = Math.max(0, i) / (n + 1), X = tx + (ax - tx) * q, z = Math.max(1, Math.round((1 - q) * 5) - 1); rect(X - z / 2, y + h + i, z, 1, 'w'); } }
-  rect(x + 2, y + h - 2, w - 4, 1, m.col === 'e' ? 'B' : m.col); let n = m.k === undefined ? 999 : m.k; L.forEach((r, i) => { text(r.slice(0, Math.max(0, n)), x + 6, y + 4 + i * 9, 'k'); n -= r.length; }); g.restore();
+  rect(x + 2, y + h - 2, w - 4, 1, m.col === 'e' ? 'B' : m.col); let n = m.k === undefined ? 999 : m.k; const vela = c.a < .72; if (vela) g.globalAlpha = k; L.forEach((r, i) => { const s9 = r.slice(0, Math.max(0, n)); if (vela) scritta9(s9, x + 6, y + 4 + i * 9, 'w'); else text(s9, x + 6, y + 4 + i * 9, 'k'); n -= r.length; }); g.restore();
 }
 export function drawStriscia(gm) {
   const m = app.zitto ? null : messaggio(gm); if (!m) { gm.stri = null; gm.nuv = null; return; } if (m.da && save.testi !== 'striscia') { gm.stri = null; nuvoletta(gm, m); return; } gm.nuv = null; const { cy } = gm.wd.view(), p = gm.p, alto = p.y - cy < 66; let c = gm.stri;
@@ -92,7 +92,7 @@ Object.assign(Play.prototype, {
   hud() {
     const p = this.p, B = this.def.id, t = this.t, C = CORNICE[B] || 'r'; rect(0, 0, W, ALTO - 1, 'k'); rect(0, ALTO - 1, W, 1, C);
     // Chi guida: faccia grande e leggibile, con l'espressione del momento.
-    const e = p.dead ? (p.who === 'dante' ? 4 : p.who === 'bea' ? 7 : 5) : p.hurtT > 0 ? (p.who === 'dante' ? 7 : p.who === 'bea' ? 2 : 4) : p.angel > 0 ? 5 : p.hp === 1 && p.maxHp > 1 && (t >> 5) & 1 ? (p.who === 'dante' ? 5 : 3) : 0;
+    const e = p.dead ? (p.who === 'dante' ? 4 : p.who === 'bea' ? 7 : 5) : p.hurtT > 0 ? (p.who === 'dante' ? 7 : p.who === 'bea' ? 2 : 4) : p.angel > 0 ? 5 : p.hp === 1 && p.maxHp > 1 && (t >> 5) & 1 ? (p.who === 'dante' ? 5 : 3) : umore9(p, this);
     rect(1, 0, 32, 32, 'k'); rect(2, 1, 30, 30, 'w'); rect(3, 2, 28, 28, p.who === 'bea' ? 'p' : p.who === 'dante' ? 'o' : 'c'); sprPart('ritratti/' + p.who + e, 2, p.who === 'bea' ? 3 : 2, 28, 28, 3, 2);
     for (let i = 0; i < p.maxHp; i++) spr('cuore' + (i < p.hp ? 1 : 0), 37 + i * 9, 2 - (p.hp === 1 && i === 0 && (t >> 4) & 1 ? 1 : 0));
     // Rime raccolte (tre tacche) e super mosse pronte.

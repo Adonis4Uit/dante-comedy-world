@@ -1,5 +1,40 @@
 # Novità
 
+## 0.1.13
+**La chitarra si costruisce, i riff si compongono, Dante tiene un diario e l'Inferno ha le finestre.** È una versione di prova.
+
+### Musica
+- **Chitarra da costruire**: corpo, manico, corde e meccaniche nascosti nei livelli. In Liuteria si monta, si colora e si mette l'adesivo. Poi Beatrice la usa davvero.
+- **Registratore di riff**: quattro battute, sei note. Beatrice lo suona a ogni colpo.
+- **Coro dei nemici**: chi viene battuto a tempo di musica canta. Tre di fila fanno un coro.
+- **Remix** del livello per chi trova tutte le pagine di un cerchio. Si accende anche dal juke-box.
+- **Suoni della natura infernale**: gufi, lava, ghiaccio che scricchiola e pance che brontolano nella Gola.
+
+### Il libro a fumetti
+- **Tavole giocabili**: la prima volta che si entra in un cerchio si salta da una vignetta all'altra. Dieci tavole, si possono saltare e rigiocare.
+- **Diario di Dante** a vignette: si riempie con quello che combini davvero. Virgilio lo legge e commenta.
+- **Storia a puntate**: Virgilio racconta del suo sandalo, un pezzo per tappa, e si ferma sempre sul più bello. Venti puntate, da rivedere al **cinema** in stile vecchia pellicola.
+
+### Più carattere
+- **Camminate**: Dante declama, Virgilio tiene le mani dietro la schiena, Beatrice va a tempo.
+- **Dodici facce nuove** che reagiscono in partita, anche nel personaggio piccolo.
+- **Vestiti che si rovinano** coi colpi: prima la fuliggine, poi le toppe. Al leggio tornano nuovi.
+- **Finestre abitate** appese agli sfondi: i dannati si affacciano, innaffiano e ridono se cadi.
+- **Ombre lunghe** nei posti all'aperto.
+- **Sei modi di svenire**: opera lirica, rallentatore, diva, film muto, natura morta. Si sbloccano svenendo.
+
+### Altri modi
+- **Torneo di minigiochi** fino a quattro persone sullo stesso telefono, a turno.
+- **Ruoli scambiati**: Virgilio sviene e Dante fa la guida, male.
+- **Una mano sola**: col controller giusto il personaggio corre da solo e per saltare si tocca lo schermo dove si vuole.
+- **Otto sfondi per il telefono** da sbloccare coi trofei.
+
+### Anche
+- Le nuvolette restano leggibili anche quando diventano trasparenti.
+- Nella Guida turistica dietro a Virgilio c'è Dante, non un altro Virgilio.
+- Opzioni › Gioco › «Scene e carattere»: ogni novità si può spegnere.
+- Due pagine nuove nella guida, undici trofei. Il museo ha anche la 0.1.12.
+
 ## 0.1.12
 **Tre boss nuovi, aste e pegni, una comitiva da portare in salvo e una barca guidata malissimo.** È una versione di prova.
 

@@ -4,7 +4,7 @@ const { b, pg, err } = await apri(); await pg.evaluate(() => { DCW.ferma = true;
 const r = await pg.evaluate(async () => {
   const D = DCW, R = {}, K = ['left', 'right', 'up', 'down', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'start', 'borsa'], nome = () => D.app.scene.constructor.name; const metti = s => { D.app.scene = s; D.app.out = 0; D.app.next = null; return s; };
   const P = (k = [], n = 1) => { for (let i = 0; i < n; i++) { for (const z of K) k.includes(z) ? D.press(z) : D.release(z); D.stepInput(); D.app.t++; D.app.scene.step(); if (D.app.next) metti(D.app.next()); } }, tocca = k => { P([k]); P([], 4); }, zitti = gm => { let n = 0; while (gm.talk && n++ < 900) { P(['a']); P([]); } };
-  Object.assign(D.save, { interi: 0, schede: 0, level: 10, florins: 200, tappa: {}, nosogni: 1 }); const va = (gm, c, d = 0) => { const s = gm.wd.spawns.find(q => q.c === c); gm.p.place(s.x + d, s.y); gm.p.inv = 1e6; gm.wd.updateCam(gm.p, true); gm.spawnNear(true); P([], 6); return s; };
+  Object.assign(D.save, { interi: 0, schede: 0, level: 10, florins: 200, tappa: {}, nosogni: 1, notavole: true }); const va = (gm, c, d = 0) => { const s = gm.wd.spawns.find(q => q.c === c); gm.p.place(s.x + d, s.y); gm.p.inv = 1e6; gm.wd.updateCam(gm.p, true); gm.spawnNear(true); P([], 6); return s; };
   const inizia = k => { const C = metti(new D.Cella(k, () => new D.Title())); let n = 0; while (C.st !== 'gioca' && n++ < 200) tocca('a'); return C; };
   // Le cinque fughe si possono vincere giocando.
   let C = inizia(0), n = 0; while (C.st === 'gioca' && n++ < 4000) P(C.g.st !== 'guarda' && n % 4 === 0 ? ['a'] : []); R['fuga 1: il cucchiaio'] = C.ok === true;
