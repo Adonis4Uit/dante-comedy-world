@@ -167,14 +167,14 @@ class Cerchio9 {
 }
 // La trave bassa: giù la testa.
 class Trave {
-  constructor(s, gm) { this.s = s; const R = gm.def.rotaie || [], q = R.filter(z => s.x >= z[0] && s.x < z[2]).sort((a, b) => Math.abs(quota(a, s.x) - s.y) - Math.abs(quota(b, s.x) - s.y))[0]; this.ry = q ? quota(q, s.x) : s.y; this.x = s.x - 5; this.w = 10; this.h = 60; this.y = this.ry - 92; }
+  constructor(s, gm) { this.s = s; this.tipo9 = 'trave'; const R = gm.def.rotaie || [], q = R.filter(z => s.x >= z[0] && s.x < z[2]).sort((a, b) => Math.abs(quota(a, s.x) - s.y) - Math.abs(quota(b, s.x) - s.y))[0]; this.ry = q ? quota(q, s.x) : s.y; this.x = s.x - 5; this.w = 10; this.h = 60; this.y = this.ry - 92; }
   step(gm) { const p = gm.p, v = gm.v9; if (!v || p.dead) return; if (!this.vista && this.x - p.cx < 120 && this.x > p.cx) { this.vista = 1; gm.pop(p.cx, p.y - 24, 'GIÙ LA TESTA!', 'y'); sfx('voce3'); } if (Math.abs(p.cx - this.s.x) < 16 && !v.basso && p.feet > this.ry - 40 && p.y < this.ry - 26) { if (p.inv <= 0) sfx('colpo'); p.hurt(1, -1); } }
   draw(gm, cx, cy) { const X = this.s.x - cx, Y = this.ry - cy; if (X < -40 || X > W + 40) return; const s = Math.sin(gm.t * .05) * 1.5; rect(X - 1, 0, 2, Y - 60, 'k'); rect(X - 20 + s, Y - 62, 40, 26, 'k'); rect(X - 19 + s, Y - 61, 38, 24, '#8c5a2c'); rect(X - 19 + s, Y - 61, 38, 3, '#c89050'); for (let i = 0; i < 5; i++) rect(X - 17 + i * 8 + s, Y - 42, 4, 4, i & 1 ? 'k' : 'y'); textC2('GIÙ', X + s, Y - 55); }
 }
 const textC2 = (s, X, Y) => text(s, Math.round(X - s.length * 4), Math.round(Y), 'w');
 // Il respingente: sonnecchia in mezzo al binario, lo si salta.
 class Respinge {
-  constructor(s, gm) { this.s = s; const R = gm.def.rotaie || [], q = R.filter(z => s.x >= z[0] && s.x < z[2]).sort((a, b) => Math.abs(quota(a, s.x) - s.y) - Math.abs(quota(b, s.x) - s.y))[0]; this.ry = q ? quota(q, s.x) : s.y; this.x = s.x - 12; this.w = 24; this.h = 22; this.y = this.ry - 22; this.t = 0; }
+  constructor(s, gm) { this.s = s; this.tipo9 = 'respinge'; const R = gm.def.rotaie || [], q = R.filter(z => s.x >= z[0] && s.x < z[2]).sort((a, b) => Math.abs(quota(a, s.x) - s.y) - Math.abs(quota(b, s.x) - s.y))[0]; this.ry = q ? quota(q, s.x) : s.y; this.x = s.x - 12; this.w = 24; this.h = 22; this.y = this.ry - 22; this.t = 0; }
   step(gm) { this.t++; const p = gm.p; if (p.dead) return; if (overlap(this, { x: p.x + 4, y: p.y + 14, w: p.w - 8, h: p.h - 16 })) { if (p.inv <= 0) { gm.pop(this.s.x, this.y - 10, 'ZZZ… AHIA!', 'r'); sfx('colpo'); if (gm.v9) { gm.v9.v = 1; } } p.hurt(1, -1); } if (this.t % 80 === 0 && Math.abs(p.cx - this.s.x) < 170) gm.wd.part(this.s.x + 8, this.y - 4, .2, -.4, 50, { ch: 'Z', c: 'w' }); }
   draw(gm, cx, cy) { const X = this.s.x - cx, Y = this.ry - cy + 2; if (X < -40 || X > W + 40) return; sprFeet('viaggi/respingente', X, Y, true); }
 }

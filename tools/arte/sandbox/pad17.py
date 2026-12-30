@@ -1,0 +1,9 @@
+# pad17.py: i fondali dei cinque pad con la levetta (0.1.17). Scrive ~/s25/req6.json
+import json
+B='Background panel for the touch controls of a video game, 4:3, seen perfectly from the front, flat, like the control panel of a crafted arcade cabinet. The whole CENTER (75 percent of the picture) is smooth, calm and empty, medium-dark, with only a very soft material texture, because round buttons will be placed on it. Rich sculpted decorations ONLY along the outer border and in the four corners, polished 3D game art, soft light from the upper left. No text, no letters, no buttons, no characters, no hands. THEME: '
+T={'pirata':'pirate ship deck: dark wet wooden planks in the center, border of thick ropes, brass portholes, small anchors, gold coins and a compass in the corners.',
+'spazio':'retro spaceship dashboard: dark blue-violet brushed metal center with tiny stars, border with chrome tubes, rivets, small glowing cyan and magenta lamps, a ringed planet in a corner.',
+'drago':'dragon hoard: deep green dragon scales very subtle in the center, border of gold coins, gems and a curled dragon tail with claws in the corners.',
+'gironi':'the nine circles of Hell: very subtle dark red concentric rings engraved in dark stone in the center, border of dark bronze with nine small enamel rings of different colors, embers and tiny laurel leaves in the corners.',
+'bronzo':'the bronze Gate of Hell: smooth dark bronze plate in the center with a soft patina, border of relief with laurel branches, funny little gargoyles in the corners and round studs, faint crimson light from the edges.'}
+json.dump({k:{"model":"gpt_image_2_6","use_case":"info_ui","aspect_ratio":"4:3","resolution":"1k","quality":"medium","use_unlim":True,"prompt":B+v} for k,v in T.items()},open('/home/user/s25/req6.json','w')); print(list(T))

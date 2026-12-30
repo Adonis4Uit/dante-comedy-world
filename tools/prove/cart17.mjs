@@ -1,0 +1,5 @@
+// cart17.mjs [grafica] : le cinque cartoline
+import { tel } from './tel.mjs'; import fs from 'fs'; fs.rmSync('/tmp/shots', { recursive: true, force: true }); const G = +process.argv[2] || 32;
+const { b, pg, err } = await tel({ width: 1280, height: 720 }, 1); await pg.evaluate(async G => { const D = DCW; D.ferma = true; if (G === 32) await D.accendiSuper(); D.mettiGrafica(G); D.fit(); D.save.faints = 7; const gm = new D.Play(1, { tappa: 1 }); window.C = new D.Cartoline({ id: 'malebolge', nome: 'MALEBOLGE', punti: 12340, nemici: 27, balla: [], i: 8 }, gm); D.app.scene = C; D.app.next = null; D.app.out = 0; await new Promise(r => setTimeout(r, 2500)); }, G);
+fs.mkdirSync('/tmp/shots', { recursive: true }); for (let i = 0; i < 5; i++) { const u = await pg.evaluate(i => { C.i = i; C.v = 0; C.t = 40; C.manda = i === 1 ? 5 : 0; DCW.disegna(); return DCW.cv.toDataURL('image/png').slice(22); }, i); fs.writeFileSync(`/tmp/shots/c${i}.png`, Buffer.from(u, 'base64')); }
+console.log(err.slice(0, 3)); await b.close();

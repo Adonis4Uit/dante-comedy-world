@@ -26,7 +26,7 @@ const r = await pg.evaluate(() => {
   // Menu.
   const T = metti(new D.Title()); P([], 5); tocca('a'); R['menu aperto'] = T.menu; T.i = T.opts().indexOf('RICORDI'); tocca('a'); R['sottomenu dei ricordi'] = T.pag === 'RICORDI'; tocca('b'); R['e si torna indietro'] = T.pag === ''; R['ogni voce sta nel suo riquadro'] = ['', 'RICORDI', 'ALTRO'].every(p => { T.pag = p; return T.opts().every(o => o.length <= 14 || o.startsWith('NOVITÀ')); });
   // Pad, energia, tasti diretti.
-  const pads = new Set(); for (let i = 0; i < 15; i++) { D.cambiaPad(1); pads.add(D.save.pad); } R['quindici controller'] = pads.size === 15 && D.PADS.length === 15;
+  const pads = new Set(); for (let i = 0; i < 20; i++) { D.cambiaPad(1); pads.add(D.save.pad); } R['venti controller'] = pads.size === 20 && D.PADS.length === 20;
   gm = metti(new D.Play(1, { tappa: 1 })); D.save.schede = 0; gm.p.inv = 1e6; P([], 20); D.caricaE(gm, 100); P([], 2); tocca('e'); P([], 90); R['mossa speciale'] = !!gm.spec || !!gm.scenaSp || !!D.save.trofei.speciale; P([], 400); D.save.armi = { libretti: 1 }; D.save.borsa = { panino: 1 }; return R;
 });
 let ko = 0; for (const k in r) if (!r[k]) { ko++; console.log('NON VA: ' + k); } console.log(Object.keys(r).length - ko + ' su ' + Object.keys(r).length + ' a posto', err.slice(0, 4)); await b.close(); process.exit(ko || err.length ? 1 : 0);
