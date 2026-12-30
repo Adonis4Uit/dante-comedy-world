@@ -1,5 +1,37 @@
 # Novità
 
+## 0.1.9
+**Tre tappe per cerchio, dieci posti nuovi, portali magici, sala giochi e un menu tutto dantesco.** È una versione di prova.
+
+### Il viaggio è molto più lungo
+- **Ogni cerchio è diviso in tre tappe**: l'inizio, un posto nuovo, la fine col boss. Sulla mappa si sceglie quale rifare. I livelli interi di prima restano: Opzioni › Gioco › Livelli.
+- **Dieci scenari nuovi**, ognuno con le sue regole: il Silenzio (le passerelle esistono solo se suoni), Firenze di notte, Bagno Flegetonte (spiaggia di lava), Poste Infernali con la valanga di moduli, il Tunnel dell'Amore sul cigno, la Cucina gigante con la ricetta da mettere in ordine, la Miniera d'oro sul carrello, il Mercato di Dite coi ladri e gli armadi, il Luna Park di Malebolge con la ruota panoramica, la Pista Nera in slitta.
+- **Dieci fondali nuovi anche per le tappe coi boss**, e dodici musiche nuove.
+- **Dodici nemici nuovi**: il bagnino, il granchio di fuoco, il timbro, il pacco sospetto, il topo cuoco, la talpa, Vanni Fucci che ruba dalla borsa, il cavallo da giostra, il clown, l'orso pattinatore, la gargolla che si muove solo se non la guardi, l'angelo del silenzio.
+
+### Portali, incontri, sala giochi
+- **Portali magici**: portano a un minigioco, a una pioggia di fiorini, in bottega, dentro un libro, indietro nel tempo, a testa in giù, o fanno diventare Dante gigante. Ogni tanto fanno **cilecca** ed esce qualcuno che ha sbagliato secolo.
+- **Diciotto celebrità** da incontrare: Leonardo, Michelangelo, Galileo, Machiavelli, Boccaccio, Petrarca, Lorenzo il Magnifico, Savonarola, Giulio Cesare, la Gioconda, Colombo, Meucci, Vivaldi, Marco Polo, Giotto, Garibaldi, Brunelleschi e Artusi. Più sei turisti del tempo.
+- **Dieci copie della Commedia** nascoste, con le note a margine di Beatrice.
+- **Sala giochi di Caronte**: dieci minigiochi, dal muro di Dite alle terzine in caduta. Si aprono nei portali o con i fiorini.
+
+### Energia e mosse speciali
+- **Barra di energia** per ogni personaggio e un **tasto in più**: quando è piena parte una mossa speciale con la sua scenetta. Sono nove, tre a testa, con le illustrazioni a tutto schermo.
+
+### Comandi
+- **Dieci controller per il telefono**: classico, facile, avanzato, levetta, gigante, per mancini, per una mano sola, cabinato, chitarra, libro. Si cambiano col pulsante Pad, anche mentre giochi, e reagiscono a quello che fai.
+- Sotto lo schermo ci sono anche **Armi e Negozio**, oltre a Borsa e Pausa.
+- **I tasti cambiano** con il personaggio e l'arma in mano. Nei menu dicono cosa fanno: apri, esci, indietro. Sul computer c'è la legenda.
+
+### Menu e testi
+- **Titolo nuovo**: i tre regni della Commedia in un quadro solo, vivo. Il menu ha le icone e parla in versi (storti).
+- **Le battute sono tornate fumetti**, vicino a chi parla, ma si spostano dove non c'è nessuno e si fanno trasparenti se passa un pericolo.
+- **Guida** con quattro pagine nuove. Quindici trofei nuovi.
+
+### Sistemato
+- Alla Lussuria mancava la terza pagina perduta: adesso c'è.
+- Il museo ha anche la 0.1.8.
+
 ## 0.1.8
 **I sedici bit: grafica nuova, botteghe, borsa veloce e una guida che aspetta te.** È una versione di prova.
 

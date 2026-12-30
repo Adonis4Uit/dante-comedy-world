@@ -28,7 +28,11 @@ Presentazione, trailer e libretto: **https://adonisgagliardi.com/dantecomedyworl
 | Beatrice: amplificatore, lancio nel pubblico (in aria) | Giù + B | Giù + X | Giù + X |
 | Scendere da una passerella | Giù + A | Giù + Spazio | Giù + A |
 | Pausa, salta scena | II | Invio, Esc | Start |
+| Mossa speciale (energia piena) | E | E, B | RB |
+| Oggetto in tasca · cambia arma | pad avanzato | G · R | LB · LT |
 | Schermo intero | Opzioni | F, F11 | |
+
+Sul telefono ci sono **dieci controller**: si cambiano col pulsante Pad. I tasti cambiano disegno con chi guida e, nei menu, dicono cosa fanno.
 
 ## La chitarra di Beatrice
 
@@ -51,10 +55,15 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - Livello 7, Città di Dite: tombe accese, centauri, le tre Furie da imitare
 - Livello 8, Malebolge: ponti a campane, il Minotauro e Gerione in volo
 - Livello 9, Cocito: ghiaccio, pinguini, Anteo da grattare e Lucifero
-- Quindici livelli Plus, album di figurine, juke-box, giornale del gufo, più di 80 trofei, 30 pagine perdute
+- **Ogni livello è diviso in tre tappe**: l'inizio, uno scenario nuovo, la fine col boss. I livelli interi restano nelle opzioni
+- Dieci tappe di mezzo: il Silenzio, Firenze di notte, Bagno Flegetonte, Poste Infernali, Tunnel dell'Amore (cigno), Cucina gigante, Miniera d'oro (carrello), Mercato di Dite, Luna Park di Malebolge, Pista Nera (slitta)
+- Portali magici che ogni tanto fanno cilecca, 18 celebrità e 6 turisti del tempo da incontrare, 10 copie della Commedia da trovare
+- Sala giochi di Caronte: dieci minigiochi, anche dentro i livelli
+- Barra di energia e nove mosse speciali, tre a personaggio, con la loro scenetta
+- Quindici livelli Plus, album di figurine, juke-box, giornale del gufo, più di 95 trofei, 30 pagine perdute
 - Quindici armi e mosse, nove oggetti da tasca: si scelgono con la borsa veloce mentre il gioco aspetta
 - Botteghe in cui entrare, sacchi di fiorini, fontane, panchine e distributori
-- Guida in sei pagine e schede che spiegano le cose la prima volta che succedono
+- Guida in dieci pagine e schede che spiegano le cose la prima volta che succedono
 - Laboratorio: creatore dell'eroe (anche da una foto), voci registrate, negozio delle mod, museo delle versioni
 - Otto pacchetti di casa, officina segreta, gestore degli asset, mod e DLC: [docs/MOD.md](docs/MOD.md)
 

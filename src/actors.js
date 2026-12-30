@@ -396,7 +396,7 @@ class Plat {
     if (this.raft) this.y = this.y0 + (Math.sin(gm.wd.t * .06) > 0 ? 1 : 0);
     this.dx = this.x - ox; this.dy = this.y - oy;
   }
-  draw(gm, cx, cy) { if (this.mob) spr(this.mob + ((gm.wd.t >> 3) & 1), this.x - 2 - cx, this.y - 4 - cy); else if (this.raft) spr(this.f, this.x - 2 - cx, this.y - 4 - cy); else spr(this.f, this.x - cx, this.y - cy); }
+  draw(gm, cx, cy) { if (this.mob) spr(this.mob + (hasFrame(this.mob + '1') ? (gm.wd.t >> 3) & 1 : 0), this.x - 2 - cx, this.y - 4 - cy); else if (this.raft) spr(this.f, this.x - 2 - cx, this.y - 4 - cy); else spr(this.f, this.x - cx, this.y - cy); }
 }
 class Vanish {
   constructor(s) { this.plat = true; this.s = s; this.x = s.x - 8; this.y = s.y - 14; this.w = 32; this.h = 8; this.dx = this.dy = 0; this.t = -1; this.gone = false; }

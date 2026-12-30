@@ -1,7 +1,7 @@
 // Nucleo: schermo, colori, comandi, disegno. Risoluzione vera 320x180, 60 passi al secondo.
 import { ATLAS_SRC, FRAMES, HD_SRC, HDF } from './atlas.js';
 
-export const VERSIONE = '0.1.8';
+export const VERSIONE = '0.1.9';
 // Versione dimostrativa: Paradiso e Selva, il resto nel gioco completo. La partita resta la stessa e continua di là.
 export const DEMO = !!window.DCWDemo || /[?&]demo\b/.test(location.search);
 export const W = 320, H = 180, TILE = 16;
@@ -83,9 +83,10 @@ export function hasFrame(name) { return !!FRAMES[name]; }
 export function frameSize(name) { const f = FRAMES[name]; return f ? [f[2], f[3]] : [0, 0]; }
 
 // Disegna un fotogramma con l'angolo in alto a sinistra in x,y (sempre su pixel interi).
+export const mancanti = {};
 export function spr(name, x, y, flip = false, tint = null, flipY = false) {
   const f = FRAMES[name];
-  if (!f) { g.fillStyle = '#f0f'; g.fillRect(x | 0, y | 0, 8, 8); return; }
+  if (!f) { mancanti[name] = (mancanti[name] | 0) + 1; return; } // niente quadratini viola: i nomi che mancano si leggono dalle prove
   x = Math.round(x); y = Math.round(y);
   if (x > W || y > H || x + f[2] < 0 || y + f[3] < 0) return;
   const q = fonte(name), src = tint ? tinted(name, tint) : q[0];
