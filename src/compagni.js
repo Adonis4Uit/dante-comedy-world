@@ -13,11 +13,11 @@ export const invito = (e, X, Y) => { if ((e.t >> 4) % 4) tasto('su', X - 6, Y); 
 
 // ---------- domande a scelta: una faccia, una frase, due o tre risposte ----------
 export class Domanda {
-  constructor(o) { Object.assign(this, o); this.i = 0; this.t = 0; this.l = wrap(this.q, 32); this.r = this.opz.map(s => wrap(s, 32)); this.hh = Math.max(50, 24 + this.l.length * 10) + this.r.reduce((a, b) => a + b.length * 10 + 3, 0) + 8; }
+  constructor(o) { Object.assign(this, o); this.i = 0; this.t = 0; this.l = wrap(this.q, 31); this.r = this.opz.map(s => wrap(s, 32)); this.hh = Math.max(50, 24 + this.l.length * 10) + this.r.reduce((a, b) => a + b.length * 10 + 3, 0) + 8; }
   tap(x, y) { let Y = 22 + Math.max(46, 20 + this.l.length * 10); for (let k = 0; k < this.r.length; k++) { const h = this.r[k].length * 10 + 3; if (y >= Y - 2 && y < Y + h - 2) { this.i = k; return this.t > 20; } Y += h; } return false; }
   step() { this.t++; if (hit.down) { this.i = (this.i + 1) % this.r.length; sfx('menu'); } if (hit.up) { this.i = (this.i + this.r.length - 1) % this.r.length; sfx('menu'); } if (this.t > 20 && (hit.a || hit.start)) { sfx('ok'); this.fine(this.i); } }
   draw() {
-    panel(6, 20, W - 12, this.hh, 'y', 'n'); panel(10, 25, 40, 40, 'l'); volto(this.f, 14, 29); text(this.chi, 56, 25, 'y'); let k = this.t * .9; this.l.forEach((s, i) => { text(s.slice(0, Math.max(0, k | 0)), 56, 37 + i * 10, 'w'); k -= s.length; });
+    panel(6, 20, W - 12, this.hh, 'y', 'n'); panel(10, 25, 40, 40, 'l'); g.save(); g.beginPath(); g.rect(12, 27, 36, 36); g.clip(); volto(this.f, 14, 29); g.restore(); text(this.chi, 56, 25, 'y'); let k = this.t * .9; this.l.forEach((s, i) => { text(s.slice(0, Math.max(0, k | 0)), 56, 37 + i * 10, 'w'); k -= s.length; });
     let Y = 22 + Math.max(46, 20 + this.l.length * 10); this.r.forEach((r, i) => { r.forEach((s, j) => text(s, 30, Y + j * 10, i === this.i ? 'y' : 'l')); if (i === this.i) spr('cursore', 16, Y); Y += r.length * 10 + 3; });
   }
 }
@@ -54,7 +54,7 @@ export class Tipo {
   constructor(s, o) { this.s = s; this.x = s.x; this.y = s.y; this.w = this.h = 1; this.t = Math.floor(rnd(80)); Object.assign(this, o); }
   step(gm) { this.t++; const v = vicino(gm, this, this.raggio || 24); this.pronto = v && !this.fatto(gm); if (this.sempre) this.sempre(gm, v); if (this.pronto && (this.subito || hit.up) && gm.control && gm.p.ground && !gm.talk) this.usa(gm); }
   fatto() { return !!this.s.fatto; }
-  draw(gm, cx, cy) { const X = this.x - cx, Y = this.y - cy + 1; if (X < -60 || X > W + 60 || this.nasc) return; sprFeet(this.fr(gm), X, Y, this.guarda !== false && gm.p.cx > this.x); if (this.pronto && !this.subito && !gm.guida) invito(this, X, Y - (this.alto || 46)); }
+  draw(gm, cx, cy) { const X = this.x - cx, Y = this.y - cy + 1; if (X < -60 || X > W + 60 || this.nasc) return; const f9 = this.fr(gm), gir = this.guarda !== false && gm.p.cx > this.x; bordoOro(gm, this, f9, X, Y, gir); sprFeet(f9, X, Y, gir); if (this.pronto && !this.subito && !gm.guida) invito(this, X, Y - (this.alto || 46)); }
 }
 // Matelda: la giardiniera del Paradiso passa a Beatrice i pezzi di ricambio della chitarra.
 const PEZZI = [['UNA CORDA NUOVA', 'L\'HO NASCOSTA FRA LE ROSE. NON DIRE NIENTE A PIETRO.'], ['UN PICK-UP', 'CRESCEVA NELL\'ORTO. GIURO. ACCANTO AI POMODORI.'], ['UNA LEVA PER IL VIBRATO', 'L\'HO SCAMBIATA CON UN CHERUBINO PER TRE ZUCCHINE.']];

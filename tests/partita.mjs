@@ -2,7 +2,7 @@
 import { apri } from './comune.mjs';
 const { b, pg, err } = await apri(); await pg.evaluate(() => { DCW.ferma = true; });
 const r = await pg.evaluate(() => {
-  const log = window.registro = []; const D = DCW; D.save.interi = 1; /* i livelli interi, come prima della 0.1.9: le tappe hanno la loro prova in tappe.mjs */ let f = 0; const nome = () => D.app.scene.constructor.name;
+  const log = window.registro = []; const D = DCW; D.save.interi = 1; D.save.nosogni = 1; /* i livelli interi, come prima della 0.1.9: le tappe hanno la loro prova in tappe.mjs */ let f = 0; const nome = () => D.app.scene.constructor.name;
   const passo = (k = []) => { for (const z of ['left', 'right', 'up', 'down', 'a', 'b', 'c', 'd']) k.includes(z) ? D.press(z) : D.release(z); D.stepInput(); D.stepApp(); if (f++ % 7 === 0) D.drawApp(); };
   const finche = (cond, max, ks) => { let n = 0; while (!cond() && n < max) { passo(ks ? ks(n) : []); n++; } if (n >= max) throw new Error('bloccato in ' + nome() + ' dopo ' + log.slice(-3).join(' > ') + ' ' + (D.app.scene.boss ? D.app.scene.boss.name + ' vita ' + D.app.scene.boss.hp + ' x ' + D.app.scene.boss.x + ' stato ' + D.app.scene.boss.st + ' p ' + D.app.scene.p.x : '')); return n; };
   const tap = n => n % 14 < 3 ? ['a'] : [];

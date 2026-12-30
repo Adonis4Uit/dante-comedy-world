@@ -60,10 +60,14 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - Portali magici che ogni tanto fanno cilecca, 18 celebrità e 6 turisti del tempo da incontrare, 10 copie della Commedia da trovare
 - Sala giochi di Caronte: dieci minigiochi, anche dentro i livelli
 - Barra di energia e nove mosse speciali, tre a personaggio, con la loro scenetta
-- Quindici livelli Plus, album di figurine, juke-box, giornale del gufo, più di 95 trofei, 30 pagine perdute
+- **Livelli di altro tipo**: l'ascensore delle epoche, la scalata di Lucifero, il cielo da disegnare, il sogno di chi sviene
+- Tre obiettivi e un ricercato per ogni tappa, partita da tre minuti, giro d'onore coi nemici laureati
+- Aiuti: «che faccio?» (tieni Su), freccia timida, bordo d'oro, striscia del percorso, lavagna in pausa, enciclopedia di Virgilio
+- Fotografia in pausa con le cornici e bacheca dei bug
+- Diciotto livelli Plus, album di figurine, juke-box, giornale del gufo, più di 125 trofei, 30 pagine perdute
 - Quindici armi e mosse, nove oggetti da tasca: si scelgono con la borsa veloce mentre il gioco aspetta
 - Botteghe in cui entrare, sacchi di fiorini, fontane, panchine e distributori
-- Guida in dieci pagine e schede che spiegano le cose la prima volta che succedono
+- Guida in tredici pagine e schede che spiegano le cose la prima volta che succedono
 - Laboratorio: creatore dell'eroe (anche da una foto), voci registrate, negozio delle mod, museo delle versioni
 - Otto pacchetti di casa, officina segreta, gestore degli asset, mod e DLC: [docs/MOD.md](docs/MOD.md)
 
@@ -112,6 +116,7 @@ Servono Node e Playwright.
 - `node tests/partita.mjs` gioca una partita intera, dalla sigla al finale
 - `node tests/capi.mjs` batte gli otto boss nuovi, ognuno col suo trucco
 - `node tests/luoghi.mjs` prova crollo, scale, correnti, teatro, treno, calendario
+- `node tests/bonus.mjs` prova sogno, ascensore, scalata, cielo, gente e nemici nuovi, obiettivi, aiuti, foto, bacheca, partita veloce
 - `node tests/laboratorio.mjs` prova creatore, foto, voci (microfono finto), negozio, pacchetti, duello rapido e museo
 - `node tests/folla.mjs` prova nemici e personaggi nuovi
 - `node tests/armi.mjs` prova ogni arma, ogni oggetto e le scenette

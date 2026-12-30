@@ -6,7 +6,9 @@ import { ITEM, Item, DECO } from './actors.js';
 import { NOMI_NEMICI } from './mostri.js';
 import { MAKE } from './actors.js';
 import { LEVELS } from './levels.js';
-import { Play, go, trofeo, startLevel, MapScene, cutGate, cutFall, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutLimbo, cutLussuria, cutGola, cutIntro, Fine, FineDemo, barando } from './scenes.js';
+import { SCALATA, Cielo } from './bonus.js';
+import { fineTappaVeloce } from './finezze.js';
+import { Play, Card, go, trofeo, startLevel, MapScene, cutGate, cutFall, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutLimbo, cutLussuria, cutGola, cutIntro, Fine, FineDemo, barando } from './scenes.js';
 import { cutAvarizia, cutDite, cutMalebolge, cutCocito, cutStelle } from './basso.js';
 import { Giornale, Plus } from './premi.js';
 import { storeSave } from './core.js';
@@ -36,6 +38,8 @@ export class Alloro {
 export function neve(t, cx) { for (let i = 0; i < 46; i++) { const x = ((i * 73 - cx * (.6 + (i % 3) * .3) + Math.sin(t * .02 + i) * 16) % W + W) % W, y = (i * 41 + t * (.5 + (i % 4) * .18)) % 176; rect(x, y, i % 5 ? 1 : 2, i % 5 ? 1 : 2, 'w'); } }
 
 let ultEvento = -1;
+// Dopo Lucifero non è finita: ci si arrampica sul suo pelo, si esce e si ridisegna il cielo.
+const usciamo = () => new Card(SCALATA, () => new Play(SCALATA, { dopo: () => cutStelle(() => new Cielo(() => new Fine())) }));
 Object.assign(Play.prototype, {
   // ---------- vento della Lussuria ----------
   soffio() {
@@ -80,12 +84,13 @@ Object.assign(Play.prototype, {
   // ---------- quello che finisce sul giornale ----------
   resoconto() { const p = this.p; return { id: this.def.id, nome: this.def.name, who: p.who, punti: this.score, colpi: this.hits, nemici: this.kills, cadute: this.cadute, poteri: this.poteri, svenuti: save.faints - this.t0, foto: this.foto, boss: this.def.boss, balla: this.def.balla, record: this.record, sfida: this.sfida, i: this.i, voto: this.voto, bara: barando(), chi: this.ultimo, pagine: save.pages[this.def.id] | 0 }; },
   finish() {
-    const p = this.p, D = this.base, fine = this.arena || !D.arena, gia = save.level > this.i + 1, i = this.i; if (this.finito) return; this.finito = true;
+    const p = this.p, D = this.base, fine = this.arena || !D.arena, gia = save.level > this.i + 1, i = this.i; if (this.finito) return; this.finito = true; save.ultima = Date.now(); if (D.veloce) { fineTappaVeloce(this); return; }
     if (this.tappa && this.tappa < 3) { const n = this.tappa + 1; fattaTappa(i, this.tappa); trofeo('tappa'); const c = { terz: p.terz, rime: p.rime, maxHp: p.maxHp, partner: p.partner || (D.hero === 'bea' ? null : 'virgilio'), who: p.who, score: this.score, hits: this.hits, ciacco: !!this.ciacco, kills: this.kills, cadute: this.cadute, poteri: this.poteri, foto: this.foto, aiuti: this.aiuti, t0: this.t0, svenuto: 0 }; go(() => new CartaTappa(i, n, () => new Play(i, { tappa: n, carry: c }))); return; }
     if (D.palestra) { save.visti.palestra = 1; trofeo('ginnasta'); storeSave(); go(() => cutIntro(() => startLevel(0))); return; }
     if (i === 0 && fine) trofeo('evasa'); if (!this.hits && fine) trofeo('illeso'); if (i >= 0 && fine) { save.level = Math.max(save.level, i + 1); fattaTappa(i, 3); } if (i < 0 && fine) { save.plus = save.plus || {}; save.plus[D.id] = 1; trofeo('plus'); } storeSave();
     if (!fine) { const c = { terz: p.terz, rime: p.rime, maxHp: p.maxHp, partner: p.partner || (D.hero === 'bea' ? null : 'virgilio'), who: p.who, score: this.score, hits: this.hits, ciacco: !!this.ciacco, kills: this.kills, cadute: this.cadute, poteri: this.poteri, foto: this.foto, aiuti: this.aiuti, t0: this.t0, svenuto: 0 }; go(() => new Play(i < 0 ? D : i, { arena: true, carry: c, sfida: this.sfida })); return; }
-    const poi = i < 0 ? () => new Plus() : gia || this.def.alt && i > 0 || this.sfida ? () => new MapScene() : DEMO && i === 1 ? () => new FineDemo() : [() => cutGate(() => cutFall(() => cutCage(() => cutSelva(() => startLevel(1))))), () => cutPorta(() => startLevel(2)), () => cutBarca(() => cutBand(() => cutLimbo(() => startLevel(3)))), () => cutLussuria(() => startLevel(4)), () => cutGola(() => startLevel(5)), () => cutAvarizia(() => startLevel(6)), () => cutDite(() => startLevel(7)), () => cutMalebolge(() => startLevel(8)), () => cutCocito(() => startLevel(9)), () => cutStelle(() => new Fine())][i], r = this.resoconto(); go(() => new Giornale(r, poi), 'pagina');
+    if (i < 0 && this.dopo9) { go(this.dopo9); return; }
+    const poi = i < 0 ? () => new Plus() : gia || this.def.alt && i > 0 || this.sfida ? () => new MapScene() : DEMO && i === 1 ? () => new FineDemo() : [() => cutGate(() => cutFall(() => cutCage(() => cutSelva(() => startLevel(1))))), () => cutPorta(() => startLevel(2)), () => cutBarca(() => cutBand(() => cutLimbo(() => startLevel(3)))), () => cutLussuria(() => startLevel(4)), () => cutGola(() => startLevel(5)), () => cutAvarizia(() => startLevel(6)), () => cutDite(() => startLevel(7)), () => cutMalebolge(() => startLevel(8)), () => cutCocito(() => startLevel(9)), () => save.interi ? cutStelle(() => new Fine()) : usciamo()][i], r = this.resoconto(); go(() => new Giornale(r, poi), 'pagina');
   },
   // ---------- palestra ----------
   lezione() {

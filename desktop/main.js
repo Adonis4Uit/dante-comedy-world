@@ -1,7 +1,7 @@
 // Dante Comedy World per computer: una finestra a tutto schermo con dentro il gioco. La pagina non va in rete:
 // salvataggi col codice, avviso di versione nuova e pacchetti passano da qui, e solo verso adonisgagliardi.com/dantecomedyworld/api/.
 const { app, BrowserWindow, Menu, ipcMain, session, shell } = require('electron');
-const { pathToFileURL } = require('url'), SITO = 'https://adonisgagliardi.com/dantecomedyworld/', PAGINE = ['index.html', 'gestore.html', 'museo-010.html', 'museo-011.html', 'museo-012.html', 'museo-013.html', 'museo-014.html', 'museo-015.html', 'museo-016.html', 'museo-017.html', 'museo-018.html'].map(n => pathToFileURL(require('path').join(__dirname, n)).href);
+const { pathToFileURL } = require('url'), SITO = 'https://adonisgagliardi.com/dantecomedyworld/', PAGINE = ['index.html', 'gestore.html', 'museo-010.html', 'museo-011.html', 'museo-012.html', 'museo-013.html', 'museo-014.html', 'museo-015.html', 'museo-016.html', 'museo-017.html', 'museo-018.html', 'museo-019.html'].map(n => pathToFileURL(require('path').join(__dirname, n)).href);
 const path = require('path'), fs = require('fs');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (!app.requestSingleInstanceLock()) app.quit();

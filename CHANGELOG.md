@@ -1,5 +1,36 @@
 # Novità
 
+## 0.1.10
+**Livelli di tutt'altro tipo, tre obiettivi per tappa, gente nuova e la fotografia in pausa.** È una versione di prova.
+
+### Livelli che non vanno solo a destra
+- **L'ascensore delle epoche**: sei piani, sei secoli, dalla preistoria al futuro. A ogni piano si aprono le porte. Si sblocca con cinque incontri.
+- **La scalata di Lucifero**: battuto Lucifero ci si arrampica sul suo pelo, col gelo che sale da sotto. Ogni tanto ride, perché soffre il solletico.
+- **Il cielo da disegnare**: fuori dall'Inferno si rimettono in ordine le stelle. Otto costellazioni, dal Naso di Dante al Gatto che non scende.
+- **Il sogno**: qualche volta, svenendo, Dante sogna. Venti secondi fra le nuvole, si salta anche a mezz'aria. (Si spegne: Opzioni › Gioco › Altri aiuti.)
+
+### Obiettivi e ricercati
+- **Tre obiettivi per ogni tappa**, novanta in tutto: valgono fiorini e un puntino d'oro sulla mappa.
+- **Un ricercato in ogni tappa**, con la corona in testa. Resiste di più e paga bene.
+- **Partita da tre minuti**: tappe a caso, un punteggio solo, un record da battere.
+- **Giro d'onore**: finito il gioco si riparte tenendo tutto, coi nemici che intanto si sono laureati.
+
+### Gente e nemici nuovi
+- **Il mercante col mulo** (decide il mulo), **la banca dei Bardi** (rende bene, finché non fallisce), **il barbiere dell'Inferno**, **Mastro Adamo** coi fiorini falsi, **Stazio** il fan di Virgilio e **lo stagista celeste** che si perde sempre.
+- **Il drago di carta** che si spiega a ogni colpo, **il meteorologo** che ha sempre ragione, **l'orologio a cucù**, **il dannato con la valigia** (dentro c'è un altro dannato con la valigia), **il baule coi denti** e **il censore** che copre lo schermo con le strisce nere.
+
+### Se ti perdi
+- **Tieni premuto Su da fermo**: Virgilio dice cosa fare.
+- **Freccia timida** dopo mezzo minuto senza andare avanti, **bordo d'oro** su quello che si può toccare, **striscia del percorso** in basso.
+- **Lavagna in pausa** con quello che manca nella tappa. **«Dove eravamo rimasti»** se non giochi da qualche giorno.
+- **Enciclopedia di Virgilio**: tutti i nemici battuti, coi suoi commenti.
+
+### Finezze
+- **Fotografia in pausa**, con le cornici, da salvare o mandare.
+- **Bacheca dei bug**: in pausa, «Segnala un bug» attacca la foto e due parole. Restano sul tuo dispositivo e si copiano con un tasto.
+- Mucchi di foglie, neve e fogli che volano quando ci passi, impronte diverse per ogni personaggio, lo zoom comico quando atterri per un pelo, vibrazioni con carattere, l'orchestra che stona quando resta un cuore solo.
+- Tre pagine nuove nella guida, ventinove trofei nuovi. Il museo ha anche la 0.1.9.
+
 ## 0.1.9
 **Tre tappe per cerchio, dieci posti nuovi, portali magici, sala giochi e un menu tutto dantesco.** È una versione di prova.
 

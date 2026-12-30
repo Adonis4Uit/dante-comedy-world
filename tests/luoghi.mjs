@@ -28,7 +28,7 @@ const r = await pg.evaluate(() => {
   // Ghiaccio.
   { const frena = L => { apriL(L); ferma(); for (let i = 0; i < 60; i++) passo(['right']); const x = gm.p.x; for (let i = 0; i < 60; i++) passo(); return gm.p.x - x; }; const g = frena(9), t = frena(6); vero(g > t * 3 && g < 90, 'sul ghiaccio si scivola (' + g.toFixed(0) + ' contro ' + t.toFixed(0) + ')'); }
   // Tutti i Plus si aprono e si disegnano.
-  for (const d of D.PLUS) { if (d.duello) continue; D.app.out = 0; D.app.next = null; gm = new D.Play(d); D.app.scene = gm; for (let i = 0; i < 30; i++) { if (gm.talk) gm.talk = null; passo(); } D.disegna(); } ok.push('i Plus si aprono tutti'); D.app.scene = new D.Plus(); for (let i = 0; i < D.PLUS.length + 2; i++) { passo(['down']); passo(); D.disegna(); }
+  for (const d of D.PLUS) { if (d.duello || d.cielo) continue; D.app.out = 0; D.app.next = null; gm = new D.Play(d); D.app.scene = gm; for (let i = 0; i < 30; i++) { if (gm.talk) gm.talk = null; passo(); } D.disegna(); } ok.push('i Plus si aprono tutti'); D.app.scene = new D.Plus(); for (let i = 0; i < D.PLUS.length + 2; i++) { passo(['down']); passo(); D.disegna(); }
   return ok;
 }).catch(e => ['ERRORE ' + e.message.slice(0, 500)]);
 console.log(r.join('\n')); console.log('errori console:', err.slice(0, 5)); await b.close(); process.exit(r.some(x => x.startsWith('ERRORE')) || err.length ? 1 : 0);

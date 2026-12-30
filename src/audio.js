@@ -297,6 +297,10 @@ function pump() {
   if (nextT < ac.currentTime - .2) nextT = ac.currentTime + .03;
   while (nextT < ac.currentTime + .11) { frame(nextT); nextT += fuori() ? .0143 : 1 / 60; }
 }
+// Con un cuore solo l'orchestra si spaventa e stona un poco.
+let stonato = 0;
+export function stonatura(k) { stonato = k; }
+const stona = (v, T) => { if (v.src.detune) v.src.detune.setValueAtTime(stonato && Math.random() < .45 ? Math.round(Math.random() * 90 - 45) : 0, T); };
 function frame(T) {
   if (!song) return;
   const { s, st } = song, P = fuori(); passo++;
@@ -312,8 +316,8 @@ function frame(T) {
       q.n = L[q.i].n; q.left = L[q.i].len * s.t; q.len = q.left; q.age = 0;
       if (q.n === null) v.gain.setValueAtTime(0, T);
       else if (c === 'no') v.src.playbackRate.setValueAtTime(q.n === 'k' ? .09 : q.n === 's' ? .42 : 1.5, T);
-      else if (c === 'tr') { v.src.frequency.setValueAtTime(freq(q.n), T); }
-      else { v.src.setPeriodicWave(duties[P ? .5 : c === 'p1' ? s.d1 : s.d2]); v.src.frequency.setValueAtTime(freq(q.n), T); }
+      else if (c === 'tr') { stona(v, T); v.src.frequency.setValueAtTime(freq(q.n), T); }
+      else { v.src.setPeriodicWave(duties[P ? .5 : c === 'p1' ? s.d1 : s.d2]); stona(v, T); v.src.frequency.setValueAtTime(freq(q.n), T); }
     }
     if (q.n !== null) {
       // Volume a sedici gradini, aggiornato a ogni scatto.
