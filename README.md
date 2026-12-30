@@ -35,7 +35,17 @@ Presentazione, trailer e libretto: **https://adonisgagliardi.com/dantecomedyworl
 | Oggetto in tasca | pad avanzato | G | LB |
 | Schermo intero | Opzioni | F, F11 | |
 
-Sul telefono ci sono **quindici controller** e **nove copertine del cabinato**: si cambiano col tondo «Pad», mentre il gioco aspetta. I tasti cambiano disegno con chi guida e, nei menu, dicono cosa fanno.
+Sul telefono ci sono **venti controller**, **diciassette copertine del cabinato** e **sette vestiti per la barra in alto**: si cambiano col tondo «Pad», mentre il gioco aspetta. I tasti cambiano disegno con chi guida e, nei menu, dicono cosa fanno.
+
+## Nuotare, volare, andare in treno
+
+Fra un cerchio e l'altro ci sono quattro viaggi (poi si rifanno dai livelli Plus):
+
+| Viaggio | Frecce | Salta | Colpo |
+|---|---|---|---|
+| A nuoto (Stige, Flegetonte) | si nuota in otto direzioni | bracciata | versi |
+| In volo su Gerione | si pilota ovunque | avvitamento: schiva e rovina chi tocca | versi |
+| Sui binari | avanti accelera, indietro frena, giù ci si abbassa, su o giù scelgono lo scambio | salto | versi |
 
 ## La chitarra di Beatrice
 

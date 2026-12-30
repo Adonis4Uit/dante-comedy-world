@@ -55,7 +55,9 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `prima.js` | scelta della grafica alla prima apertura e dopo un aggiornamento (`save.vers`) |
 | `supera.js` | super grafica: caricamento, terreni, luci, ombre, acqua, primo piano, colpi |
 | `abilita.js` | super salto, Dante che plana, tesori alti |
-| `barra.js`, `pad.js`, `pelle.js` | barra in alto, quindici pad, copertine e luci del cabinato |
+| `viaggi.js` | livelli con `viaggio: 'nuoto'\|'volo'\|'binari'` nella definizione: come ci si muove, nemici, mappe, quando partono (`DOPO9`) |
+| `cartoline.js` | scelta della cartolina a fine livello |
+| `barra.js`, `pad.js`, `pelle.js` | barra in alto coi suoi vestiti (`VESTIB`), venti pad (le levette belle in `levaBella`), copertine e luci del cabinato |
 | `messaggi.js`, `quadri.js`, `rapida.js` | fascia, schede, fumetti; guida a pagine; borsa |
 | `cura.js` | acqua, lava, spruzzi, pesci |
 | `scenette.js`, `premi.js`, `voci.js` | intervista, conto di fine livello, battute e trofei |

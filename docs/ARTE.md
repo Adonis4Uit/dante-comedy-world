@@ -32,6 +32,10 @@ Foglio generato → taglio e riduzione sulla griglia nella sandbox → PNG in `a
 
 Attenzione alle somiglianze: due teste del vecchio negozio dei vestiti (il diavolo scuro, il teschio col cappello di paglia) ricordavano personaggi altrui e sono state cambiate, anche a 8 bit.
 
+## Disegni della 0.1.17
+Richieste e tagli in `tools/arte/sandbox/`: `viaggi.py` (nuotate, oggetti, fondali) e `viaggi_taglia.py`; `skin17.py` e `cop17.py` (copertine: prima la 16:9, poi i due tagli partendo da quella); `pad17.py` (fondali dei pad); `cart17.py` (cartoline col centro vuoto). Qui: `python3 tools/arte/viaggi.py cartella 6` fa in un colpo le tre grafiche e il foglio `s6` della super. Le copertine nuove hanno anche il taglio normale in `assets/copertine/<id>_n.webp` (nella lista `SKIN` sono segnate `x: 1`), così la pagina non cresce.
+**Nelle cartoline e nelle cornici niente persone**: il generatore aggiunge volentieri un Virgilio con la barba.
+
 ## Cornice, pad e copertine
 - Fondali dei pad: 4:3, centro liscio e vuoto, decorazioni solo sui bordi → `tools/arte/sandbox/pannelli.py` → `assets/pelle/pan_<tema>.webp`.
 - Copertine: ognuna ha tre tagli. Larga (21:9) e alta (3:2): `copertine2.py` dà le richieste partendo dalla 16:9, i file vanno in `assets/copertine/<id>_w.webp` e `<id>_t.webp`, poi `python3 tools/copertine.py`. Le colonne laterali del computer sono `lato_dante_s` e `lato_virgilio_s`.

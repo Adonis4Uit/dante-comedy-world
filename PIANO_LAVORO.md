@@ -1,6 +1,6 @@
 # Piano di lavoro
 
-Ultimo aggiornamento: 30 dicembre 2026. Versione pubblicata: **0.1.16**. Prossima: **0.1.17, livelli dove si nuota, si vola e si va sui binari**.
+Ultimo aggiornamento: 30 dicembre 2026. Versione pubblicata: **0.1.17**. Prossima: **0.1.18, modalità 3D per computer**.
 
 ## Cosa c'è già
 Dieci cerchi in trenta tappe, tre grafiche (8 bit, 16 bit, super 2.5D), tutti i boss, sala giochi, laboratorio, museo, salvataggi col codice, app per tutto. Elenco completo nel `README.md`, storia in `CHANGELOG.md`.
@@ -8,13 +8,7 @@ Con la 0.1.15: quindici pad, nove copertine del cabinato, barra in alto nuova, a
 
 Con la 0.1.16: super grafica 2.5D, scelta della grafica alla prima apertura, super salto e volo a libro aperto, barra stretta di serie, copertine sempre intere, tablet e computer sistemati.
 
-## 0.1.17: muoversi in altri modi, e vestito nuovo per il cabinato (richieste di Adonis del 30/12, pomeriggio)
-- [ ] **Livelli dove si nuota** (Stige, Flegetonte di lava), **dove si vola**, **dove si corre sui binari** con salti, scambi e pezzi che mancano. Stile nostro e dantesco: niente di riconoscibile da altri giochi
-- [ ] **Cinque skin nuove** del cabinato, più quelle in stile dantesco; ogni copertina ha tre tagli (16:9 in `assets/pelle/sk_<id>.webp`, larga e alta in `assets/copertine/<id>_w.webp` e `_t.webp`)
-- [ ] **Barre in alto personalizzabili** in stile dantesco
-- [ ] **Cartoline** nuove
-- [ ] **Pad nuovi**, anche con la levetta analogica
-- [ ] Le idee approvate (sotto)
+Con la 0.1.17: Stige e Flegetonte a nuoto, volo su Gerione, ferrovia delle anime, otto copertine nuove (tre dantesche), cinque pad con la levetta, sette vestiti della barra, cinque cartoline.
 
 ## 0.1.18: modalità 3D per computer
 - [ ] Non 2.5D: 3D vero, come un gioco a parte. Stessa storia, meccaniche simili ma diverse (ci si muove anche in profondità). Motore nostro in WebGL, senza librerie

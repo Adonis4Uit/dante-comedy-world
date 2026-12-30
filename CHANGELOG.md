@@ -1,5 +1,24 @@
 # Novità
 
+## 0.1.17
+**Nuota, vola, deraglia.** È una versione di prova.
+
+### Quattro viaggi nuovi
+Arrivano da soli fra un cerchio e l'altro, una volta. Poi si rifanno dai livelli Plus.
+- **La ferrovia delle anime**, dopo la Lussuria: lo scrittoio di Dante ha le ruote e corre sui binari. Buchi da saltare, travi da schivare, respingenti addormentati, schedari che vengono incontro e scambi: su o giù, si sceglie.
+- **Lo Stige a nuoto**, dopo l'Avarizia: il traghetto è in sciopero. Dante nuota con la papera, gli iracondi sbuffano dal fango e le loro bolle spingono in su. Meduse coi bigodini e palombari dell'ufficio.
+- **Il Flegetonte**, dopo Dite: un bagno nella lava. Se si mette fuori la testa, i centauri tirano.
+- **Gerione Airlines**, dopo Malebolge: si pilota Gerione, due sedili e un berretto da capitano. Salta fa l'avvitamento. Nove cerchi d'oro, nove timbri sul biglietto. Oche in gita e nuvoloni permalosi.
+- Il pilota può essere chiunque dei tre, e il compagno viene dietro.
+
+### Il cabinato
+- **Otto copertine nuove**, ognuna con le sue luci. Dantesche: i Nove Cerchi, la Porta dell'Inferno, il Codice Miniato. E poi: Pirati dello Stige, Divina Galassia, il Tesoro del Drago, Da Cerbero forno a legna, Maniero Infestato.
+- **Cinque pad con la levetta**: il Timone, l'Astronave, l'Uovo di Drago, i Nove Gironi, la Porta di Bronzo.
+- **La barra in alto si veste**: nove gironi, bronzo, codice miniato, fiamme, ghiaccio di Cocito, marmo. Quella di sempre resta.
+
+### Cartoline
+- A fine livello si sceglie quale mandare: quella di sempre, la lettera alla mamma di Dante, il codice miniato, i saluti dall'Inferno, la lapide di bronzo.
+
 ## 0.1.16
 **In carne e marmo: la super grafica 2.5D.** È una versione di prova.
 
