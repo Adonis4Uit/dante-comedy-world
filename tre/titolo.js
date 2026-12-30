@@ -4,7 +4,7 @@ import { D, sbuffo } from './resa.js';
 import { LIVELLI } from './gioco.js';
 import { posaFigura, beatrice, chitarra } from './figure.js';
 
-LIVELLI.titolo = { nome: 'TITOLO', cielo: ['stelle'], musica: 'titolo', due: false, pagine: 0, terra: { su: 'muschio', giu: 'roccia', colSu: '#d0e0c0', colGiu: '#a8a0c0' }, muro: {}, ombraR: 14,
+LIVELLI.titolo = { prima9: 1, nome: 'TITOLO', cielo: ['stelle'], musica: 'titolo', due: false, pagine: 0, terra: { su: 'muschio', giu: 'roccia', colSu: '#d0e0c0', colGiu: '#a8a0c0' }, muro: {}, ombraR: 14,
   luce: () => ({ sole: { d: [-.45, .6, .66], c: [1.2, 1.02, 1.15] }, su: [.3, .32, .6], giu: [.16, .12, .18], bordo: [.42, .3, .6], neb: { c: [.05, .04, .13], da: 22, den: .02, y: -2.5, dy: .3 }, cielo: { k: 'stelle', su: [.01, .008, .05], giu: [.05, .04, .13], volte: 4 }, bagliore: .8, espo: 1.14, sat: 1.18, terra: .2 }),
   costruisci(L, G) {
     semina(77); const z = L.zolla(0, 0, 0, 5.4, 4.6, 5, { tondo: 2.6 }); L.fondo = -40; L.parte = [-.55, 0, .3, 0]; L.via = [[0, 0, -5], [0, 0, 5]]; L.semina('erba', z, 90, { lontano: .9, giu: .02 }); L.semina('fungo', z, 9, { lontano: 1.6, s0: .7, s1: 1.4 }); L.pianta('alberaccio', -3.2, 0, -2.6, 1.1, 1); L.pianta('albero', 3.6, 0, -2.2, .9, 2); L.pianta('lapide', 2.6, 0, .9, .9, -.5); L.pianta('lampione', -2.6, 0, 1.2, .95, .6); L.luce(-2.2, 2, 1.4, 6, [2, 1.2, .5], { trema: 1 }); L.pianta('teschio', 1.6, 0, 2.2, .7, -.3);

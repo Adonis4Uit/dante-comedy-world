@@ -1,5 +1,29 @@
 # Novità
 
+## 0.1.21
+**La terza dimensione.** Un gioco intero in 3D vero, dentro al gioco: si apre dal menu con «In 3D». Pensato per il computer, si gioca anche dal telefono. Motore nostro, senza librerie.
+
+### La schermata iniziale
+Si cade dalle stelle, le lettere piombano giù una alla volta, entra la chitarra elettrica, il cartello si stacca e Dante sviene. Poi non sta mai ferma: spunta Lucifero, passa Caronte in volo, uno starnuto fa saltare il logo, una lettera cade e nessuno è stato. Musica nuova. Quella di prima resta, si sceglie dalle opzioni del 3D.
+
+### I livelli
+- **La selva oscura**: comincia di lato, in pixel, come il gioco di sempre. C'è un muro. C'è una manovella. Il mondo si gira, e il muro era solo di profilo. Poi radure, zattere, funghi che fanno da molla e **la lupa**, che adesso può mordere anche da dietro.
+- **L'Acheronte**: la coda più lunga dell'universo (stanno servendo il numero 12), barche che vanno e vengono, la traversata sulla chiatta fra catene da saltare, e **Caronte** in sciopero: quando pianta il remo, si incastra.
+- **La bufera**: si sale girando intorno a un ciclone di innamorati che litigano, fra colonne d'aria e raffiche da cui ripararsi. In cima **Minosse** misura con la coda, timbra e si annoda.
+- **Lucifero**: tre facce, grande come una montagna, soffre il solletico. Si scende dal pelo mentre si gratta, rabbrividisce e perde ghiaccioli. A metà c'è il centro della Terra, e il sotto diventa sopra.
+- **Le stelle**: il finale. Da lì in poi **Beatrice si gioca in tutti i livelli in 3D**.
+
+### Attorno
+- **La piazza dei nove cerchi**, con la fontana del Naso Ignoto. Cinque porte sono sbarrate: apriranno, un cerchio alla volta.
+- **Il Gran Premio dei Gironi**: tre giri contro cinque avversari, mamma di Dante compresa. Barca con le ruote, carretto, slitta o vasca da bagno; derapate, peperoncini, bucce di fico, svenimento collettivo e strisce pedonali.
+- **Casa Alighieri**: nove posti da arredare coi fiorini, con la mamma che commenta ogni acquisto.
+- **Il fotografo dell'Inferno**: tutto si ferma, si gira intorno, si scelgono posa, smorfia, luce e cornice, e la foto si salva.
+- **Con gli occhi di Dante**: si vede quello che vede lui. Soprattutto il naso.
+- **In due sullo stesso computer**, a schermo diviso, anche nella corsa. **Occhialini rossi e blu** dalle opzioni.
+
+### Comandi in 3D
+WASD o frecce, mouse per la camera, spazio salta, X colpisce, C cambia personaggio, V super, F occhi di Dante, P fotografo. Va anche col controller e con le dita. Tre livelli di grafica; se il dispositivo fatica la nitidezza si abbassa da sola.
+
 ## 0.1.20
 **Faccia intera.** Due ritocchi alla barra in alto, chiesti da Adonis dopo aver visto le foto.
 - **La faccia di chi guida si vede tutta**, naso compreso, in tutte le barre (stretta e grande, telefono e computer) e in tutte e tre le grafiche. Prima ai lati era tagliata.

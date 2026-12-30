@@ -2,7 +2,7 @@
 import { M, PI, TAU, sin, cos, abs, min, max, floor, hyp, clamp, lerp, rnd, caso, semina } from './base.js';
 import { Forma, scolpisci } from './scultore.js';
 import { zolla, cassa, posata, scritta, lago, tubo, contorno } from './forme.js';
-import { D, monta, smonta, copie, boschetto, sbuffo } from './resa.js';
+import { D, monta, smonta, copie, boschetto, sbuffo, qual, AV9 } from './resa.js';
 
 const GR = 8, SCALINO = .42;
 export class Solidi {
@@ -33,7 +33,7 @@ export class Livello {
   muro(x, y, z, a, b, h) { return this.sol.metti({ x, y, z, a, b, h, velo: 1 }); }
   pianta(k, x, y, z, s = 1, ry, o = {}) { if (!this.piante.has(k)) this.piante.set(k, []); const t = o.tinta || [1, 1, 1]; this.piante.get(k).push([x, y, z, s, ry === undefined ? caso(TAU) : ry, t[0], t[1], t[2], o.dondola || 0, o.alto || 1, o.luce || 0]); if (o.r) this.sol.metti({ x, y: y + (o.h || 3) * s, z, a: o.r * s, b: o.r * s, h: (o.h || 3) * s, n: 2, velo: 1 }); }
   // Semina piante sopra una zolla, lontano dal sentiero.
-  semina(k, s, n, o = {}) { let i = 0, v = 0; while (i < n && v++ < n * 12) { const t = caso(TAU), r = Math.sqrt(caso()) * .93, [cx, cz] = contorno(s.a, s.b, s.n || 5, t), lx = cx * r, lz = cz * r, x = s.x + lx * s.c + lz * s.s, z = s.z - lx * s.s + lz * s.c; if (o.lontano && this.via.length && this.dalSentiero(x, z) < o.lontano) continue; if (o.solo && !o.solo(x, z)) continue; if (o.fra && this.piante.has(k) && this.piante.get(k).some(q => hyp(q[0] - x, q[2] - z) < o.fra)) continue; const g = caso(.82, 1.16), T = o.tinta || [1, 1, 1]; this.pianta(k, x, s.y - (o.giu || 0), z, caso(o.s0 || .8, o.s1 || 1.25), undefined, { ...o, tinta: [T[0] * g, T[1] * g, T[2] * g] }); i++; } }
+  semina(k, s, n, o = {}) { if (AV9.erba && k === 'erba') { n = Math.round(n * AV9.erba); if (o.lontano) o = { ...o, lontano: o.lontano * .55 }; } if (!qual && k === 'erba') n = Math.round(n * .45); let i = 0, v = 0; while (i < n && v++ < n * 12) { const t = caso(TAU), r = Math.sqrt(caso()) * .93, [cx, cz] = contorno(s.a, s.b, s.n || 5, t), lx = cx * r, lz = cz * r, x = s.x + lx * s.c + lz * s.s, z = s.z - lx * s.s + lz * s.c; if (o.lontano && this.via.length && this.dalSentiero(x, z) < o.lontano) continue; if (o.solo && !o.solo(x, z)) continue; if (o.fra && this.piante.has(k) && this.piante.get(k).some(q => hyp(q[0] - x, q[2] - z) < o.fra)) continue; const g = caso(.82, 1.16), T = o.tinta || [1, 1, 1]; this.pianta(k, x, s.y - (o.giu || 0), z, caso(o.s0 || .8, o.s1 || 1.25), undefined, { ...o, tinta: [T[0] * g, T[1] * g, T[2] * g] }); i++; } }
   dalSentiero(x, z) { let d = 1e9; for (let i = 0; i < this.via.length - 1; i++) { const a = this.via[i], b = this.via[i + 1], X = b[0] - a[0], Z = b[2] - a[2], k = clamp(((x - a[0]) * X + (z - a[2]) * Z) / (X * X + Z * Z || 1), 0, 1); d = min(d, hyp(x - a[0] - X * k, z - a[2] - Z * k)); } return d; }
   // Dove punta la strada qui: la camera guarda da quella parte.
   direzione(x, y, z) { let d = 1e9, r = null, V = this.via; for (let i = 0; i < V.length - 1; i++) { const a = V[i], b = V[i + 1], X = b[0] - a[0], Z = b[2] - a[2], k = clamp(((x - a[0]) * X + (z - a[2]) * Z) / (X * X + Z * Z || 1), 0, 1), q = hyp(x - a[0] - X * k, z - a[2] - Z * k) + abs(y - lerp(a[1], b[1], k)) * .8; if (q < d) { d = q; const c = V[min(V.length - 1, i + 2)], f = clamp((k - .55) / .45, 0, 1); r = { ry: Math.atan2(lerp(X, c[0] - b[0] || X, f), lerp(Z, c[2] - b[2] || Z, f)), k: i + k, d: q }; } } return r; }
