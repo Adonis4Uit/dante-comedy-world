@@ -1,4 +1,5 @@
 // Quello che si vede e si sblocca fuori dai livelli: giornale del gufo, album segreto, livelli PLUS, juke-box, cartolina, sfida a un amico.
+import { Cartoline } from './cartoline.js';
 import { DEMO, VERSIONE, g, W, H, PAL, buf, spr, sprFeet, sprBody, sprPart, rect, text, textC, wrap, panel, fade, hit, pad, save, storeSave, clamp, rnd, hasFrame, frameSize } from './core.js';
 import { play, sfx, SONGS } from './audio.js';
 import { tasto, tastoW, avvisi } from './quadri.js';
@@ -29,7 +30,7 @@ export class Giornale {
   tap(x, y) { if (y > 158) { let a = (W - this.voci.reduce((z, q) => z + q.length * 8 + 26, -26)) >> 1; this.voci.forEach((q, i) => { if (x > a - 14) this.i = i; a += q.length * 8 + 26; }); return true; } return this.t < 40; }
   step() {
     this.t++; if (this.t === 8) sfx('pagina2'); if (this.t < 30) return; if (hit.right) { this.i = (this.i + 1) % this.voci.length; sfx('menu'); } if (hit.left) { this.i = (this.i + this.voci.length - 1) % this.voci.length; sfx('menu'); }
-    if (hit.start) { go(this.poi); return; } if (hit.a) { sfx('ok'); if (!this.i) go(this.poi); else if (this.i === 1) cartolina(this.r); else if (this.voci[this.i] === 'SFIDA') sfida(this.r); else go(() => new Intervista(() => { play('fumetto'); app.ui = 'menu'; return this; }, this.r.chi)); }
+    if (hit.start) { go(this.poi); return; } if (hit.a) { sfx('ok'); if (!this.i) go(this.poi); else if (this.i === 1) go(() => new Cartoline(this.r, this)); else if (this.voci[this.i] === 'SFIDA') sfida(this.r); else go(() => new Intervista(() => { play('fumetto'); app.ui = 'menu'; return this; }, this.r.chi)); }
   }
   draw() {
     const r = this.r, t = this.t, s = t < 26 ? 26 - t : 0; rect(0, 0, W, H, 'n'); for (let i = 0; i < 40; i++) rect((i * 53) % W, (i * 37 + (t >> 1)) % H, 1, 1, 'u'); g.save(); if (s) { g.translate(W / 2, H / 2); g.rotate(s * .5); g.scale(1 - s / 27, 1 - s / 27); g.translate(-W / 2, -H / 2); }
@@ -49,12 +50,15 @@ export class Giornale {
 // ---------- cartolina e sfida ----------
 const SITO = 'https://adonisgagliardi.com/dantecomedyworld/';
 const nota2 = (a, b, i = 'icone/cartolina') => avvisi.push({ n: b, sopra: a, i, t: 0 });
-export function cartolina(r) {
-  const c = document.createElement('canvas'); c.width = 960; c.height = 540; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; const tieni = document.createElement('canvas'); tieni.width = buf.width; tieni.height = buf.height; tieni.getContext('2d').drawImage(buf, 0, 0);
+export function classica(r) {
   const d = LEVELS.find(z => z.id === r.id) || PLUS.find(z => z.id === r.id) || {}; spr(d.bg || 'sfondi/selva', 0, 0); for (let x = 0; x < W; x += 32) { sprPart((d.biome || 'selva') + '_top', 0, 0, 32, 16, x, 146); sprPart((d.biome || 'selva') + '_fill', 0, 0, 32, 32, x, 162); }
   rect(0, 0, W, 34, 'k'); bigText('DANTE COMEDY WORLD', 13, 3, 'y'); textC(r.nome, 24, 'w'); const T = Object.keys(save.trofei).length; panel(12, 42, 150, 62, 'y', 'n'); text('PUNTI ' + r.punti, 22, 50, 'w'); text('NEMICI ' + r.nemici, 22, 61, 'c'); text('TROFEI ' + T + '/' + TROFEI.length, 22, 72, 'y'); text('SVENIMENTI ' + save.faints, 22, 83, 'p');
   const b = titolo(r); panel(170, 42, 140, 62, 'l', 'e'); wrap(/[«»]/.test(b[0]) ? b[0] : '«' + b[0] + '»', 15).slice(0, 4).forEach((s, i) => text(s, 180, 49 + i * 11, 'R')); sprBody('dante/balla0', 96, 147); sprBody('bea/vittoria', 160, 147); sprBody('virgilio/balla1', 222, 147, true); (r.balla || []).slice(0, 2).forEach((n, i) => { const f = hasFrame(n + '0') ? n + '0' : n; sprFeet(f, i ? 284 : 34, 147, !i); }); rect(0, 168, W, 12, 'k'); textC('ADONISGAGLIARDI.COM/DANTECOMEDYWORLD', 170, 'y');
-  q.drawImage(buf, 0, 0, 960, 540); g.drawImage(tieni, 0, 0, W, H); const nome = 'dante-comedy-world-' + r.id + '.png'; trofeo('postino'); consegna(c, nome, 'Il mio viaggio in Dante Comedy World: ' + r.punti + ' punti in «' + r.nome + '». ' + SITO);
+}
+// Disegna la cartolina scelta nel foglio di gioco, la copia in grande e rimette tutto com'era.
+export function spedisci9(r, f) {
+  const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; const tieni = document.createElement('canvas'); tieni.width = buf.width; tieni.height = buf.height; tieni.getContext('2d').drawImage(buf, 0, 0); f(r);
+  q.drawImage(buf, 0, 0, 1280, 720); g.drawImage(tieni, 0, 0, W, H); const nome = 'dante-comedy-world-' + r.id + '.png'; trofeo('postino'); consegna(c, nome, 'Il mio viaggio in Dante Comedy World: ' + r.punti + ' punti in «' + r.nome + '». ' + SITO);
 }
 // Condivisione: menu del telefono dove c'è, altrimenti si salva il file.
 async function consegna(c, nome, frase) {

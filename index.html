@@ -5791,6 +5791,7 @@ class Duello {
 
 
 
+
 const Q = (L, k) => L[Math.abs(k | 0) % L.length];
 const CHI = { dante: 'DANTE', bea: 'BEATRICE', virgilio: 'VIRGILIO' };
 // ---------- il giornale del gufo ----------
@@ -5804,7 +5805,7 @@ class Giornale {
   tap(x, y) { if (y > 158) { let a = (W - this.voci.reduce((z, q) => z + q.length * 8 + 26, -26)) >> 1; this.voci.forEach((q, i) => { if (x > a - 14) this.i = i; a += q.length * 8 + 26; }); return true; } return this.t < 40; }
   step() {
     this.t++; if (this.t === 8) sfx('pagina2'); if (this.t < 30) return; if (hit.right) { this.i = (this.i + 1) % this.voci.length; sfx('menu'); } if (hit.left) { this.i = (this.i + this.voci.length - 1) % this.voci.length; sfx('menu'); }
-    if (hit.start) { go(this.poi); return; } if (hit.a) { sfx('ok'); if (!this.i) go(this.poi); else if (this.i === 1) cartolina(this.r); else if (this.voci[this.i] === 'SFIDA') sfida(this.r); else go(() => new Intervista(() => { play('fumetto'); app.ui = 'menu'; return this; }, this.r.chi)); }
+    if (hit.start) { go(this.poi); return; } if (hit.a) { sfx('ok'); if (!this.i) go(this.poi); else if (this.i === 1) go(() => new Cartoline(this.r, this)); else if (this.voci[this.i] === 'SFIDA') sfida(this.r); else go(() => new Intervista(() => { play('fumetto'); app.ui = 'menu'; return this; }, this.r.chi)); }
   }
   draw() {
     const r = this.r, t = this.t, s = t < 26 ? 26 - t : 0; rect(0, 0, W, H, 'n'); for (let i = 0; i < 40; i++) rect((i * 53) % W, (i * 37 + (t >> 1)) % H, 1, 1, 'u'); g.save(); if (s) { g.translate(W / 2, H / 2); g.rotate(s * .5); g.scale(1 - s / 27, 1 - s / 27); g.translate(-W / 2, -H / 2); }
@@ -5824,12 +5825,15 @@ class Giornale {
 // ---------- cartolina e sfida ----------
 const SITO = 'https://adonisgagliardi.com/dantecomedyworld/';
 const nota2 = (a, b, i = 'icone/cartolina') => avvisi.push({ n: b, sopra: a, i, t: 0 });
-function cartolina(r) {
-  const c = document.createElement('canvas'); c.width = 960; c.height = 540; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; const tieni = document.createElement('canvas'); tieni.width = buf.width; tieni.height = buf.height; tieni.getContext('2d').drawImage(buf, 0, 0);
+function classica(r) {
   const d = LEVELS.find(z => z.id === r.id) || PLUS.find(z => z.id === r.id) || {}; spr(d.bg || 'sfondi/selva', 0, 0); for (let x = 0; x < W; x += 32) { sprPart((d.biome || 'selva') + '_top', 0, 0, 32, 16, x, 146); sprPart((d.biome || 'selva') + '_fill', 0, 0, 32, 32, x, 162); }
   rect(0, 0, W, 34, 'k'); bigText('DANTE COMEDY WORLD', 13, 3, 'y'); textC(r.nome, 24, 'w'); const T = Object.keys(save.trofei).length; panel(12, 42, 150, 62, 'y', 'n'); text('PUNTI ' + r.punti, 22, 50, 'w'); text('NEMICI ' + r.nemici, 22, 61, 'c'); text('TROFEI ' + T + '/' + TROFEI.length, 22, 72, 'y'); text('SVENIMENTI ' + save.faints, 22, 83, 'p');
   const b = titolo(r); panel(170, 42, 140, 62, 'l', 'e'); wrap(/[«»]/.test(b[0]) ? b[0] : '«' + b[0] + '»', 15).slice(0, 4).forEach((s, i) => text(s, 180, 49 + i * 11, 'R')); sprBody('dante/balla0', 96, 147); sprBody('bea/vittoria', 160, 147); sprBody('virgilio/balla1', 222, 147, true); (r.balla || []).slice(0, 2).forEach((n, i) => { const f = hasFrame(n + '0') ? n + '0' : n; sprFeet(f, i ? 284 : 34, 147, !i); }); rect(0, 168, W, 12, 'k'); textC('ADONISGAGLIARDI.COM/DANTECOMEDYWORLD', 170, 'y');
-  q.drawImage(buf, 0, 0, 960, 540); g.drawImage(tieni, 0, 0, W, H); const nome = 'dante-comedy-world-' + r.id + '.png'; trofeo('postino'); consegna(c, nome, 'Il mio viaggio in Dante Comedy World: ' + r.punti + ' punti in «' + r.nome + '». ' + SITO);
+}
+// Disegna la cartolina scelta nel foglio di gioco, la copia in grande e rimette tutto com'era.
+function spedisci9(r, f) {
+  const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; const tieni = document.createElement('canvas'); tieni.width = buf.width; tieni.height = buf.height; tieni.getContext('2d').drawImage(buf, 0, 0); f(r);
+  q.drawImage(buf, 0, 0, 1280, 720); g.drawImage(tieni, 0, 0, W, H); const nome = 'dante-comedy-world-' + r.id + '.png'; trofeo('postino'); consegna(c, nome, 'Il mio viaggio in Dante Comedy World: ' + r.punti + ' punti in «' + r.nome + '». ' + SITO);
 }
 // Condivisione: menu del telefono dove c'è, altrimenti si salva il file.
 async function consegna(c, nome, frase) {
@@ -11507,6 +11511,43 @@ function pannello(cw, ch, tema = 'pietra') {
   const a = Math.min(150, h >> 1), b = Math.min(170, h - a); for (let y = a; y < h - b; y += 40) q.drawImage(im, 0, 110, 300, 40, 0, y, 300, 40); q.drawImage(im, 0, 0, 300, a, 0, 0, 300, a); q.drawImage(im, 0, 400 - b, 300, b, 0, h - b, 300, b);
 }
 
+// ==== cartoline.js ====
+// Cartoline (0.1.17): si sceglie quale mandare. Quella di sempre, più quattro dipinte in stile dantesco: codice miniato, posta infernale, manifesto da viaggio, bronzo.
+
+
+
+
+
+
+const INK = '#38160a', quadro = (k, senza) => { const im = tagli16['car_' + k]; if (!im) { rect(0, 0, W, H, senza); return false; } g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, W, H); g.imageSmoothingEnabled = false; return true; };
+const righe = (s, n, x, y, c, passo = 10, cen = 0) => { const L = wrap(s, n); L.forEach((r, i) => cen ? text(r, Math.round(cen - r.length * 4), y + i * passo, c) : text(r, x, y + i * passo, c)); return y + L.length * passo; };
+const nomeD = r => (r.nome || 'INFERNO').slice(0, 24), plurale = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+const PS = ['P.S. MANDA CALZINI.', 'P.S. NON DIRLO A FIRENZE.', 'P.S. QUI IL CAFFÈ È PESSIMO.', 'P.S. HO PERSO L\'OMBRELLO.', 'P.S. VIRGILIO RUSSA.'];
+const CARTOLINE = [
+  { id: '', n: 'QUELLA DI SEMPRE', f: classica },
+  { id: 'posta', n: 'CARA MAMMA', f(r) { // il retro, scritto a mano: la mamma di Dante riceve notizie
+    quadro('posta', '#e8d8b0'); let y = righe('CARA MAMMA,', 18, 14, 20, INK); y = righe('SONO QUI: ' + nomeD(r) + '. SI STA CALDI.', 18, 14, y + 2, INK); y = righe('HO BATTUTO ' + plurale(r.nemici | 0, 'BRUTTO CEFFO', 'BRUTTI CEFFI') + ' E FATTO ' + (r.punti | 0) + ' PUNTI.', 18, 14, y + 2, INK); y = righe(save.faints ? 'SVENUTO SOLO ' + plurale(save.faints, 'VOLTA', 'VOLTE') + '.' : 'NON SONO MAI SVENUTO. GIURO.', 18, 14, y + 2, INK); if (y < 140) righe('TUO DANTE', 18, 62, y + 4, '#b01c10'); if (y < 128) righe(PS[(r.punti | 0) % PS.length], 18, 14, y + 18, INK);
+    ['ALLA MAMMA', 'DI DANTE', 'VIA DEI CERCHI 9', 'FIRENZE'].forEach((s, i) => text(s, 172, 97 + i * 16, INK)); } },
+  { id: 'codice', n: 'CODICE MINIATO', f(r) {
+    quadro('codice', '#e8d4a0'); textC('CANTO ' + ((r.i | 0) + 1 > 0 ? (r.i | 0) + 1 : 'SEGRETO'), 40, '#b01c10'); textC(nomeD(r), 52, '#1c3c9c'); const L = ['TROVAI NEL MEZZO ' + plurale(r.nemici | 0, 'BRUTTO', 'BRUTTI') + ' IN FILA,', 'CON ' + (r.punti | 0) + ' PUNTI LI STESI TUTTI.', 'SVENNI ' + (save.faints | 0) + ' VOLTE, CON ELEGANZA,', 'E ORA TORNO A CASA IN AMBULANZA.']; L.forEach((s, i) => textC(s, 68 + i * 11, INK)); sprBody('dante/scrive', 160, 143); } },
+  { id: 'inferno', n: 'SALUTI DALL\'INFERNO', f(r) {
+    quadro('inferno', '#e07830'); bigText('SALUTI DA', 88, 12, 'y'); const n = nomeD(r); if (n.length <= 17) bigText(n, 160 - n.length * 8, 34, 'w'); else textC(n, 38, 'w', 'k'); textC('SI TORNA ABBRONZATI. O FRITTI.', 56, 'y', 'k'); rect(0, 154, W, 26, 'k'); rect(0, 154, W, 1, 'y'); sprBody('dante/vittoria', 116, 156); sprBody('bea/vittoria', 160, 156); sprBody('virgilio/boh', 204, 156, true); textC('PUNTI ' + (r.punti | 0) + '   NEMICI ' + (r.nemici | 0) + '   SVENUTO ' + (save.faints | 0), 162, 'w'); } },
+  { id: 'bronzo', n: 'LAPIDE DI BRONZO', f(r) {
+    quadro('bronzo', '#3c0c10'); textC('PER ME SI VA', 46, '#f8d880'); textC('NELLA CITTÀ DOLENTE.', 57, '#f8d880'); textC('QUI PASSÒ DANTE.', 76, 'w'); textC('FECE ' + (r.punti | 0) + ' PUNTI,', 88, 'w'); textC('SVENNE ' + plurale(save.faints | 0, 'VOLTA', 'VOLTE') + ',', 99, 'w'); textC('SE NE VANTA ANCORA.', 110, 'w'); textC(nomeD(r), 126, '#f8a860'); } },
+];
+class Cartoline {
+  constructor(r, torna) { this.r = r; this.torna = torna; this.t = 0; this.i = clamp(save.cartolina | 0, 0, CARTOLINE.length - 1); caricaTagli(); if (r.canzone) play(r.canzone); }
+  get tasti() { return { a: 'MANDA', b: 'ESCI' }; }
+  gira(d) { this.i = (this.i + d + CARTOLINE.length) % CARTOLINE.length; save.cartolina = this.i; storeSave(); sfx('pagina2'); this.v = 10 * d; }
+  tap(x, y) { if (y < 26 && x > W - 60) { sfx('menu'); go(() => this.torna); return false; } if (x < 70) { this.gira(-1); return false; } if (x > W - 70) { this.gira(1); return false; } return true; }
+  step() { this.t++; if (this.v) this.v -= Math.sign(this.v); if (hit.left) this.gira(-1); if (hit.right) this.gira(1); if (hit.b || hit.start) { sfx('menu'); go(() => this.torna); return; } if (hit.a && this.t > 12) { sfx('ok'); this.manda = 2; } if (this.manda && --this.manda === 0) spedisci9(this.r, CARTOLINE[this.i].f); }
+  draw() {
+    rect(0, 0, W, H, 'k'); g.save(); g.translate((this.v || 0) * 12, 0); CARTOLINE[this.i].f(this.r); g.restore(); if (this.manda) return;
+    rect(0, 0, W, 13, 'k'); rect(0, 13, W, 1, 'y'); text((this.i + 1) + '/' + CARTOLINE.length, 5, 3, 'c'); textC(CARTOLINE[this.i].n, 3, 'y'); { const w = tasto('b', W - 48, 1); text('ESCI', W - 45 + w, 3, 'l'); }
+    const o = (this.t >> 4) & 1; spr('avanti', W - 13 + o, 84); g.save(); g.translate(13 - o, 84); g.scale(-1, 1); spr('avanti', 0, 0); g.restore(); if ((this.t >> 5) & 1) { rect(104, H - 14, 112, 14, 'k'); const w = tasto('a', 110, H - 12); text('MANDALA', 113 + w, H - 10, 'w'); }
+  }
+}
+
 // ==== pad.js ====
 // Il controller sullo schermo: quindici versioni da scambiare al volo, tasti che cambiano con chi guida e coi menu, effetti mentre si gioca (0.1.9).
 
@@ -11534,11 +11575,11 @@ const PADS = [
   { id: 'lava', n: 'FUCINA', d: 'PIETRE ROVENTI. QUANDO LA MOSSA È CARICA, SI VEDE.', t: 'lava', s: ['croce', 2.3], p: ROMBO },
   { id: 'vetrata', n: 'CATTEDRALE', d: 'UN ROSONE PER MUOVERSI, GEMME PER COLPIRE.', t: 'vetrata', s: ['disco', 2.4], p: ROMBO },
   { id: 'tasca', n: 'TASCABILE', d: 'DUE TASTI GRANDI IN DIAGONALE, COME SULLE CONSOLE DA VIAGGIO.', t: 'tasca', s: ['croce', 2.2], p: { a: [.76, .06, 1.28], b: [-.5, .62, 1.28], g: [-1.0, -.42, .7], d: [-.06, -.78, .88], c: [.86, -1.06, .8], e: [.68, 1.24, .92] } },
-  { id: 'timone', n: 'IL TIMONE', d: 'UNA LEVA DENTRO AL TIMONE E DOBLONI PER TASTI. SA DI SALE.', t: 'pirata', s: ['leva', 2.4], p: { a: [.2, .86, 1.18], b: [-.84, .3, 1.08], c: [-.2, -.72, .9], d: [.78, -.4, 1], e: [-1, 1.2, .82], g: [-1.08, -.6, .68] } },
+  { id: 'timone', n: 'IL TIMONE', d: 'UNA LEVA DENTRO AL TIMONE E DOBLONI PER TASTI. SA DI SALE.', t: 'pirata', s: ['leva', 2.4], p: { a: [.2, .86, 1.18], b: [-.84, .3, 1.08], c: [-.2, -.72, .9], d: [.78, -.4, 1], e: [-1.02, 1.38, .8], g: [-1.08, -.6, .68] } },
   { id: 'astronave', n: 'ASTRONAVE', d: 'LA LEVA È UN PIANETA. SETTE COMANDI, CONTO ALLA ROVESCIA ESCLUSO.', t: 'spazio', s: ['leva', 2.35], p: { a: [.1, .86, 1], b: [-.8, .2, .98], c: [.06, -.6, .94], d: [.94, .12, .96], e: [-.98, 1.1, .82], f: [1, -.9, .74], g: [-.9, -.76, .7] } },
   { id: 'drago', n: 'UOVO DI DRAGO', d: 'LA LEVA TI GUARDA. I TASTI SONO SCAGLIE.', t: 'drago', s: ['leva', 2.35], p: ROMBO },
   { id: 'gironi', n: 'I NOVE GIRONI', d: 'LA LEVA SCENDE ALL\'INFERNO, UN CERCHIO ALLA VOLTA.', t: 'gironi', s: ['leva', 2.45], p: ROMBO },
-  { id: 'bronzo', n: 'PORTA DI BRONZO', d: 'LA LEVA È IL BATTENTE. BUSSATE E VI SARÀ APERTO. FORSE.', t: 'bronzo', s: ['leva', 2.35], p: { a: [.24, .8, 1.2], b: [-.86, .4, 1.1], c: [-.3, -.7, .9], d: [.74, -.44, 1.04], e: [-1, 1.32, .8], g: [-1.1, -.5, .68] } },
+  { id: 'bronzo', n: 'PORTA DI BRONZO', d: 'LA LEVA È IL BATTENTE. BUSSATE E VI SARÀ APERTO. FORSE.', t: 'bronzo', s: ['leva', 2.35], p: { a: [.24, .86, 1.2], b: [-.86, .28, 1.08], c: [-.3, -.76, .9], d: [.76, -.44, 1.04], e: [-1.02, 1.38, .8], g: [-1.1, -.6, .68] } },
   { id: 'aria', n: 'INVISIBILE', d: 'SOLO I CONTORNI: SI VEDE TUTTO IL GIOCO.', t: 'aria', s: ['disco', 2.3], p: ROMBO },
 ];
 const padOra = () => PADS.find(p => p.id === save.pad) || PADS[0];
