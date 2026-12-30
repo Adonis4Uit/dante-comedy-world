@@ -1,5 +1,6 @@
 // Amici, comparse che contano e meccaniche dei livelli: Ciacco, Matelda, Brunetto, Farinata, il fan, il gatto, dischi, campane, budini, nuvole a cuore, cesti, pedane, libri in cui entrare.
-import { W, H, PAL, spr, sprFeet, sprBody, rect, text, panel, wrap, pad, hit, save, storeSave, clamp, sign, rnd, overlap, frameSize, hasFrame } from './core.js';
+import { g, W, H, PAL, spr, sprFeet, sprBody, rect, text, panel, wrap, pad, hit, save, storeSave, clamp, sign, rnd, overlap, frameSize, hasFrame } from './core.js';
+import { Seguace } from './seguito.js';
 import { sfx, tono } from './audio.js';
 import { MAKE, ITEM, Item, PRESI } from './actors.js';
 import { tasto, volto } from './quadri.js';
@@ -34,17 +35,16 @@ class Ciacco {
       else { save.florins -= 5; gm.stat('panini'); p.hp = Math.min(p.maxHp, p.hp + 1); sfx('cura'); gm.pop(p.cx, p.y - 10, '+ PANINO', 'y'); gm.trofeo('panino'); const n = save.stat.panini; this.dice(gm, !this.segue ? 'METÀ A TE, METÀ A ME. ORA SIAMO SOCI.' : n === 5 ? 'BURP. ORA TIRO ANCHE LE POLPETTE GROSSE.' : n === 12 ? 'SEI IL MIO MIGLIORE CLIENTE. TI PARO IO.' : 'GNAM. NE VALE LA PENA. L\'ETERNA.'); this.segue = true; this.s.temp = true; gm.ciacco = this; }
     }
     if (!this.segue) { this.face = sign(d) || -1; return; } gm.ciacco = this;
-    // Segue ciondolando; se resta indietro ricompare col fiatone.
-    const meta = p.cx - p.face * 34, q = meta - X; this.face = sign(Math.abs(q) > 8 ? q : d) || 1; this.vx = Math.abs(q) > 10 ? clamp(q * .06, -1.75, 1.75) : 0; this.vy = Math.min(this.vy + .26, 4.4); if (this.ground && (this.hitX || (p.feet < this.y - 6 && Math.abs(q) < 40 && p.ground) || (Math.abs(q) > 30 && !wd.isSolid(Math.floor((X + this.face * 14) / 16), Math.floor((this.y + 30) / 16)) && !wd.isOneWay(Math.floor((X + this.face * 14) / 16), Math.floor((this.y + 30) / 16))))) this.vy = -5.2;
-    wd.move(this, this.vx, this.vy); if (this.ground || (this.head && this.vy < 0)) this.vy = 0;
-    if (Math.abs(d) > 190 || this.y > wd.h * 16) { if (p.ground) { this.x = p.cx - p.face * 22 - 8; this.y = p.feet - 27; this.vy = 0; wd.part(this.x + 8, this.y + 14, 0, 0, 20, { f: 'fumo' }); if (this.t % 3 === 0) this.dice(gm, 'ASPETTA… PUFF… C\'ERA UN BUFFET.'); } }
+    // Segue ciondolando sulle orme di chi guida, dietro al compagno. Non resta mai indietro e non compare dal nulla.
+    if (!this.scia) { this.scia = new Seguace(p.orme, 38); this.scia.giro = p.orme.giro; this.scia.k = p.orme.fine; this.da = { x: X, y: this.y + 26, t: 0 }; }
+    this.scia.passo(p, wd); const u = this.scia.q; if (u) { let x = u.x, y = u.y; if (this.da) { const v = Math.min(1, ++this.da.t / 26); x = this.da.x + (x - this.da.x) * v; y = this.da.y + (y - this.da.y) * v; if (v === 1) this.da = null; } const mosso = Math.hypot(x - X, y - this.y - 26); if (mosso > 70) wd.part(x, y - 14, 0, 0, 20, { f: 'fumo' }); this.vx = mosso > 70 ? 0 : x - X; this.x = x - 8; this.y = y - 26; this.basso = u.low; this.aria = !u.g; this.face = Math.abs(this.vx) > .2 ? sign(this.vx) : sign(d) || 1; }
     if (this.k > 0) this.k--; else { let b = null, bd = 120; for (const e of wd.ents) if (e.enemy && !e.gone && !e.ghost) { const z = Math.abs(e.x + e.w / 2 - X); if (z < bd && Math.abs(e.y - this.y) < 70) { bd = z; b = e; } } if (b || (gm.boss && gm.boss.vuln)) { b = b || gm.boss; const dx = b.x + b.w / 2 - X, T = Math.max(18, Math.abs(dx) / 3); this.k = 330 - this.lv * 70; this.tira = 24; this.face = sign(dx); sfx('ghianda'); wd.shots.push({ kind: 'polpetta', x: X - 4, y: this.y, w: 9, h: 9, vx: dx / T, vy: (b.y + b.h / 2 - this.y) / T - .11 * T / 2, g: .11, life: 90, dmg: this.lv > 1 ? 2 : 1, from: 'p', art: (s, x, y, t) => { rect(x + 1, y, 7, 9, 'k'); rect(x, y + 1, 9, 7, 'k'); rect(x + 1, y + 1, 7, 7, 'b'); rect(x + 2, y + 1, 4, 3, 'B'); rect(x + 2 + ((t >> 2) & 3), y + 5, 2, 2, 'r'); } }); } else this.k = 30; }
     if (this.tira > 0) this.tira--; if (this.lv > 1 && p.hp === 1 && !this.cura && !p.dead) { this.cura = 1500; butta(gm, '+', X, this.y + 10, sign(d) * 1.2, -3.4); this.dice(gm, 'TIENI. ERA LA MIA MERENDA.'); }
     if (this.para > 0) this.para--;
   }
   // Al terzo livello di pancia para un colpo ogni tanto.
   scudo(gm, p) { if (this.lv < 3 || this.para > 0 || !this.segue || Math.abs(p.cx - this.x - 8) > 60) return false; this.para = 1500; p.inv = 60; sfx('gomma'); gm.pop(this.x + 8, this.y - 8, 'PANZATA!', 'y'); gm.wd.burst(p.cx, p.cy, 6); return true; }
-  draw(gm, cx, cy) { const X = this.x + 8 - cx, Y = this.y + 26 - cy + 1 - (this.segue && Math.abs(this.vx) > .3 && (this.t >> 3) & 1 ? 2 : 0); sprFeet('nemici/ciacco' + (this.tira > 0 || (!this.segue && (this.t >> 5) & 1) ? 1 : 0), X, Y, this.face > 0); if (this.pronto && !gm.guida) invito(this, X, Y - 42); }
+  draw(gm, cx, cy) { const X = this.x + 8 - cx, Y = this.y + 26 - cy + 1 - (this.segue && Math.abs(this.vx) > .3 && (this.t >> 3) & 1 ? 2 : 0); const f = 'nemici/ciacco' + (this.tira > 0 || this.aria || (!this.segue && (this.t >> 5) & 1) ? 1 : 0); if (this.basso) { g.save(); g.translate(Math.round(X), Math.round(Y)); g.scale(1.18, .7); sprFeet(f, 0, 0, this.face > 0); g.restore(); } else sprFeet(f, X, Y, this.face > 0); if (this.pronto && !gm.guida) invito(this, X, Y - 42); }
 }
 MAKE['κ'] = s => new Ciacco(s);
 export const portaCiacco = (gm, x, y) => { const c = new Ciacco({ c: 'κ', x, y, temp: true, segue: true }); c.ciao = 1; gm.wd.ents.push(c); gm.ciacco = c; };

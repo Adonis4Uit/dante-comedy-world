@@ -1,5 +1,5 @@
 // L'officina: menu segreto per chi sviluppa. Trucchi, salti di livello, aspetti da cambiare, effetti, pacchetti, cronologia con «torna indietro».
-import { VERSIONE, g, W, H, PAL, buf, spr, sprFeet, sprBody, rect, text, textC, wrap, panel, hit, pad, save, storeSave, clamp, hasFrame, frameSize, clearInput } from './core.js';
+import { Z, VERSIONE, g, W, H, PAL, buf, spr, sprFeet, sprBody, rect, text, textC, wrap, panel, hit, pad, save, storeSave, clamp, hasFrame, frameSize, clearInput } from './core.js';
 import { play, sfx, SONGS } from './audio.js';
 import { tasto, tastoW, avvisi } from './quadri.js';
 import { LEVELS } from './levels.js';
@@ -16,14 +16,14 @@ export function segreto() {
 }
 // ---------- effetti sull'immagine intera ----------
 export const EFFETTI = [['', 'NESSUNO'], ['bn', 'BIANCO E NERO'], ['seppia', 'SEPPIA'], ['tascabile', 'CONSOLE TASCABILE'], ['notte', 'NOTTE'], ['viola', 'TUTTO VIOLA'], ['negativo', 'NEGATIVO'], ['mosaico', 'MOSAICO'], ['specchio', 'ALLO SPECCHIO'], ['capovolto', 'A TESTA IN GIÙ'], ['fumetto', 'FUMETTO IN BIANCO E NERO'], ['tramonto', 'TRAMONTO'], ['neon', 'NEON']];
-const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; const tq = tmp.getContext('2d'); tq.imageSmoothingEnabled = false;
+const tmp = document.createElement('canvas'); tmp.width = W * Z; tmp.height = H * Z; const tq = tmp.getContext('2d'); tq.imageSmoothingEnabled = false;
 const velo = (op, c) => { g.globalCompositeOperation = op; g.fillStyle = c; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; };
 // Stile fumetto: bianco, nero e due retini di puntini. I retini stanno fermi sul foglio, come nella carta stampata.
-function fumetto() { const d = g.getImageData(0, 0, W, H), a = new Uint32Array(d.data.buffer), n = a.length; for (let i = 0; i < n; i++) { const p = a[i], l = (p & 255) * 77 + (p >> 8 & 255) * 151 + (p >> 16 & 255) * 28 >> 8, x = i % W, y = i / W | 0; a[i] = (l > 188 ? 1 : l > 118 ? !((x + (y & 2)) % 4 === 0 && (y & 1) === 0) : l > 52 ? ((x + y) & 1) === 0 : l > 26 ? (x + (y & 2)) % 4 === 0 && (y & 1) === 0 : 0) ? 0xffffffff : 0xff000000; } g.putImageData(d, 0, 0); }
+function fumetto() { const L = W * Z, d = g.getImageData(0, 0, L, H * Z), a = new Uint32Array(d.data.buffer), n = a.length; for (let i = 0; i < n; i++) { const p = a[i], l = (p & 255) * 77 + (p >> 8 & 255) * 151 + (p >> 16 & 255) * 28 >> 8, x = i % L, y = i / L | 0; a[i] = (l > 188 ? 1 : l > 118 ? !((x + (y & 2)) % 4 === 0 && (y & 1) === 0) : l > 52 ? ((x + y) & 1) === 0 : l > 26 ? (x + (y & 2)) % 4 === 0 && (y & 1) === 0 : 0) ? 0xffffffff : 0xff000000; } g.putImageData(d, 0, 0); }
 let ultT = 0, fps = 0, nf = 0;
 export function effetti() {
   const e = save.trucchi.effetto || MODI.effetto; if (e === 'bn') velo('saturation', '#808080'); else if (e === 'seppia') { velo('saturation', '#808080'); velo('multiply', '#f0d0a0'); } else if (e === 'tascabile') { velo('saturation', '#808080'); velo('multiply', '#a8c830'); velo('lighten', '#183818'); } else if (e === 'notte') velo('multiply', '#6878d8'); else if (e === 'viola') velo('hue', '#a030f0'); else if (e === 'negativo') velo('difference', '#ffffff'); else if (e === 'tramonto') velo('multiply', '#f8c088'); else if (e === 'neon') { velo('multiply', '#b8a0ff'); g.fillStyle = 'rgba(8,8,32,.28)'; for (let y = 0; y < H; y += 2) g.fillRect(0, y, W, 1); } else if (e === 'fumetto') fumetto();
-  else if (e === 'mosaico') { tq.clearRect(0, 0, W, H); tq.drawImage(buf, 0, 0, W >> 2, H >> 2); g.drawImage(tmp, 0, 0, W >> 2, H >> 2, 0, 0, W, H); } else if (e === 'specchio' || e === 'capovolto') { tq.clearRect(0, 0, W, H); tq.drawImage(buf, 0, 0); g.save(); if (e === 'specchio') { g.translate(W, 0); g.scale(-1, 1); } else { g.translate(0, H); g.scale(1, -1); } g.drawImage(tmp, 0, 0); g.restore(); }
+  else if (e === 'mosaico') { tq.clearRect(0, 0, W * Z, H * Z); tq.drawImage(buf, 0, 0, W >> 2, H >> 2); g.drawImage(tmp, 0, 0, W >> 2, H >> 2, 0, 0, W, H); } else if (e === 'specchio' || e === 'capovolto') { tq.clearRect(0, 0, W * Z, H * Z); tq.drawImage(buf, 0, 0); g.save(); if (e === 'specchio') { g.translate(W, 0); g.scale(-1, 1); } else { g.translate(0, H); g.scale(1, -1); } g.drawImage(tmp, 0, 0, W, H); g.restore(); }
   if (save.trucchi.fps) { const t = performance.now(); nf++; if (t - ultT > 500) { fps = Math.round(nf * 1000 / (t - ultT)); nf = 0; ultT = t; } rect(W - 27, H - 10, 27, 10, 'k'); text(String(fps), W - 25, H - 9, fps > 50 ? 'g' : 'r'); }
 }
 export function riquadri(gm, cx, cy) { const q = (e, c) => { if (!e.w || e.h > 300) return; const X = e.x - cx, Y = e.y - cy; rect(X, Y, e.w, 1, c); rect(X, Y + e.h, e.w + 1, 1, c); rect(X, Y, 1, e.h, c); rect(X + e.w, Y, 1, e.h, c); }; for (const e of gm.wd.ents) q(e.zona || e, e.enemy ? 'r' : e.plat ? 'c' : 'y'); for (const s of gm.wd.shots) q(s, s.from === 'p' ? 'g' : 'o'); if (gm.boss) for (const b of gm.boss.parti || [gm.boss]) q(b, b.vuln ? 'g' : 'r'); q(gm.p, 'w'); }

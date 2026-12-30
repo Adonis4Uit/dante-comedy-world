@@ -46,11 +46,11 @@ export class Giornale {
 const SITO = 'https://adonisgagliardi.com/dantecomedyworld/';
 const nota2 = (a, b, i = 'icone/cartolina') => avvisi.push({ n: b, sopra: a, i, t: 0 });
 export function cartolina(r) {
-  const c = document.createElement('canvas'); c.width = 960; c.height = 540; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; const tieni = document.createElement('canvas'); tieni.width = W; tieni.height = H; tieni.getContext('2d').drawImage(buf, 0, 0);
+  const c = document.createElement('canvas'); c.width = 960; c.height = 540; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; const tieni = document.createElement('canvas'); tieni.width = buf.width; tieni.height = buf.height; tieni.getContext('2d').drawImage(buf, 0, 0);
   const d = LEVELS.find(z => z.id === r.id) || PLUS.find(z => z.id === r.id) || {}; spr(d.bg || 'sfondi/selva', 0, 0); for (let x = 0; x < W; x += 32) { sprPart((d.biome || 'selva') + '_top', 0, 0, 32, 16, x, 146); sprPart((d.biome || 'selva') + '_fill', 0, 0, 32, 32, x, 162); }
   rect(0, 0, W, 34, 'k'); bigText('DANTE COMEDY WORLD', 13, 3, 'y'); textC(r.nome, 24, 'w'); const T = Object.keys(save.trofei).length; panel(12, 42, 150, 62, 'y', 'n'); text('PUNTI ' + r.punti, 22, 50, 'w'); text('NEMICI ' + r.nemici, 22, 61, 'c'); text('TROFEI ' + T + '/' + TROFEI.length, 22, 72, 'y'); text('SVENIMENTI ' + save.faints, 22, 83, 'p');
   const b = titolo(r); panel(170, 42, 140, 62, 'l', 'e'); wrap('«' + b[0] + '»', 15).slice(0, 4).forEach((s, i) => text(s, 180, 49 + i * 11, 'R')); sprBody('dante/balla0', 96, 147); sprBody('bea/vittoria', 160, 147); sprBody('virgilio/balla1', 222, 147, true); (r.balla || []).slice(0, 2).forEach((n, i) => { const f = hasFrame(n + '0') ? n + '0' : n; sprFeet(f, i ? 284 : 34, 147, !i); }); rect(0, 168, W, 12, 'k'); textC('ADONISGAGLIARDI.COM/DANTECOMEDYWORLD', 170, 'y');
-  q.drawImage(buf, 0, 0, 960, 540); g.drawImage(tieni, 0, 0); const nome = 'dante-comedy-world-' + r.id + '.png'; trofeo('postino'); consegna(c, nome, 'Il mio viaggio in Dante Comedy World: ' + r.punti + ' punti in «' + r.nome + '». ' + SITO);
+  q.drawImage(buf, 0, 0, 960, 540); g.drawImage(tieni, 0, 0, W, H); const nome = 'dante-comedy-world-' + r.id + '.png'; trofeo('postino'); consegna(c, nome, 'Il mio viaggio in Dante Comedy World: ' + r.punti + ' punti in «' + r.nome + '». ' + SITO);
 }
 // Condivisione: menu del telefono dove c'è, altrimenti si salva il file.
 async function consegna(c, nome, frase) {

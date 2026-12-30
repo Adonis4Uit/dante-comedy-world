@@ -1,6 +1,7 @@
 // Protagonisti, nemici, oggetti e proiettili.
-import { g, W, H, PAL, atlas, svuota, spr, sprBody, sprFeet, rect, text, textC, pad, hit, rel, save, clamp, sign, rnd, overlap, frameSize } from './core.js';
+import { g, W, H, PAL, atlas, fonte, svuota, spr, sprBody, sprFeet, rect, text, textC, pad, hit, rel, save, clamp, sign, rnd, overlap, frameSize } from './core.js';
 import { FRAMES } from './atlas.js';
+import { Orme, Seguace } from './seguito.js';
 import { sfx, play, nota } from './audio.js';
 import { VERSE, FAINT_LINES, FAINT_BEA } from './levels.js';
 import { drawBollo } from './gente.js';
@@ -23,7 +24,7 @@ export const USA = {};
 const LOW = 19; // altezza di chi striscia: passa sotto una lastra bassa (24 pixel)
 export class Player {
   constructor(gm, who) {
-    Object.assign(this, HERO[who]); this.gm = gm; this.who = who; this.partner = null; this.x = 0; this.y = 0; this.vx = 0; this.vy = 0; this.face = 1; this.nudge = true;
+    this.orme = new Orme(); this.scia = new Seguace(this.orme, 17); Object.assign(this, HERO[who]); this.gm = gm; this.who = who; this.partner = null; this.x = 0; this.y = 0; this.vx = 0; this.vy = 0; this.face = 1; this.nudge = true;
     this.maxHp = 3 + (MODI.vite | 0); this.hp = this.maxHp; this.resta = null; this.sopra = null; this.nudo = false; this.inv = 0; this.hurtT = 0; this.coyote = 0; this.buf = 0; this.anim = 0; this.throwT = 0; this.charge = 0;
     this.shield = false; this.pen = 0; this.rime = 0; this.terz = 0; this.dead = 0; this.jumps = 0; this.spin = 0; this.idle = 0; this.letter = 0; this.safe = null; this.auto = null; this.pose = null;
     this.haloOut = false; this.ground = false; this.riffT = 0; this.angel = 0; this.trans = 0; this.riffPose = 'elettrica';
@@ -31,6 +32,9 @@ export class Player {
   }
   place(x, y) { this.x = x - this.w / 2; this.y = y - this.h; this.vx = this.vy = 0; this.safe = { x: this.x, y: this.y }; this.trail = []; }
   get cx() { return this.x + this.w / 2; } get cy() { return this.y + this.h / 2; } get feet() { return this.y + this.h; }
+  // La posizione di chi segue sta nelle orme; assegnare «trail» le fa ripartire (vuoto = un passo dietro, oppure da un punto).
+  get trail() { return this.scia.q && this.orme.O.length ? [this.scia.q] : []; }
+  set trail(v) { this.orme.azzera(v.length ? v[0] : null); }
   get hasVirgil() { return !!this.partner; }
   setLow(on) { const h = on ? LOW : HERO[this.who].h; this.y += this.h - h; this.h = h; this.low = on; }
   canStand() { return this.gm.wd.fits(this.x, this.feet, this.w, HERO[this.who].h); }
@@ -97,10 +101,11 @@ export class Player {
     if (wd.touching(this, '^')) this.hurt(1, 0, true);
     if (wd.touching(this, 'w') || this.y > wd.h * 16 + 8) this.fall();
     if (this.idle === 420) gm.comment('fermo');
-    // Il compagno ripete i passi con un attimo di ritardo.
+    // Il compagno segue sulle orme. Quando Beatrice vola, aspetta a terra e la raggiunge all'atterraggio.
+    if (this.angel > 0) this.inVolo = true; else if (this.inVolo) { if (this.ground) { this.inVolo = false; this.trail = []; wd.part(this.cx - this.face * 16, this.cy, 0, 0, 20, { f: 'fumo' }); } } else this.orme.segna(this, wd);
+    if (this.partner && !this.resta) this.scia.passo(this, wd);
     if (this.resta) this.stepResta(); this.sopra = this.ride && this.ride.cesta ? this.ride : null;
     if (this.partner && !this.resta) {
-      this.trail.push({ x: this.cx, y: this.feet, face: this.face, g: this.ground, vx: Math.abs(this.vx), vy: this.vy, low: this.low, i: this.idle }); if (this.trail.length > 17) this.trail.shift();
       wd.reveal = this.who === 'virgilio' ? 99 : Math.min(wd.reveal, 40);
     }
   }
@@ -246,13 +251,14 @@ export class Player {
   // Compagno di squadra che segue.
   drawPartner(cx, cy) {
     if (this.partner && this.gm.win > 14 && this.ground) { const b = (this.gm.win >> 4) & 1; sprBody(this.partner + '/balla' + b, this.cx - cx - 24, this.feet - cy + 1 - b, false); return; }
-    if (this.lite > 0) return; if (this.partner && this.piantato > 0) { const k = this.piantato; sprBody(this.partner + '/' + (this.partner === 'virgilio' ? (k < 50 ? 'tira' : 'vergogna') : 'spinge'), this.cx - cx - 22 - (k < 50 ? (k >> 2 & 1) : 0), this.feet - cy + 1); return; } if (this.partner && this.occhi > 0 && this.trail.length) { sprBody(this.partner + '/occhi', this.trail[0].x - cx, this.trail[0].y - cy + 1, this.face < 0); return; } if (this.partner === 'virgilio' && this.aglio > 0 && this.trail.length && !this.resta) { const q = this.trail[0]; sprBody('virgilio/' + (q.vx > .25 || !q.g ? 'corsa' + (Math.floor(q.x / 11) & 1) : 'schifo'), q.x - cx - q.face * 26, q.y - cy + 1, q.face < 0); return; }
+    if (this.lite > 0) return; if (this.partner && this.piantato > 0) { const k = this.piantato; sprBody(this.partner + '/' + (this.partner === 'virgilio' ? (k < 50 ? 'tira' : 'vergogna') : 'spinge'), this.cx - cx - 22 - (k < 50 ? (k >> 2 & 1) : 0), this.feet - cy + 1); return; } if (this.partner && this.occhi > 0 && this.trail.length) { sprBody(this.partner + '/occhi', this.trail[0].x - cx, this.trail[0].y - cy + 1, this.face < 0); return; } if (this.partner === 'virgilio' && this.aglio > 0 && this.trail.length && !this.resta) { const q = this.trail[0]; sprBody('virgilio/' + (q.vx > .25 || !q.g ? 'corsa' + (Math.floor(q.x / 11) & 1) : 'schifo'), q.x - cx, q.y - cy + 1, q.face < 0); return; }
     if (this.partner && this.gm.scenaV && this.partner === 'virgilio' && !this.resta && this.trail.length) { sprBody(this.gm.scenaV.f, this.trail[0].x - cx - 16, this.trail[0].y - cy + 1, this.face < 0); return; }
     if (this.resta) { const r = this.resta, f = this.partner + '/' + (this.partner === 'virgilio' && this.anim % 400 > 260 ? 'clessidra' : 'fermo0'); sprBody(f, r.x - cx, r.y - cy + 1, r.face < 0); if ((this.anim >> 5) & 1) spr('cursore', r.x - cx - 3, r.y - cy - 44, false); return; }
     if (!this.partner || this.dead || !this.trail.length) return; const q = this.trail[0], w = this.partner + '/', V = this.partner === 'virgilio';
     if (this.swapT > 12) { spr('scena/cinque', this.cx - cx - 22, this.feet - cy - 32); return; }
-    if (q.low && V) { if ((this.anim >> 4) & 1) text('…', q.x - cx - 4, q.y - cy - 24, 'w', 'k'); return; }
-    let f, x = q.x, still = q.vx < .25 && q.g; if (still) { const side = this.cx - q.face * 17; x += clamp(side - x, -17, 17) * Math.min(1, q.i / 14); }
+    // Nei cunicoli l'ombra passa dentro la pietra, in piedi e con dignità.
+    if (q.low && V) { g.globalAlpha = .42; sprBody(w + (q.vx > .25 ? 'corsa' + (Math.floor(q.x / 11) & 1) : 'fermo0'), q.x - cx, q.y - cy + 1, q.face < 0); g.globalAlpha = 1; return; }
+    let f; const x = q.x, still = q.vx < .25 && q.g;
     if (q.low) f = 'striscia' + ((this.anim >> 3) & 1); else if (!q.g) f = V ? (q.vy > .6 ? 'plana' : 'salto') : q.vy < .4 || w === 'bea/' ? 'salto' : 'cade'; else if (!still) f = 'corsa' + (V ? Math.floor(q.x / 11) & 1 : Math.floor(q.x / 9) & 3); else f = V && this.idle > 300 ? 'clessidra' : 'fermo0';
     sprBody(w + f, x - cx, q.y - cy + 1, q.face < 0);
   }
@@ -328,11 +334,11 @@ export function drawShots(gm, cx, cy) {
 // Dante senza cappuccio né alloro: la parte alta dello sprite cambia colore, niente disegni in più.
 const nudi = {}; svuota.push(() => { for (const k in nudi) delete nudi[k]; });
 function spoglio(f, X, Y, flip) {
-  let c = nudi[f]; const q = FRAMES[f]; if (!q) return; if (!c) { c = nudi[f] = document.createElement('canvas'); c.width = q[2]; c.height = q[3]; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(atlas, q[0], q[1], q[2], q[3], 0, 0, q[2], q[3]); const h = Math.min(12, q[3]), d = x.getImageData(0, 0, q[2], h), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3]) { const r = a[i], v = a[i + 1], b = a[i + 2]; if ((r === 216 && v === 40) || (r === 136 && v === 20)) { a[i] = 84; a[i + 1] = 52; a[i + 2] = 28; } else if (r === 0 && v > 80 && b === 0) { a[i] = 124; a[i + 1] = 64; a[i + 2] = 0; } } x.putImageData(d, 0, 0); }
-  const ax = q[4] === undefined ? q[2] >> 1 : q[4]; X = Math.round(X); Y = Math.round(Y) - q[3]; if (!flip) g.drawImage(c, X - ax, Y); else { g.save(); g.translate(X - (q[2] - 1 - ax) + q[2], Y); g.scale(-1, 1); g.drawImage(c, 0, 0); g.restore(); }
+  let c = nudi[f]; const q = FRAMES[f]; if (!q) return; if (!c) { const z = fonte(f); c = nudi[f] = document.createElement('canvas'); c.width = q[2] * z[3]; c.height = q[3] * z[3]; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(z[0], z[1], z[2], c.width, c.height, 0, 0, c.width, c.height); const h = Math.min(12, q[3]) * z[3], d = x.getImageData(0, 0, c.width, h), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3]) { const r = a[i], v = a[i + 1], b = a[i + 2]; if ((r === 216 && v === 40) || (r === 136 && v === 20)) { a[i] = 84; a[i + 1] = 52; a[i + 2] = 28; } else if (r === 0 && v > 80 && b === 0) { a[i] = 124; a[i + 1] = 64; a[i + 2] = 0; } } x.putImageData(d, 0, 0); }
+  const ax = q[4] === undefined ? q[2] >> 1 : q[4]; X = Math.round(X); Y = Math.round(Y) - q[3]; if (!flip) g.drawImage(c, X - ax, Y, q[2], q[3]); else { g.save(); g.translate(X - (q[2] - 1 - ax) + q[2], Y); g.scale(-1, 1); g.drawImage(c, 0, 0, q[2], q[3]); g.restore(); }
 }
 // Modalità testona: la testa si ridisegna più grande sopra a quella vera.
-export function testona(f, X, Y, flip) { const q = FRAMES[f]; if (!q) return; const h = Math.min(14, q[3] >> 1), k = MODI.testa, ax = q[4] === undefined ? q[2] >> 1 : q[4]; g.save(); g.translate(Math.round(X), Math.round(Y) - q[3] + h); g.scale(flip ? -k : k, k); g.drawImage(atlas, q[0], q[1], q[2], h, -ax, -h, q[2], h); g.restore(); }
+export function testona(f, X, Y, flip) { const q = FRAMES[f]; if (!q) return; const z = fonte(f), h = Math.min(14, q[3] >> 1), k = MODI.testa, ax = q[4] === undefined ? q[2] >> 1 : q[4]; g.save(); g.translate(Math.round(X), Math.round(Y) - q[3] + h); g.scale(flip ? -k : k, k); g.drawImage(z[0], z[1], z[2], q[2] * z[3], h * z[3], -ax, -h, q[2], h); g.restore(); }
 
 // ---------- oggetti ----------
 export const ITEM = { o: 'icone/rima', $: 'moneta', P: 'icone/pagina', T: 'icone/toppa', '+': 'icone/schiacciata', L: 'icone/alloro', N: 'icone/penna', H: 'icone/cuore', O: 'icone/fiorino' };

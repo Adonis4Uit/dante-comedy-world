@@ -1,6 +1,6 @@
 // La cornice da sala giochi: insegna, pannello di pietra, fiancate e tasti disegnati a pixel.
 import { FRAMES, PELLE } from './atlas.js';
-import { atlas } from './core.js';
+import { atlas, fonte } from './core.js';
 import { bigCanvas } from './scenes.js';
 
 export const el = id => document.getElementById(id);
@@ -29,11 +29,11 @@ const COL = { a: ['#00a800', '#005800', '#b8f818'], b: ['#d82800', '#881400', '#
 function disco(q, cx, cy, r, c) { q.fillStyle = c; for (let y = -r; y <= r; y++) { const w = Math.floor(Math.sqrt(r * r + r * .6 - y * y)); q.fillRect(cx - w, cy + y, w * 2 + 1, 1); } }
 const stato = {};
 export function bottone(k, giu, spento, icona, taglio) {
-  const key = [giu, spento, icona].join(), c = el('t' + k); if (stato[k] === key) return; stato[k] = key; c.width = 37; c.height = 39; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; const [a, b, h] = COL[k], y = giu ? 20 : 17;
+  const key = [giu, spento, icona].join(), c = el('t' + k); if (stato[k] === key) return; stato[k] = key; c.width = 74; c.height = 78; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.scale(2, 2); const [a, b, h] = COL[k], y = giu ? 20 : 17;
   disco(q, 18, 20, 18, '#000'); disco(q, 18, 20, 16, b); disco(q, 18, y, 16, '#000'); disco(q, 18, y, 15, a); disco(q, 17, y - 1, 13, h); disco(q, 18, y, 13, a);
   if (spento) q.globalAlpha = .4; const f = FRAMES[icona];
   if (icona === 'freccia') { q.fillStyle = '#fcfcfc'; for (let i = 0; i < 6; i++) q.fillRect(18 - i, y - 11 + i, i * 2 + 1, 1); q.fillRect(16, y - 5, 5, 6); }
-  else if (f) { const [sx, sy, sw, sh] = taglio || [0, 0, f[2], f[3]]; q.drawImage(atlas, f[0] + sx, f[1] + sy, sw, sh, 18 - (sw >> 1), y - 13, sw, sh); }
+  else if (f) { const [sx, sy, sw, sh] = taglio || [0, 0, f[2], f[3]]; const u = fonte(icona), w = u[3]; q.drawImage(u[0], u[1] + sx * w, u[2] + sy * w, sw * w, sh * w, 18 - (sw >> 1), y - 13, sw, sh); }
   q.globalAlpha = 1; const l = FRAMES.font, i = 'ABCD'.indexOf(k.toUpperCase()) + 23; const t = document.createElement('canvas'); t.width = t.height = 8; const z = t.getContext('2d'); z.drawImage(atlas, l[0] + (i % 16) * 8, l[1] + (i >> 4) * 8, 8, 8, 0, 0, 8, 8); z.globalCompositeOperation = 'source-in'; z.fillStyle = k === 'd' ? '#000' : '#fcfcfc'; z.fillRect(0, 0, 8, 8); q.drawImage(t, 15, y + 5);
 }
 export function croce(giu) {

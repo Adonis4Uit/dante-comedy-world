@@ -300,7 +300,7 @@ export class Play {
   trigger(e) {
     const p = this.p;
     if (e.trig === '!') { e.gone2 = true; this.chase = new Pietro(this); play('punk'); this.comment('inseguimento', 1); this.pop(p.cx, p.y - 14, 'SIGNORINA!!', 'w'); sfx('telefono'); }
-    if (e.trig === 'V' && !p.partner) { e.gone2 = true; p.vx = 0; this.vis = { x: p.cx + 40, y: p.feet }; this.wd.burst(p.cx + 40, p.feet - 16, 8); sfx('luce'); this.say([['DANTE', 'dante3', 'MAESTRO! SIETE VOI? VIRGILIO?'], ['VIRGILIO', 'virgilio0', 'PURTROPPO. FACCIO QUESTO TOUR DA TREDICI SECOLI.'], ['VIRGILIO', 'virgilio1', 'CI DIAMO IL CAMBIO: IO FACCIO LUCE, PLANO E VEDO I PONTI NASCOSTI.'], ['VIRGILIO', 'virgilio4', 'TU STRISCI NEI BUCHI. QUELLO È LAVORO DA POETI GIOVANI.'], ['DANTE', 'dante6', 'SARÒ LA VOSTRA OMBRA!'], ['VIRGILIO', 'virgilio6', 'QUI L\'OMBRA SONO IO.']], () => { p.partner = 'virgilio'; p.trail = [{ x: this.vis.x, y: this.vis.y, face: -1, g: true, vx: 0, vy: 0, low: false, i: 0 }]; this.vis = null; sfx('cinque'); this.pop(p.cx, p.y - 12, 'SQUADRA!', 'y'); }); }
+    if (e.trig === 'V' && !p.partner) { e.gone2 = true; p.vx = 0; this.vis = { x: p.cx + 40, y: p.feet }; this.wd.burst(p.cx + 40, p.feet - 16, 8); sfx('luce'); this.say([['DANTE', 'dante3', 'MAESTRO! SIETE VOI? VIRGILIO?'], ['VIRGILIO', 'virgilio0', 'PURTROPPO. FACCIO QUESTO TOUR DA TREDICI SECOLI.'], ['VIRGILIO', 'virgilio1', 'CI DIAMO IL CAMBIO: IO FACCIO LUCE, PLANO E VEDO I PONTI NASCOSTI.'], ['VIRGILIO', 'virgilio4', 'TU STRISCI NEI BUCHI. QUELLO È LAVORO DA POETI GIOVANI.'], ['DANTE', 'dante6', 'SARÒ LA VOSTRA OMBRA!'], ['VIRGILIO', 'virgilio6', 'QUI L\'OMBRA SONO IO.']], () => { p.partner = 'virgilio'; p.trail = [{ x: this.vis.x, y: this.vis.y }]; this.vis = null; sfx('cinque'); this.pop(p.cx, p.y - 12, 'SQUADRA!', 'y'); }); }
     if (e.trig === 'E' && p.ground && !this.over) {
       if (this.def.needObol && !this.obol) { if (!this.nag || this.t - this.nag > 200) { this.nag = this.t; this.say([['CARONTE', 'caronte0', 'SENZA OBOLO NON SI REMA. L\'HANNO LASCIATO IN ALTO, INDIETRO.']]); p.x -= 20; } return; }
       if (this.def.stanza) { if (!this.uscito) { this.uscito = true; this.esceLibro(); } return; }
@@ -527,7 +527,7 @@ export function bigText(s, x, y, c = 'y', b = 'k') {
   if (!s) return; const key = s + c + b; let im = bigText.c[key];
   if (!im) {
     im = document.createElement('canvas'); im.width = s.length * 16 + 6; im.height = 22; const z = im.getContext('2d'); z.imageSmoothingEnabled = false;
-    const put = (col, ox, oy) => { const fc = fontCanvas(PAL[col]); for (let i = 0; i < s.length; i++) { const k = FONT_ORDER.indexOf(s[i]); if (k > 0) z.drawImage(fc, (k % 16) * 8, (k >> 4) * 8, 8, 8, i * 16 + ox, oy, 16, 16); } };
+    const put = (col, ox, oy) => { const fc = fontCanvas(PAL[col]); for (let i = 0; i < s.length; i++) { const k = FONT_ORDER.indexOf(s[i]); if (k > 0) z.drawImage(fc, (k % 16) * 16, (k >> 4) * 16, 16, 16, i * 16 + ox, oy, 16, 16); } };
     for (const [ox, oy] of [[0, 2], [4, 2], [2, 0], [2, 4], [0, 0], [4, 4], [0, 4], [4, 0], [2, 6], [4, 6]]) put(b, ox, oy);
     put(c, 2, 2); bigText.c[key] = im;
   }

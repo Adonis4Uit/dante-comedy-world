@@ -3,7 +3,7 @@ import base64, glob, io, json, os, re
 from PIL import Image
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); A = os.path.join(R, 'assets')
 anc = json.load(open(A + '/ancore.json'))
-files = [f for f in glob.glob(A + '/**/*.png', recursive=True) if not os.path.basename(f).startswith('_') and os.sep + 'pelle' + os.sep not in f]
+files = [f for f in glob.glob(A + '/**/*.png', recursive=True) if not os.path.basename(f).startswith('_') and os.sep + 'pelle' + os.sep not in f and os.sep + 'hd' + os.sep not in f]
 items = [(os.path.relpath(f, A)[:-4].replace(os.sep, '/'), Image.open(f).convert('RGBA')) for f in files]
 items.sort(key=lambda t: (-t[1].height, -t[1].width, t[0]))
 W = 1024; x = y = h = 0; pos = {}
@@ -25,10 +25,37 @@ if len(cols) < 256:
 else: sheet.save(b, 'PNG', optimize=True)
 open(A + '/_foglio_completo.png', 'wb').write(b.getvalue())
 src = 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
+# Fogli a doppia definizione (assets/hd/…): stesso nome, esattamente il doppio dei punti. Al massimo 2048x4096 l'uno.
+hdf, hdsrc = {}, []; L = [(n, Image.open(f'{A}/hd/{n}.png').convert('RGBA')) for n, im in items if os.path.exists(f'{A}/hd/{n}.png')]
+for n, im in L: assert im.size == tuple(2 * v for v in dict(items)[n].size), ('misura HD sbagliata', n, im.size, dict(items)[n].size)
+def png(sheet):
+    cols = sheet.getcolors(1 << 20); b = io.BytesIO()
+    if len(cols) <= 256:
+        pal = sorted((c for _, c in cols), key=lambda c: c[3]); ix = {c: i for i, c in enumerate(pal)}; p = Image.new('P', sheet.size); p.putdata([ix[c] for c in (sheet.get_flattened_data() if hasattr(sheet, 'get_flattened_data') else sheet.getdata())])
+        p.putpalette(sum([list(c[:3]) for c in pal], [])); p.save(b, 'PNG', optimize=True, transparency=bytes([c[3] for c in pal]))
+    else: sheet.save(b, 'PNG', optimize=True)
+    return b.getvalue()
+def foglioHD(gr):
+    X = Y = H2 = 0; P = {}
+    for n, im in gr:
+        if X + im.width > 2048: X = 0; Y += H2 + 1; H2 = 0
+        P[n] = (X, Y); X += im.width + 1; H2 = max(H2, im.height)
+    s2 = Image.new('RGBA', (2048, Y + H2), (0, 0, 0, 0))
+    for n, im in gr: s2.paste(im, P[n]); hdf[n.split('/')[-1] if n.split('/')[0] in ('ui', 'fx', 'tiles') else n] = [len(hdsrc), *P[n]]
+    v = png(s2); hdsrc.append('data:image/png;base64,' + base64.b64encode(v).decode()); print('HD', s2.size, len(gr), 'fotogrammi', len(v) // 1024, 'KB')
+foglioHD([t for t in L if not t[0].startswith('sfondi/')])
+# Gli sfondi dipinti restano separati, uno per immagine: 640x360, WebP.
+n0 = len(hdsrc)
+for f in sorted(glob.glob(A + '/hd/sfondi/*')):
+    n = 'sfondi/' + os.path.basename(f).rsplit('.', 1)[0]; im = Image.open(f)
+    if n not in dict(items): continue
+    assert im.size == tuple(2 * v for v in dict(items)[n].size), ('misura sfondo', n, im.size)
+    hdf[n] = [len(hdsrc), 0, 0]; hdsrc.append(f"data:image/{'webp' if f.endswith('webp') else 'png'};base64," + base64.b64encode(open(f, 'rb').read()).decode())
+print('sfondi dipinti', len(hdsrc) - n0, sum(len(v) for v in hdsrc[n0:]) // 1024, 'KB')
 # La cornice da sala giochi (insegna, pannello, fiancate) resta fuori dal foglio: serve solo alla pagina.
 pelle = {os.path.basename(f)[:-4]: 'data:image/png;base64,' + base64.b64encode(open(f, 'rb').read()).decode() for f in sorted(glob.glob(A + '/pelle/*.png'))}
-open(R + '/src/atlas.js', 'w').write('// Generato da tools/build.py: non modificare a mano.\nexport const FRAMES = ' + json.dumps(frames, separators=(',', ':')) + ';\nexport const ATLAS_SRC = "' + src + '";\nexport const TESTE = ' + open(A + '/teste.json').read() + ';\nexport const PELLE = ' + json.dumps(pelle) + ';\nexport const CASA = ' + json.dumps([json.load(open(f)) for f in sorted(glob.glob(R + '/dlc/*.dcw'))], ensure_ascii=False, separators=(',', ':')) + ';\n')
-order = ['atlas', 'core', 'pacchi', 'audio', 'levels', 'cerchi', 'voci', 'world', 'quadri', 'actors', 'gente', 'compagni', 'mostri', 'bosses', 'capi', 'capi2', 'scenes', 'armi', 'scenette', 'folla', 'ambienti', 'ospiti', 'duello', 'premi', 'regia', 'basso', 'extra', 'sigla', 'nuvola', 'officina', 'laboratorio', 'pelle', 'main']
+open(R + '/src/atlas.js', 'w').write('// Generato da tools/build.py: non modificare a mano.\nexport const FRAMES = ' + json.dumps(frames, separators=(',', ':')) + ';\nexport const ATLAS_SRC = "' + src + '";\nexport const HD_SRC = ' + json.dumps(hdsrc) + ';\nexport const HDF = ' + json.dumps(hdf, separators=(',', ':')) + ';\nexport const TESTE = ' + open(A + '/teste.json').read() + ';\nexport const PELLE = ' + json.dumps(pelle) + ';\nexport const CASA = ' + json.dumps([json.load(open(f)) for f in sorted(glob.glob(R + '/dlc/*.dcw'))], ensure_ascii=False, separators=(',', ':')) + ';\n')
+order = ['atlas', 'core', 'pacchi', 'audio', 'levels', 'cerchi', 'voci', 'world', 'quadri', 'seguito', 'actors', 'gente', 'compagni', 'mostri', 'bosses', 'capi', 'capi2', 'scenes', 'armi', 'scenette', 'folla', 'ambienti', 'ospiti', 'duello', 'premi', 'regia', 'basso', 'extra', 'sigla', 'nuvola', 'officina', 'laboratorio', 'pelle', 'main']
 js = []
 for m in order:
     p = f'{R}/src/{m}.js'
@@ -51,4 +78,4 @@ print(len(items), 'fotogrammi, foglio', sheet.size, len(b.getvalue()) // 1024, '
 def modulo(m):
     s = open(f'{R}/src/{m}.js').read(); s = re.sub(r"^import .*?;\s*$", '', s, flags=re.M | re.S); return re.sub(r'^export (?=const|let|function|class|async)', '', s, flags=re.M)
 ges = open(R + '/src/gestore.html').read().split('/*GESTORE*/')
-open(R + '/gestore.html', 'w').write(ges[0] + '(() => {\n"use strict";\n' + '\n'.join(modulo(m) for m in ('atlas', 'core', 'pacchi', 'gestore')) + '\n})();' + ges[1])
+open(R + '/gestore.html', 'w').write(ges[0] + '(() => {\n"use strict";\n' + '\n'.join(re.sub(r'const HD_SRC = .*?;\n', 'const HD_SRC = [];\n', modulo(m), count=1) if m == 'atlas' else modulo(m) for m in ('atlas', 'core', 'pacchi', 'gestore')) + '\n})();' + ges[1])

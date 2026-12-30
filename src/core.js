@@ -1,10 +1,12 @@
 // Nucleo: schermo, colori, comandi, disegno. Risoluzione vera 320x180, 60 passi al secondo.
-import { ATLAS_SRC, FRAMES } from './atlas.js';
+import { ATLAS_SRC, FRAMES, HD_SRC, HDF } from './atlas.js';
 
 export const VERSIONE = '0.1.7';
 // Versione dimostrativa: Paradiso e Selva, il resto nel gioco completo. La partita resta la stessa e continua di là.
 export const DEMO = !!window.DCWDemo || /[?&]demo\b/.test(location.search);
 export const W = 320, H = 180, TILE = 16;
+// Punti veri per ogni punto del disegno: il gioco ragiona in 320x180, ma i personaggi sono disegnati al doppio della definizione.
+export const Z = 2;
 
 export const PAL = {
   k: '#000000', w: '#fcfcfc', s: '#f8b888', S: '#c87048', r: '#d82800', R: '#881400',
@@ -15,17 +17,50 @@ export const PAL = {
 
 // ---------- schermo ----------
 export const buf = document.createElement('canvas');
-buf.width = W; buf.height = H;
+buf.width = W * Z; buf.height = H * Z;
 export const g = buf.getContext('2d');
-g.imageSmoothingEnabled = false;
+g.imageSmoothingEnabled = false; g.setTransform(Z, 0, 0, Z, 0, 0);
 
 // base = il foglio originale; atlas = quello in uso, con varianti, pacchetti e abiti (lo prepara pacchi.js).
 export const base = new Image();
 export let atlas = base;
 export function loadAtlas() {
-  return new Promise((ok, no) => { base.onload = ok; base.onerror = no; base.src = ATLAS_SRC; });
+  const una = (im, src) => new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = src; });
+  return Promise.all([una(base, ATLAS_SRC), ...(window.DCWGestore ? [] : HD_SRC).map((s, i) => una(fogliHD[i] = new Image(), s))]);
 }
-export function setAtlas(c) { atlas = c; for (const k in tintCache) delete tintCache[k]; for (const k in fontCache) delete fontCache[k]; for (const f of svuota) f(); }
+// Grafica a 8 o a 16 bit. Ogni fotogramma ha una fonte [immagine, x, y, punti per punto].
+// 8 bit: i pixel grossi di sempre, con le facce al doppio della definizione. 16 bit: disegni al doppio della definizione
+// (o raddoppiati con gli spigoli smussati, se manca l'originale), luci e ombre calcolate qui, sfondi dipinti.
+const fogliHD = [], ORIG = { ...FRAMES }, fonti = {}, VOLTI_HD = /^(ritratti|tagli|sigla)\//; let lett = null, orig = null;
+export const sedici = () => save.grafica !== 8;
+const leggi = (im, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(im, 0, 0); return q; };
+const punti = (q, x, y, w, h) => new Uint32Array(q.getImageData(x, y, w, h).data.buffer);
+const tela2 = (o, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(o.buffer), w, h), 0, 0); return c; };
+function smussa(a, w, h) {
+  const o = new Uint32Array(w * h * 4), P = (x, y) => a[(y < 0 ? 0 : y >= h ? h - 1 : y) * w + (x < 0 ? 0 : x >= w ? w - 1 : x)];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const p = a[y * w + x], s = P(x, y - 1), g2 = P(x, y + 1), l = P(x - 1, y), r = P(x + 1, y), i = (y * 4 * w) + x * 2, v = s !== g2 && l !== r; o[i] = v && l === s ? l : p; o[i + 1] = v && s === r ? r : p; o[i + w * 2] = v && l === g2 ? l : p; o[i + w * 2 + 1] = v && g2 === r ? r : p; }
+  return o;
+}
+// Luce dall'alto a sinistra: chiaro dopo un contorno in alto, ombra prima di un contorno in basso, in due gradini.
+const luceMem = {}, luceDi = (c, k) => { const q = c + '.' + k; if (luceMem[q] !== undefined) return luceMem[q]; let r = c & 255, v = c >> 8 & 255, b = c >> 16 & 255; if (k > 0) { r += (255 - r) * .16 * k; v += (255 - v) * .14 * k; b += (255 - b) * .1 * k; } else { const m = 1 + .15 * k; r *= m * (1 + .02 * k); v *= m * (1 + .015 * k); b = b * m + 9 * -k; } return (luceMem[q] = (c & 0xff000000 | Math.min(255, b) << 16 | v << 8 | r) >>> 0); };
+function ombreggia(a, w, h, bordi) {
+  const o = new Uint32Array(a), duro = new Uint8Array(w * h); for (let i = 0; i < a.length; i++) { const c = a[i]; duro[i] = (c >>> 24) < 128 ? 1 : (c & 255) + (c >> 8 & 255) + (c >> 16 & 255) < 70 ? 1 : 0; }
+  const D = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? bordi : duro[y * w + x];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (duro[i]) continue; const su = D(x, y - 1) || D(x - 1, y) ? 2 : D(x, y - 2) || D(x - 1, y - 1) ? 1 : 0, gi = D(x, y + 1) || D(x + 1, y) ? 2 : D(x, y + 2) || D(x + 2, y) || D(x + 1, y + 1) ? 1.4 : D(x, y + 3) || D(x + 2, y + 2) ? .7 : 0; const k = su && gi ? 0 : su ? su * .8 : -gi; if (k) o[i] = luceDi(a[i], k); }
+  return o;
+}
+export function fonte(k) {
+  if (fonti[k]) return fonti[k]; const f = FRAMES[k], bella = sedici(), faccia = VOLTI_HD.test(k); if (!bella && !faccia) return (fonti[k] = [atlas, f[0], f[1], 1]);
+  const hd = HDF[k], o = ORIG[k], w = f[2] * 2, h = f[3] * 2; if (!lett) lett = atlas === base ? orig || (orig = leggi(base, base.width, base.height)) : leggi(atlas, atlas.width, atlas.height); let a = null, z = null;
+  if (hd && o && o[0] === f[0] && o[1] === f[1] && fogliHD[hd[0]]) {
+    // Un pacchetto o un vestito può aver cambiato i colori: se il cambio è regolare si ricolora anche il disegno grande.
+    let M = null, regolare = true; if (atlas !== base) { if (!orig) orig = leggi(base, base.width, base.height); a = punti(lett, f[0], f[1], f[2], f[3]); const b = punti(orig, f[0], f[1], f[2], f[3]); let uguali = true; M = new Map(); for (let i = 0; i < a.length; i++) { if (a[i] !== b[i]) uguali = false; const m = M.get(b[i]); if (m === undefined) M.set(b[i], a[i]); else if (m !== a[i]) { regolare = false; break; } } if (uguali && regolare) M = null; }
+    if (regolare) { if (!M && (k.startsWith('sfondi/') || !bella)) return (fonti[k] = [fogliHD[hd[0]], hd[1], hd[2], 2]); const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(fogliHD[hd[0]], hd[1], hd[2], w, h, 0, 0, w, h); z = punti(q, 0, 0, w, h); if (M) for (let i = 0; i < z.length; i++) { const m = M.get(z[i]); if (m !== undefined) z[i] = m; } }
+  }
+  if (!z) z = smussa(a || punti(lett, f[0], f[1], f[2], f[3]), f[2], f[3]); if (bella && k !== 'font' && !k.startsWith('sfondi/')) z = ombreggia(z, w, h, /_(top|fill)|passerella|dettaglio/.test(k) ? 0 : 1);
+  return (fonti[k] = [tela2(z, w, h), 0, 0, 2]);
+}
+export function setAtlas(c) { atlas = c; lett = null; for (const k in fonti) delete fonti[k]; for (const k in tintCache) delete tintCache[k]; for (const k in fontCache) delete fontCache[k]; for (const f of svuota) f(); }
 export const svuota = []; // chi tiene copie di disegni si iscrive qui per rifarle
 
 // Varianti ricolorate (lampo bianco, sagoma scura), create una volta sola.
@@ -34,11 +69,11 @@ function tinted(name, color) {
   const key = name + color;
   if (tintCache[key]) return tintCache[key];
   const f = FRAMES[name], c = document.createElement('canvas');
-  c.width = f[2]; c.height = f[3];
+  const s = fonte(name); c.width = f[2] * s[3]; c.height = f[3] * s[3];
   const x = c.getContext('2d');
-  x.drawImage(atlas, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]);
+  x.drawImage(s[0], s[1], s[2], c.width, c.height, 0, 0, c.width, c.height);
   x.globalCompositeOperation = 'source-atop';
-  x.fillStyle = color; x.fillRect(0, 0, f[2], f[3]);
+  x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
   return (tintCache[key] = c);
 }
 
@@ -51,13 +86,13 @@ export function spr(name, x, y, flip = false, tint = null, flipY = false) {
   if (!f) { g.fillStyle = '#f0f'; g.fillRect(x | 0, y | 0, 8, 8); return; }
   x = Math.round(x); y = Math.round(y);
   if (x > W || y > H || x + f[2] < 0 || y + f[3] < 0) return;
-  const src = tint ? tinted(name, tint) : atlas;
-  const sx = tint ? 0 : f[0], sy = tint ? 0 : f[1];
-  if (!flip && !flipY) { g.drawImage(src, sx, sy, f[2], f[3], x, y, f[2], f[3]); return; }
+  const q = fonte(name), src = tint ? tinted(name, tint) : q[0];
+  const sx = tint ? 0 : q[1], sy = tint ? 0 : q[2], sw = f[2] * q[3], sh = f[3] * q[3];
+  if (!flip && !flipY) { g.drawImage(src, sx, sy, sw, sh, x, y, f[2], f[3]); return; }
   g.save();
   g.translate(x + (flip ? f[2] : 0), y + (flipY ? f[3] : 0));
   g.scale(flip ? -1 : 1, flipY ? -1 : 1);
-  g.drawImage(src, sx, sy, f[2], f[3], 0, 0, f[2], f[3]);
+  g.drawImage(src, sx, sy, sw, sh, 0, 0, f[2], f[3]);
   g.restore();
 }
 // Come spr, ma ancorato ai piedi: x = centro, y = linea del terreno.
@@ -72,12 +107,12 @@ export const FONT_ORDER = " !\"'(),-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWXYZÀ�
 const fontCache = {};
 export function fontCanvas(color) {
   if (fontCache[color]) return fontCache[color];
-  const f = FRAMES.font, c = document.createElement('canvas');
-  c.width = f[2]; c.height = f[3];
-  const x = c.getContext('2d');
-  x.drawImage(atlas, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]);
+  const f = FRAMES.font, s = fonte('font'), c = document.createElement('canvas');
+  c.width = f[2] * 2; c.height = f[3] * 2;
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  x.drawImage(s[0], s[1], s[2], f[2] * s[3], f[3] * s[3], 0, 0, c.width, c.height);
   x.globalCompositeOperation = 'source-in';
-  x.fillStyle = color; x.fillRect(0, 0, f[2], f[3]);
+  x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
   return (fontCache[color] = c);
 }
 export function text(s, x, y, color = 'w', shadow = null) {
@@ -87,7 +122,7 @@ export function text(s, x, y, color = 'w', shadow = null) {
   x = Math.round(x); y = Math.round(y);
   for (let i = 0; i < s.length; i++) {
     const k = FONT_ORDER.indexOf(s[i]);
-    if (k > 0) g.drawImage(c, (k % 16) * 8, (k >> 4) * 8, 8, 8, x + i * 8, y, 8, 8);
+    if (k > 0) g.drawImage(c, (k % 16) * 16, (k >> 4) * 16, 16, 16, x + i * 8, y, 8, 8);
   }
 }
 export function textC(s, y, color, shadow, cx = W / 2) { text(s, cx - String(s).length * 4, y, color, shadow); }
@@ -163,7 +198,7 @@ export function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 export function sign(v) { return v < 0 ? -1 : v > 0 ? 1 : 0; }
 export function overlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
 
-export const save = { v: 2, trofei: {}, score: {}, stat: {}, mus: 4, fx: 4, fill: false, frame: true, still: false, vib: true, seen: {}, level: 0, faints: 0, florins: 0, pages: {}, patches: {}, best: {}, varia: {}, pacchi: {}, storia: [], poi: [], trucchi: {}, dischi: {}, gatti: {}, album: {}, visti: {}, arma: {}, armi: {}, borsa: {}, tasca: '', svieni: {}, scan: false, easy: false, mute: false };
+export const save = { v: 2, trofei: {}, score: {}, stat: {}, mus: 4, fx: 4, fill: false, frame: true, still: false, vib: true, seen: {}, level: 0, faints: 0, florins: 0, pages: {}, patches: {}, best: {}, varia: {}, pacchi: {}, storia: [], poi: [], trucchi: {}, dischi: {}, gatti: {}, album: {}, visti: {}, arma: {}, armi: {}, borsa: {}, tasca: '', svieni: {}, scan: false, easy: false, mute: false, grafica: 16 };
 export function loadSave() { try { Object.assign(save, JSON.parse(localStorage.getItem('dcw1') || '{}')); } catch (e) { /* senza memoria */ } }
 // Chi vuole sapere quando la partita è stata salvata (la versione web coi salvataggi sul sito).
 export const ganci = { salvato: null, aspetto: null };
@@ -171,7 +206,7 @@ export function storeSave() { try { localStorage.setItem('dcw1', JSON.stringify(
 // Disegna solo un pezzo di un fotogramma (per le mattonelle).
 export function sprPart(name, sx, sy, w, h, x, y) {
   const f = FRAMES[name]; if (!f) return;
-  g.drawImage(atlas, f[0] + sx, f[1] + sy, w, h, Math.round(x), Math.round(y), w, h);
+  const q = fonte(name), z = q[3]; g.drawImage(q[0], q[1] + sx * z, q[2] + sy * z, w * z, h * z, Math.round(x), Math.round(y), w, h);
 }
 // Ancorato al punto forte del personaggio (corpo), così le pose larghe non "scivolano".
 export function sprBody(name, x, y, flip, tint) {

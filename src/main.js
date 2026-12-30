@@ -1,5 +1,5 @@
 // Avvio: ciclo a passo fisso, adattamento a telefono, tablet e computer, tasti a sfioramento, schermo intero.
-import { buf, g, W, H, loadAtlas, loadSave, save, storeSave, stepInput, setTouch, clearInput, press, release, pad, hit, dev, textC, text, rect, spr, sprBody, sprFeet, sprPart } from './core.js';
+import { Z, buf, g, W, H, loadAtlas, loadSave, save, storeSave, stepInput, setTouch, clearInput, press, release, pad, hit, dev, textC, text, rect, spr, sprBody, sprFeet, sprPart } from './core.js';
 import { initAudio, play, sfx, nota, fissaMusica } from './audio.js';
 import { app, go, stepApp, drawApp, Title, Play, Loading, applySkins, applyOpz, startLevel, cutGate, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutFall, Gallery, Options, FineDemo, big, bigText } from './scenes.js';
 import { Gettone, Sigla } from './sigla.js';
@@ -48,7 +48,7 @@ function fit() {
     metti('ts', w - Math.max(8, sr + 4) - 46, Math.max(8, st + 4), 46, 26, on); metti('pieno', Math.max(8, sl + 4), Math.max(8, st + 4), 46, 26, on && !!app.full);
   }
   // Multipli interi quando si può; altrimenti si disegna più grande e si riduce appena.
-  const k = Math.max(1, Math.ceil(gw * d / W - .02)); cv.width = W * Math.min(k, 8); cv.height = H * Math.min(k, 8); cx2.imageSmoothingEnabled = false; metti('schermo', gx, gy, gw, gh); metti('vetro', gx, gy, gw, gh);
+  const k = Math.min(8, Math.max(1, Math.ceil(gw * d / (W * Z) - .02)) * Z); cv.width = W * k; cv.height = H * k; cx2.imageSmoothingEnabled = false; metti('schermo', gx, gy, gw, gh); metti('vetro', gx, gy, gw, gh);
   root.classList.toggle('linee', !!save.scan); vesti(true);
 }
 addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200)); document.addEventListener('fullscreenchange', () => setTimeout(fit, 60));

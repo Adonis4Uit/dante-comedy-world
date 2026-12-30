@@ -34,7 +34,7 @@ export function suScala(p, gm) {
   p.x = e.x + 11 - p.w / 2; p.vx = p.vy = 0; p.ride = null; p.jumps = 0; p.idle = 0; const v = pad.up ? -1.4 : pad.down ? 1.7 : 0; p.y += v; if (v) { p.appeso++; if (p.appeso % 14 === 0) sfx('struscia'); }
   if (hit.a) { p.scala = null; p.vy = -3.9; p.vx = ((pad.right ? 1 : 0) - (pad.left ? 1 : 0)) * p.max; p.face = p.vx ? sign(p.vx) : p.face; p.coyote = p.buf = 0; p.bounced = true; hit.a = false; sfx('salto'); return false; }
   if (p.feet <= e.y + 1) { p.y = e.y - p.h; p.scala = null; p.ground = true; p.ride = e; return false; } if (p.feet >= e.b) { p.y = e.b - p.h; p.scala = null; return false; }
-  p.ground = false; p.attack(); if (p.partner && !p.resta) { p.trail.push({ x: p.cx, y: p.feet, face: p.face, g: true, vx: 0, vy: 0, low: false, i: 0 }); if (p.trail.length > 17) p.trail.shift(); } return true;
+  p.ground = false; p.attack(); if (p.partner && !p.resta) { p.orme.segna(p, wd, true); p.orme.punto(p.orme.fine).scala = true; p.scia.passo(p, wd); } return true;
 }
 
 // ---------- quinte di cartone: un colpo e diventano un ponte ----------
