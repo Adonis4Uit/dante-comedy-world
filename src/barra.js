@@ -53,7 +53,9 @@ const tacche = (p, x, y) => { for (let i = 0; i < 3; i++) { rect(x + i * 4, y, 3
 function mossa(gm, x, y, w, h) { const v = ((gm.energia || {})[gm.p.who] || 0) / 100, C = COLE[gm.p.who], pieno = v >= 1, n = Math.round(w * Math.min(1, v)); rect(x - 1, y - 1, w + 2, h + 2, VB9.c); rect(x, y, w, h, 'k'); rect(x, y, n, h, pieno && (gm.t >> 3) & 1 ? 'y' : C[1]); rect(x, y, n, 1, C[2]); rect(x, y + h - 1, n, 1, C[0]); if (pieno) for (let i = 0; i < 2; i++) rect(x + (gm.t + i * (w >> 1)) % (w - 2), y + 1, 2, h - 2, 'w'); return pieno; }
 const pagine = (gm, x, y) => { const n = save.pages[gm.def.id] || 0; for (let k = 0; k < 3; k++) { rect(x + k * 7, y, 6, 8, n >> k & 1 ? 'B' : VB9.c); rect(x + k * 7 + 1, y + 1, 4, 6, n >> k & 1 ? 'e' : 'k'); } };
 const armaDi = p => (ARMI[p.who] || []).find(z => z[0] === inMano(p.who));
-function volto9(gm, x, y, w, h) { const p = gm.p, e = FACCIA(gm, p); rect(x, y, w, h, 'w'); rect(x + 1, y + 1, w - 2, h - 2, SFONDOP[p.who]); sprPart('ritratti/' + p.who + e, (32 - w + 2) >> 1, p.who === 'bea' ? Math.min(4, 32 - h + 2) : 2, w - 2, h - 2, x + 1, y + 1); }
+function volto9(gm, x, y, w, h) { const p = gm.p, e = FACCIA(gm, p); rect(x, y, w, h, 'w'); rect(x + 1, y + 1, w - 2, h - 2, SFONDOP[p.who]); faccia20('ritratti/' + p.who + e, x + 1, y + 1, w - 2, h - 2); }
+// La faccia entra tutta nel riquadro, naso compreso: si rimpicciolisce con cura invece di tagliarla (0.1.20).
+function faccia20(n, x, y, w, h) { const [a, b] = frameSize(n), z = Math.max(Math.min(w / a, h / b), Math.min(w / a, h / b * 1.22)); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; disegnoLibero(n, x + (w - a * z) / 2, y, a, b, z); } g.restore(); }
 
 // ---------- fuori dallo schermo: 240 x 62 ----------
 function barraGioco(gm) {
@@ -86,7 +88,7 @@ export function icona9(m, x, y, w, h) {
   rect(x, y, w, h, m.col === 'e' || m.col === 'B' ? '#3c2c20' : m.col); if (m.f.startsWith('ritratti/')) { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); const z = h / 24; g.translate(x + w / 2, y); g.scale(z, z); sprPart(m.f, 2, m.f.includes('bea') ? 6 : 3, 28, 24, -14, 0); g.restore(); return; }
   if (!hasFrame(m.f)) return; const [a, b] = frameSize(m.f), z = Math.min(1, (w - 2) / a, (h - 1) / b), Q = g; Q.save(); Q.imageSmoothingEnabled = z < 1; Q.imageSmoothingQuality = 'high'; Q.translate(x + w / 2, y + h - 1); Q.scale(z, z); Q.translate(200, 200); Q.translate(-200, -200); disegnoLibero(m.f, -a / 2, -b, a, b); Q.restore(); g.imageSmoothingEnabled = false;
 }
-function disegnoLibero(n, x, y, a, b) { const q = fonte(n); g.drawImage(q[0], q[1], q[2], a * q[3], b * q[3], x, y, a, b); }
+function disegnoLibero(n, x, y, a, b, z = 1) { const q = fonte(n); g.drawImage(q[0], q[1], q[2], a * q[3], b * q[3], x, y, a * z, b * z); }
 
 // ---------- nei menu: cosa fanno i tasti, e quello che hai ----------
 const COLT = { a: ['g', 'VERDE'], b: ['r', 'ROSSO'], c: ['u', 'BLU'], d: ['y', 'GIALLO'], e: ['v', 'VIOLA'] };
@@ -102,11 +104,12 @@ export function toccaBarra(x, y) { const s = app.scene; if (!(s instanceof Play)
 
 // ---------- dentro lo schermo: una riga di 23 punti ----------
 const KB9 = { c: 'C', b: 'X', borsa: 'Q', d: 'V', e: 'E' }, PD9 = { c: 'Y', b: 'X', borsa: '=', d: 'B', e: 'R' };
-const tastino = (k, x, y) => { if (dev.k === 'tocco') return; rect(x, y, 6, 6, 'w'); mini9((dev.k === 'pad' ? PD9 : KB9)[k], x + 1, y + 1, 'k'); };
+// Il tasto da premere sta in una linguetta che pende sotto alla casella: non copre facce, armi e oggetti (0.1.20). Sul telefono non serve.
+const tastino = (k, cx, su) => { if (dev.k === 'tocco') return; const x = Math.round(cx) - 4; g.save(); g.globalAlpha = .92; rect(x, 22, 9, 6, 'k'); rect(x + 1, 28, 7, 1, 'k'); rect(x + 1, 22, 7, 5, su ? 'y' : VB9.c); rect(x + 2, 27, 5, 1, su ? 'y' : VB9.c); g.restore(); mini9((dev.k === 'pad' ? PD9 : KB9)[k], x + 2.5, 22.6, su ? 'k' : 'w'); };
 export function barraDentro(gm) {
   const p = gm.p, t = gm.t, C = CORNICE[gm.def.id] || 'r'; VB9 = vesteBarra(); giro9b = 0; rect(0, 0, W, 22, 'k'); rect(0, 22, W, 1, C); orloBarra(t); volto9(gm, 0, 0, 26, 22); let x = 26; const N = (w, s) => { const a = x; cella15(x, 0, w, 22, s); x += w - 1; return a; }; let a = N(46, 'VITA'); cuori(p, a + 4, 10, 39, t);
-  a = N(42, 'SUPER'); superi(p, a + 5, 10, t); tacche(p, a + 27, 2); if (p.terz > 0) tastino('d', a + 34, 14); a = N(38, null); { const pieno = mossa(gm, a + 4, 11, 30, 6); mini9(pieno ? 'PRONTA!' : 'MOSSA', a + 3, 2, pieno && (t >> 4) & 1 ? 'y' : VB9.s); if (pieno) tastino('e', a + 31, 1); }
-  a = N(22, null); CASELLE.compagno = [a, 22]; mini9('CON', a + 5, 2, VB9.s); if (p.partner) { icona9({ f: 'ritratti/' + p.partner + 0, col: 'n' }, a + 2, 7, 18, 14); tastino('c', a + 14, 14); if (gm.boss && p.partner === 'virgilio') { rect(a + 3, 19, 16, 1, 'd'); rect(a + 3, 19, Math.round(16 * gm.noia), 1, 'c'); } } else rect(a + 8, 13, 6, 1, VB9.c);
-  const q = armaDi(p), id = tasca(); a = N(22, 'ARMA'); CASELLE.arma = [a, 22]; if (q) { g.save(); g.translate(a + 10, 14); g.scale(.85, .85); centra(q[2], 0, 0); g.restore(); } tastino('b', a + 15, 15); a = N(31, null); mini9('OGGETTO', a + 2, 2, VB9.s); CASELLE.tasca = [a, 31]; CASELLE.borsa = [a, 31]; if (id) { g.save(); g.translate(a + 10, 14); g.scale(.85, .85); centra(DI(id)[2], 0, 0); g.restore(); mini9('X' + save.borsa[id], a + 20, 8, 'w'); } else rect(a + 8, 13, 5, 1, VB9.c); tastino('borsa', a + 24, 15);
+  a = N(42, 'SUPER'); superi(p, a + 5, 10, t); tacche(p, a + 27, 2); if (p.terz > 0) tastino('d', a + 21, 1); a = N(38, null); { const pieno = mossa(gm, a + 4, 11, 30, 6); mini9(pieno ? 'PRONTA!' : 'MOSSA', a + 3, 2, pieno && (t >> 4) & 1 ? 'y' : VB9.s); if (pieno) tastino('e', a + 19, 1); }
+  a = N(22, null); CASELLE.compagno = [a, 22]; mini9('CON', a + 5, 2, VB9.s); if (p.partner) { icona9({ f: 'ritratti/' + p.partner + 0, col: 'n' }, a + 2, 7, 18, 14); tastino('c', a + 11); if (gm.boss && p.partner === 'virgilio') { rect(a + 3, 19, 16, 1, 'd'); rect(a + 3, 19, Math.round(16 * gm.noia), 1, 'c'); } } else rect(a + 8, 13, 6, 1, VB9.c);
+  const q = armaDi(p), id = tasca(); a = N(22, 'ARMA'); CASELLE.arma = [a, 22]; if (q) { g.save(); g.translate(a + 10, 14); g.scale(.85, .85); centra(q[2], 0, 0); g.restore(); } tastino('b', a + 11); a = N(31, null); mini9('OGGETTO', a + 2, 2, VB9.s); CASELLE.tasca = [a, 31]; CASELLE.borsa = [a, 31]; if (id) { g.save(); g.translate(a + 10, 14); g.scale(.85, .85); centra(DI(id)[2], 0, 0); g.restore(); mini9('X' + save.borsa[id], a + 20, 8, 'w'); } else rect(a + 8, 13, 5, 1, VB9.c); tastino('borsa', a + 15);
   a = N(28, 'PAGINE'); pagine(gm, a + 4, 9); a = x; cella15(a, 0, W - a, 22, null); const f = String(save.florins), cb = gm.combo > 1 && gm.comboT > 0; mini9(cb ? 'X' + gm.combo : 'PUNTI', a + 2, 4, cb ? 'yorp'[Math.min(3, gm.combo - 2)] : VB9.s); text(String(gm.score).padStart(6, '0'), W - 50, 2, gm.comboT > 60 && (t >> 3) & 1 ? 'y' : 'w'); mini9('FIORINI', a + 2, 14, VB9.s); text(f, W - 2 - f.length * 8, 12, 'y'); if (gm.obol) { rect(20, 13, 6, 8, 'k'); rect(21, 14, 4, 6, 'y'); }
 }

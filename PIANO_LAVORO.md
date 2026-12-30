@@ -1,6 +1,6 @@
 # Piano di lavoro
 
-Ultimo aggiornamento: 30 dicembre 2026. Versione pubblicata: **0.1.19**. Prossima: **0.1.20, il gioco in 3D**.
+Ultimo aggiornamento: 30 dicembre 2026. Versione pubblicata: **0.1.20**. Prossima: **0.1.21, il gioco in 3D** (cominciato: ramo `lavoro`, cartella `tre/`).
 
 ## Cosa c'è già
 Dieci cerchi in trenta tappe, tre grafiche (8 bit, 16 bit, super 2.5D), tutti i boss, sala giochi, laboratorio, museo, salvataggi col codice, app per tutto. Elenco completo nel `README.md`, storia in `CHANGELOG.md`.
@@ -14,12 +14,14 @@ Con la 0.1.18 (correzioni chieste da Adonis dopo la prova sul telefono): luci de
 
 Con la 0.1.19 (la grafica impazzisce, da un'idea di Adonis): sette sorprese che cambiano epoca durante le tappe, Le porte dei secoli, La storia dei videogiochi col ladro dei colori, regola del minuto, scontrino, bolletta, reclami, Dante che fa il figo, tasti che si consumano, vibrazione del terreno.
 
-## 0.1.20: il gioco in 3D
+Con la 0.1.20: faccia intera nella barra in alto e tasti in una linguetta sotto alle caselle.
+
+## 0.1.21: il gioco in 3D
 - [ ] Non 2.5D: 3D vero, come un gioco a parte, pensato per il computer ma giocabile anche dal telefono. Stessa storia, meccaniche simili ma diverse (ci si muove anche in profondità). Motore nostro in WebGL, senza librerie
 - [ ] Idee approvate da metterci: 15 il mondo che gira di lato, 16 con gli occhi di Dante, 17 arrampicata su Lucifero, 18 Gran Premio dei Gironi, 19 in due sullo stesso computer, 20 occhialini rossi e blu, 21 la piazza dei nove cerchi, 22 fotografo dell'Inferno, 23 Casa Alighieri
 - Pronti: sedici terreni che si ripetono (`tre/t_*.webp`) e undici cieli (`tre/c_*.webp`) nel ramo `arte`
 
-## 0.1.21 e seguenti: mostri, boss, viaggi, luoghi
+## 0.1.22 e seguenti: mostri, boss, viaggi, luoghi
 - [ ] Viaggi 24–30, mostri 32, 34–38, boss 39, 41, 43, 44, livelli 45–53, personaggi 54–60, Minosse ti giudica 68 (opzionale, non sempre), livello al contrario 70, palestra su misura 72, la copia firmata da nascondere e collezionare 73, finali diversi 74 (spenti di serie, si accendono dalle opzioni), album delle cartoline 76, Dante sulla schermata del telefono 80
 
 ## Dopo

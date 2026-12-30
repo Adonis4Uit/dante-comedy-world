@@ -1,5 +1,10 @@
 # Novità
 
+## 0.1.20
+**Faccia intera.** Due ritocchi alla barra in alto, chiesti da Adonis dopo aver visto le foto.
+- **La faccia di chi guida si vede tutta**, naso compreso, in tutte le barre (stretta e grande, telefono e computer) e in tutte e tre le grafiche. Prima ai lati era tagliata.
+- **I tasti da premere** (C, X, Q, V, E, o quelli del controller) stanno in una linguetta sotto alla loro casella: non coprono più il compagno, l'arma e l'oggetto. Quelli della super e della mossa diventano gialli quando sono pronte. Sul telefono non compaiono: lì ci sono i pulsanti.
+
 ## 0.1.19
 **La grafica impazzisce.** È una versione di prova. Nasce da un'idea di Adonis: personaggi e mondo che cambiano epoca all'improvviso.
 
