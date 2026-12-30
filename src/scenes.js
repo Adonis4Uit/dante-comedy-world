@@ -30,7 +30,7 @@ import { tesoriAlti } from './abilita.js';
 import { drawBinari, drawVelo, hudViaggio } from './viaggi.js';
 import { GRADI, grado9, mettiGrado, SceltaGrado, passoConsigli, drawConsigli, cuori9 } from './consigli.js';
 import { GRAFICHE, SceltaGrafica } from './scelte.js';
-import { skinOra, cambiaSkin } from './pelle.js';
+import { skinOra, cambiaSkin, luciOra, cambiaLuci } from './pelle.js';
 import { drawRegni, drawVoce, drawVerso, doveSei, Incontri } from './menu.js';
 import { SalaGiochi } from './giochi.js';
 import { Museo } from './laboratorio.js';
@@ -688,7 +688,7 @@ function applicaTesti() {
   FAINT_LINES.push(...(S.length ? S : SVENI_VERI)); montaSuoni(U);
 }
 // ---------- opzioni ----------
-const OPZ_BASE = { nodavanti: false, leggera: 1, nointro9: false, barra: '', vestebar: '', skin: '', pad: 'classico', nopassi: false, nofacce: false, vestitirotti: false, nofinestre: false, nolunghe: false, nostorie: false, notavole: false, nonatura: false, nocoro: false, noremix: false, svenimento: '',  nofreccia: false, contorni: 1, percorso: 1, nozoom: false, nosogni: false, interi: 0, pad: '', padfx: 1, testi: '', legenda: 1, sp: {}, nonovita: false, fissa: false, nopiani: false, noombre: false, nopunk: false, mus: 4, fx: 4, mute: false, fill: false, frame: true, scan: false, still: false, vib: true, easy: false, grado: 2, grafica: 8, logo: '', schede: 1 };
+const OPZ_BASE = { luci: '', nodavanti: false, leggera: 1, nointro9: false, barra: '', vestebar: '', skin: '', pad: 'classico', nopassi: false, nofacce: false, vestitirotti: false, nofinestre: false, nolunghe: false, nostorie: false, notavole: false, nonatura: false, nocoro: false, noremix: false, svenimento: '',  nofreccia: false, contorni: 1, percorso: 1, nozoom: false, nosogni: false, interi: 0, pad: '', padfx: 1, testi: '', legenda: 1, sp: {}, nonovita: false, fissa: false, nopiani: false, noombre: false, nopunk: false, mus: 4, fx: 4, mute: false, fill: false, frame: true, scan: false, still: false, vib: true, easy: false, grado: 2, grafica: 8, logo: '', schede: 1 };
 export function applyOpz() { setVol(save.mus, save.fx); setMute(save.mute); if (app.fit) app.fit(); }
 // Opzioni in quattro pagine con righe alte, comode anche col dito.
 const PAG_OPZ = ['SCHERMO', 'SUONO', 'GIOCO', 'PAD', 'TASTI'];
@@ -698,7 +698,7 @@ export class Options {
   make() {
     const sn = (n, k, inv) => ({ n, v: () => (save[k] ? !inv : inv) ? 'SÌ' : 'NO', f: () => { save[k] = !save[k]; } }), vol = (n, k) => ({ n, vol: k, f: (d = 1) => { save[k] = d > 0 && save[k] >= 5 ? (this.giro ? 0 : 5) : clamp(save[k] + d, 0, 5); } });
     this.P = [[
-      { n: 'GRAFICA', forte: 1, v: () => (GRAFICHE.find(q => q.v === save.grafica) || GRAFICHE[1]).n, f: () => this.trasforma() }, { n: 'COPERTINA', v: () => skinOra().n, f: d => cambiaSkin(d || 1) }, { n: 'LOGO', v: () => save.logo === 'primo' ? 'IL PRIMO' : 'NUOVO', f: () => { save.logo = save.logo === 'primo' ? '' : 'primo'; } },
+      { n: 'GRAFICA', forte: 1, v: () => (GRAFICHE.find(q => q.v === save.grafica) || GRAFICHE[1]).n, f: () => this.trasforma() }, { n: 'COPERTINA', v: () => skinOra().n, f: d => cambiaSkin(d || 1) }, { n: 'LUCI ATTORNO', v: () => luciOra().n, f: d => cambiaLuci(d || 1) }, { n: 'LOGO', v: () => save.logo === 'primo' ? 'IL PRIMO' : 'NUOVO', f: () => { save.logo = save.logo === 'primo' ? '' : 'primo'; } },
       ...(app.full ? [{ n: 'SCHERMO INTERO', v: () => app.isFull() ? 'SÌ' : 'NO', f: () => app.full() }] : []), { n: 'IMMAGINE', v: () => save.fill ? 'ALLARGATA' : 'INTERA', f: () => { save.fill = !save.fill; } }, sn('CORNICE DA SALA GIOCHI', 'frame'), sn('LINEE DA TV', 'scan'), sn('SCOSSE DELLO SCHERMO', 'still', true), sn('PRIMI PIANI NELLE SUPER', 'nopiani', true)],
     [vol('MUSICA', 'mus'), vol('EFFETTI', 'fx'), sn('SENZA AUDIO', 'mute'), sn('MUSICA PUNK CON BEATRICE', 'nopunk', true)],
     [{ n: 'DIFFICOLTÀ', forte: 1, v: () => GRADI[grado9()].n, f: d => mettiGrado((grado9() + (d || 1) + 4) % 4) }, { n: 'INTRODUZIONI DEI LIVELLI', v: () => save.nointro9 ? 'NO' : 'SÌ', f: () => { save.nointro9 = !save.nointro9; } }, sn('DIFFICOLTÀ CHE SI ADATTA', 'fissa', true), { n: 'SCHEDE CHE SPIEGANO', v: () => save.schede === 0 ? 'NO' : 'SÌ', f: () => { save.schede = save.schede === 0 ? 1 : 0; } }, { n: 'RIVEDI TUTTE LE SCHEDE', f: () => { save.lette = {}; save.superViste = {}; save.schede = 1; this.dico('RICOMINCIANO'); } }, { n: 'ALTRI AIUTI…', f: () => { this.P[2] = this.aiuti9(); this.i = 0; } }, { n: 'SCENE E CARATTERE…', f: () => { this.P[2] = this.scene9(); this.i = 0; } }, sn('VIBRAZIONE', 'vib'), sn('AVVISI DALLA RETE', 'nonovita', true), { n: 'LIVELLI', v: () => save.interi ? 'INTERI' : 'IN TRE TAPPE', f: () => { save.interi = save.interi ? 0 : 1; } }],

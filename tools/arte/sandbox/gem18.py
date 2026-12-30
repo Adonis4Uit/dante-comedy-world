@@ -1,0 +1,8 @@
+# gem18.py: le pose di mira anche per Gemma (2.5D). Uso: python3 gem18.py id_riferimento ; poi per i 16 bit: python3 gem18.py id_riferimento id_stile16 id_lavoro
+import json,sys
+exec(open('mira18.py').read().split("P={")[0]); 
+Q={}
+Q['mira_g']=r(B+"Gemma: a sturdy cheerful cartoon housewife with a big rounded nose, brown curly hair in a bun, white bonnet, golden earring, orange dress, green apron, white rolled sleeves, brown shoes, a brown wooden clog in the hand as a throwing weapon. "+"Poses. 1: standing, arm fully stretched straight up holding the clog ready to throw, head bent far back, nose pointing to the sky, eyes looking up. 2: the same throw one instant later, on tiptoe, dress swinging, hand open and empty. 3: running to the right while the arm with the clog throws diagonally up to the right, head tilted up at 45 degrees. 4: the same diagonal throw with the legs in the opposite running step, hand open and empty. 5: in the air, knees up, bent over, throwing the clog straight down, head bent down looking below her feet. 6: standing still with hands on her hips, head bent far back, looking up suspiciously."+E,'3:2',[sys.argv[1]])
+if len(sys.argv)>3:
+    P=open('virg18.py').read().split('P="')[1].split('"\n')[0]; Q['px_g']=dict(params=dict(model='gpt_image_2_6',prompt=P+"Brown hair, white bonnet and sleeves, orange dress, green apron, one flat peach skin.",aspect_ratio='3:2',resolution='2k',quality='medium',use_unlim=True,use_case='illustration',medias=[dict(role='image_references',value=v) for v in sys.argv[2:4]]))
+json.dump(Q,open('/home/user/s25/req18g.json','w')); print({k:len(v['params']['prompt']) for k,v in Q.items()})

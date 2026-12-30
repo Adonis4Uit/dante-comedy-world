@@ -36,6 +36,11 @@ Attenzione alle somiglianze: due teste del vecchio negozio dei vestiti (il diavo
 Richieste e tagli in `tools/arte/sandbox/`: `viaggi.py` (nuotate, oggetti, fondali) e `viaggi_taglia.py`; `skin17.py` e `cop17.py` (copertine: prima la 16:9, poi i due tagli partendo da quella); `pad17.py` (fondali dei pad); `cart17.py` (cartoline col centro vuoto). Qui: `python3 tools/arte/viaggi.py cartella 6` fa in un colpo le tre grafiche e il foglio `s6` della super. Le copertine nuove hanno anche il taglio normale in `assets/copertine/<id>_n.webp` (nella lista `SKIN` sono segnate `x: 1`), così la pagina non cresce.
 **Nelle cartoline e nelle cornici niente persone**: il generatore aggiunge volentieri un Virgilio con la barba.
 
+## Disegni della 0.1.18
+Pose di chi mira (in su, in diagonale, in giù, naso al cielo) per Dante, Virgilio, Beatrice e Gemma. In `tools/arte/sandbox/`: `mira18.py` e `gem18.py` (richieste 2.5D), `mira18_taglia.py` (taglio a 4 punti con l'ancora sul busto). **Per i 16 bit il metodo migliore trovato finora**: si dà al generatore un foglio dei nostri sprite a 16 bit ingranditi (`stile16_*.png` nel ramo `arte`) più il foglio 2.5D, e gli si chiede di ridisegnare le stesse pose in quello stile; poi `px18_taglia.py` riduce ai pixel veri votando il colore (il contorno nero pesa un po' di più). Lo stesso per i ritratti: `virg18.py`, `rit16.py`, `virg18_taglia.py`, `rit18_taglia.py`, `pr18_taglia.py`. Qui: `python3 tools/arte/mira18.py cartella 7`.
+**Ritratti**: il naso deve essere lo stesso in tutte le espressioni. Rifare un volto alla volta lo cambia: si mandano tutti insieme in griglia, dicendo quale fa da modello.
+**Abiti e tinte**: `ricolora()` in `pacchi.js` vale anche per la super grafica (`ZONE4`, `tingi`): si trova la zona che somiglia al colore di partenza e la si tinge. Foto di controllo: `node tools/prove/tinte.mjs`.
+
 ## Cornice, pad e copertine
 - Fondali dei pad: 4:3, centro liscio e vuoto, decorazioni solo sui bordi → `tools/arte/sandbox/pannelli.py` → `assets/pelle/pan_<tema>.webp`.
 - Copertine: ognuna ha tre tagli. Larga (21:9) e alta (3:2): `copertine2.py` dà le richieste partendo dalla 16:9, i file vanno in `assets/copertine/<id>_w.webp` e `<id>_t.webp`, poi `python3 tools/copertine.py`. Le colonne laterali del computer sono `lato_dante_s` e `lato_virgilio_s`.

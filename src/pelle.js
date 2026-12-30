@@ -38,6 +38,10 @@ export const SKIN = [
 export const skinOra = () => SKIN.find(q => q.id === save.skin) || SKIN[0];
 export function cambiaSkin(d) { const i = SKIN.indexOf(skinOra()); save.skin = SKIN[(i + d + SKIN.length) % SKIN.length].id; ultInsegna = ''; storeSave(); if (ganciSkin.fatto) ganciSkin.fatto(); }
 export const ganciSkin = { fatto: null };
+// Luci attorno ai due riquadri: tutte, solo la copertina, solo lo schermo, nessuna (0.1.18). La fascia di colore resta, così il gioco ha sempre un bordo pulito.
+export const LUCI18 = [{ v: '', n: 'TUTTE E DUE', d: 'ATTORNO ALLA COPERTINA E ALLO SCHERMO.' }, { v: 'sopra', n: 'SOLO SOPRA', d: 'ATTORNO ALLA COPERTINA. LO SCHERMO RESTA PULITO.' }, { v: 'sotto', n: 'SOLO SOTTO', d: 'ATTORNO ALLO SCHERMO. LA COPERTINA RESTA PULITA.' }, { v: 'no', n: 'SPENTE', d: 'NIENTE LUCI. VIRGILIO RINGRAZIA PER LA BOLLETTA.' }];
+export const luciOra = () => LUCI18.find(q => q.v === (save.luci || '')) || LUCI18[0];
+export function cambiaLuci(d) { const i = LUCI18.indexOf(luciOra()); save.luci = LUCI18[(i + d + LUCI18.length) % LUCI18.length].v; storeSave(); }
 // Copertina in alto: ferma. Le luci e le cose che si muovono stanno su un foglio sopra (luci9).
 // Ogni copertina ha tre tagli: normale (16:9, sempre qui), larga (21:9, quando la barra grande lascia poco spazio) e alta (3:2, con la barra stretta). I due in più arrivano da copertine.js, appena servono.
 export const tagli16 = {}; let attesaC = null;
@@ -60,7 +64,7 @@ export function insegna(cw, ch) {
   q.drawImage(eroi, 0, 62 * e2, 360 * e2, 141 * e2, 0, alto, 360, 141);
   if (primo) { const y = (alto - 62) >> 1; q.drawImage(bigCanvas('DANTE COMEDY'), 19, 5 + y); q.drawImage(bigCanvas('WORLD'), 113, 33 + y); } else { const lh = Math.min(h < 203 ? alto + 32 : alto + 14, h - 8, 116), lw = lh * 680 / 251; q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.drawImage(immagini.logo, 180 - lw / 2, 7, lw, lh); }
 }
-// Luci attorno alla copertina e allo schermo. Q = [x, y, larghezza, altezza del foglio, schermo x, y, w, h, altezza della copertina]; t cresce di 15 al secondo.
+// Luci attorno alla copertina e allo schermo. Q = [x, y, larghezza, altezza del foglio, schermo x, y, w, h, altezza della copertina]; tutto in punti della pagina (il foglio si toglie qui sotto, una volta sola: 0.1.18). t cresce di 15 al secondo.
 const POLV = [];
 export function luci9(Q, t, scena) {
   const [ox, oy, W9, H9, sx, sy, sw, sh, ins] = Q, c = el('luci'), d = Math.min(2, devicePixelRatio || 1), K = skinOra(), [tipo, A, B, C] = K.luci; const w = Math.round(W9 * d), h = Math.round(H9 * d); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const q = c.getContext('2d'); q.setTransform(d, 0, 0, d, 0, 0); q.clearRect(0, 0, W9, H9);
@@ -69,8 +73,8 @@ export function luci9(Q, t, scena) {
   q.fillStyle = K.fondo; q.fillRect(X - m, Y - m, sw + m * 2, m); q.fillRect(X - m, Y + sh, sw + m * 2, m); q.fillRect(X - m, Y, m, sh); q.fillRect(X + sw, Y, m, sh); q.strokeStyle = '#000'; q.lineWidth = 1.5; q.strokeRect(X - .75, Y - .75, sw + 1.5, sh + 1.5);
   // Il giro: p(s) dà il punto a distanza s lungo il bordo.
   const giro = (x, y, a, b) => { const L = 2 * (a + b); return [L, s => { s = (s % L + L) % L; return s < a ? [x + s, y, 0] : s < a + b ? [x + a, y + s - a, 1] : s < 2 * a + b ? [x + a - (s - a - b), y + b, 2] : [x, y + b - (s - 2 * a - b), 3]; }]; };
-  const RT = [giro(X - m / 2, Y - m / 2, sw + m, sh + m)]; if (ins > 40) RT.push(giro(5, 5, W9 - 10, ins - 9)); const forte = scena && scena.p && (scena.p.inv > 0 || scena.boss) ? 2 : 1, tt = t * forte;
-  RT.forEach(([L, p], g) => {
+  const RT = [], dove = save.luci || ''; if (dove !== 'sopra' && dove !== 'no') RT.push([0, ...giro(X - m / 2, Y - m / 2, sw + m, sh + m)]); if (ins > 40 && dove !== 'sotto' && dove !== 'no') RT.push([1, ...giro(5, 5, W9 - 10, ins - 9)]); const forte = scena && scena.p && (scena.p.inv > 0 || scena.boss) ? 2 : 1, tt = t * forte;
+  RT.forEach(([g, L, p]) => {
     const passo = m > 9 ? 17 : 13, n = Math.round(L / passo), z = L / n, r = g ? 2.6 : Math.min(3.4, m * .3);
     if (tipo === 'lampadine') for (let i = 0; i < n; i++) { const [x, y] = p(i * z), on = (i + (tt >> 2)) % 3 !== 0; punto(x, y, r + 1.3, '#000'); punto(x, y, r, on ? A : B); if (on) { q.globalAlpha = .28; punto(x, y, r + 3, A); q.globalAlpha = 1; punto(x - r * .3, y - r * .3, r * .4, C); } }
     else if (tipo === 'stelle') for (let i = 0; i < n; i++) { const [x, y] = p(i * z + tt * .25), v = .55 + .45 * Math.sin(tt * .22 + i * 1.7), R = r * (1 + v * .7); q.fillStyle = i % 3 ? A : B; q.globalAlpha = .4 + v * .6; q.beginPath(); for (let k = 0; k < 8; k++) { const a = k * .7854 + tt * .02, o = k & 1 ? R * .4 : R * 1.25; q.lineTo(x + Math.cos(a) * o, y + Math.sin(a) * o); } q.fill(); q.globalAlpha = 1; if (v > .9) punto(x, y, r * .5, C); }

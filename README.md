@@ -35,7 +35,7 @@ Presentazione, trailer e libretto: **https://adonisgagliardi.com/dantecomedyworl
 | Oggetto in tasca | pad avanzato | G | LB |
 | Schermo intero | Opzioni | F, F11 | |
 
-Sul telefono ci sono **venti controller**, **diciassette copertine del cabinato** e **sette vestiti per la barra in alto**: si cambiano col tondo «Pad», mentre il gioco aspetta. I tasti cambiano disegno con chi guida e, nei menu, dicono cosa fanno.
+Sul telefono ci sono **venti controller**, **diciassette copertine del cabinato** e **sette vestiti per la barra in alto**, con le luci attorno che si accendono dove si vuole: si cambiano col tondo «Pad», mentre il gioco aspetta. I tasti cambiano disegno con chi guida e, nei menu, dicono cosa fanno.
 
 ## Nuotare, volare, andare in treno
 

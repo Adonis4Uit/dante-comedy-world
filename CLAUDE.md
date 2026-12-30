@@ -47,7 +47,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 |---|---|
 | `core.js` | costanti, salvataggio, disegno di base, testo, comandi |
 | `scenes.js` | titolo, mappa, partita, opzioni, filmati |
-| `actors.js`, `mira.js` | eroi, nemici, oggetti; mira in alto/basso/diagonale e colpo caricato |
+| `actors.js` | eroi, nemici, oggetti |
 | `bosses.js`, `capi.js`, `capi2.js`, `nemesi.js` | boss |
 | `consigli.js` | quattro difficoltà, consigli a fumetto, come si batte ogni boss, battute di inizio tappa |
 | `partite.js` | cinque partite: scegli, copia, ricomincia, cancella |
@@ -57,13 +57,14 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `abilita.js` | super salto, Dante che plana, tesori alti |
 | `viaggi.js` | livelli con `viaggio: 'nuoto'\|'volo'\|'binari'` nella definizione: come ci si muove, nemici, mappe, quando partono (`DOPO9`) |
 | `cartoline.js` | scelta della cartolina a fine livello |
+| `mira.js` | mira, colpo caricato e pose di chi mira (`posaMira`) |
 | `barra.js`, `pad.js`, `pelle.js` | barra in alto coi suoi vestiti (`VESTIB`), venti pad (le levette belle in `levaBella`), copertine e luci del cabinato |
 | `messaggi.js`, `quadri.js`, `rapida.js` | fascia, schede, fumetti; guida a pagine; borsa |
 | `cura.js` | acqua, lava, spruzzi, pesci |
 | `scenette.js`, `premi.js`, `voci.js` | intervista, conto di fine livello, battute e trofei |
 | `laboratorio.js`, `officina.js`, `blocco.js` | laboratorio, officina segreta, password |
 | `nuvola.js` | salvataggi col codice (sito e app) |
-| `main.js` | impaginazione, tocchi, pulsanti fuori dal gioco |
+| `main.js` | impaginazione, tocchi, pulsanti fuori dal gioco. Le misure in `luce` sono sempre in punti della pagina: sui telefoni con la fascia in alto (`#bordi`) ogni sottrazione doppia sposta le luci (`tests/luci.mjs` controlla) |
 
 ## Costruire e provare
 - `bash tools/prove/controlla.sh`: costruisce e controlla la sintassi. Dopo ogni modifica.

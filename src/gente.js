@@ -114,6 +114,8 @@ export function drawBollo(p, X, Y) {
 
 // ---------- aria: foglie, lucciole, piume, braci ----------
 const resto = (v, m) => ((v % m) + m) % m;
+// Pagina strappata che volteggia (super grafica): un foglietto vero, con le righe scritte, che gira su sé stesso.
+function foglio9(x, y, a, v) { g.save(); g.translate(x, y); g.rotate(Math.sin(a) * .7); g.scale(.35 + Math.abs(v) * .75, 1); g.fillStyle = 'rgba(20,14,6,.3)'; g.fillRect(-2.6, -3.1, 6, 7.4); g.fillStyle = v > 0 ? '#f6ecd0' : '#d8c8a0'; g.beginPath(); g.moveTo(-3, -3.6); g.quadraticCurveTo(0, -4.4, 3, -3.5); g.lineTo(3, 3.4); g.quadraticCurveTo(0, 2.6, -3, 3.6); g.fill(); g.fillStyle = 'rgba(90,60,30,.55)'; for (let i = 0; i < 4; i++) g.fillRect(-2, -2.3 + i * 1.4, i === 3 ? 2.2 : 4, .5); g.restore(); }
 export function aria(id, t, cx, cy, davanti) {
   if (['teatro', 'biblioteca', 'sviluppo', 'pennarello', 'battito', 'treno', 'autogrill'].includes(id)) return;
   if (id === 'cocito') { if (davanti) for (let i = 0; i < 18; i++) { const x = resto(i * 73 - cx * (.8 + (i % 3) * .2) + Math.sin(t * .02 + i) * 18, W + 20) - 10, y = resto(i * 41 + t * (.3 + (i % 4) * .14), 176); rect(x, y, i % 5 ? 1 : 2, i % 5 ? 1 : 2, i & 1 ? 'w' : 'c'); } return; }
@@ -124,7 +126,7 @@ export function aria(id, t, cx, cy, davanti) {
     else for (let i = 0; i < 8; i++) if ((t + i * 41) % 130 < 74) { const x = resto(i * 61 - cx * .6 + Math.sin(t * .013 + i * 2) * 22, W + 10) - 5, y = 92 + (i * 29) % 52 + Math.sin(t * .021 + i) * 9 - cy + 12; rect(x - 1, y, 4, 2, 'G'); rect(x, y - 1, 2, 4, 'G'); rect(x, y, 2, 2, 'y'); }
     return;
   }
-  if (id === 'limbo' || id === 'gatti') { if (davanti) for (let i = 0; i < 7; i++) { const x = resto(i * 97 - cx * (.8 + (i % 2) * .2) + Math.sin(t * .015 + i * 2) * 26, W + 20) - 10, y = resto(i * 53 + t * (.14 + (i % 3) * .05), 170), k = (t + i * 17 >> 4) & 1; rect(x, y, k ? 6 : 4, k ? 4 : 6, 'k'); rect(x + 1, y + 1, k ? 4 : 2, k ? 2 : 4, 'w'); } return; }
+  if (id === 'limbo' || id === 'gatti') { if (davanti) for (let i = 0; i < 7; i++) { const x = resto(i * 97 - cx * (.8 + (i % 2) * .2) + Math.sin(t * .015 + i * 2) * 26, W + 20) - 10, y = resto(i * 53 + t * (.14 + (i % 3) * .05), 170), k = (t + i * 17 >> 4) & 1; if (superG()) { foglio9(x + 3, y + 3, t * .02 + i, Math.sin(t * .05 + i * 2)); continue; } rect(x, y, k ? 6 : 4, k ? 4 : 6, 'k'); rect(x + 1, y + 1, k ? 4 : 2, k ? 2 : 4, 'w'); } return; }
   if (id === 'lussuria') { if (davanti) for (let i = 0; i < 10; i++) { const x = resto(i * 83 - cx * 1.05 - t * (.5 + (i % 3) * .3), W + 20) - 10, y = resto(i * 47 + Math.sin(t * .03 + i) * 14 + t * .2, 170); rect(x, y, 2, 2, 'p'); rect(x + 3, y, 2, 2, 'p'); rect(x + 1, y + 2, 3, 1, 'm'); } return; }
   if (id === 'gola') { if (davanti) for (let i = 0; i < 16; i++) { const y = resto(i * 47 + t * 3.2, 190) - 6, x = resto(i * 61 - cx * 1.1 - y * .4, W + 20) - 10; rect(x, y, 1, 7, i & 1 ? '#8c8430' : '#5c5420'); } return; }
   if (davanti) for (let i = 0; i < 13; i++) { const x = resto(i * 71 - cx * (.9 + (i % 2) * .2) + Math.sin(t * .03 + i * 3) * 10, W + 20) - 10, y = 176 - resto(i * 59 + t * (.4 + (i % 4) * .13), 168); rect(x, y, i % 4 ? 1 : 2, i % 4 ? 1 : 2, i % 3 ? 'o' : 'r'); }

@@ -127,6 +127,8 @@ export function originale() { let n = 0; for (const s of Object.keys(save.varia)
 export const rifai = () => { if (ganci.aspetto) ganci.aspetto(); };
 
 // Costruisce un fotogramma vestito. Serve al gioco e all'anteprima della sartoria.
+// Ha una testa, un cappello o un viso dell'officina?
+export const capoNuovo = w => { const a = abito(w); return !!a && !!(a.testa && a.testa !== w || a.cappello || a.viso); };
 export function vestito(w, k, a) {
   const f = BASE[k], T = TESTE[k], gira = k === 'bea/gira'; if (!f) return null; const foto = a.testa === 'foto' && save.eroe && viste[save.eroe.foto], tf = !a.testa || a.testa === w ? null : foto ? [0, 0, foto.width, foto.height] : BASE['abiti/t_' + a.testa], ts = foto && a.testa === 'foto' ? foto : base, C = a.cappello && BASE['abiti/c_' + a.cappello], V = a.viso && BASE['abiti/v_' + a.viso], agg = T && !gira && (tf || C || V), dx = agg ? 10 : 0, dy = agg ? 18 : 0;
   const c = document.createElement('canvas'); c.width = f[2] + dx * 2; c.height = f[3] + dy; const q = c.getContext('2d', { willReadFrequently: true }); q.imageSmoothingEnabled = false; q.drawImage(base, f[0], f[1], f[2], f[3], dx, dy, f[2], f[3]);
@@ -150,6 +152,22 @@ const TINTE4 = {
   dante: (r, v, b) => r > 70 && v < r * .5 && b < r * .5, bea: (r, v, b) => Math.max(r, v, b) < 92 && Math.max(r, v, b) - Math.min(r, v, b) < 26 && r + v + b > 48, virgilio: (r, v, b) => r > 84 && r - b < r * .48 && r >= b - 4 && v > r * .77,
   pelle: (r, v, b) => r > 105 && v > r * .5 && v < r * .84 && b > r * .3 && b < v * .93, biondo: (r, v, b) => r > 90 && v > r * .52 && b < v * .62, grigio: (r, v, b) => r > 60 && Math.abs(r - v) < 20 && Math.abs(v - b) < 24
 };
+// Un colore cambiato (guardaroba, mod, chitarra) vale anche qui (0.1.18): si trova la zona dipinta che gli somiglia e la si tinge, lasciando luci e ombre.
+const tinteS = [], sale4 = (x, a, b) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// Ogni zona: come riconoscerla dal colore di partenza, quanto le somiglia un punto dipinto (da 0 a 1), la sua luce media.
+const ZONE4 = [
+  [(r, v, b) => r > v * 1.7 && r > b * 1.7, 'rosso', (r, v, b) => sale4(r / (Math.max(v, b) + 6), 1.75, 2.35) * sale4(r, 34, 70), 88], [(r, v, b) => v > r * 1.25 && v > b * 1.15, 'verde', (r, v, b) => sale4(v / (r + 1), .96, 1.1) * sale4(v / (b + 4), 1.15, 1.5) * sale4(v, 14, 40), 84],
+  [(r, v, b) => r > 150 && v > r * .6 && b < v * .6, 'giallo', (r, v, b) => sale4(r, 70, 110) * sale4(v / r, .5, .6) * sale4(b / (v + 1), .72, .52), 175], [(r, v, b) => r > 200 && v > 200 && b > 200, 'bianco', (r, v, b) => sale4(r, 90, 130) * sale4((r - b) / r, .5, .38) * sale4(v / r, .77, .83), 205], [(r, v, b) => r < 90 && v < 90 && b < 110, 'nero', (r, v, b) => { const M = Math.max(r, v, b); return sale4(M, 104, 74) * sale4(M - Math.min(r, v, b), 34, 20) * sale4(M, 14, 34); }, 62]];
+function tingi(k, c, l, t) {
+  const R = [], w = k.split('/')[0], volto = w === 'ritratti', T = TESTE[k]; for (const [pre, coppie] of tinteS) if (pre === '*' || k.startsWith(pre)) for (const [a, b] of coppie) { const x = esa(a), z = ZONE4.find(q => q[0](...x)); if (z && !R.some(q => q[0] === z[2])) R.push([z[2], esa(b), z[3], z[1]]); } if (!R.length) return c;
+  const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const q = o.getContext('2d', { willReadFrequently: true }); q.drawImage(c, 0, 0); const d = q.getImageData(0, 0, o.width, o.height), z = d.data, virg = /virgilio/.test(k), mento = volto ? o.height * .72 : T ? T[2] * 4 + t : o.height * .42;
+  for (let i = 0; i < z.length; i += 4) {
+    if (z[i + 3] < 8) continue; const r = z[i], v = z[i + 1], b = z[i + 2], y = (i >> 2) / o.width | 0; let p = 0, S = null; for (const s of R) { if (s[3] === 'bianco' && (y < mento || !virg && r < 150)) continue; const n = s[0](r, v, b); if (n > p) { p = n; S = s; } } if (p < .02) continue;
+    // Le luci sbiadiscono verso il bianco invece di bruciarsi, le ombre restano scure.
+    const u = (r * .5 + v * .4 + b * .1 + (S[3] === 'verde' ? v * .25 : 0)) / S[2], alto = Math.max(0, Math.min(.55, (u - 1) * .55)), m = Math.min(1, u * .92 + .04); for (let j = 0; j < 3; j++) { const x = S[1][j] * m; z[i + j] += ((x + (255 - x) * alto) - z[i + j]) * p; }
+  }
+  q.putImageData(d, 0, 0); return o;
+}
 export function vestitoS(w, k, a) {
   const E = SUP && SUP.f[k], f = BASE[k], T = TESTE[k]; if (!E || !f) return null; const foto = a.testa === 'foto' && save.eroe && viste[save.eroe.foto], tf = a.testa && a.testa !== w ? foto ? null : SUP.f['abiti/t_' + a.testa] : null, nt = foto ? [0, 0, foto.width, foto.height] : tf && BASE['abiti/t_' + a.testa], C = a.cappello && SUP.f['abiti/c_' + a.cappello], V = a.viso && SUP.f['abiti/v_' + a.viso], agg = T && k !== 'bea/gira' && (nt || C || V), dx = agg ? 10 : 0, dy = agg ? 18 : 0, l = E[5], t = E[6];
   const c = document.createElement('canvas'); c.width = E[3] + dx * 8; c.height = E[4] + dy * 4; const q = c.getContext('2d', { willReadFrequently: true }), ox = l, oy = t; q.imageSmoothingEnabled = true; q.drawImage(SUP.img[E[0]], E[1], E[2], E[3], E[4], dx * 4, dy * 4, E[3], E[4]);
@@ -173,12 +191,17 @@ export function vestitoS(w, k, a) {
   return { c, m: [0, 0, 0, c.width, c.height, l, t], ax: (f[4] === undefined ? f[2] >> 1 : f[4]) + dx, testa: agg ? [cx, mento] : null };
 }
 const copieS = {}, vestitiS = new Set();
+// Prima i vestiti dell'officina, poi le tinte del guardaroba.
 mettiVestiS(k => {
+  let v = vestiS0(k); if (!tinteS.length) return v; if (!v && !vestitiS.has(k) && SUP.f[k] && FRAMES[k] && BASE[k] && FRAMES[k][0] === BASE[k][0] && FRAMES[k][1] === BASE[k][1]) { const e = SUP.f[k], c = document.createElement('canvas'); c.width = e[3]; c.height = e[4]; c.getContext('2d').drawImage(SUP.img[e[0]], e[1], e[2], e[3], e[4], 0, 0, e[3], e[4]); v = [c, e[5], e[6], 4, [0, 0, 0, e[3], e[4], e[5], e[6]]]; }
+  if (!v || !v[4] || v[4][3] !== v[0].width) return v; const c = tingi(k, v[0], v[4][5], v[4][6]); return c === v[0] ? v : [c, ...v.slice(1)];
+});
+const vestiS0 = k => {
   const d = copieS[k]; if (d) { const e = SUP.f[d[0]]; if (!e) return null; if (!d[1]) return [SUP.img[e[0]], e[1] + e[5], e[2] + e[6], 4, e]; const f = BASE[d[0]], c = document.createElement('canvas'); c.width = e[3]; c.height = e[4]; const q = c.getContext('2d'); q.translate(e[3], 0); q.scale(-1, 1); q.drawImage(SUP.img[e[0]], e[1], e[2], e[3], e[4], 0, 0, e[3], e[4]); const l = e[3] - f[2] * 4 - e[5]; return [c, l, e[6], 4, [0, 0, 0, e[3], e[4], l, e[6]]]; }
   const r = /^ritratti\/(dante|bea|virgilio)(\d)$/.exec(k), w = r ? r[1] : k.split('/')[0]; if (!vestitiS.has(k)) return null; const a = abito(w); if (!a) return null;
   if (r) { const v = vestitoS(w, w + '/fermo0', a); if (!v || !v.testa) return null; const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'); q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.drawImage(v.c, v.testa[0] - 40, v.testa[1] - 66, 80, 80, 0, (r[2] & 1) * 4, 128, 128); return [c, 0, 0, 4]; }
   const v = vestitoS(w, k, a); return v && [v.c, v.m[5], v.m[6], 4, v.m];
-});
+};
 function vestiEroe(extra, w) {
   const a = abito(w); if (!a || !Object.values(a).some(Boolean)) return;
   for (const k in BASE) if (k.startsWith(w + '/') && !extra[k]) { const v = vestito(w, k, a); if (v) { extra[k] = { src: v.c, x: 0, y: 0, w: v.c.width, h: v.c.height, ax: v.ax }; vestitiS.add(k); } }
@@ -191,7 +214,7 @@ const viste = {}; // immagini già decodificate
 const carica = u => viste[u] ? Promise.resolve(viste[u]) : new Promise(r => { const i = new Image(); i.onload = () => r(viste[u] = i.width <= 1024 && i.height <= 1024 ? i : null); i.onerror = () => r(null); i.src = u; });
 export async function prepara() { const U = new Set(); for (const p of tuttiPacchi()) for (const k in p.img) U.add(p.img[k]); for (const v of archivio.varianti) for (const k in v.img) U.add(v.img[k]); if (save.eroe && save.eroe.foto) U.add(save.eroe.foto); await Promise.all([...U].map(carica)); }
 export function componi() {
-  const extra = {}; vestitiS.clear(); for (const k in copieS) delete copieS[k]; for (const k in FRAMES) delete FRAMES[k]; for (const k in BASE) FRAMES[k] = BASE[k];
+  const extra = {}; vestitiS.clear(); tinteS.length = 0; for (const k in copieS) delete copieS[k]; for (const k in FRAMES) delete FRAMES[k]; for (const k in BASE) FRAMES[k] = BASE[k];
   const via = b => { for (let i = 0; FRAMES[b + i]; i++) delete FRAMES[b + i]; }, copia = (k, da, flip) => { const f = BASE[da]; if (f) copieS[k] = [da, !!flip]; if (f) extra[k] = { src: base, x: f[0], y: f[1], w: f[2], h: f[3], flip, ax: f[4] === undefined ? undefined : flip ? f[2] - 1 - f[4] : f[4] }; };
   const daImg = (img, anc) => { const visti = {}; for (const k in img) { const i = viste[img[k]]; if (!i) continue; const b = gruppo(k); if (k !== b && !visti[b]) { visti[b] = 1; if (img[b + 0]) { for (let j = 0; extra[b + j]; j++) delete extra[b + j]; via(b); } } const o = BASE[k]; delete copieS[k]; extra[k] = { src: i, x: 0, y: 0, w: i.width, h: i.height, ax: anc && anc[k] !== undefined ? anc[k] : o && o[4] !== undefined ? Math.round(o[4] / o[2] * i.width) : undefined }; } };
   const scelta = (cosa, v) => {
@@ -217,6 +240,7 @@ export function modi() {
 }
 // Cambia dei colori nei fotogrammi che iniziano con un certo nome ('*' = tutti).
 export function ricolora(q, pre, coppie) {
+  tinteS.push([pre, coppie]);
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), M = new Map(coppie.map(([a, b]) => { const c = hex(a); return [c[0] << 16 | c[1] << 8 | c[2], hex(b)]; }));
   for (const k in FRAMES) { if (pre !== '*' && !k.startsWith(pre)) continue; const f = FRAMES[k], d = q.getImageData(f[0], f[1], f[2], f[3]), a = d.data; let v = false; for (let i = 0; i < a.length; i += 4) if (a[i + 3]) { const b = M.get(a[i] << 16 | a[i + 1] << 8 | a[i + 2]); if (b) { [a[i], a[i + 1], a[i + 2]] = b; v = true; } } if (v) q.putImageData(d, f[0], f[1]); }
 }

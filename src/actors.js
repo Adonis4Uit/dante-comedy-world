@@ -14,7 +14,7 @@ import { passo9, passoC9, visino9, rovinato } from './carattere.js';
 import { notaRiff, tuttoRiff } from './liuteria.js';
 import { cuori9, passo9N } from './consigli.js';
 import { PESCE9, pelo9, spruzzo9 } from './cura.js';
-import { mira, bocca, gira9, carica9, segnoCarica } from './mira.js';
+import { mira, bocca, gira9, carica9, segnoCarica, posaMira } from './mira.js';
 import { ciabatta, passoCiabatta, drawCiabatta } from './segreti.js';
 import { inMano, dopoPasso, primaDiAttacco, amplifica, pesoBorsa, sottoEroe, sopraEroe, regalo, quantaRoba } from './armi.js';
 import { primaDelPasso, caduta, inAria, frenata, potereVuoto, litigio, posaBuffa, capelli, drawLite, festaNemici, bugiardino, sinistro, segnaSvenimento, cartello, stelle } from './scenette.js';
@@ -84,7 +84,7 @@ export class Player {
         } else if ((this.dbl && this.jumps < 1) || T.salti) { this.vy = (this.dbl || -3.9) * MODI.salto; this.jumps++; this.buf = 0; this.spin = 24; sfx('doppio'); for (let i = 0; i < 5; i++) wd.part(this.cx + rnd(10) - 5, this.feet, rnd(1) - .5, .6 + rnd(1), 18, { f: 'piuma' }); }
       }
       if (this.vy < -1 && !AH && !this.bounced && free) this.vy *= this.cut;
-      if (free) { this.attack(); if (hit.c) this.swap(); }
+      if (free) { const t18 = this.throwT; this.attack(); if (this.throwT > t18) this.m18 = mira(this); if (hit.c) this.swap(); }
     }
     if (this.vy >= 0) this.bounced = false;
     if (this.spin > 0) this.spin--;
@@ -245,7 +245,7 @@ export class Player {
     if (this.angel > 0) return w + (this.angel < 90 && (this.angel >> 2) & 1 ? 'salto' : this.throwT > 0 ? 'strimpella' : Math.abs(this.vx) > 1.2 && !this.ground ? 'sfreccia' : 'vola' + ((this.anim >> 3) & 1));
     if (this.riffT > 0) return w + (V ? 'lanterna' : this.riffPose);
     if (this.low) return w + (Math.abs(this.vx) > .1 ? 'striscia' + ((this.anim >> 3) & 1) : 'abbassa');
-    if (this.throwT > 4) return w + (this.suT > 0 ? 'guarda' : 'lancia');
+    { const q = posaMira(this); if (q) return q; } if (this.throwT > 4) return w + 'lancia';
     if (this.spin > 0) return w + 'gira';
     if (this.scala) return w + 'guarda'; if (this.volo) return w + (V ? 'plana' : B ? 'sfreccia' : 'cade');
     if (!this.ground) return w + (V ? (this.gliding ? 'plana' : 'salto') : this.vy < .4 ? 'salto' : B ? 'salto' : 'cade');

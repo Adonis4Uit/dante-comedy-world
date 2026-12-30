@@ -1,9 +1,10 @@
 // Mirare e caricare (0.1.15): si colpisce anche in alto, in basso mentre si salta e, con la leva o il disco, in diagonale. Tenendo premuto il colpo si carica.
-import { g, pad, hit, save, rect, text, clamp, rnd } from './core.js';
+import { g, pad, hit, save, rect, text, clamp, rnd, hasFrame, AL9 } from './core.js';
 import { sfx, nota } from './audio.js';
 import { app } from './scenes.js';
 import { padOra } from './pad.js';
 import { notaRiff } from './liuteria.js';
+import { capoNuovo } from './pacchi.js';
 
 // Con la croce si mira dritto; con la leva, il disco, la tastiera e il gamepad anche in diagonale.
 const tonda = () => !app.tocco || ['leva', 'pomello', 'disco'].includes(padOra().s[0]);
@@ -33,3 +34,8 @@ export function segnoCarica(p, X, Y) {
   rect(X - 11, Y - 46, 22, 4, 'k'); rect(X - 10, Y - 45, 20 * k, 2, pieno && (p.anim >> 2) & 1 ? 'w' : c[0]);
 }
 
+// Chi mira in alto alza la testa e il braccio, di corsa o da fermo; in salto verso il basso si piega e guarda giù (0.1.18). Vale anche mentre si carica. Con una testa o un cappello dell'officina restano le pose di prima, dove il cappello sta al suo posto.
+export function posaMira(p) {
+  const tira = p.throwT > 4, m = tira ? p.m18 : (p.carB | 0) > 14 ? mira(p) : null; if (!m || !m[1]) return ''; const w = p.who + '/'; if (!hasFrame(w + 'mirasu0') || capoNuovo(p.who) || AL9[w + 'fermo0'] && !AL9[w + 'mirasu0']) return tira ? w + (m[1] < 0 ? 'guarda' : 'lancia') : '';
+  if (m[1] > 0) return w + 'miragiu'; const corre = p.ground && Math.abs(p.vx) > .6; if (m[0] || corre) return w + 'miradiag' + (corre ? Math.floor(p.x / 11) & 1 : tira && p.throwT < 10 ? 1 : 0); return w + 'mirasu' + (tira && p.throwT < 10 ? 1 : 0);
+}

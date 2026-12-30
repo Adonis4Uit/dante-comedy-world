@@ -1,5 +1,23 @@
 # Novità
 
+## 0.1.18
+**Naso all'insù.** È una versione di prova.
+
+### Chi mira in alto guarda in alto
+- Dante, Virgilio, Beatrice e Gemma hanno **sei pose nuove ciascuno**: tiro in su, in diagonale di corsa, in giù durante il salto, e anche mentre si carica il colpo. In tutte e tre le grafiche. Quando osservano senza sparare restano le pose di prima.
+
+### Luci e riquadri
+- Le luci attorno allo schermo stanno **al loro posto anche sui telefoni con la fascia nera in alto**, con tutte le barre e tutte le copertine.
+- Le luci **si scelgono**: attorno a tutti e due i riquadri, solo sopra, solo sotto, spente. Dal tondo «Pad» o da Opzioni, Schermo.
+
+### Super grafica
+- **Tutti gli abiti della bottega** ora ci sono anche in 2.5D (prima chi portava l'alloro al neon o la toga d'oro tornava a 16 bit), e pure la chitarra colorata.
+- **Virgilio ha un naso solo**: rifatti i suoi dodici ritratti, in 2.5D, a 16 e a 8 bit. Ripuliti cinque ritratti di Dante che sembravano coi baffi.
+- Nel Limbo volano pagine vere (prima erano puntini in un quadratino). I mucchietti per terra sono fatti di foglie, pagine, monete, braci.
+
+### La scelta della grafica
+- La schermata che si apre dopo un aggiornamento è rifatta: numeri grandi, lente d'ingrandimento sulla faccia, tre misure (dettagli, fatica, naso) e il cartellino su quella che usi già.
+
 ## 0.1.17
 **Nuota, vola, deraglia.** È una versione di prova.
 

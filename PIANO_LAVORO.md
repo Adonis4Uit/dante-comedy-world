@@ -1,6 +1,6 @@
 # Piano di lavoro
 
-Ultimo aggiornamento: 30 dicembre 2026. Versione pubblicata: **0.1.17**. Prossima: **0.1.18, modalità 3D per computer**.
+Ultimo aggiornamento: 30 dicembre 2026. Versione pubblicata: **0.1.18**. Prossima: **0.1.19, modalità 3D per computer**.
 
 ## Cosa c'è già
 Dieci cerchi in trenta tappe, tre grafiche (8 bit, 16 bit, super 2.5D), tutti i boss, sala giochi, laboratorio, museo, salvataggi col codice, app per tutto. Elenco completo nel `README.md`, storia in `CHANGELOG.md`.
@@ -10,7 +10,9 @@ Con la 0.1.16: super grafica 2.5D, scelta della grafica alla prima apertura, sup
 
 Con la 0.1.17: Stige e Flegetonte a nuoto, volo su Gerione, ferrovia delle anime, otto copertine nuove (tre dantesche), cinque pad con la levetta, sette vestiti della barra, cinque cartoline.
 
-## 0.1.18: modalità 3D per computer
+Con la 0.1.18 (correzioni chieste da Adonis dopo la prova sul telefono): luci dei riquadri al posto giusto e spegnibili, abiti della bottega anche in 2.5D, pose di mira in su, in diagonale e in giù per i quattro eroi, naso di Virgilio uguale in tutti i ritratti, scelta della grafica rifatta.
+
+## 0.1.19: modalità 3D per computer
 - [ ] Non 2.5D: 3D vero, come un gioco a parte. Stessa storia, meccaniche simili ma diverse (ci si muove anche in profondità). Motore nostro in WebGL, senza librerie
 
 ## Dopo
@@ -19,6 +21,9 @@ Con la 0.1.17: Stige e Flegetonte a nuoto, volo su Gerione, ferrovia delle anime
 - [ ] **Editor dei livelli**: disegnare, provare, condividere
 - [ ] Facce e sprite a 8 e 16 bit ancora migliori (tenendo quelli di adesso)
 - [ ] Super grafica: disegni 2.5D anche per le varianti vecchie e i pacchetti (adesso restano in pixel)
+
+## Idee da spuntare
+Scheda «80 idee nuovissime» del piano privato (30 dicembre): aspetta le spunte di Adonis. Le prime 14 nascono da una sua idea, la grafica che cambia epoca all'improvviso durante il gioco.
 
 ## Idee approvate
 Testi completi e spunte nel piano privato di Adonis, nelle schede con i nomi qui sotto. Le idee non spuntate stanno in «Da rivedere».

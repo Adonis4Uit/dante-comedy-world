@@ -1,5 +1,5 @@
 // Finezze e partite diverse (0.1.10): mucchi di foglie, impronte, «per un pelo», vibrazioni con carattere, partita da tre minuti, giro d'onore, sfide.
-import { g, W, H, PAL, spr, sprFeet, sprBody, rect, text, textC, bigText, panel, fade, save, storeSave, hit, clearInput, clamp, sign, rnd, app } from './core.js';
+import { g, W, H, PAL, spr, sprFeet, sprBody, rect, text, textC, bigText, panel, fade, save, storeSave, hit, clearInput, clamp, sign, rnd, app , superG } from './core.js';
 import { sfx, play, stonatura } from './audio.js';
 import { ENEMY_CHARS } from './actors.js';
 import { tasto, tastoW } from './quadri.js';
@@ -11,9 +11,19 @@ import { chiudiOb, passoOb, passoTaglia, stepFreccia, stepSportello } from './ai
 // ---------- 73. mucchi che volano quando ci passi ----------
 const MUCCHI = { selva: ['g', 'o', 'b'], acheronte: ['b', 'l'], limbo: ['e', 'w'], lussuria: ['p', 'r'], gola: ['o', 'r'], avarizia: ['y', 'o'], dite: ['l', 'd'], malebolge: ['b', 'o'], cocito: ['w', 'c'], paradiso: ['w', 'c'], silenzio: ['w', 'c'] };
 const terra9 = (wd, x, y) => (wd.grid[y] || [])[x] === '#';
+// Nella super grafica ogni mucchio è fatto di cose vere: foglie, pagine, monete, petali, braci. La neve resta morbida.
+const MUC_S = { selva: ['foglia', '#4c7a28', '#9c5a1c', '#7a8c2c'], acheronte: ['foglia', '#4a4438', '#6a5a48', '#363028'], limbo: ['pagina', '#f2e6c6', '#d8c69a', '#fbf4de'], lussuria: ['foglia', '#e0487c', '#b01c48', '#f890b0'], gola: ['tondo', '#c8702c', '#8c3818', '#e0a850'], avarizia: ['moneta', '#f0c030', '#c88818', '#ffe070'], dite: ['tondo', '#54484c', '#38302f', '#c05020'], malebolge: ['foglia', '#6a4830', '#885020', '#4a3828'] };
+function mucchioS(X, Y, seme, [tipo, ...c]) {
+  g.save(); g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(X, Y + .4, 11.5, 1.6, 0, 0, 7); g.fill(); for (let i = 0; i < 15; i++) { const a = ((seme * 7 + i * 53) % 97) / 97 * 2 - 1, k = ((seme * 3 + i * 31) % 89) / 89, x = X + a * 9.5, y = Y - .6 - (1 - Math.abs(a)) * k * 4.6, r = (seme + i * 2.4) % 3 - 1.5; g.save(); g.translate(x, y); g.rotate(r * (tipo === 'moneta' ? .25 : .7)); g.fillStyle = 'rgba(0,0,0,.35)';
+    if (tipo === 'pagina') { g.fillRect(-2.2, -1.2, 5, 3.2); g.fillStyle = c[i % 3]; g.fillRect(-2.5, -1.6, 5, 3.2); g.fillStyle = 'rgba(80,50,20,.5)'; g.fillRect(-1.8, -.8, 3.4, .35); g.fillRect(-1.8, .2, 2.6, .35); }
+    else if (tipo === 'moneta') { g.beginPath(); g.ellipse(.2, .5, 2.6, 1.5, 0, 0, 7); g.fill(); g.fillStyle = c[1]; g.beginPath(); g.ellipse(0, .2, 2.5, 1.4, 0, 0, 7); g.fill(); g.fillStyle = c[i % 2 * 2]; g.beginPath(); g.ellipse(0, -.2, 2.3, 1.2, 0, 0, 7); g.fill(); }
+    else if (tipo === 'tondo') { g.beginPath(); g.arc(.3, .5, 1.7, 0, 7); g.fill(); g.fillStyle = c[i % 3]; g.beginPath(); g.arc(0, 0, 1.6, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.arc(-.5, -.6, .5, 0, 7); g.fill(); }
+    else { const f = (o, q) => { g.fillStyle = q; g.beginPath(); g.moveTo(-3 - o, 0); g.quadraticCurveTo(0, -2.4 - o, 3 + o, 0); g.quadraticCurveTo(0, 2 + o, -3 - o, 0); g.fill(); }; f(.35, 'rgba(0,0,0,.45)'); f(0, c[i % 3]); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(-2.2, -.2, 4.4, .35); }
+    g.restore(); } g.restore();
+}
 export function drawMucchi(gm, cx, cy) {
   const c = MUCCHI[gm.def.biome]; if (!c || gm.arena) return; const wd = gm.wd, F = gm.muc = gm.muc || { via: {}, sup: null }; if (!F.sup) { F.sup = []; for (let x = 6; x < wd.w - 4; x++) { if ((x * 37 + (gm.i + 3) * 11 + (gm.tappa | 0) * 5) % 13) continue; for (let y = 2; y < wd.h; y++) if (terra9(wd, x, y)) { if (!terra9(wd, x, y - 1) && terra9(wd, x - 1, y) && terra9(wd, x + 1, y) && (wd.grid[y - 1] || [])[x] === '.') F.sup.push([x * 16 + 8, y * 16]); break; } } }
-  for (const [x, y] of F.sup) { const X = Math.round(x - cx), Y = Math.round(y - cy); if (X < -16 || X > W + 16 || F.via[x]) continue; for (let i = 0; i < 9; i++) { const a = (x * 7 + i * 5) % 17 - 8, h = Math.max(0, 3 - Math.abs(a) * .35); rect(X + a, Y - 1 - Math.round(h * ((i % 3) / 2)), 3, 2, c[(i + (x >> 4)) % c.length]); } if (gm.p.ground && Math.abs(gm.p.cx - x) < 9 && Math.abs(gm.p.feet - y) < 6 && Math.abs(gm.p.vx) > .5) { F.via[x] = 1; sfx('struscia'); for (let i = 0; i < 12; i++) wd.part(x + rnd(16) - 8, y - 3, gm.p.vx * .5 + rnd(1.6) - .8, -1.2 - rnd(1.6), 46, { c: c[i % c.length], s: 2, g: .05 }); const n = save.stat.mucchi = (save.stat.mucchi | 0) + 1; if (n >= 50) trofeo('foglie'); } }
+  for (const [x, y] of F.sup) { const X = Math.round(x - cx), Y = Math.round(y - cy); if (X < -16 || X > W + 16 || F.via[x]) continue; if (superG() && MUC_S[gm.def.biome]) mucchioS(X, Y, x, MUC_S[gm.def.biome]); else for (let i = 0; i < 9; i++) { const a = (x * 7 + i * 5) % 17 - 8, h = Math.max(0, 3 - Math.abs(a) * .35); rect(X + a, Y - 1 - Math.round(h * ((i % 3) / 2)), 3, 2, c[(i + (x >> 4)) % c.length]); } if (gm.p.ground && Math.abs(gm.p.cx - x) < 9 && Math.abs(gm.p.feet - y) < 6 && Math.abs(gm.p.vx) > .5) { F.via[x] = 1; sfx('struscia'); for (let i = 0; i < 12; i++) wd.part(x + rnd(16) - 8, y - 3, gm.p.vx * .5 + rnd(1.6) - .8, -1.2 - rnd(1.6), 46, { c: c[i % c.length], s: 2, g: .05 }); const n = save.stat.mucchi = (save.stat.mucchi | 0) + 1; if (n >= 50) trofeo('foglie'); } }
 }
 // ---------- 76. impronte: scarpette di Dante, sandali di Virgilio, tacchi di Beatrice ----------
 const MORBIDI = { cocito: '#7898c8', paradiso: '#b8c8e8', silenzio: '#90a0c8', acheronte: '#3c3428', gola: '#6c2018', avarizia: '#a87820', selva: '#28401c' };

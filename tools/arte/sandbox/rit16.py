@@ -1,0 +1,6 @@
+# rit16.py: i ritratti ripuliti ridisegnati a 16 bit, nello stile di quelli che ci sono già. Scrive req18c.json
+import json
+def r(p,ar,ref): return dict(params=dict(model='gpt_image_2_6',prompt=p,aspect_ratio=ar,resolution='2k',quality='medium',use_unlim=True,use_case='illustration',medias=[dict(role='image_references',value=v) for v in ref]))
+P="Redraw the portraits of the second picture as 16-bit console pixel art portraits, exactly in the style of the first picture: same flat colors without gradients (one flat peach skin, flat black outlines, flat %s), same thick pure black outline, same big visible square pixels, same dark navy blue background everywhere. Same grid, same order, same place, same size, same expressions and comic marks as the second picture. The big long nose must be clearly drawn with a black outline in every portrait, always the same nose. Upper lip and chin are bare smooth skin. No text, no grid lines."
+Q=dict(virg=r(P%'grey hair, bright green leaves, white toga, yellow brooch','4:3',['a72ccf10-b1d2-4777-b44d-241e4bc4eb5f','79c5d353-9a90-4d1b-be15-76b3232e15aa']),dan=r(P%'red hood, bright green leaves, white hair band and feather','3:2',['b23d49f1-6d4e-45a7-81f1-aae3424c2cef','d425f9b0-e2b8-4564-85e3-de0884f001b1']))
+json.dump(Q,open('/home/user/s25/req18c.json','w'))
