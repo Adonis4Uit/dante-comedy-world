@@ -170,19 +170,19 @@ export class Player {
   // Livello di chitarra raggiunto con la carica attuale.
   level() { return this.who === 'bea' ? clamp(1 + Math.floor((this.charge - 1) / 30), 1, this.terz) : 1; }
   unleash(lv = 1) {
-    const wd = this.gm.wd, gm = this.gm; this.terz -= lv; this.throwT = this.who === 'dante' ? 20 : 0; gm.stat('poteri'); gm.poteri++; if (lv < 3) gm.primoPiano(this.who, lv); bugiardino(gm);
-    const ring = d => wd.shots.push({ kind: 'riff', x: this.cx, y: this.cy, w: 0, h: 0, vx: 0, vy: 0, r: 6, life: 28 + (this.who === 'bea' ? nPezzi() * 4 : 0), dmg: d, pierce: true, from: 'p', hits: new Map() });
+    const wd = this.gm.wd, gm = this.gm; this.terz -= lv; this.throwT = this.who === 'dante' ? 40 : 0; gm.stat('poteri'); gm.poteri++; if (lv < 3) gm.primoPiano(this.who, lv); bugiardino(gm);
+    const ring = d => wd.shots.push({ kind: 'riff', x: this.cx, y: this.cy, w: 0, h: 0, vx: 0, vy: 0, r: 6, life: 44 + (this.who === 'bea' ? nPezzi() * 5 : 0), dmg: d, pierce: true, from: 'p', hits: new Map() });
     if (this.who === 'dante') {
       sfx('boom'); wd.shake = 14; gm.pop(this.cx, this.y - 14, 'TERZINA!', 'y');
-      for (const a of [-.5, 0, .5]) wd.shots.push({ kind: 'onda', x: this.cx + this.face * 10 - 5, y: this.y + 6, w: 10, h: 10, vx: this.face * 4.2, vy: a, life: 60, dmg: 3, pierce: true, from: 'p', hits: new Map() });
-      for (let i = 0; i < 14; i++) wd.part(this.cx, this.cy, rnd(5) - 2.5, -rnd(3), 40, { ch: VERSE[i], c: 'yrwp'[i & 3], g: .12 });
+      for (const a of [-.5, 0, .5]) wd.shots.push({ kind: 'onda', x: this.cx + this.face * 10 - 5, y: this.y + 6, w: 10, h: 10, vx: this.face * 3, vy: a * .75, life: 88, dmg: 3, pierce: true, from: 'p', hits: new Map() });
+      for (let i = 0; i < 14; i++) wd.part(this.cx, this.cy, rnd(4) - 2, -rnd(3), 70, { ch: VERSE[i], c: 'yrwp'[i & 3], g: .12 });
     } else if (this.who === 'virgilio') {
-      sfx('scudo'); this.riffT = 34; this.guard = 3; this.guardT = 720; gm.pop(this.cx, this.y - 14, 'FIAT LUX!', 'c'); ring(2); gm.flash = 6;
+      sfx('scudo'); this.riffT = 56; this.guard = 3; this.guardT = 720; gm.pop(this.cx, this.y - 14, 'FIAT LUX!', 'c'); ring(2); gm.flash = 6;
     } else if (lv === 1) {
-      if (!tuttoRiff()) nota(3, true); wd.shake = 16; this.riffT = 34; this.riffPose = 'elettrica'; gm.pop(this.cx, this.y - 14, 'DRAAANG!', 'r'); ring(3);
+      if (!tuttoRiff()) nota(3, true); wd.shake = 16; this.riffT = 56; this.riffPose = 'elettrica'; gm.pop(this.cx, this.y - 14, 'DRAAANG!', 'r'); ring(3);
     } else if (lv === 2) {
-      sfx('boom'); wd.shake = 26; this.riffT = 44; this.riffPose = 'infernale'; gm.pop(this.cx, this.y - 14, 'SKREEEOOOW!', 'o'); ring(3);
-      for (let i = 0; i < 6; i++) wd.shots.push({ kind: 'fuoco', x: this.cx + this.face * (26 + i * 30) - 9, y: this.feet - 46, w: 18, h: 48, vx: 0, vy: 0, wait: i * 5, life: 40 + i * 5, dmg: 4, pierce: true, from: 'p', hits: new Map() });
+      sfx('boom'); wd.shake = 26; this.riffT = 84; this.riffPose = 'infernale'; gm.pop(this.cx, this.y - 14, 'SKREEEOOOW!', 'o'); ring(3);
+      for (let i = 0; i < 6; i++) wd.shots.push({ kind: 'fuoco', x: this.cx + this.face * (26 + i * 30) - 9, y: this.feet - 46, w: 18, h: 48, vx: 0, vy: 0, wait: i * 9, life: 70 + i * 9, dmg: 4, pierce: true, from: 'p', hits: new Map() });
     } else this.transform();
     if (lv < 3) gm.comment('potere');
   }
@@ -305,7 +305,7 @@ export function stepShots(gm) {
       if (!(s.t % 14)) s.hits.clear();
       for (const e of wd.ents) if (e.item && !(e.ph && e.t < 16) && overlap(s, e)) e.take(gm);
     }
-    if (s.kind === 'riff') { s.r += 3.4; s.x = p.cx - s.r; s.y = p.cy - s.r; s.w = s.h = s.r * 2; wd.breakAt(p.cx, p.cy, s.r * .8) && sfx('botta'); }
+    if (s.kind === 'riff') { s.r += 2.2; s.x = p.cx - s.r; s.y = p.cy - s.r; s.w = s.h = s.r * 2; wd.breakAt(p.cx, p.cy, s.r * .8) && sfx('botta'); }
     if (s.kind === 'onda') { if (wd.breakAt(s.x + 5, s.y + 5, 10)) sfx('botta'); }
     else if (s.from === 'p' && s.kind === 'verso' && wd.isSolid(Math.floor((s.x + 4) / 16), Math.floor((s.y + 4) / 16))) { s.life = 0; wd.part(s.x + 4, s.y + 4, 0, 0, 8, { f: 'scintilla' }); if (wd.at(Math.floor((s.x + 4) / 16), Math.floor((s.y + 4) / 16)) === 'X') sfx('no'); }
     if (s.from === 'e' && s.solid && wd.isSolid(Math.floor((s.x + s.w / 2) / 16), Math.floor((s.y + s.h) / 16))) { if (s.bounce) { s.y = Math.floor((s.y + s.h) / 16) * 16 - s.h; s.vy = -s.bounce; } else { s.life = 0; wd.part(s.x + 4, s.y + 4, 0, 0, 10, { f: 'fumo' }); } }
@@ -424,7 +424,7 @@ class Prop {
     const p = gm.p, d = Math.abs(p.cx - this.x), near = d < 14 && Math.abs(p.feet - this.y) < 26; this.t++;
     if (this.k === 'i') { const s = cartello(this, gm, near && !p.dead); if (near && !p.dead) gm.hint = s; }
     else if (this.k === 'G') { if (near && !this.on && !p.dead) { for (const e of gm.wd.ents) if (e.k === 'G') e.on = false; this.on = true; this.t = 0; gm.check = { x: this.x, y: this.y }; p.hp = p.maxHp; sfx('spray'); gm.comment('salvo'); gm.pop(this.x, this.y - 40, 'SALVATO', 'p'); } }
-    else if (this.k === 'h') { if (d < 13 && p.vy > .5 && p.feet > this.y - 18 && p.feet < this.y) { p.vy = -6.6; p.bounced = true; p.jumps = 0; p.ground = false; this.t = 0; this.on = true; sfx('molla'); for (let i = 0; i < 3; i++) gm.wd.part(this.x, this.y - 16, rnd(2) - 1, -1, 30, { f: 'nota' }); } if (this.on && this.t > 16) this.on = false; }
+    else if (this.k === 'h') { if (d < 15 && p.vy > .05 && p.feet > this.y - 18 && p.feet < this.y) { p.vy = -6.6; p.bounced = true; p.jumps = 0; p.ground = false; this.t = 0; this.on = true; sfx('molla'); for (let i = 0; i < 3; i++) gm.wd.part(this.x, this.y - 16, rnd(2) - 1, -1, 30, { f: 'nota' }); } if (this.on && this.t > 16) this.on = false; }
     else if (this.k === 'l') { if (!this.on) for (const s of gm.wd.shots) if (s.from === 'p' && overlap(s, { x: this.x - 8, y: this.y - 20, w: 16, h: 20 })) { this.on = true; sfx('leva'); gm.wd.openDoor(); gm.wd.shake = 10; gm.pop(this.x, this.y - 26, 'CLANG!', 'y'); break; } }
   }
   draw(gm, cx, cy) {

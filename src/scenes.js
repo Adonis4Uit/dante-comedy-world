@@ -24,7 +24,7 @@ import { padOra, cambiaPad, azioneRapida } from './pad.js';
 import { barraOra, cambiaBarra } from './barra.js';
 import { ALTO } from './messaggi.js';
 import { acquaSopra } from './cura.js';
-import { GRADI, grado9, mettiGrado, SceltaGrado, passoConsigli, drawConsigli } from './consigli.js';
+import { GRADI, grado9, mettiGrado, SceltaGrado, passoConsigli, drawConsigli, cuori9 } from './consigli.js';
 import { GRAFICHE, SceltaGrafica } from './scelte.js';
 import { skinOra, cambiaSkin } from './pelle.js';
 import { drawRegni, drawVoce, drawVerso, doveSei, Incontri } from './menu.js';
@@ -246,7 +246,7 @@ export class Play {
     // Dopo uno svenimento restano presi gli oggetti già raccolti.
     if (old) for (const s of old.spawns) if (s.dead && !ENEMY_CHARS.includes(s.c)) { const q = wd.spawns.find(z => z.tx === s.tx && z.ty === s.ty); if (q) q.dead = true; }
     if (old) for (const s of old.spawns) if (s.used || s.letta) { const q = wd.spawns.find(z => z.tx === s.tx && z.ty === s.ty); if (q) { q.used = s.used; q.letta = s.letta; } }
-    const pr = this.prev || this.carry, p = this.p = new Player(this, this.torna ? this.torna.p.who : pr && pr.partner ? pr.who : this.def.hero); if (pr) { p.terz = pr.terz; p.rime = pr.rime; p.maxHp = Math.max(pr.maxHp, 3 + (MODI.vite | 0)); p.hp = p.maxHp; p.partner = pr.partner; }
+    const pr = this.prev || this.carry, p = this.p = new Player(this, this.torna ? this.torna.p.who : pr && pr.partner ? pr.who : this.def.hero); if (pr) { p.terz = pr.terz; p.rime = pr.rime; p.maxHp = Math.max(pr.maxHp, 3 + (MODI.vite | 0) + cuori9()); p.hp = p.maxHp; p.partner = pr.partner; }
     if (!p.partner && !this.def.solo && !this.def.stanza && (this.i >= 2 || (this.tappa > 1 && this.i === 1) || (this.arena && this.i >= 1) || this.def.alt || (this.i < 0 && this.def.hero !== 'bea'))) p.partner = p.who === 'virgilio' ? 'dante' : 'virgilio';
     const s = wd.spawns.find(z => z.c === 'S'); this.check = check || { x: s.x, y: s.y }; p.place(this.check.x, this.check.y); if (this.obolSaved) this.obol = true;
     if (old && check) for (const q of wd.spawns) if (q.c === 'G' && q.x === check.x) q.on = true;
@@ -346,6 +346,7 @@ export class Play {
     if (this.taglio) { if (++this.taglio.t > (this.taglio.dur || 54) || (this.taglio.t > 26 && (hit.a || hit.b))) this.taglio = null; return; }
     if (frenaSveni(this)) return;
     if (hit.start && !this.talk && !this.win && !this.p.dead && !this.def.tavola) { this.pause = { i: 0 }; sfx('ok'); return; }
+    if (this.buio9 > 0) this.buio9--; if (this.moviola9 > 0 && --this.moviola9 & 1) return; // dopo una super si vede tutto al rallentatore
     this.t++; if (this.flash > 0) this.flash--; if (this.comboT > 0) this.comboT--; if (this.facT > 0) this.facT--; if (this.imp > 0) this.imp--; if (this.fac && !this.fac.step()) { this.fac = null; if (this.coda) { const c = this.coda.shift(); if (!this.coda.length) this.coda = null; if (!this.p.dead) this.fac = new Faccia(...c); } }
     for (const q of this.pops) { q.t++; q.y -= q.t < 24 ? .5 : 0; } this.pops = this.pops.filter(q => q.t < 80);
     if (this.talk) { this.talk.step(); this.wd.t++; return; }
@@ -379,6 +380,7 @@ export class Play {
   draw() {
     const wd = this.wd, p = this.p, { cx, cy } = wd.view();
     const zP = zoomPelo(this); if (zP > 1) { const X = p.cx - cx, Y = p.cy - cy; g.save(); g.translate(clamp(W / 2, W - zP * (W - X), zP * X), clamp(H * .56, H - zP * (H - Y), zP * (Y - 17) + 17)); g.scale(zP, zP); g.translate(-X, -Y); } if (this.def.ascensore) drawAscensore(this); else if (this.def.sale9) drawPelo9(cy); else wd.drawBack(); aria(this.def.id, wd.t, cx, cy, false); this.fumo = null; drawFinestre(this, cx, cy); drawTavola(this, cx, cy); drawDietro(this, cx, cy); drawTribuna(this, cx, cy); if (this.volo) drawCorsie(this); if (this.chase) this.chase.draw(cx, cy);
+    if (this.buio9 > 0 && !this.taglio) fade(Math.min(.55, this.buio9 / 60)); // dietro si abbassano le luci: la super si vede bene
     this.ombre(cx, cy); if (this.boss && this.boss.pass) this.boss.draw(cx, cy);
     for (const e of wd.ents) if (e.deco || e.k || e.trig) e.draw(this, cx, cy);
     wd.drawTiles(); drawOrme(this, cx, cy); drawMucchi(this, cx, cy); drawTavolaSopra(this, cx, cy); ombreLunghe(this, cx, cy);
@@ -539,7 +541,7 @@ export class Title {
   torna() { this.pag = ''; this.i = 0; sfx('menu'); }
   opts() {
     if (this.pag === 'RICORDI') return ['TROFEI', 'ALBUM', 'INCONTRI', 'ENCICLOPEDIA', 'OROSCOPO', 'MUSICA', 'MUSEO', 'BACHECA', 'LETTERE', 'COPERTINE', 'DIARIO', 'CINEMA', 'SVENIMENTI', 'SFONDI']; if (this.pag === 'GIOCHI') return ['SALA GIOCHI', 'TRE MINUTI', 'LIVELLI PLUS', 'GIRO D\'ONORE', 'COMPAGNI', 'TORNEO']; if (this.pag === 'ALTRO') return this.altro();
-    const o = save.level > 0 || tappaMax(0) > 1 ? ['CONTINUA', this.sure ? 'DAVVERO?' : 'NUOVA PARTITA', 'GIOCHI', 'BOTTEGA'] : ['GIOCA', 'GUIDA', 'GIOCHI']; o.push('RICORDI', 'LABORATORIO'); if (o[0] === 'CONTINUA') o.push('GUIDA'); o.push('OPZIONI'); if (this.altro().length) o.push(this.altro().length === 1 ? this.altro()[0] : 'ALTRO'); return o;
+    const o = save.level > 0 || tappaMax(0) > 1 ? ['CONTINUA', 'NUOVA PARTITA', 'PARTITE', 'GIOCHI', 'BOTTEGA'] : ['GIOCA', 'GUIDA', 'GIOCHI']; o.push('RICORDI', 'LABORATORIO'); if (o[0] === 'CONTINUA') o.push('GUIDA'); o.push('OPZIONI'); if (this.altro().length) o.push(this.altro().length === 1 ? this.altro()[0] : 'ALTRO'); return o;
   }
   altro() { const o = []; if (save.officina) o.push('OFFICINA'); if (app.nube) o.push('SALVATAGGIO'); if (nube.nuova) o.push('NOVITÀ ' + nube.nuova); if (app.esci) o.push('ESCI'); return o; }
   step() {
@@ -552,7 +554,7 @@ export class Title {
   apre(s) {
     const T = () => new Title(this.pag || 'RICORDI');
     if ((s === 'CONTINUA' && !save.graficaScelta) || s === 'GIOCA' || s === 'DAVVERO?') { const via = () => { save.graficaScelta = 1; this.graf9 = 1; this.apre(s); }; if (!this.graf9) { go(() => new SceltaGrafica(s === 'CONTINUA' ? via : () => go(() => new SceltaGrado(via, () => new Title())), () => new Title())); return; } } if (s === 'CONTINUA') go(() => manca9() ? new Riassunto(() => new MapScene()) : new MapScene()); else if (s === 'TRE MINUTI') go(() => partiVeloce()); else if (s === 'LIVELLI PLUS') go(() => new app.Plus()); else if (s === 'GIRO D\'ONORE') go(() => new Giro(T)); else if (s === 'ENCICLOPEDIA') go(() => new Enciclopedia(T)); else if (s === 'BACHECA') go(() => new Bacheca(T)); else if (s === 'LETTERE') go(() => new Lettere(T)); else if (s === 'COPERTINE') go(() => new Copertine(T)); else if (s === 'COMPAGNI') go(() => new Compagni(T)); else if (s === 'DIARIO') go(() => new Diario(T)); else if (s === 'CINEMA') go(() => new Cinema9(T)); else if (s === 'SVENIMENTI') go(() => new Svenimenti(T)); else if (s === 'SFONDI') go(() => new Sfondi9(T)); else if (s === 'TORNEO') go(() => new Torneo(T)); else if (s === 'RICORDI' || s === 'ALTRO' || s === 'GIOCHI') { this.pag = s; this.i = 0; } else if (s === 'SALA GIOCHI') go(() => new SalaGiochi()); else if (s === 'BOTTEGA') go(() => new Shop(() => new Title())); else if (s === 'INCONTRI') go(() => new Incontri(T)); else if (s === 'MUSICA') go(() => new Jukebox(T)); else if (s === 'MUSEO') go(() => new Museo(T));
-    else if (s === 'LABORATORIO') go(() => new Laboratorio()); else if (s === 'OPZIONI') go(() => new Options()); else if (s === 'GUIDA') go(() => new app.Guida()); else if (s === 'TROFEI') go(() => new Trofei()); else if (s === 'ALBUM') go(() => new Album()); else if (s === 'OROSCOPO') go(() => new Oroscopo()); else if (s === 'OFFICINA') entraOfficina(() => new Title()); else if (s === 'SALVATAGGIO') go(() => app.nube()); else if (s === 'ESCI') app.esci(); else if (s.startsWith('NOVITÀ')) scaricaNuova(); else if (s === 'NUOVA PARTITA') this.sure = true;
+    else if (s === 'LABORATORIO') go(() => new Laboratorio()); else if (s === 'OPZIONI') go(() => new Options()); else if (s === 'GUIDA') go(() => new app.Guida()); else if (s === 'TROFEI') go(() => new Trofei()); else if (s === 'ALBUM') go(() => new Album()); else if (s === 'OROSCOPO') go(() => new Oroscopo()); else if (s === 'OFFICINA') entraOfficina(() => new Title()); else if (s === 'SALVATAGGIO') go(() => app.nube()); else if (s === 'ESCI') app.esci(); else if (s.startsWith('NOVITÀ')) scaricaNuova(); else if (s === 'NUOVA PARTITA') go(() => new app.Partite('nuova')); else if (s === 'PARTITE') go(() => new app.Partite());
     else { Object.assign(save, { level: 0, faints: 0, florins: 0, pages: {}, patches: {}, score: {}, dischi: {}, gatti: {}, pezzi: 0, plus: {}, battuti: {}, tappa: {}, copie: {}, ob: {}, giro: 0, banca: null, fughe: 0, band: 0, coperte: {}, liuto: 0, puntata: 0, tavole: {}, segreti: {}, gemma: 0, diario: [], pegno: null, sconto: 0, hero: 'dante' }); storeSave(); go(() => new Scelta()); }
   }
   // Lo sfondo: il quadro dei tre regni. Nel Laboratorio si rimettono quelli di prima, anche quello che segue i progressi.
@@ -681,7 +683,7 @@ function applicaTesti() {
   FAINT_LINES.push(...(S.length ? S : SVENI_VERI)); montaSuoni(U);
 }
 // ---------- opzioni ----------
-const OPZ_BASE = { nointro9: false, barra: '', skin: '', pad: 'classico', nopassi: false, nofacce: false, vestitirotti: false, nofinestre: false, nolunghe: false, nostorie: false, notavole: false, nonatura: false, nocoro: false, noremix: false, svenimento: '',  nofreccia: false, contorni: 1, percorso: 1, nozoom: false, nosogni: false, interi: 0, pad: '', padfx: 1, testi: '', legenda: 1, sp: {}, nonovita: false, fissa: false, nopiani: false, noombre: false, nopunk: false, mus: 4, fx: 4, mute: false, fill: false, frame: true, scan: false, still: false, vib: true, easy: false, grafica: 16, logo: '', schede: 1 };
+const OPZ_BASE = { nointro9: false, barra: '', skin: '', pad: 'classico', nopassi: false, nofacce: false, vestitirotti: false, nofinestre: false, nolunghe: false, nostorie: false, notavole: false, nonatura: false, nocoro: false, noremix: false, svenimento: '',  nofreccia: false, contorni: 1, percorso: 1, nozoom: false, nosogni: false, interi: 0, pad: '', padfx: 1, testi: '', legenda: 1, sp: {}, nonovita: false, fissa: false, nopiani: false, noombre: false, nopunk: false, mus: 4, fx: 4, mute: false, fill: false, frame: true, scan: false, still: false, vib: true, easy: false, grado: 2, grafica: 8, logo: '', schede: 1 };
 export function applyOpz() { setVol(save.mus, save.fx); setMute(save.mute); if (app.fit) app.fit(); }
 // Opzioni in quattro pagine con righe alte, comode anche col dito.
 const PAG_OPZ = ['SCHERMO', 'SUONO', 'GIOCO', 'PAD', 'TASTI'];

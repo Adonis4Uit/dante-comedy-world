@@ -19,7 +19,7 @@ export class SceltaGrado {
   tap(x, y) { const k = Math.floor((y - 26) / 32); if (k >= 0 && k < 4) { if (k === this.i) return true; this.i = k; sfx('menu'); } return y > 154; }
   step() { this.t++; if (this.t < 8) return; if (hit.down || hit.right) { this.i = (this.i + 1) % 4; sfx('menu'); } if (hit.up || hit.left) { this.i = (this.i + 3) % 4; sfx('menu'); } if (hit.b && this.indietro) { sfx('menu'); go(this.indietro); return; } if (hit.a || hit.start) { sfx('ok'); mettiGrado(GRADI[this.i].v); this.poi(); } }
   draw() {
-    spr('sfondi/dite', 0, 0); fade(.6); rect(0, 0, W, 21, 'k'); textC('QUANTO DEV\'ESSERE INFERNALE?', 7, 'y'); GRADI.forEach((q, i) => { const y = 26 + i * 32, su = i === this.i, dx = su ? 0 : 6; rect(8 + dx, y - 1, W - 16 - dx * 2, 30, su ? 'y' : 'k'); rect(9 + dx, y, W - 18 - dx * 2, 28, su ? '#3c1438' : '#181028'); rect(9 + dx, y, 5, 28, q.c); for (let k = 0; k <= i; k++) { const X = 20 + dx + k * 9, o = su ? (this.t >> 3) + k & 1 : 0; rect(X, y + 7 - o, 7, 14 + o, 'r'); rect(X + 1, y + 11 - o, 5, 9 + o, 'o'); rect(X + 2, y + 15, 3, 5, 'y'); } text(q.n, 62, y + 4, su ? 'y' : 'w'); wrap(q.d, 60).forEach((s, j) => { g.save(); g.translate(62, y + 15 + j * 6); g.scale(.625, .625); text(s, 0, 0, su ? 'w' : 'l'); g.restore(); }); if (su) sprBody(['bea/chitarra', 'virgilio/fermo0', 'dante/fermo0', 'dante/colpito'][i], 288, y + 28); });
+    spr('sfondi/dite', 0, 0); fade(.6); rect(0, 0, W, 21, 'k'); textC('QUANTO DEV\'ESSERE INFERNALE?', 7, 'y'); GRADI.forEach((q, i) => { const y = 26 + i * 32, su = i === this.i, dx = su ? 0 : 6; rect(8 + dx, y - 1, W - 16 - dx * 2, 30, su ? 'y' : 'k'); rect(9 + dx, y, W - 18 - dx * 2, 28, su ? '#3c1438' : '#181028'); rect(9 + dx, y, 5, 28, q.c); for (let k = 0; k <= i; k++) { const X = 17 + dx + k * 9, o = su ? (this.t >> 3) + k & 1 : 0; rect(X, y + 7 - o, 7, 14 + o, 'r'); rect(X + 1, y + 11 - o, 5, 9 + o, 'o'); rect(X + 2, y + 15, 3, 5, 'y'); } text(q.n, 62, y + 3, su ? 'y' : 'w'); wrap(q.d, 38).slice(0, 2).forEach((s, j) => { g.save(); g.translate(62, y + 13 + j * 7); g.scale(.7, .7); text(s, 0, 0, su ? 'w' : 'l'); g.restore(); }); if (su) sprBody(['bea/chitarra', 'virgilio/fermo0', 'dante/fermo0', 'dante/colpito'][i], 288, y + 28); });
     rect(0, 157, W, 23, 'k'); textC('SI CAMBIA QUANDO VUOI NELLE OPZIONI', 160, 'l'); { const s = 'SI PARTE!', X = 160 - s.length * 4; tasto('a', X - tastoW('a') - 4, 169); text(s, X, 170, (this.t >> 4) & 1 ? 'y' : 'w'); }
   }
 }
@@ -54,17 +54,17 @@ function guarda9(gm) {
 }
 const chiServe = (gm, id) => id === 'buco' ? gm.p.partner : FRASI9c[id][0];
 // Schede che fermano il gioco, la prima volta che si incontra una cosa.
-const disCamp = (x, y, t) => { rect(x, y, 64, 52, '#28407c'); const o = Math.sin(t * .4) * 2 * (t % 80 < 24 ? 1 : 0), A = (t % 160) < 80; sprFeet('scena/campanone', x + 14 + o, y + 38); for (const [k, X, c] of [[A, 32, 'r'], [!A, 48, 'u']]) if (k) { rect(x + X, y + 26, 14, 6, 'k'); rect(x + X, y + 27, 14, 4, c); } else for (let i = 0; i < 14; i += 4) rect(x + X + i, y + 26, 2, 1, c); rect(x, y + 46, 64, 6, 'B'); };
+const disCamp = (x, y, t) => { rect(x, y, 64, 52, '#28407c'); const o = Math.sin(t * .4) * 2 * (t % 80 < 24 ? 1 : 0), A = (t % 160) < 80; { g.save(); g.translate(x + 15 + o, y + 46); g.scale(.62, .62); sprFeet('scena/campanone', 0, 0); g.restore(); } for (const [k, X, c] of [[A, 32, 'r'], [!A, 48, 'u']]) if (k) { rect(x + X, y + 26, 14, 6, 'k'); rect(x + X, y + 27, 14, 4, c); } else for (let i = 0; i < 14; i += 4) rect(x + X + i, y + 26, 2, 1, c); rect(x, y + 46, 64, 6, 'B'); };
 const disSuon = (x, y, t) => { rect(x, y, 64, 52, '#202050'); const v = 1 - (t % 120) / 120; if (v > .12) for (let i = 0; i < 3; i++) { rect(x + 8 + i * 17, y + 32, 15, 6, 'k'); rect(x + 8 + i * 17, y + 33, 15, 4, 'yoc'[i]); } else for (let i = 0; i < 9; i++) rect(x + 8 + i * 6, y + 33, 2, 1, 'l'); sprBody('bea/' + (v > .8 ? 'chitarra' : 'fermo0'), x + 16, y + 33); rect(x + 6, y + 44, 52, 4, 'k'); rect(x + 7, y + 45, 50 * v, 2, v < .3 ? 'r' : 'y'); };
 const disMuro = (x, y, t) => { rect(x, y, 64, 52, 'd'); for (let i = 0; i < 3; i++) { rect(x + 40, y + 2 + i * 15, 16, 14, 'l'); rect(x + 44, y + 5 + i * 15, 2, 8, 'k'); rect(x + 48, y + 8 + i * 15, 5, 2, 'k'); } sprBody('dante/lancia', x + 14, y + 46); if ((t >> 4) & 1) spr('icone/rima', x + 26, y + 6); };
 const disPort = (x, y, t) => { rect(x, y, 64, 52, 'n'); rect(x + 46, y + 8, 12, 38, 'B'); rect(x + 48, y + 10, 8, 34, 'b'); rect(x + 50, y + 26, 2, 3, 'y'); const [a, b] = frameSize('scena/leva'); spr('scena/leva', x + 10 - (a >> 1), y + 46 - b, (t % 90) > 50); for (let i = 0; i < 4; i++) rect(x + 40 - i * 7 - ((t >> 3) & 3), y + 18, 4, 3, 'y'); };
 const disMetr = (x, y, t) => { rect(x, y, 64, 52, 'm'); sprFeet('nemici/metronotte0', x + 52, y + 47); g.globalAlpha = .35; for (let i = 0; i < 34; i++) rect(x + 44 - i, y + 24 - i * .3, 1, 8 + i * .6, 'y'); g.globalAlpha = 1; sprBody('bea/abbassa', x + 16, y + 47); if ((t >> 4) & 1) tasto('giu', x + 8, y + 6); };
 const SPIEGA = {
-  campane: ['LE CAMPANE', disCamp, 'OGNI RINTOCCO SCAMBIA LE PASSERELLE COLORATE: LE ROSSE COMPAIONO, LE BLU SPARISCONO, E VICEVERSA. COLPISCILE CON {b} O DA SOTTO, CON LA TESTA.'],
-  silenzio: ['SENZA RUMORE SI CADE', disSuon, 'QUI LE PASSERELLE COLORATE ESISTONO SOLO FINCHÉ SI SENTE UN SUONO. COLPISCI CON {b} , POI CORRI. LA BARRA SULLA TESTA DICE QUANTO DURA.'],
-  crepa: ['MURO CREPATO', disMuro, 'CON I COLPI NORMALI NON CADE. SERVE UNA BOTTA: LA SUPER {d} , IL MARTELLO O I PUNTINI. NIENTE PERGAMENE? CERCALE QUI ATTORNO.'],
+  campane: ['LE CAMPANE', disCamp, 'OGNI RINTOCCO SCAMBIA LE PASSERELLE COLORATE: LE ROSSE COMPAIONO, LE BLU SPARISCONO, E VICEVERSA. COLPISCILE CON {b} O CON UNA TESTATA DA SOTTO.'],
+  silenzio: ['SENZA RUMORE SI CADE', disSuon, 'QUI LE PASSERELLE COLORATE ESISTONO SOLO FINCHÉ SI SENTE UN SUONO. COLPISCI CON {b} E CORRI. LA BARRA SULLA TESTA DICE QUANTO DURA.'],
+  crepa: ['MURO CREPATO', disMuro, 'CON I COLPI NORMALI NON CADE. SERVE UNA BOTTA: LA SUPER {d} OPPURE IL MARTELLO O I PUNTINI. NIENTE PERGAMENE? CERCALE QUI ATTORNO.'],
   portone: ['PORTA CHIUSA', disPort, 'NON HA CHIAVE: HA UNA LEVA. SEGUI LA FRECCIA, ANCHE SE TORNA INDIETRO, E COLPISCILA CON {b} .'],
-  metronotte: ['IL METRONOTTE', disMetr, 'SE FINISCI NELLA SUA LUCE CHIAMA SAN PIETRO. TIENI {giu} E NON TI VEDE, OPPURE PASSA QUANDO SI GIRA. SALTARGLI IN TESTA FUNZIONA.'],
+  metronotte: ['IL METRONOTTE', disMetr, 'SE FINISCI NELLA SUA LUCE CHIAMA SAN PIETRO. TIENI {giu} E NON TI VEDE. OPPURE PASSA QUANDO SI GIRA. SALTARGLI IN TESTA FUNZIONA.'],
 };
 // ---------- i boss: come si battono. Il secondo testo arriva dopo due sconfitte ----------
 const bos = f => (x, y, t) => { rect(x, y, 64, 52, '#3c1020'); for (let i = 0; i < 8; i++) { const a = i * .785 + t * .02; for (let r = 14; r < 44; r += 6) { const X = 32 + Math.cos(a) * r, Y = 28 + Math.sin(a) * r; if (X > 0 && X < 62 && Y > 0 && Y < 50) rect(x + X, y + Y, 2, 2, '#782038'); } } if (hasFrame(f)) { const [a, b] = frameSize(f), z = Math.min(1, 50 / b, 58 / a); g.save(); g.translate(x + 32, y + 50); g.scale(z, z); sprFeet(f, 0, 0); g.restore(); } };
@@ -87,6 +87,7 @@ function spiegaBoss(gm) {
 }
 // ---------- controllo: ogni pochi passi ----------
 export function passoConsigli(gm) {
+  if (gm.t % 60 === 0) save.stat.tempo = (save.stat.tempo | 0) + 1; // secondi giocati, per l'elenco delle partite
   const p = gm.p, wd = gm.wd, G = grado9(); if (gm.win || p.dead || !gm.control || gm.talk || gm.domanda || gm.scheda || gm.rapida || gm.trans || gm.taglio || gm.finale) return;
   if (gm.boss) { if (gm.boss.t > 24 && !gm.volo || gm.boss.t > 90) spiegaBoss(gm); for (const b of gm.boss.parti || [gm.boss]) if (b && b.vuln === false) b.chiuso9 = 1; return; }
   if (gm.def.palestra || gm.def.stanza || gm.def.tavola) return; if (gm.tappa && !gm.t9ap && gm.t > 26 && p.ground && !gm.entrata) { apriTappa(gm); gm.t9ap = 1; if (gm.talk) return; }

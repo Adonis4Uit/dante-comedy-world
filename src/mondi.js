@@ -34,11 +34,12 @@ MAKE['მ'] = s => new Enemy(s, { fr: 'nemici/silenzio', w: 18, h: 29, hp: 3, k:
 
 // ---------- oggetti ----------
 class Molla9 { // panni stesi e tendoni: ci si rimbalza
-  constructor(s, f, w, k) { this.s = s; this.f = f; this.w = w; this.h = 8; this.x = s.x - w / 2; this.y = s.y - k; this.t = 0; this.giu = 0; }
-  step(gm) { const p = gm.p; this.t++; if (this.giu > 0) this.giu--; if (p.vy > .3 && p.feet > this.y && p.feet < this.y + 12 && p.x + p.w > this.x && p.x < this.x + this.w && !p.dead) { p.vy = pad.a ? -7 : -5.8; p.bounced = true; p.jumps = 0; this.giu = 14; sfx('gomma'); gm.stat('rimbalzi'); } }
+  constructor(s, f, w, k) { this.s = s; this.f = f; this.w = w; this.h = 8; this.x = s.x - w / 2; this.y = s.y - k; this.t = 0; this.giu = 0; this.molla9 = 1; }
+  step(gm) { const p = gm.p; this.t++; if (this.giu > 0) this.giu--; if (p.vy > .05 && p.feet > this.y && p.feet < this.y + 12 && p.x + p.w > this.x && p.x < this.x + this.w && !p.dead) { p.vy = pad.a ? -7 : -5.8; p.bounced = true; p.jumps = 0; this.giu = 14; sfx('gomma'); gm.stat('rimbalzi'); } }
   draw(gm, cx, cy) { const X = this.s.x - cx, Y = this.s.y - cy + 1, q = this.giu > 0 ? .86 + Math.abs(Math.sin(this.giu * .5)) * .1 : 1; if (!hasFrame(this.f)) { rect(X - this.w / 2, this.y - cy, this.w, 5, 'w'); return; } g.save(); g.translate(Math.round(X), Math.round(Y)); g.scale(1, q); sprFeet(this.f, 0, 0); g.restore(); }
 }
 MAKE['რ'] = s => new Molla9(s, 'scena/panni', 54, 30);
+MAKE['4'] = s => new Molla9(s, 'scena/funghi', 26, 31); // i funghi rossi rimbalzano, come ci si aspetta
 class Vapore9 { // getto che solleva: aspetta il fischio e fatti portare su
   constructor(s) { this.s = s; this.x = s.x - 10; this.y = s.y - 84; this.w = 20; this.h = 84; this.t = Math.floor(s.x) % 160; }
   step(gm) { this.t++; const k = this.t % 170, p = gm.p; this.on = k > 60; if (k === 60 && Math.abs(p.cx - this.s.x) < 170) sfx('schiuma'); if (this.on && overlap(this, p) && !p.dead) { p.vy = Math.max(p.vy - .62, -3.6); p.jumps = 0; } if (this.on && this.t % 3 === 0) gm.wd.part(this.s.x + rnd(12) - 6, this.s.y - 4, rnd(.6) - .3, -3 - rnd(1.5), 34, { f: 'fumo' }); }
