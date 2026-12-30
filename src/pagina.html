@@ -27,6 +27,17 @@ canvas{display:none;image-rendering:crisp-edges;image-rendering:pixelated;pointe
 .t.giu{opacity:1}
 .pillola{display:none;border:2px solid #fcfcfc;border-radius:9px;background:rgba(24,16,40,.7);color:#fcfcfc;padding:0;text-align:center;opacity:.75}
 .pillola svg{height:14px;width:14px;margin:4px auto 0;display:block;pointer-events:none}
+.pillola span{display:none;font:700 9px/1 ui-monospace,Menlo,Consolas,monospace;margin-top:2px;pointer-events:none}
+.cabinato .pillola span{display:block}
+.leggo:not(.cabinato) .solo-gioco{visibility:hidden}
+.leggo .solo-gioco{opacity:.3!important}
+#legenda{display:none;color:#f0e0b0;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;pointer-events:none;text-align:center;white-space:normal}
+#legenda b{display:inline-block;background:#fcfcfc;color:#000;border-radius:3px;box-shadow:0 2px 0 #a0a0a8;padding:0 6px;margin:0 5px 0 12px;font-weight:700;line-height:1.35}
+#legenda.colonna{text-align:left}#legenda.colonna div{margin:0 0 7px}#legenda.colonna b{margin-left:0}
+#fxpad{display:none}
+@keyframes botta{20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(2px,2px)}}
+#gioco.botta{animation:botta .22s linear}
+@media(prefers-reduced-motion:reduce){#gioco.botta{animation:none}}
 .cabinato .pillola{opacity:1;background:#2c1c3c;border-color:#a0a0a8}
 .pillola.giu{background:#d82800;opacity:1}
 .cinema:not(.cabinato) .t{visibility:hidden}
@@ -47,9 +58,17 @@ canvas{display:none;image-rendering:crisp-edges;image-rendering:pixelated;pointe
 <canvas class="t" id="tb"></canvas>
 <canvas class="t" id="tc"></canvas>
 <canvas class="t" id="td"></canvas>
-<div class="pillola" id="ts" title="Pausa"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="#fcfcfc"><path d="M1 1h2v6H1zM5 1h2v6H5z"/></svg></div>
-<div class="pillola" id="tz" title="Borsa"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="#fcfcfc"><path d="M3 0h2v1h1v1H5V1H3v1H2V1h1zM1 3h6v5H1zM3 4v1h2V4z"/></svg></div>
-<div class="pillola" id="pieno" title="Schermo intero"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="#fcfcfc"><path d="M0 0h3v1H1v2H0zM5 0h3v3H7V1H5zM0 5h1v2h2v1H0zM7 5h1v3H5V7h2z"/></svg></div>
+<canvas class="t" id="te"></canvas>
+<canvas class="t" id="tf"></canvas>
+<canvas class="t" id="tg"></canvas>
+<div class="pillola" id="pieno" role="button" aria-label="Schermo"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="#fcfcfc" fill-rule="evenodd"><path d="M0 0h3v1H1v2H0zM5 0h3v3H7V1H5zM0 5h1v2h2v1H0zM7 5h1v3H5V7h2z"/></svg><span>Schermo</span></div>
+<div class="pillola" id="tp" role="button" aria-label="Pad"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="#fcfcfc" fill-rule="evenodd"><path d="M1 2h6v4H1zM2 3v2h1V3zM5 3h1v1H5z"/></svg><span>Pad</span></div>
+<div class="pillola" id="tz" role="button" aria-label="Borsa"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="#fcfcfc" fill-rule="evenodd"><path d="M3 0h2v1h1v1H5V1H3v1H2V1h1zM1 3h6v5H1zM3 4v1h2V4z"/></svg><span>Borsa</span></div>
+<div class="pillola" id="tar" role="button" aria-label="Armi"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="#fcfcfc" fill-rule="evenodd"><path d="M6 0h2v2L4 6l1 1-1 1-1-1-2 1-1-1 1-2-1-1 1-1 1 1z"/></svg><span>Armi</span></div>
+<div class="pillola" id="tn" role="button" aria-label="Negozio"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="#fcfcfc" fill-rule="evenodd"><path d="M1 0h6l1 3H7v5H5V5H3v3H1V3H0zM2 1v1h1V1zM5 1v1h1V1z"/></svg><span>Negozio</span></div>
+<div class="pillola" id="ts" role="button" aria-label="Pausa"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="#fcfcfc" fill-rule="evenodd"><path d="M1 1h2v6H1zM5 1h2v6H5z"/></svg><span>Pausa</span></div>
+<div id="legenda" aria-hidden="true"></div>
+<canvas id="fxpad"></canvas>
 </div>
 <script>
 /*GIOCO*/

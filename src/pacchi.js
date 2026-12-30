@@ -17,7 +17,7 @@ export const COSE = [
   { id: 'moneta', n: 'MONETA', di: 'ui', var: [['classico', 'QUELLA DI PRIMA'], ['plettro', 'PLETTRO D\'ORO'], ['cantuccio', 'CANTUCCIO'], ['aureolina', 'AUREOLINA'], ['gettone', 'GETTONE DA BAR'], ['vinile', 'DISCO']] },
   { id: 'colpod', n: 'ARMA DI DANTE', di: 'fx', orig: 'LETTERE', var: [['penne', 'PENNE D\'OCA'], ['libretti', 'LIBRETTI'], ['inchiostro', 'GOCCE D\'INCHIOSTRO']] },
   { id: 'aureola', n: 'ARMA DI BEATRICE', di: 'fx', orig: 'AUREOLA', var: [['vinile', 'DISCO IN VINILE'], ['piatto', 'PIATTO DA BATTERIA'], ['stella', 'STELLA']] },
-  { id: 'titolo', n: 'SFONDO DEL TITOLO', orig: 'COI PROGRESSI', var: [['voragine', 'LA VORAGINE DI PRIMA'], ['selva', 'SELVA'], ['acheronte', 'ACHERONTE'], ['limbo', 'LIMBO'], ['lussuria', 'LUSSURIA'], ['gola', 'GOLA'], ['stelle', 'STELLE'], ['palco', 'PALCO DI BEATRICE']], scelta: true },
+  { id: 'titolo', n: 'SFONDO DEL TITOLO', orig: 'I TRE REGNI', var: [['cammino', 'COI PROGRESSI, COME PRIMA'], ['voragine', 'LA VORAGINE DI PRIMA'], ['selva', 'SELVA'], ['acheronte', 'ACHERONTE'], ['limbo', 'LIMBO'], ['lussuria', 'LUSSURIA'], ['gola', 'GOLA'], ['stelle', 'STELLE'], ['palco', 'PALCO DI BEATRICE']], scelta: true },
   { id: 'lume', n: 'LUCE DI VIRGILIO', orig: 'FUOCO', var: [['ghiaccio', 'GHIACCIO'], ['neon', 'NEON'], ['fantasma', 'FANTASMA']], scelta: true },
   ...[['dante', 'DANTE'], ['bea', 'BEATRICE'], ['virgilio', 'VIRGILIO']].map(([id, n]) => ({ id, n, di: id, orig: 'ORIGINALE', masc: true, var: [['pecora', 'PECORA'], ['gufo', 'GUFO'], ['tronco', 'TRONCO'], ['pinguino', 'PINGUINO'], ['diavolo', 'DIAVOLETTO'], ['rana', 'RANA'], ['turista', 'TURISTA'], ['budino', 'BUDINO']] })),
 ];

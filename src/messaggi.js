@@ -5,6 +5,7 @@ import { sfx, play } from './audio.js';
 import { tasto, tastoW, ricco, scenetta, avvisi } from './quadri.js';
 import { ARMI, OGGETTI, centra, inMano, tasca, DI } from './armi.js';
 import { app, Play, bigText, trofeo, barando } from './scenes.js';
+import { drawEnergia } from './energia.js';
 
 // ---------- bollini dei tasti: piccoli, colorati come i pulsanti ----------
 const BOL = { a: ['g', 'w'], b: ['r', 'w'], c: ['u', 'w'], d: ['y', 'k'], borsa: ['l', 'k'] }, BKB = { a: 'Z', b: 'X', c: 'C', d: 'V', borsa: 'Q' }, BPD = { a: 'A', b: 'X', c: 'Y', d: 'B', borsa: '☰' };
@@ -19,14 +20,29 @@ export const CASELLE = { compagno: [112, 24], arma: [138, 24], tasca: [164, 24],
 // ---------- striscia dei messaggi: un posto solo, sotto la barra; se lì c'è chi gioca, scende in basso ----------
 function messaggio(gm) {
   if (gm.annuncio) return { id: gm.annuncio, f: 'nemici/segretaria0', s: gm.annuncio.s, col: 'r', nome: 'ANNUNCIO' };
-  if (gm.fac && !gm.p.dead) { const q = gm.fac; return { id: q, f: q.f, s: q.s, col: q.who === 'bea' ? 'p' : q.who === 'dante' ? 'o' : 'c', k: Math.floor((q.t - 6) * 1.2), fine: q.dur - q.t }; }
-  if (gm.fumo && gm.fumo.s) { const q = gm.fumo; return { id: q.s, f: q.f || 'nemici/ciacco0', s: q.s, col: 'e', k: q.n }; }
+  if (gm.fac && !gm.p.dead) { const q = gm.fac; return { id: q, f: q.f, s: q.s, col: q.who === 'bea' ? 'p' : q.who === 'dante' ? 'o' : 'c', k: Math.floor((q.t - 6) * 1.2), fine: q.dur - q.t, da: 'eroe', who: q.who }; }
+  if (gm.fumo && gm.fumo.s) { const q = gm.fumo; return { id: q.s, f: q.f || 'nemici/ciacco0', s: q.s, col: 'e', k: q.n, da: 'altri', x: q.x, y: q.y }; }
   if (gm.voce) { const v = gm.voce, due = v.t > 170; return { id: v.r[due ? 1 : 0], f: 'comparse/narratore0', s: v.r[due ? 1 : 0], col: 'e', k: (due ? v.t - 170 : v.t) >> 1, fine: 330 - v.t }; }
   if (gm.hint) return { id: gm.hint, f: 'scena/cartello', s: gm.hint, col: 'B' };
   return null;
 }
+// Nuvoletta da fumetto: sta vicino a chi parla, ma si mette da sola dove non c'è niente da vedere (nemici, colpi, oggetti, strada davanti).
+// Se qualcosa di importante ci passa dietro, diventa quasi trasparente.
+function nuvoletta(gm, m) {
+  const { cx, cy } = gm.wd.view(), p = gm.p, tr = p.trail && p.trail[0]; let ax, ay; if (m.da === 'eroe') { const pr = m.who === p.partner && tr; ax = (pr ? tr.x : p.cx) - cx; ay = (pr ? tr.y - 34 : p.y - 3) - cy; } else { ax = m.x; ay = m.y; } ax = clamp(ax, 8, W - 8);
+  let c = gm.nuv; if (!c || c.id !== m.id) { const col = m.s.length > 62 ? 26 : m.s.length > 30 ? 20 : 16, L = wrap(m.s, col); c = gm.nuv = { id: m.id, L, w: Math.max(...L.map(r => r.length)) * 8 + 11, h: L.length * 9 + 8, t: 0, a: .94 }; } c.t++;
+  const { w, h, L } = c, O = []; if (c.t % 9 === 1) {
+    const box = (x, y, a, b, q) => O.push([x - cx, y - cy, a, b, q]); box(p.x - 4, p.y - 4, p.w + 8, p.h + 6, 10); box(p.cx + (p.face > 0 ? 8 : -104), p.y - 26, 96, p.h + 34, 2.6); if (tr) box(tr.x - 9, tr.y - 32, 18, 32, 4); for (const e of gm.wd.ents) { if (e.gone || e.trig || e.x > cx + W + 20 || e.x + (e.w || 1) < cx - 20) continue; if (e.enemy) box(e.x - 6, e.y - 6, e.w + 12, e.h + 12, 7); else if (e.item) box(e.x - 2, e.y - 2, (e.w || 10) + 4, (e.h || 10) + 4, 3); else if (e.plat) box(e.x, e.y - 20, e.w, 26, 1.5); } for (const q of gm.wd.shots) if (q.from !== 'p') box(q.x - 8, q.y - 8, (q.w || 8) + 16, (q.h || 8) + 16, 9); if (gm.boss) for (const b of gm.boss.parti || [gm.boss]) if (b && b.w) box(b.x - 4, b.y - 4, b.w + 8, b.h + 8, 6);
+    c.O = O; const V = [], P = (x, y, k = 0) => V.push([clamp(x, 3, W - w - 3), clamp(y, ALTO + 9, H - h - 6), k]); for (const dy of [-8, -26, -46]) for (const dx of [-w / 2, -w - 6, 8]) P(ax + dx, ay - h + dy, 0); P(3, ALTO + 9, 60); P(W - w - 3, ALTO + 9, 40); P((W - w) / 2, ALTO + 9, 50); P(p.face > 0 ? 3 : W - w - 3, H - h - 6, 130);
+    const costo = ([x, y, k]) => { let s = k + Math.hypot(x + w / 2 - ax, y + h - ay) * .8; for (const [a, b, d, e, q] of O) { const u = Math.min(x + w, a + d) - Math.max(x, a), v = Math.min(y + h, b + e) - Math.max(y, b); if (u > 0 && v > 0) s += u * v * q * .3; } return s; }; let best = V[0], bc = 1e9; for (const q of V) { const z = costo(q); if (z < bc) { bc = z; best = q; } } if (c.x === undefined) { c.x = best[0]; c.y = best[1]; c.mx = best[0]; c.my = best[1]; } else if (bc < costo([c.mx, c.my, 0]) * .72 - 8) { c.mx = best[0]; c.my = best[1]; }
+  }
+  c.x += (c.mx - c.x) * .16; c.y += (c.my - c.y) * .16; let sotto = false; for (const [a, b, d, e, q] of c.O || []) if (q >= 6 && a < c.x + w && a + d > c.x && b < c.y + h && b + e > c.y) sotto = true; c.a += ((sotto ? .42 : .95) - c.a) * .15;
+  const k = Math.min(1, c.t / 6, m.fine === undefined ? 1 : Math.max(0, m.fine / 8)), x = Math.round(c.x), y = Math.round(c.y); g.save(); g.globalAlpha = c.a * k; g.translate(x + w / 2, y + h); g.scale(.7 + .3 * k, .7 + .3 * k); g.translate(-x - w / 2, -y - h);
+  const tx = clamp(ax, x + 7, x + w - 8), giu = ay > y + h - 2, B = (o, col) => { rect(x + 2 - o, y - o, w - 4 + o * 2, h + o * 2, col); rect(x - o, y + 2 - o, w + o * 2, h - 4 + o * 2, col); rect(x + 1 - o, y + 1 - o, w - 2 + o * 2, h - 2 + o * 2, col); }; B(1, 'k'); if (giu) { const n = Math.min(9, Math.max(3, ay - y - h)); for (let i = 0; i <= n; i++) { const q = i / n, X = tx + (ax - tx) * q, z = Math.max(1, Math.round((1 - q) * 5)); rect(X - z / 2 - 1, y + h + i, z + 2, 1, 'k'); } } B(0, 'w'); if (giu) { const n = Math.min(9, Math.max(3, ay - y - h)) - 1; for (let i = -1; i < n; i++) { const q = Math.max(0, i) / (n + 1), X = tx + (ax - tx) * q, z = Math.max(1, Math.round((1 - q) * 5) - 1); rect(X - z / 2, y + h + i, z, 1, 'w'); } }
+  rect(x + 2, y + h - 2, w - 4, 1, m.col === 'e' ? 'B' : m.col); let n = m.k === undefined ? 999 : m.k; L.forEach((r, i) => { text(r.slice(0, Math.max(0, n)), x + 6, y + 4 + i * 9, 'k'); n -= r.length; }); g.restore();
+}
 export function drawStriscia(gm) {
-  const m = app.zitto ? null : messaggio(gm); if (!m) { gm.stri = null; return; } const { cy } = gm.wd.view(), p = gm.p, alto = p.y - cy < 66; let c = gm.stri;
+  const m = app.zitto ? null : messaggio(gm); if (!m) { gm.stri = null; gm.nuv = null; return; } if (m.da && save.testi !== 'striscia') { gm.stri = null; nuvoletta(gm, m); return; } gm.nuv = null; const { cy } = gm.wd.view(), p = gm.p, alto = p.y - cy < 66; let c = gm.stri;
   if (!c || c.id !== m.id) c = gm.stri = { id: m.id, t: 0, giu: c ? c.giu : alto, cam: 0 }; c.t++; if (alto !== c.giu) { if (++c.cam > 16) { c.giu = alto; c.cam = 0; c.t = Math.min(c.t, 2); } } else c.cam = 0;
   const stretto = c.giu && app.tocco && !app.ritto, X = stretto ? 52 : 3, w = stretto ? 216 : W - 6, L = wrap(m.s, Math.floor((w - 40) / 8)), h = Math.max(26, 8 + L.length * 10), k = Math.min(1, c.t / 7, m.fine === undefined ? 1 : Math.max(0, m.fine / 8)), Y = c.giu ? H - 3 - h * k : ALTO + 2 - (1 - k) * h;
   g.save(); if (!c.giu) { g.beginPath(); g.rect(0, ALTO + 1, W, H); g.clip(); } g.globalAlpha = .82; rect(X + 1, Y, w - 2, h, 'k'); rect(X, Y + 1, w, h - 2, 'k'); g.globalAlpha = 1; rect(X + 2, Y + h - 2, w - 4, 1, m.col); rect(X + 2, Y + 1, w - 4, 1, m.col);
@@ -82,6 +98,7 @@ Object.assign(Play.prototype, {
     // Rime raccolte (tre tacche) e super mosse pronte.
     for (let i = 0; i < 3; i++) { rect(37 + i * 6, 13, 5, 7, 'l'); rect(38 + i * 6, 14, 3, 5, i < p.rime % 3 ? 'y' : 'k'); }
     for (let i = 0; i < 3; i++) if (i < p.terz) spr('onda0', 57 + i * 11, 13 - ((t >> 3) % 8 === i ? 1 : 0)); else { rect(60 + i * 11, 16, 3, 2, 'd'); } if (p.terz > 0) bollino('d', 92, 11 - ((t >> 4) & 1));
+    drawEnergia(this);
     // Caselle: compagno, arma, oggetto in tasca, borsa. Si toccano anche col dito.
     const cas = (k, x, w, col) => { rect(x, 1, 20, 20, 'k'); rect(x + 1, 2, 18, 18, col); rect(x + 2, 3, 16, 16, 'k'); }, Q = CASELLE;
     if (p.partner) { cas('compagno', Q.compagno[0], 20, 'l'); rect(Q.compagno[0] + 2, 3, 16, 16, 'n'); sprPart('ritratti/' + p.partner + 0, 7, p.partner === 'bea' ? 9 : 5, 16, 16, Q.compagno[0] + 2, 3); bollino('c', Q.compagno[0] + 13, 12); if (this.boss && p.partner === 'virgilio') { rect(Q.compagno[0] + 2, 1, 16, 2, 'd'); rect(Q.compagno[0] + 2, 1, Math.round(16 * this.noia), 2, 'c'); } }

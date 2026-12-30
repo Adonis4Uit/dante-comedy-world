@@ -167,6 +167,21 @@ export const TROFEI = [
   ['gemma', 'SINCERITÀ', 'DI\' LA VERITÀ A GEMMA', 'icone/ala'],
   ['matita', 'CORREZIONE IN DIRETTA', 'FAI DISEGNARE L\'ILLUSTRATORE', 'icone/penna'],
   ['narratore', 'IL PROTAGONISTA NON COLLABORA', 'LITIGA COL NARRATORE', 'icone/asta'],
+  ['tappa', 'TAPPA DOPO TAPPA', 'FINISCI UNA TAPPA', 'icone/m_bivio'],
+  ['portale', 'PASSAGGIO NON AUTORIZZATO', 'ENTRA IN UN PORTALE', 'icone/m_portale'],
+  ['cilecca', 'HA FATTO CILECCA', 'TROVA UN PORTALE ROTTO', 'icone/m_portale'],
+  ['salotto', 'SALOTTO BUONO', 'INCONTRA 6 CELEBRITÀ', 'icone/m_viaggio'],
+  ['accademia', 'ACCADEMIA DEI RITARDATARI', 'INCONTRA TUTTI E 24', 'icone/m_viaggio'],
+  ['gettone', 'ULTIMO GETTONE', 'VINCI UN MINIGIOCO', 'icone/m_sala'],
+  ['cabinato', 'RE DELLA SALA GIOCHI', 'VINCI TUTTI E 10 I MINIGIOCHI', 'icone/m_sala'],
+  ['libreria', 'EDIZIONE CRITICA', 'TROVA LE 10 COPIE DELLA COMMEDIA', 'icone/m_guida'],
+  ['speciale', 'BOTTA D\'AUTORE', 'USA UNA MOSSA SPECIALE', 'icone/m_inferno'],
+  ['novesp', 'REPERTORIO COMPLETO', 'USA TUTTE LE 9 MOSSE SPECIALI', 'icone/m_inferno'],
+  ['chef', 'RICETTA RISPETTATA', 'PANE, AGLIO E BISCOTTI IN ORDINE', 'icone/schiacciata'],
+  ['valanga', 'ORARIO DI CHIUSURA', 'SCAPPA DALLA VALANGA DI CARTE', 'icone/giornale'],
+  ['fucci', 'LADRO DERUBATO', 'RIPRENDI LA ROBA A VANNI FUCCI', 'icone/fiorino'],
+  ['armadio', 'CHI C\'È NELL\'ARMADIO?', 'NASCONDITI IN UN ARMADIO', 'icone/specchio'],
+  ['scherzo', 'PRONTO, INFERNO?', 'FAI UNO SCHERZO TELEFONICO', 'icone/disco'],
 ];
 // Virgilio racconta i colpi di scena in anticipo. Quasi tutti.
 export const SPOILER = [[6, 'SPOILER: ALLA FINE USCIAMO A RIVEDER LE STELLE.'], [1, 'SPOILER: LUCIFERO HA TRE FACCE. E NESSUNA SORRIDE.'], [0, 'SPOILER: NEL PURGATORIO MI SOSTITUISCONO.'], [6, 'SPOILER: IL BOSS DOPO È PIÙ GROSSO DI QUESTO.'], [1, 'SPOILER: BEATRICE SI SALVA DA SOLA. TU ARRIVI DOPO.'], [0, 'SPOILER: SVIENI. ANCORA. MOLTO PRESTO.'], [2, 'SPOILER: ENEA PARTE. DIDONE LA PRENDE MALE.'], [6, 'SPOILER: IL LIBRO FINISCE CON LA PAROLA «STELLE».']];

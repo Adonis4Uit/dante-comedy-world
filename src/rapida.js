@@ -8,7 +8,7 @@ import { bollino, CASELLE, ALTO, scheda } from './messaggi.js';
 
 const NOMI3 = { dante: 'DANTE', bea: 'BEATRICE', virgilio: 'VIRGILIO' };
 export class Rapida {
-  constructor(gm) { this.gm = gm; this.t = 0; this.riga = 0; this.i = 0; this.w = gm.p.who; this.ms = null; this.allinea(); }
+  constructor(gm, riga = 1) { this.gm = gm; this.t = 0; this.riga = riga; this.i = 0; this.w = gm.p.who; this.ms = null; this.allinea(); }
   chi() { const p = this.gm.p; return p.partner ? [p.who, p.partner] : [p.who]; }
   allinea() { this.i = this.riga ? Math.max(0, OGGETTI.findIndex(o => o[0] === tasca())) : Math.max(0, ARMI[this.w].findIndex(a => a[0] === inMano(this.w))); }
   L() { return this.riga ? OGGETTI : ARMI[this.w]; }
@@ -37,7 +37,7 @@ export class Rapida {
     let x = 14; const v = (kk, s) => { x += tasto(kk, x, 158) + 3; text(s, x, 160, 'w'); x += s.length * 8 + 8; }; v('a', ho ? (this.riga ? 'IN TASCA' : 'IN MANO') : 'COMPRA'); if (this.riga && ho) v('b', 'USA ORA'); text('CHIUDI', W - 64, 160, 'y'); bollino('borsa', W - 78, 158); g.restore();
   }
 }
-Play.prototype.apriBorsa = function () { this.rapida = new Rapida(this); this.borsaVista = true; clearInput(); sfx('ok'); };
+Play.prototype.apriBorsa = function (riga) { this.rapida = new Rapida(this, riga === undefined ? 1 : riga); this.borsaVista = true; clearInput(); sfx('ok'); };
 // Tocchi sulla barra in alto: arma, oggetto, compagno, borsa. Un tocco sull'arma passa alla prossima che hai.
 {
   const prima = Play.prototype.tap; Play.prototype.tap = function (x, y) {
@@ -60,6 +60,7 @@ const PAGINE = [
 export class Manuale {
   constructor(torna, p = 0) { this.torna = torna || (() => new Title()); this.i = p; this.t = 0; app.ui = 'menu'; }
   tap(x, y) { if (y > 20) { this.gira(x < 90 ? -1 : 1); return false; } if (x > 250) { sfx('menu'); go(this.torna); } return false; }
+  get tasti() { return { a: 'AVANTI', b: 'ESCI' }; }
   gira(d) { this.i = (this.i + d + PAGINE.length) % PAGINE.length; this.t = 0; sfx('menu'); }
   step() { this.t++; if (hit.right || hit.a) this.gira(1); if (hit.left) this.gira(-1); if (hit.b || hit.start) { sfx('menu'); go(this.torna); } }
   draw() { rect(0, 0, W, H, '#181848'); for (let y = 0; y < H; y += 12) for (let x = (y / 12 & 1) * 12; x < W; x += 24) rect(x, y, 11, 11, '#1c1c50'); rect(0, 0, W, 20, 'k'); rect(0, 20, W, 1, 'y'); text((this.i + 1) + '/' + PAGINE.length, 6, 6, 'l'); textC(PAGINE[this.i][0], 6, 'y'); { const k = tastoW('b'); tasto('b', W - 40 - k, 4); text('ESCI', W - 36, 6, 'w'); } PAGINE[this.i][1](this.t); for (let i = 0; i < 5; i++) { rect(W - 6 - i, 92 - 4 + i, 1, 9 - i * 2 > 0 ? 9 - i * 2 : 1, 'k'); } }

@@ -19,6 +19,14 @@ import { stepVolo, drawCorsie } from './capi2.js';
 import { conOspiti, ono, drawOno } from './ospiti.js';
 import { arreda } from './botteghe.js';
 import { drawStriscia } from './messaggi.js';
+import { drawSpeciale, speciale, cambiaSpeciale } from './energia.js';
+import { padOra, cambiaPad, azioneRapida } from './pad.js';
+import { drawRegni, drawVoce, drawVerso, doveSei, Incontri } from './menu.js';
+import { SalaGiochi } from './giochi.js';
+import { Museo } from './laboratorio.js';
+import { tappa, tappaMax, nomeTappa, CartaTappa, traguardo } from './tappe.js';
+import { stepMagia, drawMagia, gigante } from './portali.js';
+import { passoMondo, primaMezzo, drawMezzo, mezzo } from './mondi.js';
 import { nomeEroe } from './pacchi.js';
 import { montaSuoni } from './audio.js';
 import { Laboratorio } from './laboratorio.js';
@@ -208,7 +216,7 @@ const dette = {}; // battute già sentite, per non ripeterle
 export class Play {
   // i = numero del cerchio, oppure la descrizione di un livello in più (PLUS, pacchetti, stanze dei libri).
   constructor(i, o = {}) {
-    let D = typeof i === 'number' ? LEVELS[i] : i; if (D.scegli) D = D.scegli(); D = arreda(conOspiti(D)); this.i = typeof i === 'number' ? i : -1; this.sfida = o.sfida || null; this.torna = o.torna || null; if (D.solaArena) o.arena = true; this.def = o.arena ? { ...D, map: D.arena, arenaRun: true } : D; this.base = D; if (!D.solo && !D.stanza && !D.palestra && D.hero !== 'bea' && save.level >= 3 && save.hero === 'bea') this.def = { ...this.def, hero: 'bea', alt: true };
+    this.tappa = o.tappa || 0; let D = this.tappa ? tappa(i, this.tappa) : typeof i === 'number' ? LEVELS[i] : i; if (D.scegli) D = D.scegli(); if (!this.tappa) D = arreda(conOspiti(D)); this.i = typeof i === 'number' ? i : -1; this.sfida = o.sfida || null; this.torna = o.torna || null; if (D.solaArena) o.arena = true; this.def = o.arena ? { ...D, map: D.arena, arenaRun: true } : D; this.base = D; if (!D.solo && !D.stanza && !D.palestra && D.hero !== 'bea' && save.level >= 3 && save.hero === 'bea') this.def = { ...this.def, hero: 'bea', alt: true };
     this.colpi = 0; this.poteri = 0; this.cadute = 0; this.foto = null; this.chi = ''; this.dannoT = 0; this.ritmo = 1; this.aiuti = 0; this.svenuto = 0; this.noia = 0; this.taglio = null; this.domanda = null; this.ciacco = null; this.tempoS = D.stanza ? 1200 : 0; this.t0 = save.faints;
     this.arena = !!o.arena; this.carry = o.carry; this.t = 0; this.hits = 0; this.kills = 0; this.stop = 0; this.flash = 0; this.pops = []; this.control = true; this.pause = null; this.talk = null;
     this.obol = false; this.over = false; this.boss = null; this.score = (o.carry && o.carry.score) || 0; this.combo = 0; this.comboT = 0; this.fac = null; this.guida = null; this.guidaT = 0; this.ult = {}; this.facT = 0; this.build(null); app.ui = 'gioco'; if (o.carry) { this.hits = o.carry.hits || 0; for (const k of ['kills', 'cadute', 'poteri', 'foto', 'aiuti', 't0', 'svenuto']) if (o.carry[k] !== undefined) this[k] = o.carry[k]; }
@@ -219,7 +227,7 @@ export class Play {
     if (old) for (const s of old.spawns) if (s.dead && !ENEMY_CHARS.includes(s.c)) { const q = wd.spawns.find(z => z.tx === s.tx && z.ty === s.ty); if (q) q.dead = true; }
     if (old) for (const s of old.spawns) if (s.used || s.letta) { const q = wd.spawns.find(z => z.tx === s.tx && z.ty === s.ty); if (q) { q.used = s.used; q.letta = s.letta; } }
     const pr = this.prev || this.carry, p = this.p = new Player(this, this.torna ? this.torna.p.who : pr && pr.partner ? pr.who : this.def.hero); if (pr) { p.terz = pr.terz; p.rime = pr.rime; p.maxHp = Math.max(pr.maxHp, 3 + (MODI.vite | 0)); p.hp = p.maxHp; p.partner = pr.partner; }
-    if (!p.partner && !this.def.solo && !this.def.stanza && (this.i >= 2 || (this.arena && this.i >= 1) || this.def.alt || (this.i < 0 && this.def.hero !== 'bea'))) p.partner = 'virgilio';
+    if (!p.partner && !this.def.solo && !this.def.stanza && (this.i >= 2 || (this.tappa > 1 && this.i === 1) || (this.arena && this.i >= 1) || this.def.alt || (this.i < 0 && this.def.hero !== 'bea'))) p.partner = 'virgilio';
     const s = wd.spawns.find(z => z.c === 'S'); this.check = check || { x: s.x, y: s.y }; p.place(this.check.x, this.check.y); if (this.obolSaved) this.obol = true;
     if (old && check) for (const q of wd.spawns) if (q.c === 'G' && q.x === check.x) q.on = true;
     this.chase = null; this.over = false; this.control = true; this.pops = []; this.boss = null; this.bossI = 0; wd.updateCam(p, true); this.hint = ''; this.hintT = 0; this.spawnNear(true);
@@ -299,7 +307,7 @@ export class Play {
       const far = e.x + e.w < wd.cam.x - 130 || e.x > wd.cam.x + W + 130; if (far) { e.s.live = false; if (e.k === 'l' && e.on) e.s.on = true; if (e.k === 'G' && e.on) e.s.on = true; return false; } return true;
     });
   }
-  drawExit(s, cx, cy) { const X = s.x - cx, Y = s.y - cy + 1; if (this.def.uscita) { sprFeet(this.def.uscita, X + 24, Y); if ((this.t >> 4) & 1) spr('cursore', X - 8, Y - 40); return; } if (this.i > 2 || this.i < 0) { if (this.def.biome === 'paradiso') sprFeet('scena/cancello', X + 20, Y); else { sprFeet('scena/porta', X + 18, Y); if ((this.t >> 4) & 1) spr('cursore', X - 8, Y - 52); } return; } if (this.i === 0) sprFeet('scena/cancello', X + 20, Y); else if (this.i === 1) { sprFeet('scena/cartello', X, Y); if ((this.t >> 4) & 1) spr('cursore', X + 12, Y - 22); } else { const b = Math.sin(this.t * .05) > 0 ? 1 : 0; spr('boss/caronte0', X + 24, Y - 34 + b, true); } }
+  drawExit(s, cx, cy) { const X = s.x - cx, Y = s.y - cy + 1; if (this.tappa && this.tappa < 3) { traguardo(this, s, cx, cy); return; } if (this.def.uscita) { sprFeet(this.def.uscita, X + 24, Y); if ((this.t >> 4) & 1) spr('cursore', X - 8, Y - 40); return; } if (this.i > 2 || this.i < 0) { if (this.def.biome === 'paradiso') sprFeet('scena/cancello', X + 20, Y); else { sprFeet('scena/porta', X + 18, Y); if ((this.t >> 4) & 1) spr('cursore', X - 8, Y - 52); } return; } if (this.i === 0) sprFeet('scena/cancello', X + 20, Y); else if (this.i === 1) { sprFeet('scena/cartello', X, Y); if ((this.t >> 4) & 1) spr('cursore', X + 12, Y - 22); } else { const b = Math.sin(this.t * .05) > 0 ? 1 : 0; spr('boss/caronte0', X + 24, Y - 34 + b, true); } }
   trigger(e) {
     const p = this.p;
     if (e.trig === '!') { e.gone2 = true; this.chase = new Pietro(this); play('punk'); this.comment('inseguimento', 1); this.pop(p.cx, p.y - 14, 'SIGNORINA!!', 'w'); sfx('telefono'); }
@@ -321,6 +329,7 @@ export class Play {
     if (this.stop > 0) { this.stop--; return; }
     const wd = this.wd, p = this.p; wd.step(); this.hint = ''; this.guida = null; stile(p.who === 'bea' && !save.nopunk); this.soffio(); this.vivo(); vivoBuffo(this); narratore(this); stepLuogo(this); if (this.def.palestra) this.lezione();
     if (this.def.stanza && !this.uscito) { this.tempoS--; const resto = wd.spawns.some(s => '$oPζ'.includes(s.c) && !s.dead); if (!resto) this.tutto = true; if (this.tempoS === 180) sfx('telefono'); if (this.tempoS <= 0 || !resto) { this.uscito = true; this.pop(p.cx, p.y - 14, resto ? 'TEMPO!' : 'TUTTO PRESO!', 'y'); sfx('trofeo'); this.esceLibro(); } }
+    if (this.control && !p.dead && !this.win) { if (hit.g) azioneRapida('g'); if (hit.f && !this.volo) { hit.f = false; if (tasca()) usaOggetto(p, this); else { sfx('no'); this.pop(p.cx, p.y - 14, 'BORSA VUOTA', 'l'); } } }
     if (this.obol) this.obolSaved = true;
     // Cancello del traghetto: si apre toccandolo con l'obolo in tasca.
     if (this.def.needObol && this.control && !p.dead) {
@@ -328,13 +337,13 @@ export class Play {
       if (wd.at(tx, ty) === 'D') { if (this.obol) { wd.openDoor(); wd.shake = 10; sfx('leva'); this.pop(p.cx, p.y - 12, 'OBOLO ACCETTATO', 'y'); } else if (!this.nag || this.t - this.nag > 240) { this.nag = this.t; p.vx = 0; this.say([['CARONTE', 'caronte0', 'CANCELLO A PEDAGGIO. SERVE L\'OBOLO: È IN ALTO, POCO DOPO LE PRIME ZATTERE.']]); } }
     }
     for (const e of wd.ents) if (e.plat) e.step(this);
-    p.step(); stepVolo(p, this);
+    primaMezzo(this); p.step(); passoMondo(this); stepMagia(this); stepVolo(p, this);
     for (const e of wd.ents) if (!e.plat && !e.trig && !e.gone) e.step(this);
     for (const e of wd.ents) if (e.trig && !e.gone2 && Math.abs(p.cx - e.sx) < 10 && Math.abs(p.feet - e.sy) < 70) this.trigger(e);
     if (this.boss && !p.dead && !(this.sonno > 0)) this.boss.step(); if (this.chase) this.chase.step();
     stepShots(this); this.spawnNear(); wd.updateCam(p);
     this.hintT = this.hint ? Math.min(20, this.hintT + 1) : 0; this.guidaT = this.guida ? this.guidaT + 1 : 0; if (this.guida && this.fac && !this.fac.prio) this.fac = null;
-    wd.darkA += ((wd.inDark(p.cx) || MODI.buio || this.def.buia ? 1 : 0) - wd.darkA) * .06;
+    wd.darkA += ((wd.inDark(p.cx) || MODI.buio ? 1 : this.def.muta ? (wd.suono > 0 ? 0 : .5) : this.def.buia ? 1 : 0) - wd.darkA) * .06;
     if (p.dead && p.dead > 150) { if (hit.a || hit.b || hit.start || p.dead > 330) { this.prev = p; if (this.ciacco) p.ciacco = 1; storeSave(); go(() => { this.build(this.arena ? null : this.check); return this; }, 'strappo'); p.dead = 20000; } }
     if (this.win) { this.win++; p.pose = this.win > 14 && p.ground ? (nasoLungo(this) ? 'naso' : this.posaFesta()) : null; if (this.win === 90 && nasoLungo(this)) this.pop(p.cx, p.y - 18, 'HO FATTO TUTTO DA SOLO!', 'w'); if (this.win === 40) { const id = this.def.id, v = save.score[id] || 0; this.record = this.score > v; if (barando()) this.record = false; if (this.record) save.score[id] = this.score; if (!this.hits) this.add(2000); } if (this.win === 460 || (this.win > 90 && this.win < 460 && (hit.a || hit.start) && (this.win = 460))) this.finish(); }
   }
@@ -352,14 +361,14 @@ export class Play {
     for (const e of wd.ents) if (!(e.deco || e.k || e.trig) && !e.gone) e.draw(this, cx, cy);
     if (this.boss && !this.boss.pass) this.boss.draw(cx, cy);
     if (this.vis) sprBody('virgilio/lanterna', this.vis.x - cx, this.vis.y - cy + 1, true);
-    if (this.trans) this.drawTrans(cx, cy); else if (this.entrata) this.drawEntrata(cx, cy); else if (this.corsa) drawCorsa(this, cx, cy); else p.draw(cx, cy);
-    drawSopra(this, cx, cy); drawShots(this, cx, cy); wd.drawParts(); aria(this.def.id, wd.t, cx, cy, true);
+    if (this.trans) this.drawTrans(cx, cy); else if (this.entrata) this.drawEntrata(cx, cy); else if (this.corsa) drawCorsa(this, cx, cy); else { const G = gigante(this), sella = mezzo(this) ? mezzo(this).su || 0 : 0; if (sella) { g.save(); g.translate(0, -sella); } if (G > 1) { g.save(); const X = p.cx - cx, Y = p.feet - cy; g.translate(X, Y); g.scale(G, G); g.translate(-X, -Y); } if (!(p.nasc9 > 0)) p.draw(cx, cy); if (G > 1) g.restore(); if (sella) g.restore(); drawMezzo(this, cx, cy); }
+    drawSpeciale(this, cx, cy); drawSopra(this, cx, cy); drawShots(this, cx, cy); wd.drawParts(); aria(this.def.id, wd.t, cx, cy, true);
     if (wd.darkA > .1) { const V = p.who === 'virgilio', L = [[p.cx - cx, p.cy - cy, V ? 104 : 44]]; if (p.partner === 'virgilio' && p.trail[0]) L.push([p.trail[0].x - cx, p.trail[0].y - 20 - cy, 40]); for (const s of wd.shots) L.push([s.x + 5 - cx, s.y + 5 - cy, 14]); darkness(L, wd.darkA); }
     if (!this.taglio && !this.finale) for (const q of this.pops) if (q.x - cx > -24 && q.x - cx < W + 24 && (q.t < 60 || (q.t >> 2) & 1)) text(q.s, clamp(q.x - cx - q.s.length * 4, 4, W - q.s.length * 8 - 4), q.y - cy, q.c, 'k');
     if (this.imp > 0 && !p.dead) this.drawImpreca(cx, cy); if (this.flash > 0) fade(Math.min(.35, this.flash / 24)); if (MODI.neve || this.def.nevica) neve(this.t, cx); if (this.win > 14) this.festa();
     if (this.fumo2) { const f = this.fumo2; if (--f.t < 0 || f.e.gone) this.fumo2 = null; else { f.n += 1; this.fumo = { x: f.e.x + 8 - cx, y: f.e.y - 6 - cy, s: f.s, n: f.n, f: f.f }; } }
-    if (this.fumo && !this.scheda) drawPuntini(this.fumo, this.t);
-    if (!this.taglio && !this.finale) drawOno(this, cx, cy); this.hud(); if (this.finale) { this.drawFinale(cx, cy); return; } if (this.sguardi) { this.drawSguardi(); return; } if (this.taglio) { this.drawTaglio(); return; } if (!this.talk && !this.win && !p.dead) { drawStriscia(this); } drawFoglio(this);
+    if (this.fumo && !this.scheda && save.testi === 'striscia') drawPuntini(this.fumo, this.t);
+    if (!this.taglio && !this.finale) drawOno(this, cx, cy); this.hud(); drawMagia(this); if (this.finale) { this.drawFinale(cx, cy); return; } if (this.sguardi) { this.drawSguardi(); return; } if (this.taglio) { this.drawTaglio(); return; } if (!this.talk && !this.win && !p.dead) { drawStriscia(this); } drawFoglio(this);
     if (!this.talk && !this.trans && !p.dead && !this.win) {
       if (this.def.palestra && !this.guida) this.drawLezione();
     }
@@ -372,7 +381,7 @@ export class Play {
   // Resoconto a fine livello.
   drawConto() {
     const t = this.win - 60, y = 27 + Math.max(0, 10 - t) * 8, R = [['PUNTI', String(this.score)], ['PAGINE', nPagine(this.def.id) + '/3'], ['TOPPA', save.patches[this.def.id] ? 'SÌ' : 'NO'], ['COLPI PRESI', this.hits ? String(this.hits) : 'NESSUNO!']];
-    panel(60, y, 200, 92, 'y', 'n'); textC(this.arena || !this.def.arena ? 'LIVELLO SUPERATO!' : 'ARRIVA IL BOSS…', y + 9, 'y'); R.forEach(([a, b], i) => { if (t > 10 + i * 12) { text(a, 74, y + 26 + i * 13, 'l'); text(b, 246 - b.length * 8, y + 26 + i * 13, 'w'); } }); if (this.record && t > 62 && (t >> 4) & 1) textC('NUOVO RECORD!', y + 79, 'p');
+    panel(60, y, 200, 92, 'y', 'n'); textC(this.tappa && this.tappa < 3 ? 'TAPPA ' + this.tappa + ' DI 3 FATTA!' : this.arena || !this.def.arena ? 'LIVELLO SUPERATO!' : 'ARRIVA IL BOSS…', y + 9, 'y'); R.forEach(([a, b], i) => { if (t > 10 + i * 12) { text(a, 74, y + 26 + i * 13, 'l'); text(b, 246 - b.length * 8, y + 26 + i * 13, 'w'); } }); if (this.record && t > 62 && (t >> 4) & 1) textC('NUOVO RECORD!', y + 79, 'p');
   }
   hud() {
     const p = this.p, B = this.def.id; rect(0, 0, W, 17, 'k'); rect(0, 16, W, 1, B === 'paradiso' ? 'y' : B === 'selva' ? 'g' : 'r');
@@ -410,7 +419,7 @@ export class Play {
   drawPause() { fade(.5); panel(74, 32, 172, 122); textC('PAUSA', 42, 'y'); const o = ['RIPRENDI', 'BORSA VELOCE', 'GUIDA', 'OPZIONI', 'DAL GRAFFITO', this.def.palestra ? 'SALTA LA PROVA' : 'VAI ALLA MAPPA']; if (this.arena) o[4] = 'RICOMINCIA'; o.forEach((s, i) => { const y = 56 + i * 15; if (i === this.pause.i) { rect(80, y - 3, 160, 13, '#3c1c50'); spr('cursore', 86, y); } text(s, 100, y, i === this.pause.i ? 'w' : 'l'); }); }
 }
 
-export function startLevel(i) { const d = LEVELS[i]; return new Card(d, () => { const g2 = new Play(i); g2.entra(); if (stelle('terzina')) g2.p.terz = Math.max(1, g2.p.terz); if (stelle('alloro')) g2.p.shield = true; return g2; }); }
+export function startLevel(i, n) { if (!save.interi) { const k = n || 1; return new CartaTappa(i, k, () => { const g2 = new Play(i, { tappa: k }); g2.entra(); if (stelle('terzina')) g2.p.terz = Math.max(1, g2.p.terz); if (stelle('alloro')) g2.p.shield = true; return g2; }); } const d = LEVELS[i]; return new Card(d, () => { const g2 = new Play(i); g2.entra(); if (stelle('terzina')) g2.p.terz = Math.max(1, g2.p.terz); if (stelle('alloro')) g2.p.shield = true; return g2; }); }
 
 // ---------- caricamento ----------
 export const CREDITO = '© 2026 ADONIS4U (ADONIS GAGLIARDI)';
@@ -495,32 +504,48 @@ export class Fumetto {
 
 // ---------- titolo ----------
 export class Title {
-  constructor() { this.t = 0; this.i = 0; this.zl = .86; this.menu = false; app.ui = 'menu'; play('titolo'); this.stars = Array.from({ length: 40 }, () => [rnd(W), rnd(110), rnd(3) | 0]); }
-  // Il menu è a due colonne, con pulsanti alti: si legge e si tocca bene anche sul telefono.
-  casella(i) { const n = this.opts().length, righe = Math.ceil(n / 2), h = Math.min(18, Math.floor(98 / righe)); return [8 + (i & 1) * 154, 172 - righe * h + (i >> 1) * h - 2, 150, h - 2]; }
-  tap(x, y) { if (this.menu) { const k = this.opts().findIndex((_, i) => { const [a, b, w, h] = this.casella(i); return x >= a && x < a + w && y >= b - 1 && y <= b + h; }); if (k < 0) return false; this.i = k; } return true; }
-  opts() { const o = save.level > 0 ? ['CONTINUA', this.sure ? 'DAVVERO?' : 'NUOVA PARTITA'] : ['GIOCA', 'GUIDA']; o.push('TROFEI', 'ALBUM', 'LABORATORIO', 'OROSCOPO'); if (save.level > 0) o.push('GUIDA'); o.push('OPZIONI'); if (save.officina) o.push('OFFICINA'); if (app.nube) o.push('SALVATAGGIO'); if (nube.nuova) o.push('NOVITÀ ' + nube.nuova); if (app.esci) o.push('ESCI'); return o; }
-  step() {
-    this.t++; this.zl += ((this.menu ? .54 : .86) - this.zl) * .18; if (!this.menu && this.t > 1300) { this.t = 0; go(() => app.sigla ? app.sigla() : new Fumetto()); return; }
-    if (!this.menu) { if (hit.a || hit.start || hit.b) { initAudio(); this.menu = true; sfx('riff'); } return; }
-    if (hit.down || hit.right || hit.up || hit.left) this.sure = false; const o = this.opts(), n = o.length; if (hit.right || hit.left) { this.i = Math.min(n - 1, this.i ^ 1); sfx('menu'); } if (hit.down) { this.i = this.i + 2 < n ? this.i + 2 : this.i & 1; sfx('menu'); } if (hit.up) { this.i = this.i > 1 ? this.i - 2 : Math.min(n - 1, ((n - 1) & ~1) + (this.i & 1)); sfx('menu'); } this.i = Math.min(this.i, n - 1);
-    if (hit.a || hit.start) { sfx('ok'); const s = o[this.i];
-      if (s === 'CONTINUA') go(() => new MapScene()); else if (s === 'LABORATORIO') go(() => new Laboratorio()); else if (s === 'OPZIONI') go(() => new Options()); else if (s === 'GUIDA') go(() => new app.Guida()); else if (s === 'TROFEI') go(() => new Trofei()); else if (s === 'ALBUM') go(() => new Album()); else if (s === 'OROSCOPO') go(() => new Oroscopo()); else if (s === 'OFFICINA') entraOfficina(() => new Title()); else if (s === 'SALVATAGGIO') go(() => app.nube()); else if (s === 'ESCI') app.esci(); else if (s.startsWith('NOVITÀ')) scaricaNuova(); else if (s === 'NUOVA PARTITA') this.sure = true;
-      else { Object.assign(save, { level: 0, faints: 0, florins: 0, pages: {}, patches: {}, score: {}, dischi: {}, gatti: {}, pezzi: 0, plus: {}, battuti: {}, hero: 'dante' }); storeSave(); go(() => new Scelta()); } }
+  get tasti() { return this.menu ? { a: 'APRI', b: this.pag ? 'INDIETRO' : 'TITOLO' } : { a: 'INIZIA' }; }
+  constructor(pag) { this.t = 0; this.i = 0; this.zl = .72; this.menu = !!pag; this.pag = pag || ''; app.ui = 'menu'; play('titolo'); this.stars = Array.from({ length: 40 }, () => [rnd(W), rnd(110), rnd(3) | 0]); }
+  // Una voce grande in cima (il viaggio) e sotto due colonne: si legge e si tocca bene anche sul telefono.
+  casella(i) { if (!this.pag && i === 0) return [8, 61, 304, 24]; const n = this.opts().length - (this.pag ? 0 : 1), k = this.pag ? i : i - 1, righe = Math.ceil(n / 2), y0 = this.pag ? 66 : 88, h = Math.min(24, Math.floor((178 - y0) / Math.max(righe, 1))); return [8 + (k & 1) * 154, y0 + (k >> 1) * h, 150, h - 3]; }
+  tap(x, y) { if (this.menu) { const k = this.opts().findIndex((_, i) => { const [a, b, w, h] = this.casella(i); return x >= a && x < a + w && y >= b - 1 && y <= b + h + 1; }); if (k < 0) { if (y < 58) { if (this.pag) this.torna(); return false; } return false; } if (k !== this.i) this.sure = false; this.i = k; } return true; }
+  torna() { this.pag = ''; this.i = 0; sfx('menu'); }
+  opts() {
+    if (this.pag === 'RICORDI') return ['TROFEI', 'ALBUM', 'INCONTRI', 'OROSCOPO', 'MUSICA', 'MUSEO']; if (this.pag === 'ALTRO') return this.altro();
+    const o = save.level > 0 || tappaMax(0) > 1 ? ['CONTINUA', this.sure ? 'DAVVERO?' : 'NUOVA PARTITA', 'SALA GIOCHI', 'BOTTEGA'] : ['GIOCA', 'GUIDA', 'SALA GIOCHI']; o.push('RICORDI', 'LABORATORIO'); if (o[0] === 'CONTINUA') o.push('GUIDA'); o.push('OPZIONI'); if (this.altro().length) o.push(this.altro().length === 1 ? this.altro()[0] : 'ALTRO'); return o;
   }
-  // Lo sfondo segue i progressi: si parte dalla Selva e si arriva al palco di Beatrice.
-  sfondo() { return varia('titolo') || ['selva', 'selva', 'acheronte', 'limbo', 'lussuria', 'gola'][save.level] || 'palco'; }
-  draw() {
-    const sf = this.sfondo(), pl = sf === 'palco'; if (sf !== 'voragine') { spr('sfondi/' + sf, 0, 0); if (hasFrame('sfondi/strato_' + sf)) { const [, h] = frameSize('sfondi/strato_' + sf); spr('sfondi/strato_' + sf, 0, 168 - h); } if (!pl) aria(sf, this.t, this.t * .4, 0, true); rect(0, 166, W, 14, 'k'); if (pl && this.t % 50 < 25) rect(0, 0, 0, 0, 'k'); } else
-    for (const [x, y, c] of this.stars) if ((this.t + x * 7) % 90 > 12) rect(x, y, 1, 1, ['w', 'c', 'y'][c]);
+  altro() { const o = []; if (save.officina) o.push('OFFICINA'); if (app.nube) o.push('SALVATAGGIO'); if (nube.nuova) o.push('NOVITÀ ' + nube.nuova); if (app.esci) o.push('ESCI'); return o; }
+  step() {
+    this.t++; this.zl += ((this.menu ? .42 : .72) - this.zl) * .18; if (!this.menu && this.t > 1300) { this.t = 0; go(() => app.sigla ? app.sigla() : new Fumetto()); return; }
+    if (!this.menu) { if (hit.a || hit.start || hit.b) { initAudio(); this.menu = true; sfx('riff'); } return; }
+    if (hit.b && !hit.a) { if (this.pag) this.torna(); else { this.menu = false; this.t = 61; sfx('menu'); } return; }
+    if (hit.down || hit.right || hit.up || hit.left) this.sure = false; const o = this.opts(), n = o.length, z = this.pag ? 0 : 1, k = this.i - z; if (k < 0) { if (hit.down) { this.i = z; sfx('menu'); } else if (hit.right) { this.i = z + 1; sfx('menu'); } else if (hit.up) { this.i = n - 1; sfx('menu'); } else if (hit.left) { this.i = z; sfx('menu'); } } else { const m = n - z; if (hit.right || hit.left) { this.i = z + Math.min(m - 1, k ^ 1); sfx('menu'); } if (hit.down) { this.i = k + 2 < m ? this.i + 2 : (k >> 1) < ((m - 1) >> 1) ? n - 1 : z ? 0 : k & 1; sfx('menu'); } if (hit.up) { this.i = k > 1 ? this.i - 2 : z ? 0 : n - 1; sfx('menu'); } } this.i = clamp(this.i, 0, n - 1);
+    if (hit.a || hit.start) { sfx('ok'); this.apre(o[this.i]); }
+  }
+  apre(s) {
+    const T = () => new Title(this.pag || 'RICORDI');
+    if (s === 'CONTINUA') go(() => new MapScene()); else if (s === 'RICORDI' || s === 'ALTRO') { this.pag = s; this.i = 0; } else if (s === 'SALA GIOCHI') go(() => new SalaGiochi()); else if (s === 'BOTTEGA') go(() => new Shop(() => new Title())); else if (s === 'INCONTRI') go(() => new Incontri(T)); else if (s === 'MUSICA') go(() => new Jukebox(T)); else if (s === 'MUSEO') go(() => new Museo(T));
+    else if (s === 'LABORATORIO') go(() => new Laboratorio()); else if (s === 'OPZIONI') go(() => new Options()); else if (s === 'GUIDA') go(() => new app.Guida()); else if (s === 'TROFEI') go(() => new Trofei()); else if (s === 'ALBUM') go(() => new Album()); else if (s === 'OROSCOPO') go(() => new Oroscopo()); else if (s === 'OFFICINA') entraOfficina(() => new Title()); else if (s === 'SALVATAGGIO') go(() => app.nube()); else if (s === 'ESCI') app.esci(); else if (s.startsWith('NOVITÀ')) scaricaNuova(); else if (s === 'NUOVA PARTITA') this.sure = true;
+    else { Object.assign(save, { level: 0, faints: 0, florins: 0, pages: {}, patches: {}, score: {}, dischi: {}, gatti: {}, pezzi: 0, plus: {}, battuti: {}, tappa: {}, copie: {}, hero: 'dante' }); storeSave(); go(() => new Scelta()); }
+  }
+  // Lo sfondo: il quadro dei tre regni. Nel Laboratorio si rimettono quelli di prima, anche quello che segue i progressi.
+  sfondo() { const v = varia('titolo'); return v === 'cammino' ? ['selva', 'selva', 'acheronte', 'limbo', 'lussuria', 'gola'][save.level] || 'palco' : v || 'regni'; }
+  drawPrima(sf) {
+    const pl = sf === 'palco'; if (sf !== 'voragine') { spr('sfondi/' + sf, 0, 0); if (hasFrame('sfondi/strato_' + sf)) { const [, h] = frameSize('sfondi/strato_' + sf); spr('sfondi/strato_' + sf, 0, 168 - h); } if (!pl) aria(sf, this.t, this.t * .4, 0, true); rect(0, 166, W, 14, 'k'); } else for (const [x, y, c] of this.stars) if ((this.t + x * 7) % 90 > 12) rect(x, y, 1, 1, ['w', 'c', 'y'][c]);
     // La voragine: anelli di pietra che scendono, con fiamme.
     if (sf === 'voragine') for (let r = 0; r < 6; r++) { const w = 150 - r * 22, y = 92 + r * 11; for (let a = 0; a < 6.28; a += .06) { const X = 160 + Math.cos(a) * w, Y = y + Math.sin(a) * w * .16; rect(X, Y, 5, 4, Math.sin(a) > 0 ? 'l' : 'd'); rect(X, Y + 3, 5, 1, 'k'); } if (r < 5) for (const s of [-1, 1]) { const X = 160 + s * w * .86, Y = y - 4, f = ((this.t >> 3) + r) & 1; rect(X - 2, Y - 6 - f, 5, 8 + f, 'r'); rect(X - 1, Y - 4 - f, 3, 6 + f, 'o'); rect(X, Y - 2, 1, 4, 'y'); } }
-    const b = this.t < 60 ? Math.round(Math.max(0, 40 - this.t) * -3.5) : 0; logo(160, 1 + b, this.zl);
-    if (this.menu) ; else if (pl) { const b = (this.t >> 4) & 1; ['boss/diavolo', 'comparse/gufo', 'nemici/scagnozzo', 'comparse/pecora'].forEach((f, i) => sprFeet(f + ((b + i) & 1), 22 + i * 26 + (i > 1 ? 172 : 0), 167 - (((this.t >> 3) + i) & 1) * 2, i < 2)); sprBody('dante/balla' + b, 92, 166); sprBody('virgilio/balla' + (b ^ 1), 226, 166, true); } else sprFeet('dante/svenuto', 66, 166); if (!this.menu) sprBody('bea/' + (this.t % 260 > 200 ? 'scuote' + ((this.t >> 3) & 1) : 'elettrica'), 160, 156 + ((this.t >> 4) & 1), false); if (!pl && !this.menu) sprBody('virgilio/' + (this.t % 300 > 240 ? 'vergogna' : 'fermo0'), 248, 166, true);
-    if ((this.t & 31) === 0 && this.t > 60 && !this.menu) this.n = { x: 176, y: 118, t: 0 }; if (this.n) { this.n.t++; spr('nota', this.n.x + this.n.t * .5, this.n.y - this.n.t * .7); }
-    if (!this.menu) { rect(0, 170, W, 10, 'k'); textC(CREDITO, 171, 'l'); } { const v = 'V' + VERSIONE + (DEMO ? ' DEMO' : ''); text(v, this.menu ? W - 4 - v.length * 8 : 4, 4, DEMO ? 'y' : 'l', 'k'); }
-    if (!this.menu) { if ((this.t >> 5) & 1) { rect(82, 109, 156, 14, 'k'); textC(app.tocco ? 'TOCCA PER INIZIARE' : 'PREMI PER INIZIARE', 112, 'y'); } }
-    else this.opts().forEach((s, i) => { const [x, y, w, h] = this.casella(i), su = i === this.i; rect(x, y, w, h, su ? 'y' : 'k'); rect(x + 1, y + 1, w - 2, h - 2, su ? '#881400' : i === 0 ? '#3c1c50' : '#181848'); if (su) { rect(x + 1, y + 1, w - 2, 1, 'o'); spr('cursore', x + 6, y + (h >> 1) - 4); } text(s, x + 18, y + (h >> 1) - 4, su ? 'w' : i === 0 ? 'y' : 'e'); });
+    if (this.menu) return; if (pl) { const b = (this.t >> 4) & 1; ['boss/diavolo', 'comparse/gufo', 'nemici/scagnozzo', 'comparse/pecora'].forEach((f, i) => sprFeet(f + ((b + i) & 1), 22 + i * 26 + (i > 1 ? 172 : 0), 167 - (((this.t >> 3) + i) & 1) * 2, i < 2)); sprBody('dante/balla' + b, 92, 166); sprBody('virgilio/balla' + (b ^ 1), 226, 166, true); } else sprFeet('dante/svenuto', 66, 166); sprBody('bea/' + (this.t % 260 > 200 ? 'scuote' + ((this.t >> 3) & 1) : 'elettrica'), 160, 156 + ((this.t >> 4) & 1), false); if (!pl) sprBody('virgilio/' + (this.t % 300 > 240 ? 'vergogna' : 'fermo0'), 248, 166, true);
+  }
+  draw() {
+    const t = this.t, sf = this.sfondo(), nuovo = sf === 'regni', b = t < 60 ? Math.round(Math.max(0, 40 - t) * -3.5) : 0; if (nuovo) drawRegni(t); else this.drawPrima(sf); if (this.menu) fade(.28);
+    const q = (this.zl - .42) / .3; logo(nuovo || this.menu ? 52 + q * 38 : 160, 2 + b, this.zl);
+    if (!this.menu) {
+      if (nuovo) { rect(0, 168, W, 12, 'k'); sprBody('dante/' + (t % 340 > 280 ? 'fermo1' : 'fermo0'), 26, 168); sprBody('virgilio/' + (t % 300 > 240 ? 'vergogna' : 'fermo0'), 58, 168); }
+      rect(0, 169, W, 11, 'k'); textC(CREDITO, 171, 'l'); if ((t >> 5) & 1 || nuovo) { const y = nuovo ? 144 : 112, k = nuovo ? Math.round(Math.sin(t * .08) * 1.5) : 0; rect(82, y - 4 + k, 156, 16, 'k'); if (nuovo) { rect(83, y - 3 + k, 154, 14, (t >> 5) & 1 ? '#a01c08' : '#601008'); rect(83, y - 3 + k, 154, 1, 'y'); rect(83, y + 10 + k, 154, 1, 'y'); } textC(app.tocco ? 'TOCCA PER INIZIARE' : 'PREMI PER INIZIARE', y + k, 'y'); }
+      const v = 'V' + VERSIONE + (DEMO ? ' DEMO' : ''); text(v, W - 4 - v.length * 8, 158, DEMO ? 'y' : 'l', 'k'); return;
+    }
+    const o = this.opts(), s = o[clamp(this.i, 0, o.length - 1)]; drawVerso(s, 104, 25, 208); text(this.pag || 'IL VIAGGIO', 104, 14, 'w', 'k'); { const v = 'V' + VERSIONE; text(v, W - 6 - v.length * 8, 2, 'l', 'k'); } if (this.pag) { const k = tasto('b', 232, 11); text('INDIETRO', 235 + k, 13, 'l', 'k'); }
+    o.forEach((z, i) => { const [x, y, w, h] = this.casella(i); drawVoce(z, x, y, w, h, i === this.i, i === 0 && !this.pag, t); if (i === 0 && z === 'CONTINUA') { const d = doveSei(); text(d, x + w - 10 - d.length * 8, y + (h >> 1) - 3, i === this.i ? 'y' : 'o'); } });
   }
 }
 // Scritta doppia con bordo, per le grida.
@@ -558,22 +583,30 @@ svuota.push(() => { for (const k in bigC) delete bigC[k]; bigText.c = {}; });
 // ---------- mappa ----------
 const STOP = [[158, 20], [160, 34], [166, 52], [160, 68], [150, 82], [168, 98], [156, 115], [160, 131], [164, 150], [160, 168]];
 export class MapScene {
-  constructor() { this.t = 0; this.i = Math.min(save.level, LEVELS.length - 1); app.ui = 'menu'; play('mappa'); }
+  get tasti() { return { a: 'GIOCA', b: 'NEGOZIO', c: save.level >= 3 ? 'EROE' : '', d: 'PLUS' }; }
+  constructor() { this.t = 0; this.i = Math.min(save.level, LEVELS.length - 1); this.n = tappaMax(this.i) < 3 || this.i < save.level ? tappaMax(this.i) : 3; if (this.i < save.level) this.n = 1; app.ui = 'menu'; play('mappa'); }
+  muovi(d) { const j = clamp(this.i + d, 0, 9); if (j === this.i) return; this.i = j; this.n = j < save.level ? 1 : tappaMax(j); sfx('menu'); }
+  parte() { if (DEMO && this.i > 1) { sfx('ok'); go(() => new FineDemo()); } else if (this.i < LEVELS.length && this.i <= save.level && (save.interi || this.n <= tappaMax(this.i))) { sfx('ok'); const i = this.i, n = this.n; go(() => i === 0 && n === 1 ? cutIntro(() => startLevel(0)) : startLevel(i, n)); } else sfx('no'); }
   swap() { if (save.level < 3) return; save.hero = save.hero === 'bea' ? 'dante' : 'bea'; if (save.hero === 'bea' && !(save.lette || {}).beaMappa) { save.lette = { ...save.lette, beaMappa: 1 }; this.carta = 1; } storeSave(); sfx('ok'); }
-  tap(x, y) { if (this.carta) return true; if (x > 214 && y > 18 && y < 38) { go(() => new Plus()); return false; } if (x < 130 && y < 20) { this.swap(); return false; } if (x > 200 && y < 19) { go(() => new Shop()); return false; } if (x < 116 && y > 138) return true; let b = 0; STOP.forEach((s, k) => { if (Math.abs(s[1] - y) < Math.abs(STOP[b][1] - y)) b = k; }); if (b === this.i) return true; this.i = b; sfx('menu'); return false; }
+  tap(x, y) { if (this.carta) return true; if (x > 214 && y > 18 && y < 38) { go(() => new Plus()); return false; } if (x < 130 && y < 20) { this.swap(); return false; } if (x > 200 && y < 19) { go(() => new Shop()); return false; } if (x < 168 && y > 122) { if (!save.interi && y > 152) { const k = clamp(Math.floor((x - 8) / 52), 0, 2) + 1; if (k !== this.n) { this.n = k; sfx('menu'); return false; } } return true; } let b = 0; STOP.forEach((s, k) => { if (Math.abs(s[1] - y) < Math.abs(STOP[b][1] - y)) b = k; }); if (b === this.i) return true; this.muovi(b - this.i); return false; }
   step() {
-    this.t++; if (this.carta) { if (++this.carta > 16 && (hit.a || hit.b || hit.c || hit.start)) { this.carta = 0; sfx('ok'); } return; } if (hit.down || hit.right) { if (this.i < 9) { this.i++; sfx('menu'); } } if (hit.up || hit.left) { if (this.i > 0) { this.i--; sfx('menu'); } }
+    this.t++; if (this.carta) { if (++this.carta > 16 && (hit.a || hit.b || hit.c || hit.start)) { this.carta = 0; sfx('ok'); } return; } if (hit.down) this.muovi(1); if (hit.up) this.muovi(-1); if (save.interi) { if (hit.right) this.muovi(1); if (hit.left) this.muovi(-1); } else { if (hit.right) { if (this.n < 3) { this.n++; sfx('menu'); } else { this.muovi(1); this.n = 1; } } if (hit.left) { if (this.n > 1) { this.n--; sfx('menu'); } else if (this.i > 0) { this.muovi(-1); this.n = 3; } } }
     if (hit.start) { go(() => new Title()); return; } if (hit.c) this.swap();
     if (hit.d) { sfx('ok'); go(() => new Plus()); return; }
     if (hit.b) { sfx('ok'); go(() => new Shop()); return; }
-    if (hit.a) { if (DEMO && this.i > 1) { sfx('ok'); go(() => new FineDemo()); } else if (this.i < LEVELS.length && this.i <= save.level) { sfx('ok'); const i = this.i; go(() => i === 0 ? cutIntro(() => startLevel(0)) : startLevel(i)); } else sfx('no'); }
+    if (hit.a) this.parte();
   }
   draw() {
     spr('sfondi/mappa', 0, 0); const [x, y] = STOP[this.i];
     STOP.forEach(([a, b], k) => { if (k <= save.level && k < LEVELS.length) { rect(a - 2, b - 2, 5, 5, 'k'); rect(a - 1, b - 1, 3, 3, k < save.level ? 'g' : 'y'); } });
     if ((this.t >> 3) & 1) { rect(x - 5, y - 5, 11, 11, 'k'); rect(x - 4, y - 4, 9, 9, 'w'); rect(x - 3, y - 3, 7, 7, 'r'); }
     const chiuso = DEMO && this.i > 1, open = this.i < LEVELS.length && this.i <= save.level && !chiuso, d = PLAN[this.i], id = this.i < LEVELS.length ? LEVELS[this.i].id : '';
-    panel(4, 140, 112, 36, open ? 'y' : 'd'); text(String(this.i), 12, 147, 'y'); wrap(d[0], 11).forEach((s, k) => text(s, 24, 147 + k * 9, open ? 'w' : 'l')); if (d[0].length < 12 && open) { const k = tasto('a', 12, 158); text('GIOCA', 14 + k, 160, 'c'); if (save.score[id]) text(String(save.score[id]), 24, 160 - 11, 'y'); } if (d[0].length < 12 && !open) text(open ? '' : chiuso ? 'NON IN DEMO' : this.i < LEVELS.length ? 'CHIUSO' : 'IN ARRIVO', 24, 160, open ? 'c' : 'd');
+    if (save.interi || !open) { panel(4, 140, 112, 36, open ? 'y' : 'd'); text(String(this.i), 12, 147, 'y'); wrap(d[0], 11).forEach((s, k) => text(s, 24, 147 + k * 9, open ? 'w' : 'l')); if (d[0].length < 12 && open) { const k = tasto('a', 12, 158); text('GIOCA', 14 + k, 160, 'c'); if (save.score[id]) text(String(save.score[id]), 24, 160 - 11, 'y'); } if (d[0].length < 12 && !open) text(chiuso ? 'NON IN DEMO' : this.i < LEVELS.length ? 'CHIUSO' : 'IN ARRIVO', 24, 160, 'd'); }
+    else { // Le tre tappe del cerchio, una accanto all'altra.
+      panel(4, 122, 164, 55, 'y', 'n'); text(this.i + '. ' + d[0], 11, 127, 'y'); text(nomeTappa(this.i, this.n).slice(0, 19), 11, 139, 'w'); const mx = tappaMax(this.i);
+      for (let k = 1; k <= 3; k++) { const X = 10 + (k - 1) * 52, on = k === this.n, ok = k <= mx, fatta = this.i < save.level || k < mx; rect(X, 152, 48, 21, on ? ((this.t >> 3) & 1 ? 'w' : 'y') : 'k'); rect(X + 1, 153, 46, 19, 'k'); rect(X + 2, 154, 44, 17, ok ? (k === 2 ? 'm' : k === 3 ? 'R' : 'n') : 'd'); if (!ok) { rect(X + 20, 161, 9, 7, 'k'); rect(X + 21, 162, 7, 5, 'l'); rect(X + 22, 157, 5, 5, 'k'); rect(X + 23, 158, 3, 4, 'd'); continue; } if (k < 3) bigText(String(k), X + 16, 155, on ? 'y' : 'l'); else { rect(X + 16, 155, 16, 10, 'k'); rect(X + 17, 155, 14, 10, on ? 'w' : 'l'); rect(X + 19, 159, 4, 4, 'k'); rect(X + 25, 159, 4, 4, 'k'); rect(X + 19, 165, 10, 4, on ? 'w' : 'l'); for (let z = 0; z < 3; z++) rect(X + 21 + z * 3, 166, 1, 3, 'k'); } if (fatta) { rect(X + 42, 151, 6, 6, 'k'); rect(X + 43, 152, 4, 4, 'g'); } }
+      if (save.score[id]) text(String(save.score[id]), 164 - String(save.score[id]).length * 8, 139, 'o', 'k');
+    }
     if (id) { const n = save.pages[id] || 0; for (let k = 0; k < 3; k++) { rect(228 + k * 12, 146, 9, 11, 'k'); rect(229 + k * 12, 147, 7, 9, n >> k & 1 ? 'e' : 'd'); } if (save.patches[id]) spr('icone/toppa', 268, 143); if (save.gatti[id]) spr('icone/zampa', 286, 144); if (save.dischi[id]) spr('icone/disco', 302, 144); text('PAGINE', 228, 162, 'l', 'k'); }
     { const w = tastoW('b'); rect(W - 66 - w, 1, 65 + w, 17, 'k'); tasto('b', W - 62 - w, 4); text('BOTTEGA', W - 58, 6, 'w'); } { const w = tastoW('d'); rect(W - 66 - w, 19, 65 + w, 17, 'k'); tasto('d', W - 62 - w, 22); text('PLUS', W - 58, 24, 'p'); } if (save.level >= 3) { const w = save.hero === 'bea' ? 'bea' : 'dante'; { rect(1, 1, tastoW('c') + 74, 17, 'k'); const k = tasto('c', 4, 4); text(w === 'bea' ? 'BEATRICE' : 'DANTE', 7 + k, 6, 'y'); if (w === 'bea') { rect(1, 18, 130, 11, 'k'); text('LA SUA VERSIONE', 5, 20, 'p'); } } if (this.i > 0 && open) sprBody(w + '/corsa' + ((this.t >> 3) & 3), 24, 72, false); }
     if (this.carta) { fade(.6); panel(14, 30, W - 28, 122, 'p', 'n'); rect(17, 33, W - 34, 15, 'k'); textC('LA VERSIONE DI BEATRICE', 37, 'y'); rect(22, 54, 76, 74, 'm'); for (let i = 0; i < 6; i++) rect(26 + i * 13, 54, 3, 74, i % 5 ? 'l' : 'k'); sprBody('bea/elettrica', 60, 126); wrap('NELLA STORIA È PRIGIONIERA. QUI LA RACCONTA LEI: STESSI LUOGHI, MA CON LA CHITARRA. È UN EXTRA, NON CAMBIA LA STORIA DI DANTE.', 23).forEach((s, i) => text(s, 106, 55 + i * 11, 'w')); const k = tastoW('a'); tasto('a', W - 106 - k, 136); text('HO CAPITO', W - 102, 138, (this.t >> 4) & 1 ? 'w' : 'y'); }
@@ -594,10 +627,11 @@ export const SKINS = [
   { id: 'rockstar', n: 'ROCKSTAR ROSSA', c: 0, w: 'bea', lock: 'toppe', come: 'TROVA TUTTE E TRE LE TOPPE PUNK.', map: [['#3c3c50', '#d82800'], ['#fcfcfc', '#181868']] },
 ];
 export class Shop {
-  constructor() { this.t = 0; this.i = 0; save.own = save.own || {}; save.wear = save.wear || {}; play('dolce'); app.ui = 'menu'; this.msg = 'MERCE USATA POCHISSIMO. DA GENTE MOLTO MORTA.'; }
-  tap(x, y) { if (x < 60 && y > 60 && y < 126) { go(() => new Jukebox()); return false; } if (x < 140 && y > 16 && y < 44) { go(() => new Borsa(() => new Shop())); return false; } const k = Math.floor((y - 17) / 10); if (x > 146 && k >= 0 && k < SKINS.length) { if (this.i === k) return true; this.i = k; sfx('menu'); return false; } if (y > 154 && x > 200) go(() => new MapScene()); return false; }
+  constructor(back) { this.back = back || (() => new MapScene()); this.t = 0; this.i = 0; save.own = save.own || {}; save.wear = save.wear || {}; play('dolce'); app.ui = 'menu'; this.msg = 'MERCE USATA POCHISSIMO. DA GENTE MOLTO MORTA.'; }
+  get tasti() { return { a: 'COMPRA', b: 'ESCI', c: 'DISCHI', d: 'ARMI' }; }
+  tap(x, y) { if (x < 60 && y > 60 && y < 126) { go(() => new Jukebox(this.back)); return false; } if (x < 140 && y > 16 && y < 44) { go(() => new Borsa(() => new Shop(this.back))); return false; } const k = Math.floor((y - 17) / 10); if (x > 146 && k >= 0 && k < SKINS.length) { if (this.i === k) return true; this.i = k; sfx('menu'); return false; } if (y > 154 && x > 200) go(this.back); return false; }
   step() {
-    this.t++; if (hit.b || hit.start) { sfx('menu'); go(() => new MapScene()); return; } if (hit.c) { sfx('ok'); go(() => new Jukebox()); return; } if (hit.d) { sfx('ok'); go(() => new Borsa(() => new Shop())); return; }
+    this.t++; if (hit.b || hit.start) { sfx('menu'); go(this.back); return; } if (hit.c) { sfx('ok'); go(() => new Jukebox(this.back)); return; } if (hit.d) { sfx('ok'); go(() => new Borsa(() => new Shop(this.back))); return; }
     if (hit.down || hit.right) { this.i = (this.i + 1) % SKINS.length; sfx('menu'); } if (hit.up || hit.left) { this.i = (this.i + SKINS.length - 1) % SKINS.length; sfx('menu'); }
     if (hit.a) { const s = SKINS[this.i]; if (s.lock && !sbloccato(s.lock)) { this.msg = 'NON È IN VENDITA. ' + s.come; sfx('no'); } else if (s.id === 'base') { save.wear = {}; this.msg = 'TORNATO NORMALE. CHE NOIA.'; sfx('ok'); } else if (save.own[s.id]) { save.wear[s.w] = save.wear[s.w] === s.id ? null : s.id; this.msg = save.wear[s.w] ? 'TI STA A PENNELLO. CIOÈ A PIXEL.' : 'TOLTO. NIENTE RIMBORSO.'; sfx('ok'); } else if (save.florins >= s.c) { save.florins -= s.c; save.own[s.id] = 1; save.wear[s.w] = s.id; this.msg = 'VENDUTO! LO SCONTRINO NON LO FACCIO.'; sfx('fiorino'); } else { this.msg = 'MANCANO I FIORINI. IO NON FACCIO CREDITO AI VIVI.'; sfx('no'); } storeSave(); applySkins(); }
   }
@@ -619,11 +653,12 @@ function applicaTesti() {
   FAINT_LINES.push(...(S.length ? S : SVENI_VERI)); montaSuoni(U);
 }
 // ---------- opzioni ----------
-const OPZ_BASE = { nonovita: false, fissa: false, nopiani: false, noombre: false, nopunk: false, mus: 4, fx: 4, mute: false, fill: false, frame: true, scan: false, still: false, vib: true, easy: false, grafica: 16, logo: '', schede: 1 };
+const OPZ_BASE = { interi: 0, pad: '', padfx: 1, testi: '', legenda: 1, sp: {}, nonovita: false, fissa: false, nopiani: false, noombre: false, nopunk: false, mus: 4, fx: 4, mute: false, fill: false, frame: true, scan: false, still: false, vib: true, easy: false, grafica: 16, logo: '', schede: 1 };
 export function applyOpz() { setVol(save.mus, save.fx); setMute(save.mute); if (app.fit) app.fit(); }
 // Opzioni in quattro pagine con righe alte, comode anche col dito.
-const PAG_OPZ = ['SCHERMO', 'SUONO', 'GIOCO', 'TASTI'];
+const PAG_OPZ = ['SCHERMO', 'SUONO', 'GIOCO', 'PAD', 'TASTI'];
 export class Options {
+  get tasti() { return { a: 'CAMBIA', b: 'ESCI', c: 'PAGINA' }; }
   constructor(back) { this.i = 0; this.t = 0; this.pg = 0; this.back = back || (() => new Title()); this.make(); }
   make() {
     const sn = (n, k, inv) => ({ n, v: () => (save[k] ? !inv : inv) ? 'SÌ' : 'NO', f: () => { save[k] = !save[k]; } }), vol = (n, k) => ({ n, vol: k, f: (d = 1) => { save[k] = d > 0 && save[k] >= 5 ? (this.giro ? 0 : 5) : clamp(save[k] + d, 0, 5); } });
@@ -631,7 +666,8 @@ export class Options {
       { n: 'GRAFICA', forte: 1, v: () => sedici() ? '16 BIT' : '8 BIT', f: () => this.trasforma() }, { n: 'LOGO', v: () => save.logo === 'primo' ? 'IL PRIMO' : 'NUOVO', f: () => { save.logo = save.logo === 'primo' ? '' : 'primo'; } },
       ...(app.full ? [{ n: 'SCHERMO INTERO', v: () => app.isFull() ? 'SÌ' : 'NO', f: () => app.full() }] : []), { n: 'IMMAGINE', v: () => save.fill ? 'ALLARGATA' : 'INTERA', f: () => { save.fill = !save.fill; } }, sn('CORNICE DA SALA GIOCHI', 'frame'), sn('LINEE DA TV', 'scan'), sn('SCOSSE DELLO SCHERMO', 'still', true), sn('PRIMI PIANI NELLE SUPER', 'nopiani', true)],
     [vol('MUSICA', 'mus'), vol('EFFETTI', 'fx'), sn('SENZA AUDIO', 'mute'), sn('MUSICA PUNK CON BEATRICE', 'nopunk', true)],
-    [sn('MODALITÀ FACILE', 'easy'), sn('DIFFICOLTÀ CHE SI ADATTA', 'fissa', true), { n: 'SCHEDE CHE SPIEGANO', v: () => save.schede === 0 ? 'NO' : 'SÌ', f: () => { save.schede = save.schede === 0 ? 1 : 0; } }, { n: 'RIVEDI TUTTE LE SCHEDE', f: () => { save.lette = {}; save.superViste = {}; save.schede = 1; this.dico('RICOMINCIANO'); } }, { n: 'APRI LA GUIDA', f: () => { const me = this; go(() => new app.Guida(() => me)); } }, sn('VIBRAZIONE', 'vib'), sn('AVVISI DALLA RETE', 'nonovita', true)],
+    [sn('MODALITÀ FACILE', 'easy'), sn('DIFFICOLTÀ CHE SI ADATTA', 'fissa', true), { n: 'SCHEDE CHE SPIEGANO', v: () => save.schede === 0 ? 'NO' : 'SÌ', f: () => { save.schede = save.schede === 0 ? 1 : 0; } }, { n: 'RIVEDI TUTTE LE SCHEDE', f: () => { save.lette = {}; save.superViste = {}; save.schede = 1; this.dico('RICOMINCIANO'); } }, { n: 'APRI LA GUIDA', f: () => { const me = this; go(() => new app.Guida(() => me)); } }, sn('VIBRAZIONE', 'vib'), sn('AVVISI DALLA RETE', 'nonovita', true), { n: 'LIVELLI', v: () => save.interi ? 'INTERI' : 'IN TRE TAPPE', f: () => { save.interi = save.interi ? 0 : 1; } }],
+    [{ n: 'COMANDI SUL TELEFONO', v: () => padOra().n, f: d => cambiaPad(d || 1) }, { n: 'EFFETTI DEL PAD', v: () => save.padfx === 0 ? 'NO' : 'SÌ', f: () => { save.padfx = save.padfx === 0 ? 1 : 0; } }, { n: 'TESTI IN GIOCO', v: () => save.testi === 'striscia' ? 'STRISCIA' : 'FUMETTI', f: () => { save.testi = save.testi === 'striscia' ? '' : 'striscia'; } }, { n: 'LEGENDA DEI TASTI (PC)', v: () => save.legenda === 0 ? 'NO' : 'SÌ', f: () => { save.legenda = save.legenda === 0 ? 1 : 0; } }, ...['dante', 'virgilio', 'bea'].map(w => ({ n: 'SPECIALE ' + (w === 'bea' ? 'BEATRICE' : w.toUpperCase()), v: () => { const n = speciale(w).n; return n.length > 16 ? n.split(' ')[0] : n; }, f: d => cambiaSpeciale(w, d || 1) }))],
     [{ n: '', tasti: 1 }]];
   }
   get r() { return this.P[this.pg]; }
@@ -640,7 +676,7 @@ export class Options {
   trasforma() { const c = document.createElement('canvas'); c.width = buf.width; c.height = buf.height; c.getContext('2d').drawImage(buf, 0, 0); this.lama = { c, t: 0 }; save.grafica = sedici() ? 8 : 16; storeSave(); rifai(); sfx('riff'); }
   pagina(d) { this.pg = (this.pg + d + PAG_OPZ.length) % PAG_OPZ.length; this.i = 0; sfx('menu'); }
   tap(x, y) {
-    if (y < 22) { if (x > 250) { sfx('menu'); go(this.back); } return false; } if (y < 42) { const k = clamp(Math.floor((x - 4) / 78), 0, 3); if (k !== this.pg) this.pagina(k - this.pg); return false; } if (y > 160) { if (x < 200) { this.i = this.r.length; return true; } return false; }
+    if (y < 22) { if (x > 250) { sfx('menu'); go(this.back); } return false; } if (y < 42) { const k = clamp(Math.floor((x - 5) / 62), 0, 4); if (k !== this.pg) this.pagina(k - this.pg); return false; } if (y > 160) { if (x < 200) { this.i = this.r.length; return true; } return false; }
     if (this.r[0].tasti) return false; const k = Math.floor((y - 45) / 13); if (k >= 0 && k < this.r.length) { if (this.i !== k) sfx('menu'); this.i = k; this.giro = true; return true; } return false;
   }
   step() {
@@ -652,15 +688,16 @@ export class Options {
   }
   draw() {
     rect(0, 0, W, H, '#181848'); for (let y = 42; y < H; y += 12) for (let x = (y / 12 & 1) * 12; x < W; x += 24) rect(x, y, 11, 11, '#1c1c50'); rect(0, 0, W, 20, 'k'); text('OPZIONI', 8, 6, 'y'); { const k = tastoW('b'); tasto('b', W - 40 - k, 4); text('ESCI', W - 36, 6, 'w'); } { const k = tastoW('c'); tasto('c', 170 - k, 4); text('PAGINA', 174, 6, 'l'); }
-    PAG_OPZ.forEach((s, i) => { const x = 4 + i * 78, su = i === this.pg; rect(x, 22, 76, su ? 20 : 17, su ? 'y' : 'k'); rect(x + 1, 23, 74, su ? 19 : 15, su ? '#881400' : '#28284c'); textC(s, 27, su ? 'w' : 'l', null, x + 38); }); rect(0, 41, W, 1, 'y');
+    PAG_OPZ.forEach((s, i) => { const x = 5 + i * 62, su = i === this.pg; rect(x, 22, 60, su ? 20 : 17, su ? 'y' : 'k'); rect(x + 1, 23, 58, su ? 19 : 15, su ? '#881400' : '#28284c'); textC(s, 27, su ? 'w' : 'l', null, x + 30); }); rect(0, 41, W, 1, 'y');
     if (this.r[0].tasti) [['sx', 'dx', 'CAMMINI'], ['su', '', 'PARLI, ENTRI, LEGGI'], ['giu', '', 'TI ABBASSI. CON {sx} {dx} STRISCI'], ['a', '', 'SALTI (TIENI: PIÙ ALTO)'], ['b', '', 'ATTACCHI'], ['c', '', 'CAMBI PERSONAGGIO'], ['d', '', 'SUPER MOSSA'], ['borsa', '', 'BORSA VELOCE'], ['start', '', 'PAUSA']].forEach(([a, b, s], i) => { const y = 47 + i * 12.6; let x = 14; x += tasto(a, x, y - 2); if (b) tasto(b, x + 1, y - 2); ricco(s, 72, y, 240, i === 7 ? 'y' : 'w'); });
     else this.r.forEach((q, i) => { const y = 45 + i * 13, su = i === this.i; if (su) rect(6, y, W - 12, 12, '#3c1c50'); const c = su ? 'w' : 'l'; text(q.n, 24, y + 3, q.forte ? (su ? 'w' : 'y') : c); if (su) spr('cursore', 11, y + 3); if (q.vol) for (let k = 0; k < 5; k++) { rect(230 + k * 15, y + 1, 13, 11, 'k'); rect(231 + k * 15, y + 2, 11, 9, k < save[q.vol] ? (su ? 'y' : 'o') : 'd'); } else if (q.v) { const s = q.v(); if (su) { text('<', W - 26 - s.length * 8, y + 3, 'y'); text('>', W - 14, y + 3, 'y'); } text(s, W - 17 - s.length * 8, y + 3, su ? 'y' : 'c'); } });
-    const su = this.i === this.r.length; rect(6, 162, 200, 14, su ? '#3c1c50' : 'k'); text('TORNA AL PREDEFINITO', 24, 165, su ? 'w' : 'l'); if (su) spr('cursore', 11, 165); if (this.ok) text(this.ok.s, W - 10 - this.ok.s.length * 8, 165, 'g'); else ['dante', 'virgilio', 'bea'].forEach((w, i) => sprBody(w + '/corsa' + ((this.t >> 3) & (w === 'virgilio' ? 1 : 3)), 232 + i * 32, 178));
+    const su = this.i === this.r.length; rect(6, 162, 200, 14, su ? '#3c1c50' : 'k'); text('TORNA AL PREDEFINITO', 24, 165, su ? 'w' : 'l'); if (su) spr('cursore', 11, 165); if (this.ok) text(this.ok.s, W - 10 - this.ok.s.length * 8, 165, 'g'); else if (this.r.length < 8) ['dante', 'virgilio', 'bea'].forEach((w, i) => sprBody(w + '/corsa' + ((this.t >> 3) & (w === 'virgilio' ? 1 : 3)), 232 + i * 32, 178));
     if (this.lama) { const q = this.lama, k = q.t / 64, x = Math.round(k * k * (3 - 2 * k) * (W + 30)) - 15; if (x < W) { const X = Math.max(0, x); g.drawImage(q.c, X * 2, 0, q.c.width - X * 2, q.c.height, X, 0, W - X, H); } for (let i = 0; i < 9; i++) { g.globalAlpha = 1 - i / 9; rect(x - i * 2, 0, 2, H, i < 2 ? 'w' : i < 5 ? 'y' : 'o'); } g.globalAlpha = 1; for (let i = 0; i < 14; i++) rect(x - (i * 13 + q.t * 3) % 40, (i * 47 + q.t * 5) % H, 3, 3, i & 1 ? 'y' : 'w'); }
   }
 }
 // ---------- trofei ----------
 export class Trofei {
+  get tasti() { return { b: 'ESCI' }; }
   constructor() { this.t = 0; this.i = 0; play('dolce'); }
   get pg() { return Math.floor(this.i / 20); }
   tap(x, y) { if (y < 18) { go(() => new Title()); return false; } if (y > 154) { this.i = ((this.pg + (x < W / 2 ? -1 : 1) + Math.ceil(TROFEI.length / 20)) % Math.ceil(TROFEI.length / 20)) * 20; sfx('menu'); return false; } const k = this.pg * 20 + Math.floor((x - 5) / 31) + Math.floor((y - 24) / 34) * 10; if (y < 94 && k >= 0 && k < TROFEI.length) { this.i = k; sfx('menu'); } return false; }

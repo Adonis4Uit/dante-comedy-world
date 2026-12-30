@@ -147,7 +147,7 @@ export function fade(t) {
 }
 
 // ---------- comandi ----------
-export const KEYS = ['left', 'right', 'up', 'down', 'a', 'b', 'c', 'd', 'start', 'borsa'];
+export const KEYS = ['left', 'right', 'up', 'down', 'a', 'b', 'c', 'd', 'start', 'borsa', 'e', 'f', 'g'];
 // Ultimo comando usato: le guide mostrano i tasti giusti (tocco, tastiera o gamepad).
 export const dev = { k: 'tasti' };
 const raw = {}, touch = {};
@@ -157,7 +157,7 @@ const MAP = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
   KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down',
   Space: 'a', KeyZ: 'a', KeyK: 'a', KeyX: 'b', KeyJ: 'b', KeyC: 'c', KeyL: 'c', KeyV: 'd', KeyI: 'd', ShiftLeft: 'd', ShiftRight: 'd',
-  KeyQ: 'borsa', Tab: 'borsa', Enter: 'start', Escape: 'start', KeyP: 'start',
+  KeyE: 'e', KeyB: 'e', KeyG: 'f', KeyR: 'g', KeyQ: 'borsa', Tab: 'borsa', Enter: 'start', Escape: 'start', KeyP: 'start',
 };
 // Gli eventi più corti di un fotogramma non vanno persi: restano in coda per un passo.
 const queued = {};
@@ -180,7 +180,7 @@ function pollPad() {
     const b = i => gp.buttons[i] && gp.buttons[i].pressed;
     if (b(14) || gp.axes[0] < -.4) p.left = 1; if (b(15) || gp.axes[0] > .4) p.right = 1;
     if (b(12) || gp.axes[1] < -.5) p.up = 1; if (b(13) || gp.axes[1] > .5) p.down = 1;
-    if (b(0)) p.a = 1; if (b(2)) p.b = 1; if (b(3) || b(4)) p.c = 1; if (b(1) || b(5)) p.d = 1; if (b(9)) p.start = 1; if (b(8)) p.borsa = 1;
+    if (b(0)) p.a = 1; if (b(2)) p.b = 1; if (b(3)) p.c = 1; if (b(1)) p.d = 1; if (b(5) || b(7)) p.e = 1; if (b(4)) p.f = 1; if (b(6)) p.g = 1; if (b(9)) p.start = 1; if (b(8)) p.borsa = 1;
     for (const k in p) if (p[k]) { dev.k = 'pad'; break; }
   }
   return p;
