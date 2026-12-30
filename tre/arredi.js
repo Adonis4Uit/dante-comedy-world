@@ -2,8 +2,9 @@
 import { PI, TAU, sin, cos, caso, semina, rumore, lerp, M, min, max } from './base.js';
 import { Forma, scolpisci, palla, uovo, osso, scatola, ciambella, cono, due, via } from './scultore.js';
 import { tubo, cassa, posata, scritta, disco } from './forme.js';
+import { AV9 } from './resa.js';
 
-const V = (F, x, y, z, nx, ny, nz, c, ao, m) => F.v(x, y, z, nx, ny, nz, c, ao, m);
+export const V = (F, x, y, z, nx, ny, nz, c, ao, m) => F.v(x, y, z, nx, ny, nz, c, ao, m);
 // Una chioma a foglie piatte, con le normali tonde: sembra folta e costa poco.
 function chioma(F, x, y, z, r, n, c, s = .34, sy = .8) { for (let i = 0; i < n; i++) { const k = 1 - (i + .5) / n * 2, t = i * 2.39996 + caso(.5), q = Math.sqrt(1 - k * k), N = [cos(t) * q, k, sin(t) * q], R = r * caso(.72, 1.06), p = [x + N[0] * R, y + N[1] * R * sy, z + N[2] * R], a = caso(TAU), u = [cos(a), caso(-.5, .5), sin(a)], w = [-sin(a) * .8, caso(-.6, .6), cos(a) * .8], g = caso(.75, 1.2) * lerp(.62, 1.1, k * .5 + .5), C = [c[0] * g, c[1] * g, c[2] * g], S = s * caso(.7, 1.25), b = F.nv; for (const [e, f] of [[-1, 0], [0, -.55], [1, 0], [0, .55]]) V(F, p[0] + (u[0] * e + w[0] * f) * S, p[1] + (u[1] * e + w[1] * f) * S, p[2] + (u[2] * e + w[2] * f) * S, N[0] * .8, N[1] * .7 + .35, N[2] * .8, C, lerp(.45, 1, min(1, max(0, k * .5 + .6))), [0, .9, 0, .04]); F.i.push(b, b + 1, b + 2, b, b + 2, b + 3, b, b + 2, b + 1, b, b + 3, b + 2); } return F; }
 const M4 = (tex, l = .1, em = 0, me = 0) => ({ tex, liscio: l, em, met: me });
@@ -37,3 +38,4 @@ export const ARREDI = {
   ciuffo: () => { const F = new Forma(); semina(13); for (let i = 0; i < 5; i++) { const x = caso(-.34, .34), y = caso(-.2, .2), l = caso(.5, .95), b = caso(-.16, .16); F.unisci(tubo([[x, y, -.05], [x + b * .4, y - l * .3, .17], [x + b, y - l, .1 + caso(.1)]], t => .06 * (1 - t) + .004, { col: ['#6a3020', '#5a2418', '#7c3c26'][i % 3], liscio: .35, lati: 4, ao: .55 })); } return { F, lato: 14 }; },
   pelo: () => { const F = new Forma(); semina(3); for (let i = 0; i < 8; i++) { const a = caso(TAU), r = caso(.3), l = caso(.55, 1), k = caso(.2, .5); F.unisci(tubo([[cos(a) * r, 0, sin(a) * r], [cos(a) * (r + .06), l * .45, sin(a) * (r + .06) + k * .3], [cos(a) * (r + .1), l * .7, sin(a) * r + k * .9]], t => .045 * (1 - t) + .006, { col: '#4a1c1c', liscio: .5, lati: 5, ao: .5 })); } return { F, lato: 18 }; },
 };
+if (AV9.arredi) AV9.arredi(ARREDI);

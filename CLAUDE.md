@@ -14,6 +14,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | Piano, idee approvate, note private | documento privato di Adonis su Claude, «Dante Comedy World»: https://claude.ai/artifact/XB39p4bJMwuCf13bhR1JHA |
 | Versione giocabile dentro Claude | artifact privato di Adonis con lo stesso nome del gioco |
 | Fogli di riferimento per la super grafica | ramo `arte` di questa repo |
+| Documentazione completa | `docs/README.md` (indice): tecnica, installazione, storia (`python3 tools/storia.py` a ogni rilascio), futuro |
 
 ## Come lavorare con Adonis
 - Scrive in italiano, spesso a voce dal telefono (Android). Vuole **risposte in italiano, brevi e dirette**: cosa è cambiato, cosa provare, cosa manca. Niente gergo.
@@ -84,6 +85,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `ui.js`, `stile.css`, `pagina.html` | tutto quello che si legge e si tocca (è HTML, non disegno) |
 | `selva.js`, `acheronte.js`, `vento.js`, `scalata.js`, `corsa.js`, `piazza.js`, `casa.js`, `titolo.js` | i livelli |
 | `foto.js`, `main.js` | fotografo; caricamento, menu, giro del tempo |
+**3D Advance** (in prova, dal 30/12): `tre/avanti.js` + `tre/avanti/` + `tools/avanti.py`, si costruisce con `python3 tools/tre.py CARTELLA --avanti`. Tutto in `docs/tecnica/07-3d-advance.md`. Ogni personaggio nuovo costa 14 crediti Higgsfield: si chiede prima. Fatti: Dante, Virgilio, Beatrice.
 Prove: `node tests/tre.mjs [nome]` (un pilota fa davvero i salti). Foto: `node tools/foto3d.mjs /tmp/foto`. Con `#prova` c'è l'oggetto `T3`.
 
 ## Costruire e provare

@@ -1,6 +1,6 @@
 // Si parte da qui: caricamento, titolo, opzioni, giro del tempo.
 import { M, PI, TAU, sin, cos, min, max, clamp, rnd, norma, semina } from './base.js';
-import { apriScheda, caricaTerre, qual, gl, lista, conta, polvere, sbuffo } from './resa.js';
+import { apriScheda, caricaTerre, qual, gl, lista, conta, polvere, sbuffo, AV9 } from './resa.js';
 import { mettiAlfabeto } from './forme.js';
 import { Gioco3, LIVELLI, memo, salva3, opz3, OPZ3 } from './gioco.js';
 import { apriComandi, leggiComandi, svuotaComandi, G1, G2, mettiInDue, indue, usaDito, ultimoMezzo } from './comandi.js';
@@ -15,7 +15,7 @@ addEventListener('resize', misura9);
 async function avvia() {
   const c = document.createElement('div'); c.className = 'carica'; const FR = ['SI SCOLPISCE IL NASO DI DANTE. SERVE PIÙ MARMO.', 'SI PETTINA BEATRICE. CI VUOLE UN ATTIMO.', 'SI DÀ UNA TERZA DIMENSIONE A VIRGILIO. LUI NON VOLEVA.', 'SI GONFIANO GLI ALBERI.']; c.innerHTML = '<b></b><div><i></i></div>'; document.getElementById('ui').appendChild(c); const dai = (k, s) => { c.querySelector('i').style.width = k * 100 + '%'; if (s) c.querySelector('b').textContent = s; };
   dai(.05, FR[0]); const o = opz3(); let q = o.qualita; if (q < 0) q = dito9 ? ((navigator.hardwareConcurrency || 4) >= 8 ? 1 : 0) : 2; if (!window.DCW3 || !apriScheda(cvs, q)) { c.innerHTML = 'QUESTO TELEFONO O COMPUTER NON HA IL 3D (WEBGL 2).<br>IL GIOCO NORMALE PERÒ FUNZIONA.<br><br><a href="index.html" style="color:#f8d060">TORNA AL GIOCO</a>'; document.title = 'errore webgl'; return; }
-  cvs.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); }); await respiro(); const T = {}; await Promise.all(Object.keys(DCW3.t).map(async k => { T[k] = await immagine9(DCW3.t[k]); })); caricaTerre(T); dai(.3, FR[0]); await respiro(); await respiro(); dante(); dai(.5, FR[2]); await respiro(); await respiro(); virgilio(); dai(.72, FR[1]); await respiro(); await respiro(); beatrice(); dai(.92, FR[3]); await respiro();
+  cvs.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); }); await respiro(); const T = {}; await Promise.all(Object.keys(DCW3.t).map(async k => { T[k] = await immagine9(DCW3.t[k]); })); caricaTerre(T); if (AV9.carica) await AV9.carica(); dai(.3, FR[0]); await respiro(); await respiro(); dante(); dai(.5, FR[2]); await respiro(); await respiro(); virgilio(); dai(.72, FR[1]); await respiro(); await respiro(); beatrice(); dai(.92, FR[3]); await respiro();
   G = new Gioco3(); misura9(); apriComandi(cvs, sveglia); if (PROVA) window.T3 = { get G() { return G; }, LIVELLI, memo, Schermo, G1, G2, conta, passo: tic9, disegna: () => G.disegna(cvs.width, cvs.height), mettiInDue, lista, titolo, pausa, get indue() { return indue; }, polvere };
   c.remove(); if (PROVA) { document.title = 'pronto'; return; } await cancello9(); requestAnimationFrame(giro9); titolo();
 }
