@@ -1,5 +1,5 @@
 // 3D Advance: la versione più realistica, a parte. Personaggi modellati e con lo scheletro, materiali veri, aria attraversata dalla luce.
-import { M, PI, TAU, sin, cos, min, max, abs, clamp, lerp, semina, caso } from './base.js';
+import { M, PI, TAU, sin, cos, min, max, abs, clamp, lerp, semina, caso, croce, dot, norma, meno } from './base.js';
 import { Forma } from './scultore.js';
 import { V } from './arredi.js';
 import { AV9, gl, dentroAV } from './resa.js';
@@ -9,7 +9,7 @@ float ombraM(vec4 L,float nl){vec3 p=L.xyz/L.w*.5+.5;if(p.x<.002||p.y<.002||p.x>
  for(int i=0;i<10;i++){float k=(float(i)+.5)/10.,t=float(i)*2.4;s+=texture(uOm,p+vec3(r*vec2(cos(t),sin(t))*sqrt(k)*uOmT*2.6,0.));}return s/10.;}`;
 const VS_PELLE = `
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec4 aT;layout(location=3) in vec2 aU;layout(location=4) in uvec4 aJ;layout(location=5) in vec4 aW;
-uniform mat4 uB[32],uVP,uL;uniform vec3 uLo,uDi;out vec3 vP,vN;out vec4 vT,vL;out vec2 vU;
+uniform mat4 uB[40],uVP,uL;uniform vec3 uLo,uDi;out vec3 vP,vN;out vec4 vT,vL;out vec2 vU;
 void main(){mat4 m=uB[aJ.x]*aW.x+uB[aJ.y]*aW.y+uB[aJ.z]*aW.z+uB[aJ.w]*aW.w;vec4 w=m*vec4(uLo+uDi*aP,1.);vP=w.xyz;vN=mat3(m)*aN;vT=vec4(mat3(m)*aT.xyz,aT.w);vU=aU;vL=uL*w;gl_Position=uVP*w;}`;
 const CIELO9 = `uniform sampler2D uCie;uniform vec4 uK;uniform vec3 uTop,uBot;
 vec3 cielo(vec3 d,float l){float x=atan(d.x,-d.z)/6.2831853*uK.x+uK.w,y=(d.y/max(.05,length(d.xz))-uK.y)/uK.z;vec3 c=textureLod(uCie,vec2(x,1.-clamp(y,.004,.996)),l).rgb;c=c*c*(c*.305+.695);c=mix(c,uTop,smoothstep(.72,1.05,y));return mix(uBot,c,smoothstep(-.12,.14,y));}`;
@@ -34,7 +34,7 @@ void main(){if(uAl<.99){vec2 q=gl_FragCoord.xy;if(fract(sin(dot(floor(q),vec2(12
  c+=uBordo*pow(1.-nv,3.4)*(.3+.7*s)*oc*.55;
  for(int i=0;i<8;i++){if(i>=uNL)break;vec3 l=uLP[i].xyz-vP;float d=length(l);float k=clamp(1.-d/uLP[i].w,0.,1.);k*=k;l/=d+.001;float q=dot(n,l);vec3 ql=mix(vec3(max(0.,q)),vec3(clamp((q+.4)/1.4,0.,1.),clamp((q+.15)/1.15,0.,1.),clamp((q+.1)/1.1,0.,1.)),pe);c+=(di*ql+ggx(n,v,l,ru,f0))*uLC[i]*k*mix(.6,1.,oc);}
  c+=uEmC*uEm;o=vec4(nebbia(c,vP),1.);}`;
-const VS_PO = `layout(location=0) in vec3 aP;layout(location=4) in uvec4 aJ;layout(location=5) in vec4 aW;uniform mat4 uB[32],uL;uniform vec3 uLo,uDi;void main(){gl_Position=uL*(uB[aJ.x]*aW.x+uB[aJ.y]*aW.y+uB[aJ.z]*aW.z+uB[aJ.w]*aW.w)*vec4(uLo+uDi*aP,1.);}`;
+const VS_PO = `layout(location=0) in vec3 aP;layout(location=4) in uvec4 aJ;layout(location=5) in vec4 aW;uniform mat4 uB[40],uL;uniform vec3 uLo,uDi;void main(){gl_Position=uL*(uB[aJ.x]*aW.x+uB[aJ.y]*aW.y+uB[aJ.z]*aW.z+uB[aJ.w]*aW.w)*vec4(uLo+uDi*aP,1.);}`;
 // L'aria: quanta luce arriva in ogni punto fra l'occhio e le cose (i raggi fra gli alberi), e l'ombra morbida negli angoli.
 const FS_ARIA = `in vec2 u;out vec4 o;uniform sampler2D uZ;uniform sampler2DShadow uOm;uniform mat4 uI,uL,uVP;uniform vec3 uOcchio,uSole,uSoleC,uNebC;uniform vec4 uA;uniform vec4 uR;
 vec3 punto(vec2 q){float z=texture(uZ,uR.xy+q*uR.zw).r;vec4 p=uI*vec4(q*2.-1.,z*2.-1.,1.);return p.xyz/p.w;}
@@ -44,7 +44,7 @@ void main(){vec3 p=punto(u),r=p-uOcchio;float d=length(r),z=texture(uZ,uR.xy+u*u
  float ao=1.;if(z<.99999){vec3 dx=dFdx(p),dy=dFdy(p),N=normalize(cross(dx,dy));if(dot(N,r)>0.)N=-N;float a=0.,R=.55;for(int i=0;i<12;i++){float t=(float(i)+n)*2.39996,h=(float(i)+.5)/12.;vec3 v=vec3(cos(t)*sqrt(1.-h*h),h,sin(t)*sqrt(1.-h*h));vec3 X=normalize(abs(N.y)<.9?cross(N,vec3(0,1,0)):cross(N,vec3(1,0,0))),Y=cross(N,X);vec3 w=p+N*.03+(X*v.x+N*v.y+Y*v.z)*R*(.2+.8*fract(h*7.3+n));vec4 q=uVP*vec4(w,1.);vec2 e=q.xy/q.w*.5+.5;if(e.x<0.||e.y<0.||e.x>1.||e.y>1.)continue;vec3 g=punto(e);float dw=length(w-uOcchio),dg=length(g-uOcchio);a+=step(dg,dw-.025)*smoothstep(1.4,.2,dw-dg);}ao=1.-a/12.*uA.z;ao=mix(ao,1.,smoothstep(26.,44.,d));}
  o=vec4(lu,ao);}`;
 const FS_STENDI = `in vec2 u;out vec4 o;uniform sampler2D uA,uZ;uniform vec4 uK,uR;void main(){vec4 s=vec4(0.);float t=0.;float z0=1./(1.0001-texture(uZ,uR.xy+u*uR.zw).r);for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){vec2 q=u+vec2(float(i),float(j))*uK.xy;float z=1./(1.0001-texture(uZ,uR.xy+q*uR.zw).r);float w=exp(-abs(z-z0)/z0*22.)*exp(-float(i*i+j*j)*.14);s+=texture(uA,q)*w;t+=w;}o=s/t;}`;
-const mod9 = {}, B0 = new Float32Array(32 * 16); let Pz = {}, prof = null, aria = null, aria2 = null, sfoc = null;
+const mod9 = {}, B0 = new Float32Array(40 * 16); let Pz = {}, prof = null, aria = null, aria2 = null, sfoc = null;
 const tx9 = (img, srgb) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8); return t; };
 const immagineA = u => new Promise((r, n) => { const i = new Image(); i.onload = () => r(i); i.onerror = n; i.src = u; });
 // Il pacchetto: intestazione JSON, vertici da 28 byte, indici. Compresso.
@@ -53,7 +53,7 @@ async function apriModello(k, D) {
   const vb = g.createBuffer(), ib = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, vb); g.bufferData(g.ARRAY_BUFFER, new Uint8Array(raw, o, T.nv * 28), g.STATIC_DRAW); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER, new Uint8Array(raw, o + T.nv * 28, T.ni * 2), g.STATIC_DRAW);
   [[0, 3, g.UNSIGNED_SHORT, 0], [1, 3, g.BYTE, 8], [2, 4, g.BYTE, 12], [3, 2, g.UNSIGNED_SHORT, 16], [5, 4, g.UNSIGNED_BYTE, 24]].forEach(([l, c, t, q]) => { g.enableVertexAttribArray(l); g.vertexAttribPointer(l, c, t, true, 28, q); }); g.enableVertexAttribArray(4); g.vertexAttribIPointer(4, 4, g.UNSIGNED_BYTE, 28, 20); g.bindVertexArray(null);
   const [a, b, c] = await Promise.all([D.col, D.nor, D.orm].map(immagineA)), O = {}; T.ossa.forEach((q, i) => { O[q[0]] = i; });
-  mod9[k] = { sk: 1, v, n: T.ni, t: g.UNSIGNED_SHORT, c: [0, .85, 0], r: 1.3, lo: T.lo, di: T.hi.map((q, i) => q - T.lo[i]), ossa: T.ossa, O, col: tx9(a), nor: tx9(b), orm: tx9(c) };
+  mod9[k] = { sk: 1, v, n: T.ni, t: g.UNSIGNED_SHORT, c: [0, .85, 0], r: 1.6, lo: T.lo, di: T.hi.map((q, i) => q - T.lo[i]), ossa: T.ossa, O, col: tx9(a), nor: tx9(b), orm: tx9(c) };
 }
 AV9.carica = async () => { const L = (window.DCW3A || {}).m || {}; for (const k in L) await apriModello(k, L[k]); AV9.modelli = mod9; };
 // Fuoco come una macchina da presa: nitido chi conta, morbido lo sfondo.
@@ -80,6 +80,16 @@ AV9.aria = (S, cam, R, VP, L) => {
 // ---------- come si muove ----------
 // Ogni osso gira attorno alla sua giuntura, negli assi del corpo (x fianco, y su, z avanti): così valgono le stesse pose delle figure scolpite.
 const G9 = (p, rx, ry, rz) => { const m = M.trs(0, 0, 0, rx, ry, rz); m[12] = p[0] - (m[0] * p[0] + m[4] * p[1] + m[8] * p[2]); m[13] = p[1] - (m[1] * p[0] + m[5] * p[1] + m[9] * p[2]); m[14] = p[2] - (m[2] * p[0] + m[6] * p[1] + m[10] * p[2]); return m; }, G9m = (p, m) => { m[12] = p[0] - (m[0] * p[0] + m[4] * p[1] + m[8] * p[2]); m[13] = p[1] - (m[1] * p[0] + m[5] * p[1] + m[9] * p[2]); m[14] = p[2] - (m[2] * p[0] + m[6] * p[1] + m[10] * p[2]); return m; };
+// La coda di cavallo: otto nodi con peso, inerzia e attrito; non entra mai nella schiena.
+const giraDa = (a, b) => { const c = croce(a, b), d = dot(a, b), k = 1 / max(.02, 1 + d); return new Float32Array([1 - (c[1] * c[1] + c[2] * c[2]) * k, c[2] + c[0] * c[1] * k, -c[1] + c[0] * c[2] * k, 0, -c[2] + c[0] * c[1] * k, 1 - (c[0] * c[0] + c[2] * c[2]) * k, c[0] + c[1] * c[2] * k, 0, c[1] + c[0] * c[2] * k, -c[0] + c[1] * c[2] * k, 1 - (c[0] * c[0] + c[1] * c[1]) * k, 0, 0, 0, 0, 1]); };
+function chioma9(X, o, O, G, s, i0, out, B) {
+  const N = o.length - i0, H = G[O.Head], R = o.slice(i0).map(q => q[2]), A = M.punto(H, R[0]), dt = min(.034, s.dt === undefined ? 1 / 60 : s.dt), W = R.map((q, i) => { const a = M.punto(H, q), k = i / (N - 1), d = [q[0] - R[0][0], q[1] - R[0][1], q[2] - R[0][2]]; return [0, 1, 2].map(j => lerp(a[j], A[j] + B[j] * d[0] + B[4 + j] * d[1] + B[8 + j] * d[2], k)); });
+  let c = s.chioma9; if (!c || Math.hypot(c[0][0] - A[0], c[0][1] - A[1], c[0][2] - A[2]) > 1.5) c = s.chioma9 = W.map(q => [...q, 0, 0, 0]);
+  if (dt > 0 && !s.gia) { for (let k = 0; k < 3; k++) { const v = (A[k] - c[0][k]) * .8; for (const q of c) q[k] += v; }
+    const h = dt / 2, S9 = G[O.Spine01], I9 = M.inv(S9); for (let g = 0; g < 2; g++) for (let i = 0; i < N; i++) { const q = c[i]; if (!i) { for (let k = 0; k < 3; k++) q[k] = A[k]; continue; } const K = 230 * Math.pow(.7, i) + 34, F = 1.1 * Math.sqrt(K), old = [q[0], q[1], q[2]]; for (let k = 0; k < 3; k++) { q[3 + k] += ((W[i][k] - q[k]) * K - q[3 + k] * F) * h; q[k] += q[3 + k] * h; }
+      const p = c[i - 1], l = Math.hypot(W[i][0] - W[i - 1][0], W[i][1] - W[i - 1][1], W[i][2] - W[i - 1][2]), x = q[0] - p[0], y = q[1] - p[1], z = q[2] - p[2], d = Math.hypot(x, y, z) || 1; q[0] = p[0] + x / d * l; q[1] = p[1] + y / d * l; q[2] = p[2] + z / d * l; const L = M.punto(I9, q), zm = R[i][2] - .01; if (L[2] > zm) { L[2] = zm; const w = M.punto(S9, L); q[0] = w[0]; q[1] = w[1]; q[2] = w[2]; } for (let k = 0; k < 3; k++) q[3 + k] = clamp((q[k] - old[k]) / h, -9, 9); } }
+  const rot = H.slice(); rot[12] = rot[13] = rot[14] = 0; for (let i = 0; i < N; i++) { const a = max(0, i - 1), b = min(N - 1, i + 1), d0 = [0, 1, 2].map(j => rot[j] * (R[b][0] - R[a][0]) + rot[4 + j] * (R[b][1] - R[a][1]) + rot[8 + j] * (R[b][2] - R[a][2])), m = M.per(giraDa(norma(d0), norma(meno(c[b], c[a]))), rot), q = M.punto(m, R[i]); m[12] = c[i][0] - q[0]; m[13] = c[i][1] - q[1]; m[14] = c[i][2] - q[2]; G[i0 + i] = m; out.set(m, (i0 + i) * 16); }
+}
 AV9.posa = (F, chi, T0, s, lista) => {
   const X = mod9[chi], J = M.per, a = s.passo || 0, v = clamp(s.v || 0, 0, 1.25), aria = s.aria ? 1 : 0, t = s.t || 0, S = sin(a), C = cos(a), resp = sin(t * 2.1), sch = s.sch || 0, su = 1 + sch, la = 1 - sch * .5, giu = s.giu ? .2 : 0, corsa = clamp((v - .45) / .6, 0, 1), O = X.O, o = X.ossa, G = new Array(o.length), R = {};
   const rimb = aria ? 0 : (abs(C) - .5) * .06 * v, base = J(T0, M.trs(0, rimb - giu, 0, 0, 0, 0, la, su, la)), H = o[0][2];
@@ -93,12 +103,13 @@ AV9.posa = (F, chi, T0, s, lista) => {
     R[n + 'UpLeg'] = [th, 0, d * .03]; R[n + 'Leg'] = [kn, 0, 0]; R[n + 'Foot'] = [pi - (th + kn) * .25 * (aria ? 0 : 1), 0, 0];
     // braccia
     const k = s.colpo || 0, col = k > 0 ? sin(min(1, k * 1.25) * PI) : 0; let rx = -sin(f) * (.62 + .35 * corsa) * v + sin(t * 2.1 + d) * .03, rz = d * (.2 + .06 * v + resp * .012), ry = 0, go = .28 + (.5 + .75 * corsa) * v + max(0, sin(f)) * .25 * v;
-    if (s.arrampica !== undefined) { rx = -2.6 + sin(s.arrampica + (d > 0 ? PI : 0)) * .4; rz = d * .25; go = .7; } else if (aria) { rx = s.vy > 0 ? -2.3 : -1.5 + sin(t * 20 + d) * .2; rz = d * (s.vy > 0 ? .45 : 1.1); go = s.vy > 0 ? .35 : .5; } if (s.plana) { rx = -.2; rz = d * (1.5 + sin(t * 16) * .12); go = .1; } if (s.saluto && d > 0) { rx = -2.6; rz = .4 + sin(t * 11) * .2; go = .5 + sin(t * 11) * .4; } if (s.tiene && d > 0) { rx = -.75; rz = .15; go = .8; } if (s.guida) { rx = -.9; rz = -d * .05; go = .7; } if (s.panico) { rx = -2.5 + sin(t * 24 + d) * .3; rz = d * .5; go = .8 + sin(t * 26 + d) * .3; } if (col && d > 0) { rx = lerp(rx, -2.7 + k * 3.1, min(1, col * 1.6)); rz = lerp(rz, .1, col); go = lerp(go, .3, col); } if (s.pensa && d > 0) { rx = -1.15; rz = -.35; go = 1.9; } if (s.mani === 'fianchi') { rx = .35; rz = d * .85; go = 1.35; }
+    if (s.arrampica !== undefined) { rx = -2.6 + sin(s.arrampica + (d > 0 ? PI : 0)) * .4; rz = d * .25; go = .7; } else if (aria) { rx = s.vy > 0 ? -2.3 : -1.5 + sin(t * 20 + d) * .2; rz = d * (s.vy > 0 ? .45 : 1.1); go = s.vy > 0 ? .35 : .5; } if (s.plana) { rx = -.2; rz = d * (1.5 + sin(t * 16) * .12); go = .1; } if (s.saluto && d > 0) { rx = -.35; rz = 2.15 + sin(t * 9) * .22; go = .35 + sin(t * 9) * .12; } if (s.tiene && d > 0) { rx = -.75; rz = .15; go = .8; } if (s.suona) { rx = d > 0 ? -.55 : -.12 + sin(t * 26) * .1; rz = d > 0 ? .05 : -.12; go = d > 0 ? 1.15 + sin(t * 5) * .08 : 1.0 + sin(t * 26) * .16; } if (s.guida) { rx = -.9; rz = -d * .05; go = .7; } if (s.panico) { rx = -.5 + sin(t * 24 + d) * .3; rz = d * (2.2 + sin(t * 21 + d) * .15); go = .8 + sin(t * 26 + d) * .3; } if (col && d > 0) { rx = lerp(rx, -2.7 + k * 3.1, min(1, col * 1.6)); rz = lerp(rz, .1, col); go = lerp(go, .3, col); } if (s.pensa && d > 0) { rx = -1.15; rz = -.35; go = 1.9; } if (s.mani === 'fianchi') { rx = .35; rz = d * .85; go = 1.35; }
     const al = Math.atan2(abs(o[O[n + 'ForeArm']][2][0] - o[O[n + 'Arm']][2][0]), o[O[n + 'Arm']][2][1] - o[O[n + 'ForeArm']][2][1]), AP = M.trs(0, 0, 0, 0, 0, -d * al), AI = M.trs(0, 0, 0, 0, 0, d * al); R[n + 'Shoulder'] = [0, 0, d * clamp(-rx - 1.4, 0, 1) * .28]; R['m' + n + 'Arm'] = J(M.trs(0, 0, 0, rx, ry, rz), AP); R['m' + n + 'ForeArm'] = J(AI, J(M.trs(0, 0, 0, -go, 0, -d * .05), AP)); R[n + 'Hand'] = [0, 0, 0];
   }
-  const out = new Float32Array(32 * 16); for (let i = 0; i < o.length; i++) { const [n, p, c] = o[i], m = R['m' + n], q = R[n], L = m ? G9m(c, m) : q ? G9(c, q[0], q[1], q[2]) : null, A = p < 0 ? base : G[p]; G[i] = L ? J(A, L) : A; out.set(G[i], i * 16); }
+  const out = new Float32Array(40 * 16); for (let i = 0; i < o.length; i++) { if (o[i][0] === 'Coda0') { chioma9(X, o, O, G, s, i, out, base); break; } const [n, p, c] = o[i], m = R['m' + n], q = R[n], L = m ? G9m(c, m) : q ? G9(c, q[0], q[1], q[2]) : null, A = p < 0 ? base : G[p]; G[i] = L ? J(A, L) : A; out.set(G[i], i * 16); }
   const cc = M.punto(T0, [0, .85, 0]); lista.push({ m: X, T: M.trs(0, 0, 0), o: { ...(s.o || {}), ossa: out, c9: cc } });
+  if (F.aureola) lista.push({ m: F.aureola, T: J(G[O.Head], M.trs(o[O.Head][2][0], o[O.Head][2][1] + .56 + sin(t * 2.4) * .02, o[O.Head][2][2] - .04, -.16 + S * .04 * v, t * .6, 0)), o: s.o });
   // dove si attaccano le cose, con le stesse misure delle figure scolpite
   const mano = n => { const d = n === 'Left' ? 1 : -1, c = o[O[n + 'Hand']][2], g = o[O[n + 'ForeArm']][2], al = Math.atan2(abs(c[0] - g[0]), g[1] - c[1]); return J(G[O[n + 'Hand']], J(M.trs(c[0] + d * .05, c[1] - .06, c[2] + .02, 0, 0, d * al), M.trs(0, .375, -.03))); }, ct = o[O.Head][2];
-  return { corpo: J(G[O.Spine01], M.trs(0, H[1], 0)), testa: J(G[O.Head], M.trs(ct[0], ct[1] - .02, ct[2])), dx: mano('Left'), sx: mano('Right') };
+  return { av: 1, corpo: J(G[O.Spine01], M.trs(0, H[1], 0)), testa: J(G[O.Head], M.trs(ct[0], ct[1] - .02, ct[2])), dx: mano('Left'), sx: mano('Right') };
 };
