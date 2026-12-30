@@ -1,0 +1,32 @@
+// Novità 0.1.9: tre tappe per cerchio, scenari nuovi, mezzi, portali, incontri, minigiochi, menu, pad, energia.
+import { apri } from './comune.mjs';
+const { b, pg, err } = await apri(); await pg.evaluate(() => { DCW.ferma = true; });
+const r = await pg.evaluate(() => {
+  const D = DCW, R = {}, K = ['left', 'right', 'up', 'down', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'start', 'borsa']; const metti = s => { D.app.scene = s; D.app.out = 0; D.app.next = null; return s; };
+  const P = (k = [], n = 1) => { for (let i = 0; i < n; i++) { for (const z of K) k.includes(z) ? D.press(z) : D.release(z); D.stepInput(); D.app.t++; D.app.scene.step(); if (D.app.next) metti(D.app.next()); } }, tocca = k => { P([k], 2); P([], 3); }, zitti = gm => { let n = 0; while (gm.talk && n++ < 2000) { P(n % 6 < 2 ? ['a'] : []); } };
+  D.save.interi = 0; D.save.schede = 0; D.save.level = 0; D.save.tappa = {};
+  // Le trenta tappe si aprono, hanno partenza e traguardo, e le pagine restano tre per cerchio.
+  let bene = 0, pag = 0; for (let i = 0; i < 10; i++) { const pr = new Set(); for (const n of [1, 2, 3]) { const g = new D.Play(i, { tappa: n }), S = g.wd.spawns, c = q => S.filter(s => s.c === q).length; if (c('S') === 1 && c('E') === 1 && g.def.map.every(q => q.length === g.wd.w)) bene++; for (const s of S) if (s.c === 'P') pr.add(s.idx); } if (pr.size >= 3 && [0, 1, 2].every(k => pr.has(k))) pag++; } R['trenta tappe con partenza e traguardo'] = bene === 30; R['le pagine restano numerate in ogni cerchio'] = pag === 10;
+  // Dal traguardo della prima si passa alla seconda, con punti e compagni.
+  let gm = metti(new D.Play(1, { tappa: 1 })); gm.score = 1234; gm.p.terz = 2; gm.over = true; gm.win = 459; gm.control = false; P([], 3); let n = 0; while (D.app.scene.constructor.name !== 'CartaTappa' && n++ < 300) P(['a']); R['traguardo: cartolina della seconda tappa'] = D.app.scene.constructor.name === 'CartaTappa' && D.app.scene.n === 2; n = 0; while (D.app.scene.constructor.name !== 'Play' && n++ < 400) P(); gm = D.app.scene; R['si arriva a Firenze coi punti'] = gm.def.id === 'firenze' && gm.score >= 1234 && gm.p.terz === 2 && gm.p.partner === 'virgilio'; R['la tappa resta aperta'] = D.tappaMax(1) === 2 && D.tappaMax(0) === 1;
+  gm = metti(new D.Play(1, { tappa: 3 })); gm.over = true; gm.win = 459; P([], 3); n = 0; while (!(D.app.scene.arena) && n++ < 200) P(); R['dalla terza si va dal boss'] = !!D.app.scene.arena && D.app.scene.def.boss === 'fiere';
+  D.save.interi = 1; metti(D.startLevel(2)); n = 0; while (D.app.scene.constructor.name !== 'Play' && n++ < 400) P(); R['livelli interi, come prima'] = !D.app.scene.tappa && D.app.scene.wd.w > 380; D.save.interi = 0;
+  // Regole dei posti.
+  gm = metti(new D.Play(0, { tappa: 2 })); { const y = gm.def.map.findIndex(q => q.includes('♪')), x = gm.def.map[y].indexOf('♪'); const a = gm.wd.isOneWay(x, y); gm.wd.suono = 10; R['le note reggono solo se si suona'] = !a && gm.wd.isOneWay(x, y); }
+  gm = metti(new D.Play(6, { tappa: 2 })); const x0 = gm.p.x; gm.p.inv = 1e6; P([], 60); R['il carrello va da solo'] = gm.p.x > x0 + 80;
+  gm = metti(new D.Play(5, { tappa: 2 })); gm.ric = []; const ing = gm.wd.spawns.filter(s => s.c === 'უ'); R['tre ingredienti in cucina'] = ing.length === 3; for (const k of [1, 2, 3]) { const s = ing.find(q => q.num === k); gm.p.place(s.x, s.y); gm.wd.updateCam(gm.p, true); gm.spawnNear(true); gm.p.vy = 0; P([], 3); } R['la ricetta giusta apre il portone'] = gm.wd.porta === true;
+  // Portale: minigioco, cilecca e turista del tempo.
+  const va = (gm, c) => { const s = gm.wd.spawns.find(q => q.c === c); gm.p.place(s.x, s.y); gm.p.inv = 1e6; gm.wd.updateCam(gm.p, true); gm.spawnNear(true); P([], 8); return s; };
+  gm = metti(new D.Play(2, { tappa: 1 })); let s = va(gm, 'ნ'); s.tipo = 'gioco'; s.cilecca = true; tocca('up'); R['il portale fa cilecca'] = !!D.save.trofei.cilecca; P([], 60); zitti(gm); P([], 40); R['un turista del tempo negli incontri'] = Object.keys(D.save.incontri || {}).some(k => D.VIAGGIATORI[k]); tocca('up'); n = 0; while (D.app.scene === gm && n++ < 100) P(); const G = D.app.scene; R['poi porta a un minigioco'] = G !== gm && !!G.D; G.st = 'gioca'; G.sc = 200; G.finisci(true); P([], 60); n = 0; while (D.app.scene !== gm && n++ < 300) P(n % 8 < 2 ? ['a'] : []); R['e si torna nel livello'] = D.app.scene === gm && !gm.sospeso;
+  gm = metti(new D.Play(3, { tappa: 3 })); s = va(gm, 'ნ'); s.tipo = 'gigante'; s.cilecca = false; tocca('up'); R['magia: Dante gigante'] = !!gm.magia && gm.magia.k === 'gigante'; P([], 730); R['e poi finisce'] = !gm.magia;
+  gm = metti(new D.Play(1, { tappa: 2 })); va(gm, 'ო'); tocca('up'); R['la celebrità parla'] = !!gm.talk; zitti(gm); R['e finisce negli incontri'] = !!(D.save.incontri || {}).boccaccio;
+  va(gm, 'ქ'); P([], 40); tocca('up'); zitti(gm); R['copia della Commedia'] = !!(D.save.copie || {}).selva;
+  // Minigiochi: si aprono, si disegnano, finiscono.
+  let ok = 0; for (const q of D.GIOCHI) { const G = metti(D.apriGioco(q.id, () => new D.Title())); P([], 20); tocca('a'); P(['right'], 20); P(['a'], 10); P([], 30); D.disegna(); if (['gioca', 'fine'].includes(G.st)) ok++; } R['dieci minigiochi'] = ok === 10; D.save.florins = 20; D.save.giochi = {}; metti(new D.SalaGiochi()); tocca('a'); R['la sala giochi vende il gettone'] = D.save.giochi.muro === 1 && D.save.florins === 5;
+  // Menu.
+  const T = metti(new D.Title()); P([], 5); tocca('a'); R['menu aperto'] = T.menu; T.i = T.opts().indexOf('RICORDI'); tocca('a'); R['sottomenu dei ricordi'] = T.pag === 'RICORDI'; tocca('b'); R['e si torna indietro'] = T.pag === ''; R['ogni voce sta nel suo riquadro'] = ['', 'RICORDI', 'ALTRO'].every(p => { T.pag = p; return T.opts().every(o => o.length <= 14 || o.startsWith('NOVITÀ')); });
+  // Pad, energia, tasti diretti.
+  const pads = new Set(); for (let i = 0; i < 10; i++) { D.cambiaPad(1); pads.add(D.save.pad); } R['dieci controller'] = pads.size === 10 && D.PADS.length === 10;
+  gm = metti(new D.Play(1, { tappa: 1 })); D.save.schede = 0; gm.p.inv = 1e6; P([], 20); D.caricaE(gm, 100); P([], 2); tocca('e'); P([], 90); R['mossa speciale'] = !!gm.spec || !!gm.scenaSp || !!D.save.trofei.speciale; P([], 400); D.save.armi = { libretti: 1 }; D.save.borsa = { panino: 1 }; return R;
+});
+let ko = 0; for (const k in r) if (!r[k]) { ko++; console.log('NON VA: ' + k); } console.log(Object.keys(r).length - ko + ' su ' + Object.keys(r).length + ' a posto', err.slice(0, 4)); await b.close(); process.exit(ko || err.length ? 1 : 0);

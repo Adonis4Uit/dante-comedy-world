@@ -12,11 +12,13 @@ import { go } from './scenes.js';
 export const NOMI_TAPPA = [['LA CENTRALE NUVOLE', 'LE PORTE D\'ORO'], ['IL BOSCO', 'LE TRE FIERE'], ['IL MOLO', 'IL TRAGHETTO'], ['IL CASTELLO', 'LO SPORTELLO'], ['VENTO FORTE', 'LA BUFERA'], ['LA DISCARICA', 'LA CUCCIA'], ['LA BANCA', 'IL CAVEAU'], ['LE MURA ROVENTI', 'IL TOUR DELLE FURIE'], ['LE PRIME BOLGE', 'IL LABIRINTO'], ['IL LAGO GELATO', 'L\'ULTIMO PIANO']];
 const ENTRA3 = ['ECCO IL CANCELLO. E TUTTE QUELLE CAMPANE…', 'IL COLLE! SI VEDE LA LUCE! …E TRE PAIA DI OCCHI.', 'IL TRAGHETTO È LÀ. SPERO ACCETTI IL RESTO.', 'NUMERO SETTE MILIONI E DUE. IO HO IL TRE.', 'QUI NEL MEZZO NON SOFFIA. TROPPO COMODO.', 'SENTI ANCHE TU QUESTO ODORE DI CANE BAGNATO?', 'UNA CASSAFORTE GRANDE COME SIENA. E PIÙ SIMPATICA.', 'I MANIFESTI DICONO: TUTTO ESAURITO. ANCHE NOI.', 'SINISTRA, DESTRA, SINISTRA… SIAMO GIÀ PASSATI DI QUI.', 'FA COSÌ FREDDO CHE LE RIME SI SPEZZANO.'];
 const ENTRA1 = ['TURNO DI NOTTE FINITO. PER SEMPRE.', 'NEL MEZZO DEL CAMMIN… DOVE HO MESSO LA MAPPA?', 'CHE BELLA VISTA MARE. CHE BRUTTO MARE.', 'POETI, FILOSOFI E NESSUNO CHE CUCINI.', 'MI TENGA IL CAPPELLO. ANZI, MI TENGA.', 'PIOVE SUGO. HO FAME E MI VERGOGNO.', 'QUI I SOLDI NON DORMONO. RUSSANO.', 'CITTÀ CARINA. UN PO\' CALDA. TIPO MILLE GRADI.', 'DIECI BOLGE, UN SOLO BAGNO. OCCUPATO.', 'PATTINIAMO? NO. SCIVOLIAMO.'];
-const TAGLIO = [152, 262, 205, 232, 256, 240, 215, 195, 195, 200], DURO = '#=^wXDv[]_Δ?';
+const TAGLIO = [152, 262, 205, 244, 256, 240, 215, 195, 195, 200], DURO = '#=^wXDv[]_Δ?';
 // Cerca vicino a x la colonna più comoda: terreno piatto, niente sopra, niente buio o fogli a metà.
 function colonna(R, x0) {
   const w = R[0].length, n = R.length, su = x => { for (let y = n - 1; y >= 0; y--) if (R[y][x] !== '#') return y + 1; return 0; };
-  const buona = x => { const t = su(x); if (t < 8 || t > n - 1) return 0; for (let k = -4; k <= 4; k++) { if (su(x + k) !== t) return 0; for (let y = t - 1; y >= Math.max(0, t - 6); y--) if (DURO.includes(R[y][x + k])) return 0; } let b = 0; for (const r of R) for (let i = 0; i < x; i++) { if (r[i] === '(' || r[i] === '{') b++; if (r[i] === ')' || r[i] === '}') b--; } return b ? 0 : t; };
+  // Il portone e le sue due pedane restano nella stessa tappa.
+  const cerca = c => { const L = []; for (const r of R) for (let i = 0; i < w; i++) if (r[i] === c) L.push(i); return L; }, por = cerca('Δ')[0], ped = cerca('θ').filter(q => Math.abs(q - por) < 24);
+  const buona = x => { if (por && x > Math.min(por, ...ped) - 6 && x < Math.max(por, ...ped) + 5) return 0; const t = su(x); if (t < 8 || t > n - 1) return 0; for (let k = -4; k <= 4; k++) { if (su(x + k) !== t) return 0; for (let y = t - 1; y >= Math.max(0, t - 6); y--) if (DURO.includes(R[y][x + k])) return 0; } let b = 0; for (const r of R) for (let i = 0; i < x; i++) { if (r[i] === '(' || r[i] === '{') b++; if (r[i] === ')' || r[i] === '}') b--; } return b ? 0 : t; };
   for (let d = 0; d < w / 3; d++) for (const x of [x0 - d, x0 + d]) if (x > 30 && x < w - 40) { const t = buona(x); if (t) return [x, t]; }
   return null;
 }
@@ -24,6 +26,8 @@ const conta = (R, c, x) => { let k = 0; for (const r of R) for (let i = 0; i < x
 // Un pezzo di terreno piatto col livello del suolo richiesto; «sopra» = {riga dal suolo: testo}.
 function piatto(n, t, sopra, righe = 12) { const o = []; for (let y = 0; y < righe; y++) { const s = sopra[t - 1 - y]; o.push(y >= t ? '#'.repeat(n) : (s || '').padEnd(n, '.').slice(0, n)); } return o; }
 const incolla9 = (...P) => P[0].map((_, y) => P.map(p => p[y]).join(''));
+// Alla Lussuria mancava la terza pagina: adesso c'è, su una passerella verso la fine.
+if (conta(LEVELS[4].map, 'P', LEVELS[4].map[0].length) === 2) LEVELS[4].map = infila(LEVELS[4].map, .93, '.....P.....\n....===....\n...........\n...........\n###########\n###########');
 const memoria = {};
 export function tappa(i, n) {
   const k = i + '-' + n + '-' + Object.keys(save.pacchi || {}).filter(q => save.pacchi[q]).join(','); if (memoria[k]) return memoria[k]; const B = LEVELS[i], sub = c => 'LIVELLO ' + i + ' · TAPPA ' + c + ' DI 3'; let D;
