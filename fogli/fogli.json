@@ -1,0 +1,1132 @@
+{
+"dante0": {
+"col": 4,
+"rig": 3,
+"l": [
+"dante/abbassa",
+"dante/aereo",
+"dante/affondo",
+"dante/balla0",
+"dante/balla1",
+"dante/cade",
+"dante/colpito",
+"dante/corsa0",
+"dante/corsa1",
+"dante/corsa2",
+"dante/corsa3"
+]
+},
+"dante1": {
+"col": 4,
+"rig": 3,
+"l": [
+"dante/fermo0",
+"dante/fermo1",
+"dante/gallina0",
+"dante/gallina1",
+"dante/guarda",
+"dante/impreca",
+"dante/lancia",
+"dante/martello0",
+"dante/martello1",
+"dante/naso",
+"dante/occhi",
+"dante/orecchie"
+]
+},
+"dante2": {
+"col": 4,
+"rig": 3,
+"l": [
+"dante/passo0",
+"dante/passo1",
+"dante/passo2",
+"dante/passo3",
+"dante/piantato",
+"dante/salto",
+"dante/scrive",
+"dante/strappa",
+"dante/striscia0",
+"dante/striscia1",
+"dante/svenuto",
+"dante/vittoria"
+]
+},
+"dante3": {
+"col": 4,
+"rig": 3,
+"l": [
+"dante/zaino"
+]
+},
+"virg0": {
+"col": 4,
+"rig": 3,
+"l": [
+"virgilio/abbassa",
+"virgilio/balla0",
+"virgilio/balla1",
+"virgilio/bandiera",
+"virgilio/boh",
+"virgilio/clessidra",
+"virgilio/colpito",
+"virgilio/corsa0",
+"virgilio/corsa1",
+"virgilio/fermo0",
+"virgilio/guarda",
+"virgilio/lancia"
+]
+},
+"virg1": {
+"col": 4,
+"rig": 3,
+"l": [
+"virgilio/lanterna",
+"virgilio/megafono",
+"virgilio/occhi",
+"virgilio/passo0",
+"virgilio/passo1",
+"virgilio/passo2",
+"virgilio/passo3",
+"virgilio/picnic",
+"virgilio/plana",
+"virgilio/salto",
+"virgilio/sbadiglia",
+"virgilio/schifo"
+]
+},
+"virg2": {
+"col": 4,
+"rig": 3,
+"l": [
+"virgilio/scudo",
+"virgilio/svenuto",
+"virgilio/tira",
+"virgilio/vergogna",
+"virgilio/vortice"
+]
+},
+"bea0": {
+"col": 4,
+"rig": 3,
+"l": [
+"bea/abbassa",
+"bea/alza",
+"bea/alzainf",
+"bea/aspetta",
+"bea/asta0",
+"bea/asta1",
+"bea/balla0",
+"bea/balla1",
+"bea/basso",
+"bea/chitarra",
+"bea/classica",
+"bea/colpito"
+]
+},
+"bea1": {
+"col": 4,
+"rig": 3,
+"l": [
+"bea/corsa0",
+"bea/corsa1",
+"bea/corsa2",
+"bea/corsa3",
+"bea/duello0",
+"bea/duello1",
+"bea/elettrica",
+"bea/fermo0",
+"bea/fermo1",
+"bea/gira",
+"bea/guarda"
+]
+},
+"bea2": {
+"col": 4,
+"rig": 3,
+"l": [
+"bea/infernale",
+"bea/infernale2",
+"bea/lancia",
+"bea/occhi",
+"bea/passo0",
+"bea/passo1",
+"bea/passo2",
+"bea/passo3",
+"bea/piega",
+"bea/salto",
+"bea/saluta"
+]
+},
+"bea3": {
+"col": 4,
+"rig": 3,
+"l": [
+"bea/scuote0",
+"bea/scuote1",
+"bea/sfreccia",
+"bea/spinge",
+"bea/strimpella",
+"bea/striscia0",
+"bea/striscia1",
+"bea/tuffo",
+"bea/vittoria",
+"bea/vola0",
+"bea/vola1"
+]
+},
+"nem0": {
+"col": 4,
+"rig": 3,
+"l": [
+"nemici/argenti0",
+"nemici/argenti1",
+"nemici/armatura0",
+"nemici/armatura1",
+"nemici/arpia0",
+"nemici/arpia1",
+"nemici/bagnino0",
+"nemici/bagnino1",
+"nemici/baule0",
+"nemici/baule1",
+"nemici/bibliotecaria0",
+"nemici/blatta0"
+]
+},
+"nem1": {
+"col": 4,
+"rig": 3,
+"l": [
+"nemici/budino0",
+"nemici/budino1",
+"nemici/bufera0",
+"nemici/bufera1",
+"nemici/burocrate0",
+"nemici/burocrate1",
+"nemici/burocrate2",
+"nemici/cannone0",
+"nemici/cannone1",
+"nemici/cavallo0",
+"nemici/cavallo1"
+]
+},
+"nem2": {
+"col": 4,
+"rig": 3,
+"l": [
+"nemici/censore0",
+"nemici/censore1",
+"nemici/centauro0",
+"nemici/centauro1",
+"nemici/cherubo0",
+"nemici/cherubo1",
+"nemici/ciacco0",
+"nemici/ciacco1",
+"nemici/clown0",
+"nemici/clown1"
+]
+},
+"nem3": {
+"col": 4,
+"rig": 3,
+"l": [
+"nemici/critico0",
+"nemici/critico1",
+"nemici/critico2",
+"nemici/cucu0",
+"nemici/cucu1",
+"nemici/cuoco0",
+"nemici/cuoco1",
+"nemici/cuore0",
+"nemici/cuore1",
+"nemici/dannato0",
+"nemici/dannato1",
+"nemici/dannato2"
+]
+},
+"nem4": {
+"col": 4,
+"rig": 3,
+"l": [
+"nemici/draghetto0",
+"nemici/drago0",
+"nemici/drago1",
+"nemici/farinata0",
+"nemici/farinata1",
+"nemici/fazioni0",
+"nemici/fazioni1",
+"nemici/filosofo0",
+"nemici/filosofo1",
+"nemici/furia0",
+"nemici/furia1"
+]
+},
+"nem5": {
+"col": 4,
+"rig": 3,
+"l": [
+"nemici/gargolla0",
+"nemici/gargolla1",
+"nemici/granchio0",
+"nemici/granchio1",
+"nemici/ladro0",
+"nemici/ladro1",
+"nemici/lisca0",
+"nemici/lisca1",
+"nemici/masso0",
+"nemici/masso1",
+"nemici/meteo0",
+"nemici/meteo1"
+]
+},
+"nem6": {
+"col": 4,
+"rig": 3,
+"l": [
+"nemici/metronotte0",
+"nemici/metronotte1",
+"nemici/metronotte2",
+"nemici/mimo0",
+"nemici/mimo1",
+"nemici/monaco0",
+"nemici/monaco1",
+"nemici/mosca0",
+"nemici/mosca1",
+"nemici/orso0",
+"nemici/orso1"
+]
+},
+"nem7": {
+"col": 4,
+"rig": 3,
+"l": [
+"nemici/pacco0",
+"nemici/pacco1",
+"nemici/paparazzo0",
+"nemici/paparazzo1",
+"nemici/pesce0",
+"nemici/pesce1",
+"nemici/pianta0",
+"nemici/pianta1",
+"nemici/pinguino0",
+"nemici/pinguino1",
+"nemici/pipistrello0",
+"nemici/pipistrello1"
+]
+},
+"nem8": {
+"col": 4,
+"rig": 3,
+"l": [
+"nemici/pluto0",
+"nemici/pluto1",
+"nemici/pompiere0",
+"nemici/pompiere1",
+"nemici/pompiere2",
+"nemici/rana0",
+"nemici/rana1",
+"nemici/scagnozzo0",
+"nemici/scagnozzo1",
+"nemici/segretaria0",
+"nemici/segretaria1"
+]
+},
+"nem9": {
+"col": 4,
+"rig": 3,
+"l": [
+"nemici/silenzio0",
+"nemici/silenzio1",
+"nemici/specchio0",
+"nemici/spendaccione0",
+"nemici/spendaccione1",
+"nemici/statua0",
+"nemici/statua1",
+"nemici/sumo0",
+"nemici/sumo1",
+"nemici/talpa0",
+"nemici/talpa1"
+]
+},
+"nem10": {
+"col": 4,
+"rig": 3,
+"l": [
+"nemici/timbro0",
+"nemici/timbro1",
+"nemici/timido0",
+"nemici/timido1",
+"nemici/tiro0",
+"nemici/tiro1",
+"nemici/tomba0",
+"nemici/tomba1",
+"nemici/topo0",
+"nemici/topo1",
+"nemici/tronco0",
+"nemici/tronco1"
+]
+},
+"nem11": {
+"col": 4,
+"rig": 3,
+"l": [
+"nemici/turista0",
+"nemici/turista1",
+"nemici/turista2",
+"nemici/ulisse0",
+"nemici/ulisse1",
+"nemici/uovo0",
+"nemici/valigia0",
+"nemici/valigia1",
+"nemici/venditore0",
+"nemici/venditore1",
+"nemici/vigile0",
+"nemici/vigile1"
+]
+},
+"nem12": {
+"col": 4,
+"rig": 3,
+"l": [
+"nemici/zanzara0",
+"nemici/zanzara1"
+]
+},
+"boss0": {
+"col": 4,
+"rig": 3,
+"l": [
+"boss/amanti0",
+"boss/amanti1",
+"boss/anteo0",
+"boss/anteo1",
+"boss/caffe0",
+"boss/caffe1",
+"boss/caffe2",
+"boss/capaneo0",
+"boss/capaneo1",
+"boss/capaneo2",
+"boss/capaneo3"
+]
+},
+"boss1": {
+"col": 4,
+"rig": 3,
+"l": [
+"boss/caronte0",
+"boss/caronte1",
+"boss/cerbero0",
+"boss/cerbero1",
+"boss/chitarrista0",
+"boss/chitarrista1",
+"boss/chitarrista2",
+"boss/correttore0",
+"boss/correttore1",
+"boss/correttore2",
+"boss/diavolo0",
+"boss/diavolo1"
+]
+},
+"boss2": {
+"col": 4,
+"rig": 3,
+"l": [
+"boss/direttore0",
+"boss/direttore1",
+"boss/direttore2",
+"boss/flegias0",
+"boss/flegias1",
+"boss/furiaA0",
+"boss/furiaB0",
+"boss/furiaC0",
+"boss/gerione0",
+"boss/gerione1",
+"boss/leone0",
+"boss/leone1"
+]
+},
+"boss3": {
+"col": 4,
+"rig": 3,
+"l": [
+"boss/lonza0",
+"boss/lonza1",
+"boss/lucifero0",
+"boss/lucifero1",
+"boss/lupa0",
+"boss/lupa1",
+"boss/malacoda0",
+"boss/malacoda1",
+"boss/medusa0",
+"boss/medusa1"
+]
+},
+"boss4": {
+"col": 4,
+"rig": 3,
+"l": [
+"boss/minosse0",
+"boss/minosse1",
+"boss/minosse2",
+"boss/minotauro0",
+"boss/minotauro1",
+"boss/pietro0",
+"boss/pietro1",
+"boss/pietro2",
+"boss/pietro3",
+"boss/pietro4"
+]
+},
+"boss5": {
+"col": 4,
+"rig": 3,
+"l": [
+"boss/pluto0",
+"boss/pluto1",
+"boss/pluto2",
+"boss/riciclato0",
+"boss/riciclato1",
+"boss/riciclato2",
+"boss/riciclato3"
+]
+},
+"scena0": {
+"col": 5,
+"rig": 4,
+"l": [
+"scena/albero",
+"scena/alberofinto",
+"scena/amantistatua",
+"scena/ampli",
+"scena/ampli9",
+"scena/armadio0",
+"scena/armadio1",
+"scena/arpa",
+"scena/bancarella",
+"scena/banco9",
+"scena/bancone",
+"scena/barca",
+"scena/baule0",
+"scena/baule1",
+"scena/bidone",
+"scena/boa9",
+"scena/botte9",
+"scena/bottega",
+"scena/braciere",
+"scena/busto"
+]
+},
+"scena1": {
+"col": 5,
+"rig": 4,
+"l": [
+"scena/cabinaruota",
+"scena/campanello",
+"scena/campanone",
+"scena/cancello",
+"scena/candelabro",
+"scena/carrello",
+"scena/carriola",
+"scena/cartello",
+"scena/casello",
+"scena/cavallo",
+"scena/cespuglio",
+"scena/cesta",
+"scena/chitarraa",
+"scena/chitarrac",
+"scena/chitarraf",
+"scena/chitarrar",
+"scena/ciabatta9",
+"scena/cigno",
+"scena/cinque",
+"scena/coccodrillo9"
+]
+},
+"scena2": {
+"col": 5,
+"rig": 4,
+"l": [
+"scena/colonna",
+"scena/comignolo",
+"scena/cono9",
+"scena/coppa9",
+"scena/corde9",
+"scena/corpo9",
+"scena/distributore",
+"scena/faro9",
+"scena/finestra0",
+"scena/finestra1",
+"scena/finestra2",
+"scena/finestra3",
+"scena/fontana",
+"scena/fontanella",
+"scena/forchettone",
+"scena/formaggio",
+"scena/forziere",
+"scena/fulmine",
+"scena/funghi",
+"scena/fuoco"
+]
+},
+"scena3": {
+"col": 5,
+"rig": 4,
+"l": [
+"scena/gabbia",
+"scena/grammofono9",
+"scena/insegnavento",
+"scena/jukebox",
+"scena/lampione",
+"scena/lampionecuore",
+"scena/lanterna9",
+"scena/lapide",
+"scena/lettere",
+"scena/letto",
+"scena/leva",
+"scena/libreria",
+"scena/librone",
+"scena/locomotiva",
+"scena/luna",
+"scena/manico9",
+"scena/mappamondo",
+"scena/negozio",
+"scena/numeri",
+"scena/ombrellone"
+]
+},
+"scena4": {
+"col": 5,
+"rig": 4,
+"l": [
+"scena/oro",
+"scena/orologio",
+"scena/osso",
+"scena/pallafuoco",
+"scena/palloncini",
+"scena/palo",
+"scena/panca",
+"scena/panchina",
+"scena/panni",
+"scena/papera9",
+"scena/pentola",
+"scena/piatti",
+"scena/pila",
+"scena/pirolini9",
+"scena/plettro9",
+"scena/poltrona",
+"scena/pomodoro",
+"scena/pompa",
+"scena/porta",
+"scena/portadata"
+]
+},
+"scena5": {
+"col": 5,
+"rig": 4,
+"l": [
+"scena/portale0",
+"scena/portale1",
+"scena/proiettore9",
+"scena/pupazzo",
+"scena/quadro",
+"scena/quinta",
+"scena/ragnatela",
+"scena/regali",
+"scena/riflettore",
+"scena/ritratto0",
+"scena/ritratto1",
+"scena/rose9",
+"scena/scaffale",
+"scena/scaletta",
+"scena/scaracasa",
+"scena/scaramostro",
+"scena/scarasole",
+"scena/scarauccello",
+"scena/scrivaniadev",
+"scena/sedia9"
+]
+},
+"scena6": {
+"col": 5,
+"rig": 4,
+"l": [
+"scena/sipario9",
+"scena/slitta",
+"scena/souvenir",
+"scena/spaghetti",
+"scena/statua9",
+"scena/telefono",
+"scena/tenda",
+"scena/teschi",
+"scena/teschio9",
+"scena/tombino",
+"scena/tronco",
+"scena/tubo",
+"scena/tuboposta",
+"scena/vagone",
+"scena/valigie",
+"scena/valvola",
+"scena/zattera"
+]
+},
+"comp0": {
+"col": 4,
+"rig": 3,
+"l": [
+"comparse/adamo0",
+"comparse/adamo1",
+"comparse/anima0",
+"comparse/anima1",
+"comparse/banchiere0",
+"comparse/banchiere1",
+"comparse/banditore0",
+"comparse/banditore1",
+"comparse/barbiere0",
+"comparse/barbiere1",
+"comparse/bassista0",
+"comparse/bassista1"
+]
+},
+"comp1": {
+"col": 4,
+"rig": 3,
+"l": [
+"comparse/batterista0",
+"comparse/batterista1",
+"comparse/bottegaia0",
+"comparse/bottegaia1",
+"comparse/brunetto0",
+"comparse/brunetto1",
+"comparse/carceriere0",
+"comparse/carceriere1",
+"comparse/cerberino0",
+"comparse/cerberino1",
+"comparse/comitivaA0",
+"comparse/comitivaA1"
+]
+},
+"comp2": {
+"col": 4,
+"rig": 3,
+"l": [
+"comparse/comitivaB0",
+"comparse/comitivaB1",
+"comparse/contessa",
+"comparse/coppia0",
+"comparse/coppia1",
+"comparse/coro0",
+"comparse/coro1",
+"comparse/disegnatore0",
+"comparse/disegnatore1",
+"comparse/fan0",
+"comparse/fan1"
+]
+},
+"comp3": {
+"col": 4,
+"rig": 3,
+"l": [
+"comparse/gatto0",
+"comparse/gatto1",
+"comparse/gemma0",
+"comparse/gemma1",
+"comparse/grillo9",
+"comparse/gufo0",
+"comparse/gufo1",
+"comparse/imbonitore0",
+"comparse/lettore0",
+"comparse/lettore1",
+"comparse/lumaca0",
+"comparse/lumaca1"
+]
+},
+"comp4": {
+"col": 4,
+"rig": 3,
+"l": [
+"comparse/mamma0",
+"comparse/mamma1",
+"comparse/matelda0",
+"comparse/matelda1",
+"comparse/mercatante",
+"comparse/mulo0",
+"comparse/mulo1",
+"comparse/narratore0",
+"comparse/nipote0",
+"comparse/nipote1",
+"comparse/notaio0",
+"comparse/notaio1"
+]
+},
+"comp5": {
+"col": 4,
+"rig": 3,
+"l": [
+"comparse/omero0",
+"comparse/omero1",
+"comparse/pecora0",
+"comparse/pecora1",
+"comparse/pegni0",
+"comparse/pegni1",
+"comparse/pirata0",
+"comparse/pirata1",
+"comparse/pistolero0",
+"comparse/pistolero1",
+"comparse/rivale0",
+"comparse/rivale1"
+]
+},
+"comp6": {
+"col": 4,
+"rig": 3,
+"l": [
+"comparse/scheletro",
+"comparse/stagista0",
+"comparse/stagista1",
+"comparse/stazio0",
+"comparse/stazio1",
+"comparse/sub0",
+"comparse/sub1",
+"comparse/tastierista0",
+"comparse/tastierista1",
+"comparse/taxi0",
+"comparse/ugolino0",
+"comparse/ugolino1"
+]
+},
+"comp7": {
+"col": 4,
+"rig": 3,
+"l": [
+"comparse/voceA0",
+"comparse/voceB0",
+"comparse/voceC0"
+]
+},
+"ospiti0": {
+"col": 4,
+"rig": 3,
+"l": [
+"ospiti/abbondio0",
+"ospiti/cactus",
+"ospiti/capsula",
+"ospiti/diligenza0",
+"ospiti/gatto0",
+"ospiti/grillo0",
+"ospiti/insegna",
+"ospiti/orlando0",
+"ospiti/palma",
+"ospiti/pinocchio0",
+"ospiti/pulcinella0",
+"ospiti/robot0"
+]
+},
+"ospiti1": {
+"col": 4,
+"rig": 3,
+"l": [
+"ospiti/rotolacampo",
+"ospiti/saloon",
+"ospiti/scooter0",
+"ospiti/scooter1",
+"ospiti/tartaruga0",
+"ospiti/volpe0"
+]
+},
+"celebri0": {
+"col": 4,
+"rig": 3,
+"l": [
+"celebri/alieno0",
+"celebri/alieno1",
+"celebri/artusi0",
+"celebri/artusi1",
+"celebri/astronauta0",
+"celebri/astronauta1",
+"celebri/boccaccio0",
+"celebri/boccaccio1",
+"celebri/brunelleschi0",
+"celebri/brunelleschi1",
+"celebri/cavernicolo0",
+"celebri/cavernicolo1"
+]
+},
+"celebri1": {
+"col": 4,
+"rig": 3,
+"l": [
+"celebri/centurione0",
+"celebri/centurione1",
+"celebri/cesare0",
+"celebri/cesare1",
+"celebri/colombo0",
+"celebri/colombo1",
+"celebri/disco0",
+"celebri/disco1",
+"celebri/galileo0",
+"celebri/galileo1",
+"celebri/garibaldi0",
+"celebri/garibaldi1"
+]
+},
+"celebri2": {
+"col": 4,
+"rig": 3,
+"l": [
+"celebri/gioconda0",
+"celebri/gioconda1",
+"celebri/giotto0",
+"celebri/giotto1",
+"celebri/leonardo0",
+"celebri/leonardo1",
+"celebri/lorenzo0",
+"celebri/lorenzo1",
+"celebri/machiavelli0",
+"celebri/machiavelli1",
+"celebri/marcopolo0",
+"celebri/marcopolo1"
+]
+},
+"celebri3": {
+"col": 4,
+"rig": 3,
+"l": [
+"celebri/meucci0",
+"celebri/meucci1",
+"celebri/michelangelo0",
+"celebri/michelangelo1",
+"celebri/petrarca0",
+"celebri/petrarca1",
+"celebri/robot0",
+"celebri/robot1",
+"celebri/savonarola0",
+"celebri/savonarola1",
+"celebri/vivaldi0",
+"celebri/vivaldi1"
+]
+},
+"icone0": {
+"col": 6,
+"rig": 5,
+"l": [
+"icone/aeroplanino",
+"icone/aglio",
+"icone/ala",
+"icone/alloro",
+"icone/asta",
+"icone/aureola",
+"icone/bandierina",
+"icone/basso",
+"icone/bomboletta",
+"icone/calamaio",
+"icone/campana",
+"icone/cantucci",
+"icone/chiavi",
+"icone/chitarra",
+"icone/clessidra",
+"icone/cristallo",
+"icone/cuore",
+"icone/disco",
+"icone/domanda",
+"icone/eneide",
+"icone/esclamativo",
+"icone/fioretto",
+"icone/fischietto",
+"icone/gelato",
+"icone/giullare",
+"icone/gomma",
+"icone/lanterna",
+"icone/m_album",
+"icone/m_bivio",
+"icone/m_guida"
+]
+},
+"icone1": {
+"col": 6,
+"rig": 5,
+"l": [
+"icone/m_inferno",
+"icone/m_labora",
+"icone/m_nube",
+"icone/m_opzioni",
+"icone/m_oroscopo",
+"icone/m_portale",
+"icone/m_sala",
+"icone/m_trofei",
+"icone/m_viaggio",
+"icone/macchina",
+"icone/mappa",
+"icone/megafono",
+"icone/ombrello",
+"icone/panino",
+"icone/penna",
+"icone/plettri",
+"icone/puntini",
+"icone/rima",
+"icone/sacco",
+"icone/schiacciata",
+"icone/segnalibro",
+"icone/specchio",
+"icone/stivali",
+"icone/tappo",
+"icone/virgola",
+"icone/vortice"
+]
+},
+"abiti0": {
+"col": 5,
+"rig": 4,
+"l": [
+"abiti/c_astronauta",
+"abiti/c_cilindro",
+"abiti/c_corona",
+"abiti/c_cowboy",
+"abiti/c_cresta",
+"abiti/c_cuffie",
+"abiti/c_cuoco",
+"abiti/c_elica",
+"abiti/c_fiocco",
+"abiti/c_mago",
+"abiti/c_pirata",
+"abiti/v_baffi",
+"abiti/v_bandana",
+"abiti/v_barba",
+"abiti/v_benda",
+"abiti/v_maschera",
+"abiti/v_monocolo",
+"abiti/v_naso",
+"abiti/v_sole",
+"abiti/v_visore"
+]
+},
+"gemma0": {
+"col": 4,
+"rig": 3,
+"l": [
+"gemma/abbassa",
+"gemma/cade",
+"gemma/colpito",
+"gemma/fermo",
+"gemma/lancia",
+"gemma/passo0",
+"gemma/passo1",
+"gemma/passo2",
+"gemma/predica",
+"gemma/salto",
+"gemma/svenuto",
+"gemma/vittoria"
+]
+},
+"ritr0": {
+"col": 5,
+"rig": 4,
+"l": [
+"ritratti/amanti0",
+"ritratti/argenti0",
+"ritratti/bea0",
+"ritratti/bea1",
+"ritratti/bea10",
+"ritratti/bea11",
+"ritratti/bea2",
+"ritratti/bea3",
+"ritratti/bea4",
+"ritratti/bea5",
+"ritratti/bea6",
+"ritratti/bea7",
+"ritratti/bea8",
+"ritratti/bea9",
+"ritratti/bibliotecaria0",
+"ritratti/brunetto0",
+"ritratti/caronte0",
+"ritratti/cerbero0",
+"ritratti/cherubo0",
+"ritratti/chitarrista0"
+]
+},
+"ritr1": {
+"col": 5,
+"rig": 4,
+"l": [
+"ritratti/ciacco0",
+"ritratti/cuoco0",
+"ritratti/dante0",
+"ritratti/dante1",
+"ritratti/dante10",
+"ritratti/dante11",
+"ritratti/dante2",
+"ritratti/dante3",
+"ritratti/dante4",
+"ritratti/dante5",
+"ritratti/dante6",
+"ritratti/dante7",
+"ritratti/dante8",
+"ritratti/dante9",
+"ritratti/diavolo0",
+"ritratti/direttore0",
+"ritratti/fan0",
+"ritratti/farinata0",
+"ritratti/filosofo0",
+"ritratti/flegias0"
+]
+},
+"ritr2": {
+"col": 5,
+"rig": 4,
+"l": [
+"ritratti/gatto0",
+"ritratti/gemma0",
+"ritratti/gemma1",
+"ritratti/gemma10",
+"ritratti/gemma11",
+"ritratti/gemma2",
+"ritratti/gemma3",
+"ritratti/gemma4",
+"ritratti/gemma5",
+"ritratti/gemma6",
+"ritratti/gemma7",
+"ritratti/gemma8",
+"ritratti/gemma9",
+"ritratti/gerione0",
+"ritratti/gufo0",
+"ritratti/leone0",
+"ritratti/lonza0",
+"ritratti/lucifero0",
+"ritratti/lupa0",
+"ritratti/malacoda0"
+]
+},
+"ritr3": {
+"col": 5,
+"rig": 4,
+"l": [
+"ritratti/matelda0",
+"ritratti/medusa0",
+"ritratti/minosse0",
+"ritratti/paparazzo0",
+"ritratti/pietro0",
+"ritratti/pluto0",
+"ritratti/pompiere0",
+"ritratti/segretaria0",
+"ritratti/statua0",
+"ritratti/ulisse0"
+]
+},
+"ritr4": {
+"col": 5,
+"rig": 4,
+"l": [
+"ritratti/virgilio0",
+"ritratti/virgilio1",
+"ritratti/virgilio10",
+"ritratti/virgilio11",
+"ritratti/virgilio2",
+"ritratti/virgilio3",
+"ritratti/virgilio4",
+"ritratti/virgilio5",
+"ritratti/virgilio6",
+"ritratti/virgilio7",
+"ritratti/virgilio8",
+"ritratti/virgilio9"
+]
+}
+}
