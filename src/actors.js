@@ -14,6 +14,7 @@ import { passo9, passoC9, visino9, rovinato } from './carattere.js';
 import { notaRiff, tuttoRiff } from './liuteria.js';
 import { cuori9, passo9N } from './consigli.js';
 import { PESCE9, pelo9, spruzzo9 } from './cura.js';
+import { epocaDi, conEpoca, drawPixel } from './epoche.js';
 import { mira, bocca, gira9, carica9, segnoCarica, posaMira } from './mira.js';
 import { ciabatta, passoCiabatta, drawCiabatta } from './segreti.js';
 import { inMano, dopoPasso, primaDiAttacco, amplifica, pesoBorsa, sottoEroe, sopraEroe, regalo, quantaRoba } from './armi.js';
@@ -275,7 +276,9 @@ export class Player {
     sprBody(w + f, x - cx, q.y - cy + 1, q.face < 0);
   }
   draw(cx, cy) {
-    if (drawViaggiatori(this, cx, cy)) return; this.drawPartner(cx, cy);
+    if (drawViaggiatori(this, cx, cy)) return; conEpoca(epocaDi(this.gm, this.partner), () => this.drawPartner(cx, cy)); if (this.swapT <= 12 && drawPixel(this, cx, cy)) return; conEpoca(epocaDi(this.gm, this.who), () => this.drawEroe(cx, cy));
+  }
+  drawEroe(cx, cy) {
     if (this.swapT > 12) return;
     const f = this.frame(), flip = (this.scala ? ((this.appeso >> 3) & 1 ? 1 : -1) : this.frena > 0 && this.ground ? this.frenaF : this.face) < 0, X = this.cx - cx, Y = this.feet - cy + 1, B = this.who === 'bea';
     if (this.lite > 0) { drawLite(this, X - 8, Y); return; } if (this.invis > 0 && !this.dead) { if (this.invis < 90 && (this.invis >> 2) & 1) { /* sta per finire */ } else g.globalAlpha = .38; } if (this.inv > 0 && !this.dead && !this.angel && this.swapT === 0 && !this.hurtT && (this.inv >> 3) & 1) g.globalAlpha = .5; sottoEroe(this, X, Y); capelli(this, this.gm, X, Y, flip);

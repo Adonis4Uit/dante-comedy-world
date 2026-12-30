@@ -32,10 +32,13 @@ export function loadAtlas() {
 // 8 bit: i pixel grossi di sempre, con le facce al doppio della definizione. 16 bit: disegni al doppio della definizione
 // (o raddoppiati con gli spigoli smussati, se manca l'originale), luci e ombre calcolate qui, sfondi dipinti.
 const fogliHD = [], ORIG = { ...FRAMES }, fonti = {}, VOLTI_HD = /^(ritratti|tagli|sigla)\//; let lett = null, orig = null;
-export const sedici = () => save.grafica !== 8;
+// Epoca (0.1.19): per un pezzo di disegno, per un personaggio o per tutta la scena si può usare un'altra grafica, qualunque sia quella scelta. 0 = quella scelta.
+export let epoca = 0; const fontiE = { 8: {}, 16: {}, 32: {} };
+export function mettiEpoca(v) { epoca = v === save.grafica ? 0 : v || 0; g.imageSmoothingEnabled = (epoca || save.grafica) === 32 && !!SUP; return epoca; }
+export const sedici = () => (epoca || save.grafica) !== 8;
 // Super grafica (0.1.16): un pacchetto a parte coi disegni a quattro punti per punto, già ombreggiati come statuine. Ogni voce: [foglio, x, y, w, h, margine sinistro, margine sopra].
 export let SUP = null;
-export const superG = () => !!SUP && save.grafica === 32;
+export const superG = () => !!SUP && (epoca || save.grafica) === 32;
 export function mettiSuper(o) { SUP = o; }
 let vestiS = null; // chi veste gli eroi anche a quattro punti per punto (pacchi.js)
 export function mettiVestiS(f) { vestiS = f; }
@@ -62,27 +65,27 @@ function ombreggia(a, w, h, bordi) {
   return o;
 }
 export function fonte(k) {
-  if (fonti[k]) return fonti[k]; if (superG()) { const s = SUP.f[k]; if (s && uguale0(k)) return (fonti[k] = [SUP.img[s[0]], s[1] + s[5], s[2] + s[6], 4, s]); if (vestiS && atlas !== base) { const v = vestiS(k); if (v) return (fonti[k] = v); } }
-  const f = FRAMES[k], bella = sedici(), faccia = VOLTI_HD.test(k); if (!bella && !faccia) return (fonti[k] = [atlas, f[0], f[1], 1]);
+  const M9 = epoca ? fontiE[epoca] : fonti; if (M9[k]) return M9[k]; if (superG()) { const s = SUP.f[k]; if (s && uguale0(k)) return (M9[k] = [SUP.img[s[0]], s[1] + s[5], s[2] + s[6], 4, s]); if (vestiS && atlas !== base) { const v = vestiS(k); if (v) return (M9[k] = v); } }
+  const f = FRAMES[k], bella = sedici(), faccia = VOLTI_HD.test(k); if (!bella && !faccia) return (M9[k] = [atlas, f[0], f[1], 1]);
   const hd = HDF[k], o = ORIG[k], w = f[2] * 2, h = f[3] * 2; if (!lett) lett = atlas === base ? orig || (orig = leggi(base, base.width, base.height)) : leggi(atlas, atlas.width, atlas.height); let a = null, z = null;
   if (hd && o && o[0] === f[0] && o[1] === f[1] && fogliHD[hd[0]]) {
     // Un pacchetto o un vestito può aver cambiato i colori: se il cambio è regolare si ricolora anche il disegno grande.
     let M = null, regolare = true; if (atlas !== base) { if (!orig) orig = leggi(base, base.width, base.height); a = punti(lett, f[0], f[1], f[2], f[3]); const b = punti(orig, f[0], f[1], f[2], f[3]); let uguali = true; M = new Map(); for (let i = 0; i < a.length; i++) { if (a[i] !== b[i]) uguali = false; const m = M.get(b[i]); if (m === undefined) M.set(b[i], a[i]); else if (m !== a[i]) { regolare = false; break; } } if (uguali && regolare) M = null; }
-    if (regolare) { if (!M && (k.startsWith('sfondi/') || !bella)) return (fonti[k] = [fogliHD[hd[0]], hd[1], hd[2], 2]); const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(fogliHD[hd[0]], hd[1], hd[2], w, h, 0, 0, w, h); z = punti(q, 0, 0, w, h); if (M) for (let i = 0; i < z.length; i++) { const m = M.get(z[i]); if (m !== undefined) z[i] = m; } }
+    if (regolare) { if (!M && (k.startsWith('sfondi/') || !bella)) return (M9[k] = [fogliHD[hd[0]], hd[1], hd[2], 2]); const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(fogliHD[hd[0]], hd[1], hd[2], w, h, 0, 0, w, h); z = punti(q, 0, 0, w, h); if (M) for (let i = 0; i < z.length; i++) { const m = M.get(z[i]); if (m !== undefined) z[i] = m; } }
   }
   if (!z) z = smussa(a || punti(lett, f[0], f[1], f[2], f[3]), f[2], f[3]); if (bella && k !== 'font' && !k.startsWith('sfondi/')) z = ombreggia(z, w, h, /_(top|fill)|passerella|dettaglio/.test(k) ? 0 : 1);
-  if (superG() && !k.startsWith('sfondi/')) return (fonti[k] = [tela2(smussa(z, w, h), w * 2, h * 2), 0, 0, 4]);
-  return (fonti[k] = [tela2(z, w, h), 0, 0, 2]);
+  if (superG() && !k.startsWith('sfondi/')) return (M9[k] = [tela2(smussa(z, w, h), w * 2, h * 2), 0, 0, 4]);
+  return (M9[k] = [tela2(z, w, h), 0, 0, 2]);
 }
 // Raddoppia un'immagine sciolta (insegna, colonne) con gli stessi spigoli e le stesse ombre dei disegni.
 export function raddoppia(im) { const w = im.width, h = im.height, a = punti(leggi(im, w, h), 0, 0, w, h); return tela2(ombreggia(smussa(a, w, h), w * 2, h * 2, 0), w * 2, h * 2); }
-export function setAtlas(c) { atlas = c; lett = null; for (const k in fonti) delete fonti[k]; for (const k in tintCache) delete tintCache[k]; for (const k in fontCache) delete fontCache[k]; for (const f of svuota) f(); }
+export function setAtlas(c) { atlas = c; lett = null; for (const k in fonti) delete fonti[k]; for (const v in fontiE) fontiE[v] = {}; for (const k in tintCache) delete tintCache[k]; for (const k in fontCache) delete fontCache[k]; for (const f of svuota) f(); }
 export const svuota = []; // chi tiene copie di disegni si iscrive qui per rifarle
 
 // Varianti ricolorate (lampo bianco, sagoma scura), create una volta sola.
 const tintCache = {};
 function tinted(name, color) {
-  const key = name + color;
+  const key = name + color + (epoca || '');
   if (tintCache[key]) return tintCache[key];
   const f = FRAMES[name], c = document.createElement('canvas');
   const s = fonte(name), m = s[4]; c.width = m ? m[3] : f[2] * s[3]; c.height = m ? m[4] : f[3] * s[3];

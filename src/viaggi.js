@@ -229,7 +229,7 @@ export const VIAGGI = {
 };
 PLUS.push(VIAGGI.binari, VIAGGI.stige, VIAGGI.lava, VIAGGI.volo);
 // Dopo certi cerchi, prima di andare avanti, c'è il viaggio: una volta sola, poi si rifà quando si vuole dai livelli Plus.
-const DOPO9 = { 4: 'binari', 6: 'stige', 7: 'lava', 8: 'volo' };
+const DOPO9 = { 3: 'secoli', 4: 'binari', 5: 'storia', 6: 'stige', 7: 'lava', 8: 'volo' };
 export function passaViaggio(i, then) {
   const k = DOPO9[i], V = save.visti.viaggi = save.visti.viaggi || {}; if (!k || V[k] || (save.plus || {})[VIAGGI[k].id]) return then(); V[k] = 1; storeSave(); return new Card(VIAGGI[k], () => new Play(VIAGGI[k], { dopo: then }));
 }
