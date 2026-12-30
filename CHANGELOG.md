@@ -1,5 +1,20 @@
 # Novità
 
+## 0.1.14
+**Tre porte che non sono sulla mappa, e un personaggio segreto.** È una versione di prova.
+
+### Le porte segrete
+- Un luccichio sul muro, nella Lussuria, nell'Avarizia e nel Cocito: la porta compare quando ci passi vicino. Quando esci torni dov'eri.
+- **Cerchio zero, sala d'attesa**: hai il numero 743 e si serve l'1. Si avanza solo quando la segretaria legge. Se guarda, fermo!
+- **Dietro le quinte**: le fiamme sono di cartone e i nemici sono in pausa caffè. Non fanno male, si lamentano.
+- **Il Purgatorio, chiuso per ferie**: sette cornici, sette P che girano intorno alla testa. A ogni cornice ne va via una e si salta più in alto.
+
+### Personaggio segreto
+- Chi trova le tre porte sblocca **Gemma Donati**, la moglie di Dante. Lui è a letto con la febbre, 36 e 9, e a riprendere Beatrice ci va lei. Ha le sue pose, dodici facce, le sue battute e la ciabatta, che torna sempre indietro. Si accende dal Laboratorio.
+
+### Anche
+- Una pagina nuova nella guida, sette trofei. Il museo ha anche la 0.1.13.
+
 ## 0.1.13
 **La chitarra si costruisce, i riff si compongono, Dante tiene un diario e l'Inferno ha le finestre.** È una versione di prova.
 

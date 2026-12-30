@@ -1,7 +1,7 @@
 // Nucleo: schermo, colori, comandi, disegno. Risoluzione vera 320x180, 60 passi al secondo.
 import { ATLAS_SRC, FRAMES, HD_SRC, HDF } from './atlas.js';
 
-export const VERSIONE = '0.1.13';
+export const VERSIONE = '0.1.14';
 // Versione dimostrativa: Paradiso e Selva, il resto nel gioco completo. La partita resta la stessa e continua di là.
 export const DEMO = !!window.DCWDemo || /[?&]demo\b/.test(location.search);
 export const W = 320, H = 180, TILE = 16;
@@ -79,12 +79,15 @@ function tinted(name, color) {
   return (tintCache[key] = c);
 }
 
+// Nomi scambiati al volo: quando al posto di Dante c'è Gemma, ogni suo fotogramma diventa quello di lei.
+export const AL9 = {};
 export function hasFrame(name) { return !!FRAMES[name]; }
-export function frameSize(name) { const f = FRAMES[name]; return f ? [f[2], f[3]] : [0, 0]; }
+export function frameSize(name) { const f = FRAMES[AL9[name] || name]; return f ? [f[2], f[3]] : [0, 0]; }
 
 // Disegna un fotogramma con l'angolo in alto a sinistra in x,y (sempre su pixel interi).
 export const mancanti = {};
 export function spr(name, x, y, flip = false, tint = null, flipY = false) {
+  name = AL9[name] || name;
   const f = FRAMES[name];
   if (!f) { mancanti[name] = (mancanti[name] | 0) + 1; return; } // niente quadratini viola: i nomi che mancano si leggono dalle prove
   x = Math.round(x); y = Math.round(y);
@@ -100,6 +103,7 @@ export function spr(name, x, y, flip = false, tint = null, flipY = false) {
 }
 // Come spr, ma ancorato ai piedi: x = centro, y = linea del terreno.
 export function sprFeet(name, x, y, flip, tint) {
+  name = AL9[name] || name;
   const f = FRAMES[name]; if (!f) return spr(name, x, y);
   spr(name, Math.round(x) - (f[2] >> 1), Math.round(y) - f[3], flip, tint);
 }
@@ -212,11 +216,13 @@ export const ganci = { salvato: null, aspetto: null };
 export function storeSave() { try { localStorage.setItem('dcw1', JSON.stringify(save)); } catch (e) { /* senza memoria */ } if (ganci.salvato) ganci.salvato(); }
 // Disegna solo un pezzo di un fotogramma (per le mattonelle).
 export function sprPart(name, sx, sy, w, h, x, y) {
+  name = AL9[name] || name;
   const f = FRAMES[name]; if (!f) return;
   const q = fonte(name), z = q[3]; g.drawImage(q[0], q[1] + sx * z, q[2] + sy * z, w * z, h * z, Math.round(x), Math.round(y), w, h);
 }
 // Ancorato al punto forte del personaggio (corpo), così le pose larghe non "scivolano".
 export function sprBody(name, x, y, flip, tint) {
+  name = AL9[name] || name;
   const f = FRAMES[name]; if (!f) return spr(name, x, y);
   const ax = f[4] === undefined ? f[2] >> 1 : f[4];
   spr(name, Math.round(x) - (flip ? f[2] - 1 - ax : ax), Math.round(y) - f[3], flip, tint);

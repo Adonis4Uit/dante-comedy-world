@@ -22,6 +22,8 @@ const X = await pg.evaluate(() => { const D = DCW, o = {}, foto = n => { D.diseg
   // La 0.1.13: tavola, liuteria, cinema, torneo.
   gm = metti(new D.Play(D.tavolaDi(1))); P(gm, 30); gm.p.place(24 * 16, 128); gm.p.partner = 'virgilio'; P(gm, 34, i => i > 6 ? ['right'] : []); gm.p.inv = 0; gm.def.tavola.r.t = 999; gm.fac = null; gm.pops = []; foto('tavola');
   D.save.liuto = 15; D.save.colLiuto = 'azzurro'; D.save.adesivo = 2; gm = metti(new D.Liuteria()); P(gm, 20); gm.su = 30; foto('liuteria'); D.save.puntata = 20; gm = metti(new D.Cinema9()); gm.i = 3; P(gm, 200); foto('cinema');
-  gm = metti(new D.Torneo()); gm.n = 4; gm.avvia(); gm.st = 'podio'; gm.P.forEach((q, i) => { q.tot = [8, 11, 6, 3][i]; }); P(gm, 60); foto('torneo'); return o; });
+  gm = metti(new D.Torneo()); gm.n = 4; gm.avvia(); gm.st = 'podio'; gm.P.forEach((q, i) => { q.tot = [8, 11, 6, 3][i]; }); P(gm, 60); foto('torneo');
+  gm = metti(new D.Play(D.PLUS.find(q => q.id === 'quinte'))); P(gm, 50); { const e = gm.wd.ents.find(z => z.enemy); gm.p.place(e.x - 20, 160); gm.wd.updateCam(gm.p, true); gm.spawnNear(true); P(gm, 20); gm.pops = gm.pops.slice(-1); gm.fac = null; gm.p.inv = 0; } foto('quinte');
+  D.save.trucchi = {}; D.save.gemma = 1; D.mettiGemma(); gm = metti(new D.Play(1, { tappa: 1 })); gm.p.partner = 'virgilio'; gm.p.place(420, 160); gm.wd.updateCam(gm.p, true); gm.spawnNear(true); P(gm, 40); P(gm, 14, i => i === 0 ? ['b'] : []); gm.p.throwT = 9; gm.fac = null; gm.p.inv = 0; gm.pops = []; foto('gemma'); D.save.gemma = 0; D.mettiGemma(); return o; });
 for (const n in X) fs.writeFileSync(`${out}/${n}.png`, Buffer.from(X[n], 'base64'));
 console.log('foto', F.length + Object.keys(X).length, err.slice(0, 3)); await b.close();

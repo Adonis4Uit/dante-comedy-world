@@ -189,4 +189,4 @@ export function ricolora(q, pre, coppie) {
 export function monta(c) { setAtlas(c); }
 export const preparaFoto = u => carica(u);
 // Il nome scelto per il proprio eroe, al posto di quello vero.
-export const nomeEroe = n => { const e = save.eroe; return e && e.on && e.nome && n === { dante: 'DANTE', bea: 'BEATRICE', virgilio: 'VIRGILIO' }[e.corpo] ? e.nome : n; };
+export const nomeEroe = n => { if (save.gemma && n === 'DANTE') return 'GEMMA'; const e = save.eroe; return e && e.on && e.nome && n === { dante: 'DANTE', bea: 'BEATRICE', virgilio: 'VIRGILIO' }[e.corpo] ? e.nome : n; };

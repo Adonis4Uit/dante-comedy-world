@@ -505,5 +505,17 @@
 "bea/passo0": 12,
 "bea/passo1": 12,
 "bea/passo2": 12,
-"bea/passo3": 13
+"bea/passo3": 13,
+"gemma/fermo": 9,
+"gemma/passo0": 9,
+"gemma/passo1": 9,
+"gemma/passo2": 9,
+"gemma/salto": 16,
+"gemma/cade": 15,
+"gemma/lancia": 13,
+"gemma/abbassa": 11,
+"gemma/colpito": 13,
+"gemma/svenuto": 18,
+"gemma/vittoria": 13,
+"gemma/predica": 12
 }

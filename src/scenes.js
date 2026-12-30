@@ -34,6 +34,7 @@ import { annota, stepPuntata, stepTavola, drawTavola, drawTavolaSopra, passaTavo
 import { stepCarattere, reagisci, umore9, drawFinestre, ombreLunghe, frenaSveni, drawSvieni, Svenimenti } from './carattere.js';
 import { coro9, stepNatura, scegliRemix, coloreChitarra } from './liuteria.js';
 import { Torneo, stepRuoli, Sfondi9 } from './torneo.js';
+import { stepSegreti, drawSegreti, mettiGemma, paccoGemma } from './segreti.js';
 import { stepStrade, drawStrade, hudStrade, drawTerzineSopra, drawCarriola } from './strade.js';
 import { stepMaestro, drawMaestro, stepPenna, stepAmico, drawAmico, luceAmico, stepAffi, drawTribuna, Compagni } from './amici.js';
 import { Lettere, Copertine, Copertina, LibroBianco } from './cella.js';
@@ -330,7 +331,7 @@ export class Play {
     if (e.trig === 'V' && !p.partner) { e.gone2 = true; p.vx = 0; this.vis = { x: p.cx + 40, y: p.feet }; this.wd.burst(p.cx + 40, p.feet - 16, 8); sfx('luce'); this.say([['DANTE', 'dante3', 'MAESTRO! SIETE VOI? VIRGILIO?'], ['VIRGILIO', 'virgilio0', 'PURTROPPO. FACCIO QUESTO TOUR DA TREDICI SECOLI.'], ['VIRGILIO', 'virgilio1', 'CI DIAMO IL CAMBIO: IO FACCIO LUCE, PLANO E VEDO I PONTI NASCOSTI.'], ['VIRGILIO', 'virgilio4', 'TU STRISCI NEI BUCHI. QUELLO È LAVORO DA POETI GIOVANI.'], ['DANTE', 'dante6', 'SARÒ LA VOSTRA OMBRA!'], ['VIRGILIO', 'virgilio6', 'QUI L\'OMBRA SONO IO.']], () => { p.partner = 'virgilio'; p.trail = [{ x: this.vis.x, y: this.vis.y }]; this.vis = null; sfx('cinque'); this.pop(p.cx, p.y - 12, 'SQUADRA!', 'y'); }); }
     if (e.trig === 'E' && p.ground && !this.over) {
       if (this.def.needObol && !this.obol) { if (!this.nag || this.t - this.nag > 200) { this.nag = this.t; this.say([['CARONTE', 'caronte0', 'SENZA OBOLO NON SI REMA. L\'HANNO LASCIATO IN ALTO, INDIETRO.']]); p.x -= 20; } return; }
-      if (this.def.stanza) { if (!this.uscito) { this.uscito = true; this.esceLibro(); } return; }
+      if (this.def.stanza || (this.def.segreta && this.torna)) { if (!this.uscito) { this.uscito = true; this.esceLibro(); } return; }
       this.over = true; this.control = false; this.chase = null; p.vx = 0; if (p.resta) p.riunisci(); this.win = 1; this.wd.shots = []; p.haloOut = false; play('vittoria');
     }
   }
@@ -354,7 +355,7 @@ export class Play {
       if (wd.at(tx, ty) === 'D') { if (this.obol) { wd.openDoor(); wd.shake = 10; sfx('leva'); this.pop(p.cx, p.y - 12, 'OBOLO ACCETTATO', 'y'); } else if (!this.nag || this.t - this.nag > 240) { this.nag = this.t; p.vx = 0; this.say([['CARONTE', 'caronte0', 'CANCELLO A PEDAGGIO. SERVE L\'OBOLO: È IN ALTO, POCO DOPO LE PRIME ZATTERE.']]); } }
     }
     for (const e of wd.ents) if (e.plat) e.step(this);
-    primaMezzo(this); p.step(); passoMondo(this); stepMagia(this); passoSogno(this); stepAscensore(this); stepScalata(this); passoIncontri(this); passoFinezze(this); stepMaestro(this); stepPenna(this); stepAmico(this); stepAffi(this); stepLista(this); stepStrade(this); stepCarattere(this); stepNatura(this); stepPuntata(this); stepTavola(this); stepRuoli(this); if (this.t % 30 === 1) scegliRemix(this); stepVolo(p, this);
+    primaMezzo(this); p.step(); passoMondo(this); stepMagia(this); passoSogno(this); stepAscensore(this); stepScalata(this); passoIncontri(this); passoFinezze(this); stepMaestro(this); stepPenna(this); stepAmico(this); stepAffi(this); stepLista(this); stepStrade(this); stepCarattere(this); stepNatura(this); stepPuntata(this); stepTavola(this); stepRuoli(this); stepSegreti(this); if (this.t % 30 === 1) scegliRemix(this); stepVolo(p, this);
     for (const e of wd.ents) if (!e.plat && !e.trig && !e.gone) e.step(this);
     for (const e of wd.ents) if (e.trig && !e.gone2 && Math.abs(p.cx - e.sx) < 10 && Math.abs(p.feet - e.sy) < 70) this.trigger(e);
     if (this.boss && !p.dead && !(this.sonno > 0)) this.boss.step(); if (this.chase) this.chase.step();
@@ -379,7 +380,7 @@ export class Play {
     if (this.boss && !this.boss.pass) this.boss.draw(cx, cy);
     if (this.vis) sprBody('virgilio/lanterna', this.vis.x - cx, this.vis.y - cy + 1, true);
     if (this.trans) this.drawTrans(cx, cy); else if (this.entrata) this.drawEntrata(cx, cy); else if (this.corsa) drawCorsa(this, cx, cy); else { const G = gigante(this), sella = mezzo(this) ? mezzo(this).su || 0 : 0; if (sella) { g.save(); g.translate(0, -sella); } if (G > 1) { g.save(); const X = p.cx - cx, Y = p.feet - cy; g.translate(X, Y); g.scale(G, G); g.translate(-X, -Y); } if (!(p.nasc9 > 0)) p.draw(cx, cy); if (G > 1) g.restore(); if (sella) g.restore(); drawMezzo(this, cx, cy); }
-    drawAmico(this, cx, cy); drawCarriola(this, cx, cy); drawStrade(this, cx, cy); drawTerzineSopra(this, cx, cy); drawMaestro(this, cx, cy); drawTocchi(this, cx, cy); drawTaglia(this, cx, cy); if (this.soloFoto) { drawSopra(this, cx, cy); drawShots(this, cx, cy); wd.drawParts(); aria(this.def.id, wd.t, cx, cy, true); return; } drawGelo(this, cx, cy); drawSpeciale(this, cx, cy); drawSopra(this, cx, cy); drawShots(this, cx, cy); wd.drawParts(); aria(this.def.id, wd.t, cx, cy, true);
+    drawAmico(this, cx, cy); drawCarriola(this, cx, cy); drawStrade(this, cx, cy); drawTerzineSopra(this, cx, cy); drawMaestro(this, cx, cy); drawTocchi(this, cx, cy); drawSegreti(this, cx, cy); drawTaglia(this, cx, cy); if (this.soloFoto) { drawSopra(this, cx, cy); drawShots(this, cx, cy); wd.drawParts(); aria(this.def.id, wd.t, cx, cy, true); return; } drawGelo(this, cx, cy); drawSpeciale(this, cx, cy); drawSopra(this, cx, cy); drawShots(this, cx, cy); wd.drawParts(); aria(this.def.id, wd.t, cx, cy, true);
     if (wd.darkA > .1) { const V = p.who === 'virgilio', L = [[p.cx - cx, p.cy - cy, V ? 104 : 44]]; if (p.partner === 'virgilio' && p.trail[0]) L.push([p.trail[0].x - cx, p.trail[0].y - 20 - cy, 40]); { const l = luceAmico(this); if (l) L.push([l[0] - cx, l[1] - cy, 62]); } for (const s of wd.shots) L.push([s.x + 5 - cx, s.y + 5 - cy, 14]); darkness(L, wd.darkA); }
     if (!this.taglio && !this.finale) for (const q of this.pops) if (q.x - cx > -24 && q.x - cx < W + 24 && (q.t < 60 || (q.t >> 2) & 1)) scritta9(q.s, clamp(q.x - cx - q.s.length * 4, 4, W - q.s.length * 8 - 4), Math.max(32, q.y - cy), q.c);
     if (this.imp > 0 && !p.dead) this.drawImpreca(cx, cy); if (this.flash > 0) fade(Math.min(.35, this.flash / 24)); if (MODI.neve || this.def.nevica) neve(this.t, cx); if (this.win > 14) this.festa();
@@ -543,7 +544,7 @@ export class Title {
     const T = () => new Title(this.pag || 'RICORDI');
     if (s === 'CONTINUA') go(() => manca9() ? new Riassunto(() => new MapScene()) : new MapScene()); else if (s === 'TRE MINUTI') go(() => partiVeloce()); else if (s === 'LIVELLI PLUS') go(() => new app.Plus()); else if (s === 'GIRO D\'ONORE') go(() => new Giro(T)); else if (s === 'ENCICLOPEDIA') go(() => new Enciclopedia(T)); else if (s === 'BACHECA') go(() => new Bacheca(T)); else if (s === 'LETTERE') go(() => new Lettere(T)); else if (s === 'COPERTINE') go(() => new Copertine(T)); else if (s === 'COMPAGNI') go(() => new Compagni(T)); else if (s === 'DIARIO') go(() => new Diario(T)); else if (s === 'CINEMA') go(() => new Cinema9(T)); else if (s === 'SVENIMENTI') go(() => new Svenimenti(T)); else if (s === 'SFONDI') go(() => new Sfondi9(T)); else if (s === 'TORNEO') go(() => new Torneo(T)); else if (s === 'RICORDI' || s === 'ALTRO' || s === 'GIOCHI') { this.pag = s; this.i = 0; } else if (s === 'SALA GIOCHI') go(() => new SalaGiochi()); else if (s === 'BOTTEGA') go(() => new Shop(() => new Title())); else if (s === 'INCONTRI') go(() => new Incontri(T)); else if (s === 'MUSICA') go(() => new Jukebox(T)); else if (s === 'MUSEO') go(() => new Museo(T));
     else if (s === 'LABORATORIO') go(() => new Laboratorio()); else if (s === 'OPZIONI') go(() => new Options()); else if (s === 'GUIDA') go(() => new app.Guida()); else if (s === 'TROFEI') go(() => new Trofei()); else if (s === 'ALBUM') go(() => new Album()); else if (s === 'OROSCOPO') go(() => new Oroscopo()); else if (s === 'OFFICINA') entraOfficina(() => new Title()); else if (s === 'SALVATAGGIO') go(() => app.nube()); else if (s === 'ESCI') app.esci(); else if (s.startsWith('NOVITÀ')) scaricaNuova(); else if (s === 'NUOVA PARTITA') this.sure = true;
-    else { Object.assign(save, { level: 0, faints: 0, florins: 0, pages: {}, patches: {}, score: {}, dischi: {}, gatti: {}, pezzi: 0, plus: {}, battuti: {}, tappa: {}, copie: {}, ob: {}, giro: 0, banca: null, fughe: 0, band: 0, coperte: {}, liuto: 0, puntata: 0, tavole: {}, diario: [], pegno: null, sconto: 0, hero: 'dante' }); storeSave(); go(() => new Scelta()); }
+    else { Object.assign(save, { level: 0, faints: 0, florins: 0, pages: {}, patches: {}, score: {}, dischi: {}, gatti: {}, pezzi: 0, plus: {}, battuti: {}, tappa: {}, copie: {}, ob: {}, giro: 0, banca: null, fughe: 0, band: 0, coperte: {}, liuto: 0, puntata: 0, tavole: {}, segreti: {}, gemma: 0, diario: [], pegno: null, sconto: 0, hero: 'dante' }); storeSave(); go(() => new Scelta()); }
   }
   // Lo sfondo: il quadro dei tre regni. Nel Laboratorio si rimettono quelli di prima, anche quello che segue i progressi.
   sfondo() { const v = varia('titolo'); return v === 'cammino' ? ['selva', 'selva', 'acheronte', 'limbo', 'lussuria', 'gola'][save.level] || 'palco' : v || 'regni'; }
@@ -660,13 +661,14 @@ export class Shop {
   }
 }
 // Gli abiti cambiano i colori direttamente nel foglio degli sprite, come un cambio di tavolozza. Prima si montano varianti e pacchetti.
-export function applySkins() { const [c, q] = componi(); for (const s of SKINS) if (s.map.length && save.wear && save.wear[s.w] === s.id) { ricolora(q, s.w + '/', s.map); ricolora(q, 'ritratti/' + s.w, s.map); } coloreChitarra(ricolora, q); monta(c); applicaTesti(); }
+export function applySkins() { const [c, q] = componi(); for (const s of SKINS) if (s.map.length && save.wear && save.wear[s.w] === s.id) { ricolora(q, s.w + '/', s.map); ricolora(q, 'ritratti/' + s.w, s.map); } coloreChitarra(ricolora, q); mettiGemma(); monta(c); applicaTesti(); }
 // Battute, frasi da svenimento e musiche dei pacchetti accesi. Quelle del gioco restano da parte e tornano appena si spegne il pacchetto.
 export const VOCI_DI = {}, CIBI = {}; // battute e cibo di un solo cerchio, dai pacchetti
 const TESTI_VERI = {}, SVENI_VERI = FAINT_LINES.slice();
+app.rifaiTesti = () => applicaTesti();
 function applicaTesti() {
   for (const k in TESTI_VERI) { const [w, m] = k.split('.'); if (TESTI_VERI[k]) VOCI[w][m] = TESTI_VERI[k]; else delete VOCI[w][m]; delete TESTI_VERI[k]; }
-  FAINT_LINES.length = 0; togliBrani(); const S = [], U = {}; for (const k in VOCI_DI) delete VOCI_DI[k]; for (const k in CIBI) delete CIBI[k]; for (const p of attivi()) { for (const w in p.voci) for (const m in p.voci[w]) { const k = w + '.' + m; if (!(k in TESTI_VERI)) TESTI_VERI[k] = VOCI[w][m] || null; VOCI[w][m] = [...(TESTI_VERI[k] === VOCI[w][m] ? [] : VOCI[w][m]), ...p.voci[w][m]]; } S.push(...p.svenimenti); for (const l in p.vociDi) { const Z = VOCI_DI[l] = VOCI_DI[l] || {}; for (const w in p.vociDi[l]) Z[w] = { ...(Z[w] || {}), ...p.vociDi[l][w] }; } Object.assign(CIBI, p.cibo); Object.assign(U, p.suoni); for (const n in p.brani) nuovoBrano(n, p.brani[n]); }
+  FAINT_LINES.length = 0; togliBrani(); const S = [], U = {}; for (const k in VOCI_DI) delete VOCI_DI[k]; for (const k in CIBI) delete CIBI[k]; for (const p of [...attivi(), ...paccoGemma()]) { for (const w in p.voci) for (const m in p.voci[w]) { const k = w + '.' + m; if (!(k in TESTI_VERI)) TESTI_VERI[k] = VOCI[w][m] || null; VOCI[w][m] = [...(TESTI_VERI[k] === VOCI[w][m] ? [] : VOCI[w][m]), ...p.voci[w][m]]; } S.push(...p.svenimenti); for (const l in p.vociDi) { const Z = VOCI_DI[l] = VOCI_DI[l] || {}; for (const w in p.vociDi[l]) Z[w] = { ...(Z[w] || {}), ...p.vociDi[l][w] }; } Object.assign(CIBI, p.cibo); Object.assign(U, p.suoni); for (const n in p.brani) nuovoBrano(n, p.brani[n]); }
   FAINT_LINES.push(...(S.length ? S : SVENI_VERI)); montaSuoni(U);
 }
 // ---------- opzioni ----------

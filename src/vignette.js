@@ -23,6 +23,7 @@ const VIG9 = {
   gita: [q => [['virgilio/fermo0', 40], ['comparse/comitivaA0', 80], ['comparse/comitivaB0', 112]], ['GITA CON TURISTI. NE SONO TORNATI {X} SU 6.']],
   patente: [q => [['scena/barca', 74], ['comparse/nipote0', 60, 1, 14]], ['HA GUIDATO IL NIPOTE. HO PREGATO.']],
   fuga: [q => [['bea/fermo0', 50], ['comparse/carceriere0', 108]], ['BEATRICE HA PROVATO A SCAPPARE. SENZA DI ME.']],
+  segreto9: [q => [['dante/occhi', 48], ['scena/porta', 104]], ['UNA PORTA SEGRETA. VIRGILIO LO SAPEVA.', 'PASSAGGIO NASCOSTO. NASCOSTO MALE.']],
   ladro: [q => [['dante/impreca', 44], ['nemici/ladro0', 104]], ['MI HANNO DERUBATO. CON PROFESSIONALITÀ.']],
   tappa: [q => [['dante/corsa1', 50], ['virgilio/corsa0', 96]], ['{L}: FATTA. LE GAMBE SONO RIMASTE LÌ.', 'ALTRA STRADA. LE STESSE SCARPE.', 'ABBIAMO CAMMINATO TANTO. IO DI PIÙ.', '{L}. PANORAMA BRUTTO, SERVIZIO PESSIMO.']],
   capitolo: [q => [['dante/scrive', 60]], ['HO SCRITTO TRE VERSI. DUE SONO BELLI.', 'NUOVO CAPITOLO. LA PENNA MACCHIA.']],

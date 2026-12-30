@@ -9,7 +9,7 @@ import { daSito, prepara, rifai, archivio } from './pacchi.js';
 
 const SITO_API = 'https://adonisgagliardi.com/dantecomedyworld/', APP = window.DCWApp || null;
 export const nube = { on: false, codice: '', stato: '', t: 0 };
-const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CHIAVE = 'dcw1_codice', NUMERI = ['level', 'faints', 'florins', 'pezzi', 'veloce', 'giro', 'fughe', 'band', 'liuto', 'puntata', 'affi', 'ultima'], GRUPPI = ['trofei', 'score', 'stat', 'seen', 'pages', 'patches', 'best', 'own', 'dischi', 'gatti', 'plus', 'battuti', 'album', 'tappa', 'copie', 'giochi', 'incontri', 'ob', 'nem', 'coperte', 'tavole', 'costellazioni', 'armi', 'visti'];
+const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CHIAVE = 'dcw1_codice', NUMERI = ['level', 'faints', 'florins', 'pezzi', 'veloce', 'giro', 'fughe', 'band', 'liuto', 'puntata', 'affi', 'ultima'], GRUPPI = ['trofei', 'score', 'stat', 'seen', 'pages', 'patches', 'best', 'own', 'dischi', 'gatti', 'plus', 'battuti', 'album', 'tappa', 'copie', 'giochi', 'incontri', 'ob', 'nem', 'coperte', 'tavole', 'segreti', 'costellazioni', 'armi', 'visti'];
 const numero = v => Number.isFinite(v) ? clamp(Math.floor(v), 0, 9999999) : 0;
 // Quello che viaggia: i progressi. Volumi e grafica restano di ogni dispositivo.
 function estrai() { const o = { hero: save.hero === 'bea' ? 'bea' : 'dante', wear: { ...save.wear } }; for (const k of NUMERI) o[k] = save[k]; for (const k of GRUPPI) o[k] = { ...save[k] }; return o; }

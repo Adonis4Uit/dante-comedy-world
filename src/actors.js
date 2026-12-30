@@ -1,5 +1,5 @@
 // Protagonisti, nemici, oggetti e proiettili.
-import { g, W, H, PAL, atlas, fonte, svuota, spr, sprBody, sprFeet, rect, text, textC, pad, hit, rel, save, clamp, sign, rnd, overlap, frameSize } from './core.js';
+import { AL9, g, W, H, PAL, atlas, fonte, svuota, spr, sprBody, sprFeet, rect, text, textC, pad, hit, rel, save, clamp, sign, rnd, overlap, frameSize } from './core.js';
 import { FRAMES } from './atlas.js';
 import { Orme, Seguace } from './seguito.js';
 import { sfx, play, nota } from './audio.js';
@@ -9,6 +9,7 @@ import { MODI, quanti, varia } from './pacchi.js';
 import { nPezzi } from './compagni.js';
 import { passo9, passoC9, visino9, rovinato } from './carattere.js';
 import { notaRiff, tuttoRiff } from './liuteria.js';
+import { ciabatta, passoCiabatta, drawCiabatta } from './segreti.js';
 import { inMano, dopoPasso, primaDiAttacco, amplifica, pesoBorsa, sottoEroe, sopraEroe, regalo, quantaRoba } from './armi.js';
 import { primaDelPasso, caduta, inAria, frenata, potereVuoto, litigio, posaBuffa, capelli, drawLite, festaNemici, bugiardino, sinistro, segnaSvenimento, cartello, stelle } from './scenette.js';
 
@@ -292,7 +293,7 @@ export function stepShots(gm) {
   const wd = gm.wd, p = gm.p;
   for (const s of wd.shots) {
     s.life--; s.t = (s.t || 0) + 1; s.x += s.vx; s.y += s.vy; if (s.g) s.vy += s.g;
-    if (s.kind === 'verso') s.y += Math.sin(s.t * .5) * .5;
+    if (s.kind === 'verso') s.y += Math.sin(s.t * .5) * .5; passoCiabatta(s, p);
     if (s.kind === 'lume') { s.x = p.cx + (s.face > 0 ? 4 : -34); s.y = p.y - 2; }
     if (s.passo) s.passo(s, gm); if (s.wait > 0) { s.wait--; if (s.wait === 0) { sfx('colpo'); if (wd.breakAt(s.x + 9, s.y + 24, 20)) sfx('botta'); } continue; }
     if (s.kind === 'aureola') {
@@ -324,6 +325,7 @@ export function drawShots(gm, cx, cy) {
     if (s.wait > 0) continue;
     if (s.kind === 'lume') { const k = s.t / 10, cl = LUME[varia('lume')] || 'wyo'; for (let i = 0; i < 9; i++) { const a = -1.5 + k * 1.6 + i * .16, R = 24; rect(X + (s.face > 0 ? 0 : 30) + Math.cos(a) * R * s.face, Y + 15 + Math.sin(a) * R, 4, 4, cl[i > 6 ? 0 : i > 3 ? 1 : 2]); } continue; }
     if (s.kind === 'fuoco') { const [q, h] = frameSize('scena/fuoco'); spr('scena/fuoco', X + 9 - q / 2, Y + 50 - h, f); continue; }
+    if (ciabatta(s)) { drawCiabatta(s, X, Y); continue; }
     if (s.kind === 'verso' && nCol) { const q = 'colpod' + ((s.t >> 2) % nCol), [a, b] = frameSize(q); spr(q, X + 4 - (a >> 1), Y + 4 - (b >> 1), s.vx < 0, s.gold && f ? PAL.y : null); }
     else if (s.kind === 'verso') { rect(X - 1, Y - 1, 10, 9, 'k'); text(s.ch, X + .5, Y, s.gold ? (f ? 'w' : 'y') : f ? 'y' : 'w'); }
     else if (s.kind === 'aureola') { if (f) spr('aureola0', X, Y); else spr('aureola1', X + 4, Y - 1); }
@@ -338,11 +340,12 @@ export function drawShots(gm, cx, cy) {
 // Dante senza cappuccio né alloro: la parte alta dello sprite cambia colore, niente disegni in più.
 const nudi = {}; svuota.push(() => { for (const k in nudi) delete nudi[k]; });
 function spoglio(f, X, Y, flip) {
+  f = AL9[f] || f;
   let c = nudi[f]; const q = FRAMES[f]; if (!q) return; if (!c) { const z = fonte(f); c = nudi[f] = document.createElement('canvas'); c.width = q[2] * z[3]; c.height = q[3] * z[3]; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(z[0], z[1], z[2], c.width, c.height, 0, 0, c.width, c.height); const h = Math.min(12, q[3]) * z[3], d = x.getImageData(0, 0, c.width, h), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3]) { const r = a[i], v = a[i + 1], b = a[i + 2]; if ((r === 216 && v === 40) || (r === 136 && v === 20)) { a[i] = 84; a[i + 1] = 52; a[i + 2] = 28; } else if (r === 0 && v > 80 && b === 0) { a[i] = 124; a[i + 1] = 64; a[i + 2] = 0; } } x.putImageData(d, 0, 0); }
   const ax = q[4] === undefined ? q[2] >> 1 : q[4]; X = Math.round(X); Y = Math.round(Y) - q[3]; if (!flip) g.drawImage(c, X - ax, Y, q[2], q[3]); else { g.save(); g.translate(X - (q[2] - 1 - ax) + q[2], Y); g.scale(-1, 1); g.drawImage(c, 0, 0, q[2], q[3]); g.restore(); }
 }
 // Modalità testona: la testa si ridisegna più grande sopra a quella vera.
-export function testona(f, X, Y, flip) { const q = FRAMES[f]; if (!q) return; const z = fonte(f), h = Math.min(14, q[3] >> 1), k = MODI.testa, ax = q[4] === undefined ? q[2] >> 1 : q[4]; g.save(); g.translate(Math.round(X), Math.round(Y) - q[3] + h); g.scale(flip ? -k : k, k); g.drawImage(z[0], z[1], z[2], q[2] * z[3], h * z[3], -ax, -h, q[2], h); g.restore(); }
+export function testona(f, X, Y, flip) { f = AL9[f] || f; const q = FRAMES[f]; if (!q) return; const z = fonte(f), h = Math.min(14, q[3] >> 1), k = MODI.testa, ax = q[4] === undefined ? q[2] >> 1 : q[4]; g.save(); g.translate(Math.round(X), Math.round(Y) - q[3] + h); g.scale(flip ? -k : k, k); g.drawImage(z[0], z[1], z[2], q[2] * z[3], h * z[3], -ax, -h, q[2], h); g.restore(); }
 
 // ---------- oggetti ----------
 export const ITEM = { o: 'icone/rima', $: 'moneta', P: 'icone/pagina', T: 'icone/toppa', '+': 'icone/schiacciata', L: 'icone/alloro', N: 'icone/penna', H: 'icone/cuore', O: 'icone/fiorino' };

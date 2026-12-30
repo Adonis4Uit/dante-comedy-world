@@ -73,10 +73,11 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - **Musica tua**: chitarra da costruire e colorare, registratore di riff, coro dei nemici, remix dei livelli
 - **Fumetto e ricordi**: tavole a fumetti giocabili, diario a vignette, storia a puntate col cinema muto, sei modi di svenire, sfondi per il telefono
 - Torneo di minigiochi in quattro, ruoli scambiati, gioco con una mano sola
-- Ventisette livelli Plus, album di figurine, juke-box, giornale del gufo, più di 170 trofei, 30 pagine perdute
+- **Segreti**: tre porte nascoste (sala d'attesa, dietro le quinte, Purgatorio chiuso per ferie) e Gemma Donati giocabile, con la ciabatta
+- Trenta livelli Plus, album di figurine, juke-box, giornale del gufo, più di 180 trofei, 30 pagine perdute
 - Quindici armi e mosse, nove oggetti da tasca: si scelgono con la borsa veloce mentre il gioco aspetta
 - Botteghe in cui entrare, sacchi di fiorini, fontane, panchine e distributori
-- Guida in diciannove pagine e schede che spiegano le cose la prima volta che succedono
+- Guida in venti pagine e schede che spiegano le cose la prima volta che succedono
 - Laboratorio: creatore dell'eroe (anche da una foto), voci registrate, negozio delle mod, museo delle versioni
 - Otto pacchetti di casa, officina segreta, gestore degli asset, mod e DLC: [docs/MOD.md](docs/MOD.md)
 
@@ -126,6 +127,7 @@ Servono Node e Playwright.
 - `node tests/capi.mjs` batte gli otto boss nuovi, ognuno col suo trucco
 - `node tests/luoghi.mjs` prova crollo, scale, correnti, teatro, treno, calendario
 - `node tests/bonus.mjs` prova sogno, ascensore, scalata, cielo, gente e nemici nuovi, obiettivi, aiuti, foto, bacheca, partita veloce
+- `node tests/segreti.mjs` prova le porte segrete e Gemma
 - `node tests/carattere.mjs` prova diario, tavole, liuteria, riff, svenimenti, torneo e ruoli scambiati
 - `node tests/nemesi.mjs` prova i boss fuori serie, gli affari e le strade nuove
 - `node tests/amici.mjs` prova la gabbia, la band, le copertine, i compagni, il duetto e il finale doppio
