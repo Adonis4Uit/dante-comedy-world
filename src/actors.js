@@ -1,4 +1,5 @@
 // Protagonisti, nemici, oggetti e proiettili.
+import { viaggio9, drawViaggiatori } from './viaggi.js';
 import { superSalto, salita9, planaLibro, drawAbilita } from './abilita.js';
 import { cosaS, alone, colpoS } from './supera.js';
 import { AL9, g, W, H, PAL, atlas, fonte, svuota, spr, sprBody, sprFeet, rect, text, textC, pad, hit, rel, save, clamp, sign, rnd, overlap, frameSize, superG, tondaS, lustroS } from './core.js';
@@ -54,7 +55,7 @@ export class Player {
     if (this.angel > 0) this.stepAngel();
     if (!this.dead && primaDelPasso(this, gm)) { this.vy = Math.min(this.vy + .3, 4.6); wd.move(this, 0, this.vy); if (this.ground) this.vy = 0; dopoPasso(this, gm); return; }
     if (this.dead) { this.dead++; dopoPasso(this, gm); this.vy = Math.min(this.vy + .3, 5); if (this.y < wd.h * 16 + 60) wd.move(this, 0, this.vy); return; }
-    if (suScala(this, gm)) { dopoPasso(this, gm); return; }
+    if (suScala(this, gm)) { dopoPasso(this, gm); return; } if (viaggio9(this, gm)) { dopoPasso(this, gm); return; }
     const free = gm.control && !this.auto, L = free ? pad.left : this.auto === 'left', R = free ? pad.right : this.auto === 'right';
     const A = free && hit.a, AH = free && pad.a, D = free && pad.down;
     this.look = false;
@@ -274,7 +275,7 @@ export class Player {
     sprBody(w + f, x - cx, q.y - cy + 1, q.face < 0);
   }
   draw(cx, cy) {
-    this.drawPartner(cx, cy);
+    if (drawViaggiatori(this, cx, cy)) return; this.drawPartner(cx, cy);
     if (this.swapT > 12) return;
     const f = this.frame(), flip = (this.scala ? ((this.appeso >> 3) & 1 ? 1 : -1) : this.frena > 0 && this.ground ? this.frenaF : this.face) < 0, X = this.cx - cx, Y = this.feet - cy + 1, B = this.who === 'bea';
     if (this.lite > 0) { drawLite(this, X - 8, Y); return; } if (this.invis > 0 && !this.dead) { if (this.invis < 90 && (this.invis >> 2) & 1) { /* sta per finire */ } else g.globalAlpha = .38; } if (this.inv > 0 && !this.dead && !this.angel && this.swapT === 0 && !this.hurtT && (this.inv >> 3) & 1) g.globalAlpha = .5; sottoEroe(this, X, Y); capelli(this, this.gm, X, Y, flip);

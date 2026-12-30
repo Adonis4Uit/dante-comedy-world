@@ -89,6 +89,7 @@ function spiegaBoss(gm) {
 }
 // ---------- controllo: ogni pochi passi ----------
 export function passoConsigli(gm) {
+  if (gm.def.viaggio) return;
   if (gm.t % 60 === 0) save.stat.tempo = (save.stat.tempo | 0) + 1; // secondi giocati, per l'elenco delle partite
   const p = gm.p, wd = gm.wd, G = grado9(); if (gm.win || p.dead || !gm.control || gm.talk || gm.domanda || gm.scheda || gm.rapida || gm.trans || gm.taglio || gm.finale) return;
   if (gm.boss) { if (gm.boss.t > 24 && !gm.volo || gm.boss.t > 90) spiegaBoss(gm); for (const b of gm.boss.parti || [gm.boss]) if (b && b.vuln === false) b.chiuso9 = 1; return; }

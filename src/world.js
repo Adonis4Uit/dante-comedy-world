@@ -3,6 +3,7 @@ import { terraS, ombreMuri, alone, volumeS, buioS, cosaS } from './supera.js';
 import { drawAcqua9, drawAcquaS } from './cura.js';
 import { g, W, H, TILE, PAL, spr, sprPart, sprFeet, sprBody, rect, text, hasFrame, frameSize, clamp, rnd, overlap, save, svuota, sedici, superG, pulviscolo } from './core.js';
 import { DECO } from './actors.js';
+import { flusso9 } from './viaggi.js';
 import { corrente, drawCorrente, drawVagone, drawPennarello } from './ambienti.js';
 
 const SOLID = new Set(['#', 'X', 'D', 'v', '_', '⇒', '⇐']);
@@ -142,7 +143,7 @@ export class World {
     const lus = superG() ? [] : null; let ac = false; for (let ty = y0; ty <= y0 + 12; ty++) for (let tx = x0; tx <= x0 + 21; tx++) {
       const c = tx < 0 || tx >= this.w ? '.' : this.at(tx, ty); if (c === '.') continue;
       const X = tx * TILE - cx, Y = ty * TILE - cy; if (lus && VOLUME[c]) { if (c !== '[' && c !== ']' || (c === ']') === (this.fase === 1)) lus.push([X, Y, 16, VOLUME[c]]); }
-      if (corrente(c)) { drawCorrente(c, X, Y, this.t, !corrente(this.at(tx, ty - 1)) && c !== '˅'); continue; } if (d.pennarello && drawPennarello(this, c, tx, ty, X, Y)) continue; if (d.treno && c === '#') { drawVagone(this, tx, ty, X, Y); continue; }
+      if (corrente(c)) { if (d.viaggio) { flusso9(c, X, Y, this.t + tx * 3 + ty * 7, d.lava); continue; } drawCorrente(c, X, Y, this.t, !corrente(this.at(tx, ty - 1)) && c !== '˅'); continue; } if (d.pennarello && drawPennarello(this, c, tx, ty, X, Y)) continue; if (d.treno && c === '#') { drawVagone(this, tx, ty, X, Y); continue; }
       if (c === '⇒' || c === '⇐') { const v = c === '⇒' ? 1 : -1, k = ((this.t * v >> 1) % 8 + 8) % 8; rect(X, Y, 16, 16, 'k'); rect(X, Y + 1, 16, 6, 'd'); for (let i = -8; i < 16; i += 8) { const x = X + i + k; if (x >= X && x < X + 14) { rect(x, Y + 2, 2, 4, 'y'); rect(x + (v > 0 ? 2 : -1), Y + 3, 1, 2, 'y'); } } rect(X, Y + 7, 16, 1, 'l'); sprPart(d.biome + '_fill', (tx & 1) * 16, 0, 16, 7, X, Y + 9); rect(X + 6, Y + 9, 5, 5, 'k'); rect(X + 7, Y + 10, 3, 3, 'l'); continue; }
       if (c === '♪') { const v = this.suono, su = v > 0, lamp = v < 46 && (this.t >> 2) & 1, y = Y + Math.round(Math.sin(this.t * .1 + tx * .8) * (su ? 1 : 0)); if (su && !lamp) { rect(X, y, 16, 7, 'k'); rect(X, y + 1, 16, 5, 'yocp'[tx & 3]); rect(X, y + 1, 16, 1, 'w'); rect(X + 7, y + 3, 2, 2, 'k'); } else for (let i = 0; i < 16; i += 5) rect(X + i, Y + 2, 2, 1, su ? 'y' : '#7c7cb0'); continue; }
       if (c === '#') {

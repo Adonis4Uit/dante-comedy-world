@@ -9,6 +9,7 @@ import { LEVELS } from './levels.js';
 import { SCALATA, Cielo } from './bonus.js';
 import { fineTappaVeloce } from './finezze.js';
 import { passaCella } from './cella.js';
+import { passaViaggio } from './viaggi.js';
 import { suonatori } from './amici.js';
 import { Play, Card, go, trofeo, startLevel, MapScene, cutGate, cutFall, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutLimbo, cutLussuria, cutGola, cutIntro, Fine, FineDemo, barando } from './scenes.js';
 import { cutAvarizia, cutDite, cutMalebolge, cutCocito, cutStelle, cutSalva } from './basso.js';
@@ -92,7 +93,7 @@ Object.assign(Play.prototype, {
     if (i === 0 && fine) trofeo('evasa'); if (!this.hits && fine) trofeo('illeso'); if (i >= 0 && fine) { save.level = Math.max(save.level, i + 1); fattaTappa(i, 3); } if (i < 0 && fine) { save.plus = save.plus || {}; save.plus[D.id] = 1; trofeo('plus'); } storeSave();
     if (!fine) { const c = { terz: p.terz, rime: p.rime, maxHp: p.maxHp, partner: p.partner || (D.hero === 'bea' ? null : 'virgilio'), who: p.who, score: this.score, hits: this.hits, ciacco: !!this.ciacco, kills: this.kills, cadute: this.cadute, poteri: this.poteri, foto: this.foto, aiuti: this.aiuti, t0: this.t0, svenuto: 0 }; go(() => new Play(i < 0 ? D : i, { arena: true, carry: c, sfida: this.sfida })); return; }
     if (i < 0 && this.dopo9) { go(this.dopo9); return; }
-    const poi = i < 0 ? () => new Plus() : gia || this.def.alt && i > 0 || this.sfida ? () => new MapScene() : DEMO && i === 1 ? () => new FineDemo() : [() => cutGate(() => cutFall(() => cutCage(() => cutSelva(() => startLevel(1))))), () => cutPorta(() => startLevel(2)), () => cutBarca(() => cutBand(() => cutLimbo(() => startLevel(3)))), () => cutLussuria(() => startLevel(4)), () => cutGola(() => startLevel(5)), () => cutAvarizia(() => startLevel(6)), () => cutDite(() => startLevel(7)), () => cutMalebolge(() => startLevel(8)), () => cutCocito(() => startLevel(9)), () => save.interi ? cutStelle(() => new Fine()) : usciamo()][i], r = this.resoconto(), dopo = i >= 0 && !gia && !this.sfida && !(this.def.alt && i > 0) && !DEMO ? () => passaCella(i, poi) : poi; go(() => new Giornale(r, dopo), 'pagina');
+    const poi = i < 0 ? () => new Plus() : gia || this.def.alt && i > 0 || this.sfida ? () => new MapScene() : DEMO && i === 1 ? () => new FineDemo() : [() => cutGate(() => cutFall(() => cutCage(() => cutSelva(() => startLevel(1))))), () => cutPorta(() => startLevel(2)), () => cutBarca(() => cutBand(() => cutLimbo(() => startLevel(3)))), () => cutLussuria(() => startLevel(4)), () => cutGola(() => startLevel(5)), () => cutAvarizia(() => startLevel(6)), () => cutDite(() => startLevel(7)), () => cutMalebolge(() => startLevel(8)), () => cutCocito(() => startLevel(9)), () => save.interi ? cutStelle(() => new Fine()) : usciamo()][i], r = this.resoconto(), dopo = i >= 0 && !gia && !this.sfida && !(this.def.alt && i > 0) && !DEMO ? () => passaCella(i, () => passaViaggio(i, poi)) : poi; go(() => new Giornale(r, dopo), 'pagina');
   },
   // ---------- palestra ----------
   lezione() {

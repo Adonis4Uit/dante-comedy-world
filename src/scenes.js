@@ -27,6 +27,7 @@ import { acquaSopra } from './cura.js';
 const ariaS = (id, t, cx, cy) => { pulviscolo(true); aria(id, t, cx, cy, true); pulviscolo(false); };
 import { ombreS, luceS, primoPianoS, veloS, accendiSuper } from './supera.js';
 import { tesoriAlti } from './abilita.js';
+import { drawBinari, drawVelo, hudViaggio } from './viaggi.js';
 import { GRADI, grado9, mettiGrado, SceltaGrado, passoConsigli, drawConsigli, cuori9 } from './consigli.js';
 import { GRAFICHE, SceltaGrafica } from './scelte.js';
 import { skinOra, cambiaSkin } from './pelle.js';
@@ -244,7 +245,7 @@ export class Play {
     this.obol = false; this.over = false; this.boss = null; this.score = (o.carry && o.carry.score) || 0; this.combo = 0; this.comboT = 0; this.fac = null; this.guida = null; this.guidaT = 0; this.ult = {}; this.facT = 0; this.build(null); app.ui = 'gioco'; if (o.carry) { this.hits = o.carry.hits || 0; for (const k of ['kills', 'cadute', 'poteri', 'foto', 'aiuti', 't0', 'svenuto']) if (o.carry[k] !== undefined) this[k] = o.carry[k]; } this.dopo9 = o.dopo; preparaOb(this); scegliTaglia(this);
   }
   build(check) {
-    this.sca = null; this.carr9 = null; this.H9 = []; this.strisce9 = null; this.orme9 = null; this.pelo = null; this.freccia = 0; this.perso = 0; this.piuInLa = 0;
+    this.sca = null; this.v9 = null; this.carr9 = null; this.H9 = []; this.strisce9 = null; this.orme9 = null; this.pelo = null; this.freccia = 0; this.perso = 0; this.piuInLa = 0;
     const old = this.wd; this.wd = new World(this.def); const wd = this.wd; this.alti9 = []; tesoriAlti(this);
     // Dopo uno svenimento restano presi gli oggetti già raccolti.
     if (old) for (const s of old.spawns) if (s.dead && !ENEMY_CHARS.includes(s.c)) { const q = wd.spawns.find(z => z.tx === s.tx && z.ty === s.ty); if (q) q.dead = true; }
@@ -338,7 +339,7 @@ export class Play {
     const p = this.p;
     if (e.trig === '!') { e.gone2 = true; this.chase = new Pietro(this); play('punk'); this.comment('inseguimento', 1); this.pop(p.cx, p.y - 14, 'SIGNORINA!!', 'w'); sfx('telefono'); }
     if (e.trig === 'V' && !p.partner && (!p.ground || p.ride)) { this.attV = e; return; } if (e.trig === 'V' && !p.partner) { e.gone2 = true; p.vx = 0; const ty = Math.floor((p.feet + 2) / 16), va = d => { for (let k = 0; k <= Math.abs(d) + 10; k += 8) { const X = p.cx + Math.sign(d) * k; if (!this.wd.isSolid(Math.floor(X / 16), ty) || this.wd.isSolid(Math.floor(X / 16), ty - 1)) return false; } return true; }, dv = [40, -40, 26, -26].find(va) || 18; this.vis = { x: p.cx + dv, y: p.feet }; this.wd.burst(p.cx + dv, p.feet - 16, 8); sfx('luce'); this.say([['DANTE', 'dante3', 'MAESTRO! SIETE VOI? VIRGILIO?'], ['VIRGILIO', 'virgilio0', 'PURTROPPO. FACCIO QUESTO TOUR DA TREDICI SECOLI.'], ['VIRGILIO', 'virgilio1', 'CI DIAMO IL CAMBIO: IO FACCIO LUCE, PLANO E VEDO I PONTI NASCOSTI.'], ['VIRGILIO', 'virgilio4', 'TU STRISCI NEI BUCHI. QUELLO È LAVORO DA POETI GIOVANI.'], ['DANTE', 'dante6', 'SARÒ LA VOSTRA OMBRA!'], ['VIRGILIO', 'virgilio6', 'QUI L\'OMBRA SONO IO.']], () => { p.partner = 'virgilio'; p.trail = [{ x: this.vis.x, y: this.vis.y }]; this.vis = null; sfx('cinque'); this.pop(p.cx, p.y - 12, 'SQUADRA!', 'y'); }); }
-    if (e.trig === 'E' && p.ground && !this.over) {
+    if (e.trig === 'E' && (p.ground || this.def.viaggio) && !this.over) {
       if (this.def.needObol && !this.obol) { if (!this.nag || this.t - this.nag > 200) { this.nag = this.t; this.say([['CARONTE', 'caronte0', 'SENZA OBOLO NON SI REMA. L\'HANNO LASCIATO IN ALTO, INDIETRO.']]); p.x -= 20; } return; }
       if (this.def.stanza || (this.def.segreta && this.torna)) { if (!this.uscito) { this.uscito = true; this.esceLibro(); } return; }
       this.over = true; this.control = false; this.chase = null; p.vx = 0; if (p.resta) p.riunisci(); this.win = 1; this.wd.shots = []; p.haloOut = false; play('vittoria');
@@ -367,7 +368,7 @@ export class Play {
     for (const e of wd.ents) if (e.plat) e.step(this);
     primaMezzo(this); p.step(); passoMondo(this); stepMagia(this); passoSogno(this); stepAscensore(this); stepScalata(this); passoIncontri(this); passoFinezze(this); stepMaestro(this); stepPenna(this); stepAmico(this); stepAffi(this); stepLista(this); stepStrade(this); stepCarattere(this); stepNatura(this); stepPuntata(this); stepTavola(this); stepRuoli(this); stepSegreti(this); if (this.t % 30 === 1) scegliRemix(this); stepVolo(p, this);
     for (const e of wd.ents) if (!e.plat && !e.trig && !e.gone) e.step(this);
-    for (const e of wd.ents) if (e.trig && !e.gone2 && Math.abs(p.cx - e.sx) < 10 && Math.abs(p.feet - e.sy) < 70) this.trigger(e); if (this.attV && p.ground && !p.ride && this.control && !this.talk && !p.dead) { const e = this.attV; this.attV = null; if (!e.gone2) this.trigger(e); }
+    for (const e of wd.ents) if (e.trig && !e.gone2 && Math.abs(p.cx - e.sx) < 10 && Math.abs(p.feet - e.sy) < (this.def.viaggio ? 400 : 70)) this.trigger(e); if (this.attV && p.ground && !p.ride && this.control && !this.talk && !p.dead) { const e = this.attV; this.attV = null; if (!e.gone2) this.trigger(e); }
     if (this.boss && !p.dead && !(this.sonno > 0)) this.boss.step(); if (this.chase) this.chase.step();
     stepShots(this); this.spawnNear(); wd.updateCam(p); passoConsigli(this);
     this.hintT = this.hint ? Math.min(20, this.hintT + 1) : 0; this.guidaT = this.guida ? this.guidaT + 1 : 0; if (this.guida && this.fac && !this.fac.prio) this.fac = null;
@@ -386,19 +387,19 @@ export class Play {
     if (this.buio9 > 0 && !this.taglio) fade(Math.min(.55, this.buio9 / 60)); // dietro si abbassano le luci: la super si vede bene
     if (!superG()) this.ombre(cx, cy); if (this.boss && this.boss.pass) this.boss.draw(cx, cy);
     pulviscolo(true); for (const e of wd.ents) if (e.deco || e.k || e.trig) e.draw(this, cx, cy); pulviscolo(false);
-    wd.drawTiles(); if (superG()) ombreS(this, cx, cy); pulviscolo(true); drawOrme(this, cx, cy); drawMucchi(this, cx, cy); pulviscolo(false); drawTavolaSopra(this, cx, cy); if (!superG()) ombreLunghe(this, cx, cy);
+    drawBinari(this, cx, cy); wd.drawTiles(); if (superG()) ombreS(this, cx, cy); pulviscolo(true); drawOrme(this, cx, cy); drawMucchi(this, cx, cy); pulviscolo(false); drawTavolaSopra(this, cx, cy); if (!superG()) ombreLunghe(this, cx, cy);
     pulviscolo(true); for (const e of wd.ents) if (!(e.deco || e.k || e.trig) && !e.gone) e.draw(this, cx, cy); pulviscolo(false);
     if (this.boss && !this.boss.pass) this.boss.draw(cx, cy);
     if (this.vis) sprBody('virgilio/lanterna', this.vis.x - cx, this.vis.y - cy + 1, true);
     if (this.trans) this.drawTrans(cx, cy); else if (this.entrata) this.drawEntrata(cx, cy); else if (this.corsa) drawCorsa(this, cx, cy); else { const G = gigante(this), sella = mezzo(this) ? mezzo(this).su || 0 : 0; if (sella) { g.save(); g.translate(0, -sella); } if (G > 1) { g.save(); const X = p.cx - cx, Y = p.feet - cy; g.translate(X, Y); g.scale(G, G); g.translate(-X, -Y); } if (!(p.nasc9 > 0)) p.draw(cx, cy); if (G > 1) g.restore(); if (sella) g.restore(); drawMezzo(this, cx, cy); }
-    acquaSopra(this, cx, cy); drawAmico(this, cx, cy); drawCarriola(this, cx, cy); drawStrade(this, cx, cy); drawTerzineSopra(this, cx, cy); drawMaestro(this, cx, cy); drawTocchi(this, cx, cy); drawSegreti(this, cx, cy); drawTaglia(this, cx, cy); if (this.soloFoto) { drawSopra(this, cx, cy); pulviscolo(true); drawShots(this, cx, cy); pulviscolo(false); wd.drawParts(); ariaS(this.def.id, wd.t, cx, cy); return; } drawGelo(this, cx, cy); drawSpeciale(this, cx, cy); drawSopra(this, cx, cy); pulviscolo(true); drawShots(this, cx, cy); pulviscolo(false); wd.drawParts(); ariaS(this.def.id, wd.t, cx, cy);
+    acquaSopra(this, cx, cy); drawVelo(this, cx, cy); drawAmico(this, cx, cy); drawCarriola(this, cx, cy); drawStrade(this, cx, cy); drawTerzineSopra(this, cx, cy); drawMaestro(this, cx, cy); drawTocchi(this, cx, cy); drawSegreti(this, cx, cy); drawTaglia(this, cx, cy); if (this.soloFoto) { drawSopra(this, cx, cy); pulviscolo(true); drawShots(this, cx, cy); pulviscolo(false); wd.drawParts(); ariaS(this.def.id, wd.t, cx, cy); return; } drawGelo(this, cx, cy); drawSpeciale(this, cx, cy); drawSopra(this, cx, cy); pulviscolo(true); drawShots(this, cx, cy); pulviscolo(false); wd.drawParts(); ariaS(this.def.id, wd.t, cx, cy);
     if (superG()) { luceS(this, cx, cy); primoPianoS(this, cx); veloS(); }
     if (wd.darkA > .1) { const V = p.who === 'virgilio', L = [[p.cx - cx, p.cy - cy, V ? 104 : 44]]; if (p.partner === 'virgilio' && p.trail[0]) L.push([p.trail[0].x - cx, p.trail[0].y - 20 - cy, 40]); { const l = luceAmico(this); if (l) L.push([l[0] - cx, l[1] - cy, 62]); } for (const s of wd.shots) L.push([s.x + 5 - cx, s.y + 5 - cy, 14]); darkness(L, wd.darkA); }
     if (!this.taglio && !this.finale) for (const q of this.pops) if (q.x - cx > -24 && q.x - cx < W + 24 && (q.t < 60 || (q.t >> 2) & 1)) scritta9(q.s, clamp(q.x - cx - q.s.length * 4, 4, W - q.s.length * 8 - 4), Math.max(32, q.y - cy), q.c);
     if (this.imp > 0 && !p.dead) this.drawImpreca(cx, cy); if (this.flash > 0) fade(Math.min(.35, this.flash / 24)); if (MODI.neve || this.def.nevica) { pulviscolo(true); neve(this.t, cx); pulviscolo(false); } if (this.win > 14) this.festa();
     if (this.fumo2) { const f = this.fumo2; if (--f.t < 0 || f.e.gone) this.fumo2 = null; else { f.n += 1; this.fumo = { x: f.e.x + 8 - cx, y: f.e.y - 6 - cy, s: f.s, n: f.n, f: f.f }; } }
     if (this.fumo && !this.scheda && save.testi === 'striscia') drawPuntini(this.fumo, this.t);
-    if (!this.taglio && !this.finale) drawOno(this, cx, cy); drawPelo(this, cx, cy); drawFreccia(this, cx, cy); if (zP > 1) g.restore(); if (p.dead && p.dead < 400) drawSvieni(save.svenimento, p.dead - 26 > 0 && p.ground ? p.dead - 26 : save.svenimento === 'lento' ? p.dead : 0, p.cx - cx, p.feet - cy + 1, this.t, W, H, p.who + (p.who === 'bea' ? '/colpito' : '/svenuto')); drawConsigli(this, cx, cy); this.hud(); drawMagia(this); hudAscensore(this); hudStrade(this); drawLista(this); drawVeloce(this); drawIncontri(this); if (!this.boss) drawPercorso(this); if (this.finale) { this.drawFinale(cx, cy); return; } if (this.sguardi) { this.drawSguardi(); return; } if (this.taglio) { this.drawTaglio(); return; } if (!this.talk && !this.win && !p.dead) { drawStriscia(this); } drawFoglio(this);
+    if (!this.taglio && !this.finale) drawOno(this, cx, cy); drawPelo(this, cx, cy); drawFreccia(this, cx, cy); if (zP > 1) g.restore(); if (p.dead && p.dead < 400) drawSvieni(save.svenimento, p.dead - 26 > 0 && p.ground ? p.dead - 26 : save.svenimento === 'lento' ? p.dead : 0, p.cx - cx, p.feet - cy + 1, this.t, W, H, p.who + (p.who === 'bea' ? '/colpito' : '/svenuto')); drawConsigli(this, cx, cy); this.hud(); drawMagia(this); hudAscensore(this); hudStrade(this); hudViaggio(this); drawLista(this); drawVeloce(this); drawIncontri(this); if (!this.boss) drawPercorso(this); if (this.finale) { this.drawFinale(cx, cy); return; } if (this.sguardi) { this.drawSguardi(); return; } if (this.taglio) { this.drawTaglio(); return; } if (!this.talk && !this.win && !p.dead) { drawStriscia(this); } drawFoglio(this);
     if (!this.talk && !this.trans && !p.dead && !this.win) {
       if (this.def.palestra && !this.guida) this.drawLezione();
     }
