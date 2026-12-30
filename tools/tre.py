@@ -3,7 +3,7 @@ import base64, glob, json, os, re, sys
 from PIL import Image
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); T = R + '/tre/'
 OUT = sys.argv[1] if len(sys.argv) > 1 else R + '/museo'
-ORDINE = ['base', 'scultore', 'forme', 'resa', 'figure', 'arredi', 'comandi', 'mondo', 'ui', 'eroi', 'mostri', 'gioco', 'selva', 'acheronte', 'vento', 'scalata', 'corsa', 'piazza', 'casa', 'foto', 'titolo', 'main']
+ORDINE = ['base', 'scultore', 'forme', 'resa', 'figure', 'arredi', 'comandi', 'mondo', 'ui', 'eroi', 'mostri', 'gioco', 'abitanti', 'selva', 'acheronte', 'vento', 'corsa', 'titolo', 'scalata', 'piazza', 'casa', 'foto', 'main']
 def pulito(s): s = re.sub(r"^import .*?;\s*$", '', s, flags=re.M | re.S); return re.sub(r'\bexport (?=const |let |function|class |async )', '', s)
 js, visti = [], {}
 for m in ORDINE + ['audio']:
