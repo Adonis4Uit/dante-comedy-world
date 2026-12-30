@@ -34,6 +34,7 @@ def sp(n, k=3, alt='', cls=''):
     return f'<img class="px {cls}" src="{dati(hd)}" width="{im.width * k}" height="{im.height * k}" alt="{e(alt)}">'
 def crudo(f): return f'data:image/webp;base64,' + base64.b64encode(open(A + f, 'rb').read()).decode()
 def logo(w): return f'<h1 class="logo"><img src="{crudo("hd/scena/logo.webp")}" width="{w}" height="{round(w * 248 / 440)}" alt="Dante Comedy World"></h1>'
+def sup(n, alt): im = Image.open(f'{FOTO}/{n}.png').convert('RGB'); im = im.resize((800, 450), Image.LANCZOS) if im.width > 800 else im.resize((640, 360), 0); b = io.BytesIO(); im.save(b, 'WEBP', quality=80, method=6); return f'<img src="data:image/webp;base64,{base64.b64encode(b.getvalue()).decode()}" width="640" height="360" loading="lazy" alt="{e(alt)}">'
 def foto(n, alt, pigra=False): im = Image.open(f'{FOTO}/{n}.png').convert('RGB').quantize(128, dither=Image.Dither.NONE); return f'<img class="px" src="{dati(im)}" width="640" height="360"{' loading="lazy"' if pigra else ''} alt="{e(alt)}">'
 
 # Le copertine dipinte dei capitoli.
@@ -71,6 +72,7 @@ video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;bor
 <header class="palco" style="background-image:url({sf})">{logo(560)}<p class="sotto">La Divina Commedia in pixel, a 8 o a 16 bit, solo che Beatrice è scappata dal Paradiso con una chitarra elettrica. E Dante sviene.</p>
 <div class="bot"><a class="b o" href="./">Gioca adesso</a><a class="b" href="./?demo">Prova la demo</a><a class="b" href="#scarica">Scarica l'app</a></div><div class="cast">{cast}</div></header>
 <main><section class="g"><h2>Un minuto di Inferno</h2><video controls preload="none" playsinline poster="trailer.jpg" src="trailer.mp4">Il tuo browser non mostra i video.</video></section>
+<section class="g" style="padding-top:0"><h2>Tre inferni in uno</h2><p style="max-width:640px">Lo stesso gioco in tre grafiche: 8 bit, 16 bit e <b>super 2.5D</b>, con statue vive, luci vere e il naso di Dante in tutta la sua gloria. Si sceglie la prima volta che si apre e si cambia quando si vuole, anche a metà livello.</p><div class="cer">{''.join(f'<figure>{sup(n, t)}<figcaption><h3>{t}</h3></figcaption></figure>' for n, t in (('g8', '8 bit'), ('g16', '16 bit'), ('g32', 'Super 2.5D'), ('s1', 'La spiaggia dello Stige'), ('s2', 'Il mercato di Dite'), ('s3', 'La pista di Cocito'), ('s4', 'Il tunnel dell\'amore'), ('s5', 'Il caveau'), ('s6', 'La cucina')))}</div></section>
 <section class="g" style="padding-top:0"><h2>Chi ti porti dietro</h2><div class="eroi">{''.join(f'<div><div class="vig">{sp(n, 1)}</div><div><h3>{t}</h3><p>{d}</p></div></div>' for n, t, d in EROI)}</div></section>
 <section class="g" style="padding-top:0"><h2>Dieci livelli, trenta tappe</h2><div class="cer">{''.join(f'<figure>{cop(n, "La copertina di " + t)}<figcaption><h3>{t}</h3><p>{d}<br><b>Ti aspetta: {b}</b></p></figcaption></figure>' for n, t, d, b in CERCHI)}</div></section>
 <section class="g" style="padding-top:0"><h2>Le tappe di mezzo</h2><div class="cer">{''.join(f'<figure>{foto(n, t, True)}<figcaption><h3>{t}</h3><p>{d}</p></figcaption></figure>' for n, t, d in NUOVI)}</div></section>

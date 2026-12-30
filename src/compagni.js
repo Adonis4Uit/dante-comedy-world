@@ -1,4 +1,5 @@
 // Amici, comparse che contano e meccaniche dei livelli: Ciacco, Matelda, Brunetto, Farinata, il fan, il gatto, dischi, campane, budini, nuvole a cuore, cesti, pedane, libri in cui entrare.
+import { cosaS } from './supera.js';
 import { g, W, H, PAL, spr, sprFeet, sprBody, rect, text, panel, wrap, pad, hit, save, storeSave, clamp, sign, rnd, overlap, frameSize, hasFrame } from './core.js';
 import { Seguace } from './seguito.js';
 import { sfx, tono } from './audio.js';
@@ -141,7 +142,7 @@ class Cesta {
     const p = gm.p, r = p.resta, oy = this.y; this.b.peso[this.sin ? 0 : 1] = (p.ride === this && p.who !== 'virgilio' ? 1 : 0) + (r && r.on === this && r.who !== 'virgilio' ? 1 : 0); if (this.sin) { const v = this.b.peso[0] - this.b.peso[1]; this.b.q += clamp(v - this.b.q, -.011, .011); }
     this.y = Math.round(this.y0 + this.b.q * 46 * (this.sin ? 1 : -1)); this.dy = this.y - oy; if (this.dy && gm.t % 14 === 0) sfx('struscia'); if (p.ride === this && p.who === 'virgilio' && !this.detto) { this.detto = 1; gm.comment('ombra', 1); }
   }
-  draw(gm, cx, cy) { const X = this.x + 15 - cx, Y = this.y - cy; rect(X - 1, 17, 1, Y - 17, 'k'); rect(X, 17, 2, Y - 17, 'B'); for (let y = 20 + (this.y & 3); y < Y - 8; y += 4) rect(X, y, 2, 1, 'b'); rect(X - 15, Y - 1, 31, 11, 'k'); rect(X - 14, Y, 29, 9, 'B'); for (let i = 0; i < 7; i++) { rect(X - 14 + i * 4 + 1, Y + 2, 2, 2, 'b'); rect(X - 12 + i * 4, Y + 5, 2, 2, 'b'); } rect(X - 14, Y, 29, 1, 'e'); for (const d of [-1, 1]) for (let i = 0; i < 13; i++) rect(X + d * (13 - i), Y - 1 - i * 1.4, 2, 2, 'S'); }
+  draw(gm, cx, cy) { const X = this.x + 15 - cx, Y = this.y - cy; rect(X - 1, 17, 1, Y - 17, 'k'); rect(X, 17, 2, Y - 17, 'B'); for (let y = 20 + (this.y & 3); y < Y - 8; y += 4) rect(X, y, 2, 1, 'b'); if (cosaS('cesta', X - 17, Y - 3, 35, 15)) { for (const d of [-1, 1]) for (let i = 0; i < 13; i++) rect(X + d * (13 - i), Y - 1 - i * 1.4, 2, 2, 'S'); return; } rect(X - 15, Y - 1, 31, 11, 'k'); rect(X - 14, Y, 29, 9, 'B'); for (let i = 0; i < 7; i++) { rect(X - 14 + i * 4 + 1, Y + 2, 2, 2, 'b'); rect(X - 12 + i * 4, Y + 5, 2, 2, 'b'); } rect(X - 14, Y, 29, 1, 'e'); for (const d of [-1, 1]) for (let i = 0; i < 13; i++) rect(X + d * (13 - i), Y - 1 - i * 1.4, 2, 2, 'S'); }
 }
 MAKE['ε'] = (s, gm) => new Cesta(s, gm);
 // ---------- pedana: chi resta sopra tiene aperto il portone; la seconda lo blocca aperto ----------

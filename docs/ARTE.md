@@ -23,13 +23,19 @@ Le illustrazioni di partenza si generano con **Higgsfield** (connettore MCP di C
 Foglio generato → taglio e riduzione sulla griglia nella sandbox → PNG in `assets/hd/<cartella>/<nome>.png` (il doppio esatto della versione a 8 bit) → `python3 tools/otto.py` rifà gli 8 bit partendo dai 16.
 
 ## Super grafica 2.5D (0.1.16)
-1. `python3 tools/arte/fogli.py cartella` crea i **fogli di riferimento**: gli sprite a 16 bit in griglia, uno per casella. Sono già nel ramo `arte`, con `fogli.json` che dice cosa c'è in ogni casella.
-2. Ogni foglio si importa con `media_import_url` (indirizzo raw di GitHub) e si genera con due riferimenti: il foglio dà posizione e posa, il foglio di Dante in 2.5D dà lo stile. Testi e id già importati: `tools/arte/sandbox/richieste.py`, `media.py`, `coppie.py`.
-3. Il risultato ha le stesse caselle del foglio: si ritaglia da solo e ogni riquadro prende il nome dello sprite che sostituisce. Così animazioni, misure e scontri restano quelli del gioco.
+1. `python3 tools/arte/fogli.py cartella` crea i **fogli di riferimento**: gli sprite a 16 bit in griglia, uno per casella. Stanno nel ramo `arte` (`fogli/`), con `fogli.json`, `fogli2.json`, `fogli3.json` che dicono cosa c'è in ogni casella. I terreni li fa `tools/arte/fogli_terra.py`.
+2. Ogni foglio si importa con `media_import_url` (indirizzo raw di GitHub) e si genera con due riferimenti: il foglio dà posizione e posa, il foglio di Dante in 2.5D dà lo stile. Testi: `richieste.py`, `media.py`, `coppie.py`; quelli scritti a mano (terreni, effetti, piattaforme) in `richieste_a_mano.json`. Tutto in `tools/arte/sandbox/`.
+3. Nella sandbox, in `~/s25`: `ritaglia.py nome…` taglia da solo le caselle, le allinea allo sprite di partenza (stessa base, stesso centro) e scrive `s4/` e `s4/meta.json`; `v.py` mostra i fogli.
+4. Gli **oggetti senza sprite** (nel gioco sono rettangoli disegnati dal codice) si chiedono a parole e si tagliano con `cose.py`, che dà a ognuno la sua misura.
+5. `Q=80 python3 impacca.py` chiude tutto in `pacco/s0…s5.webp` + `super.json`. Aggiungere le cose nuove in fondo (gruppo `manca`): così cambia solo l'ultimo foglio e si spedisce solo quello.
+6. Qui: `assets/super/`, poi `python3 tools/super.py`. Guardare con `node tools/prove/super.mjs`, `node tools/prove/visita.mjs 32 0 9 4`, `node tools/prove/super2.mjs boss|menu|extra`, `node tools/prove/super3.mjs` (vestiti), `node tools/prove/schermi.mjs gioco 32` (tablet e computer).
+
+Attenzione alle somiglianze: due teste del vecchio negozio dei vestiti (il diavolo scuro, il teschio col cappello di paglia) ricordavano personaggi altrui e sono state cambiate, anche a 8 bit.
 
 ## Cornice, pad e copertine
 - Fondali dei pad: 4:3, centro liscio e vuoto, decorazioni solo sui bordi → `tools/arte/sandbox/pannelli.py` → `assets/pelle/pan_<tema>.webp`.
-- Copertine: 16:9 con il titolo e i tre eroi → `copertine.py` → `sk_<id>.webp`, più una riga in `SKIN` (`src/pelle.js`).
+- Copertine: ognuna ha tre tagli. Larga (21:9) e alta (3:2): `copertine2.py` dà le richieste partendo dalla 16:9, i file vanno in `assets/copertine/<id>_w.webp` e `<id>_t.webp`, poi `python3 tools/copertine.py`. Le colonne laterali del computer sono `lato_dante_s` e `lato_virgilio_s`.
+- Copertine 16:9 con il titolo e i tre eroi → `copertine.py` → `sk_<id>.webp`, più una riga in `SKIN` (`src/pelle.js`).
 - Icone: foglio 4×3 trasparente → `icone.py` → `ic_<nome>.webp`.
 
 ## Portare i file dalla sandbox alla repo

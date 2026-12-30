@@ -1,5 +1,5 @@
 // Gente nuova: metronotte, critico, turista, burocrate, libro cattivo e le comparse che chiacchierano sullo sfondo.
-import { g, W, H, PAL, spr, sprFeet, rect, text, hit, save, clamp, sign, rnd, overlap, frameSize } from './core.js';
+import { g, W, H, PAL, spr, sprFeet, rect, text, hit, save, clamp, sign, rnd, overlap, frameSize, superG, tondaS } from './core.js';
 import { sfx } from './audio.js';
 import { MAKE, DECO, Enemy, walker, Item, ITEM } from './actors.js';
 
@@ -97,7 +97,7 @@ class Comparsa {
 }
 for (const c in DICE) MAKE[c] = s => new Comparsa(s);
 // Chi chiacchiera ha solo un fumettino coi puntini: le parole vanno nella striscia, così non coprono chi gioca.
-export function drawPuntini(f, t) { const x = clamp(Math.round(f.x), 10, W - 12), y = Math.max(28, f.y - 6) - ((t >> 4) & 1); rect(x - 7, y - 8, 15, 10, 'k'); rect(x - 6, y - 7, 13, 8, 'w'); rect(x - 1, y + 1, 3, 3, 'k'); rect(x - 1, y, 2, 2, 'w'); for (let i = 0; i < 3; i++) if ((t >> 3) % 4 > i) rect(x - 4 + i * 4, y - 4, 2, 2, 'k'); }
+export function drawPuntini(f, t) { const x = clamp(Math.round(f.x), 10, W - 12), y = Math.max(28, f.y - 6) - ((t >> 4) & 1); if (superG()) { tondaS(x - 8, y - 9, 17, 11, 5.5, 'k'); tondaS(x - 2, y + 1, 5, 5, 2.5, 'k'); tondaS(x - 7, y - 8, 15, 9, 4.5, 'w'); tondaS(x - 1, y + 1.6, 3, 3, 1.5, 'w'); for (let i = 0; i < 3; i++) if ((t >> 3) % 4 > i) tondaS(x - 4 + i * 4, y - 4.6, 2.4, 2.4, 1.2, 'k'); return; } rect(x - 7, y - 8, 15, 10, 'k'); rect(x - 6, y - 7, 13, 8, 'w'); rect(x - 1, y + 1, 3, 3, 'k'); rect(x - 1, y, 2, 2, 'w'); for (let i = 0; i < 3; i++) if ((t >> 3) % 4 > i) rect(x - 4 + i * 4, y - 4, 2, 2, 'k'); }
 // La nuvoletta grande delle prime versioni resta per il museo e per i pacchetti.
 export function drawFumo(gm) {
   const f = gm.fumo; if (!f) return; const L = []; let r = ''; for (const w of f.s.split(' ')) { if (r && (r + ' ' + w).length > 18) { L.push(r); r = w; } else r = r ? r + ' ' + w : w; } L.push(r);

@@ -1,4 +1,5 @@
 // Capire cosa fare (0.1.15): quattro difficoltà, consigli a fumetto al momento giusto, chi usare e quando, come si batte ogni boss, due battute all'inizio di ogni tappa.
+import { sa9, vedeTesoro } from './abilita.js';
 import { g, W, H, spr, sprFeet, sprBody, sprPart, rect, text, textC, hit, save, storeSave, clamp, sign, hasFrame, frameSize, wrap, fade } from './core.js';
 import { sfx } from './audio.js';
 import { app, go } from './scenes.js';
@@ -37,6 +38,7 @@ const FRASI9c = {
   alto: [null, [['dante', 2, 'È SOPRA! TIENI SU E COLPISCI: LE PAROLE VOLANO ANCHE IN ALTO.'], ['virgilio', 1, 'GUARDI IN SU MENTRE COLPISCE. NON SERVE UN DOTTORATO.'], ['bea', 1, 'MIRA IN ALTO! SU E COLPO INSIEME. FACILE.']]],
   carica: [null, [['dante', 6, 'SE TENGO PREMUTO COLPO ESCE UNA PAROLA INTERA!'], ['bea', 1, 'TIENI PREMUTO COLPO: L\'AUREOLA SI CARICA E FA MALE SUL SERIO.'], ['virgilio', 1, 'TENGA PREMUTO COLPO. LA LANTERNA FA IL RESTO.']]],
   molla: [null, [['virgilio', 4, 'SU QUELLA SI RIMBALZA. TUTTI E DUE, ANCHE CHI HA UNA DIGNITÀ.'], ['dante', 6, 'SI RIMBALZA! TIENI PREMUTO SALTA E VOLI PIÙ IN ALTO.'], ['bea', 1, 'TRAMPOLINO! TIENI SALTA E SI VA IN CIELO. ANZI, NO.']]],
+  tesoro: [null, [['dante', 6, 'LASSÙ C\'È ROBA! GIÙ, ASPETTO CHE IL NASO BRILLI, POI SALTO.'], ['virgilio', 1, 'IN ALTO, FIORINI. TENGA GIÙ, SI CARICHI, SALTI. IO GONFIO LA TOGA.'], ['bea', 1, 'BOTTINO IN ALTO! GIÙ, CARICA, E SI SALTA DAL PALCO.']]],
   grafica: [null, [['dante', 2, 'SAPEVI CHE CI SONO PIÙ GRAFICHE? OPZIONI, SCHERMO. IO A 8 BIT HO MENO NASO.'], ['virgilio', 0, 'SE I PIXEL LE SEMBRANO GROSSI: OPZIONI, SCHERMO, GRAFICA. PREGO.'], ['bea', 1, 'VUOI VEDERMI MEGLIO? OPZIONI, SCHERMO, GRAFICA. ANCHE I CAPELLI.']]],
 };
 function dillo(gm, id, forza) {
@@ -102,6 +104,7 @@ export function passoConsigli(gm) {
   }
   if (gm.serve9 && (G < 3 || gm.serve9 === 'vuoto' && gm.vuoto9 > 4) && dillo(gm, gm.serve9, gm.serve9 === 'vuoto')) return; if (G > 2) return;
   if (vicinoA(e => e.k === 'h' || e.k === 'ñ' || e.molla9, 40) && dillo(gm, 'molla')) return;
+  if (gm.t % 50 === 0 && gm.t > 320 && p.ground) { if (sa9('supersalto') && !gm.boss) consiglio(gm, 'supersalto'); if (sa9('libroaperto') && p.who === 'dante' && !gm.boss) consiglio(gm, 'libroaperto'); if (sa9('supersalto') && (save.stat.supersalti | 0) < 12 && vedeTesoro(gm)) dillo(gm, 'tesoro'); }
   if (vicinoA(e => e.enemy && !e.ghost && e.y + e.h < p.y - 12 && e.y > p.y - 110, 44)) { gm.sopra9 = (gm.sopra9 | 0) + 1; if (gm.sopra9 > 10 && dillo(gm, 'alto')) gm.sopra9 = 0; } else gm.sopra9 = 0;
   if (gm.colpi > 24 && !(save.lette || {}).carica && gm.t > 1500 && dillo(gm, 'carica')) return;
   if (gm.t > 2600 && gm.t % 1200 < 12 && (save.stat.livelli | 0) % 3 === 1 && !gm.graf9) { gm.graf9 = 1; dillo(gm, 'grafica', (save.consigli9 || {}).grafica < 6); }

@@ -2,14 +2,16 @@
 import { FRAMES, PELLE } from './atlas.js';
 import { fonte } from './core.js';
 import { bigCanvas } from './scenes.js';
-import { raddoppia, sedici, save, storeSave } from './core.js';
+import { raddoppia, sedici, superG, save, storeSave } from './core.js';
 
 export const el = id => document.getElementById(id);
 export const immagini = {}; let ultInsegna = '';
 export async function caricaPelle() { await Promise.all(Object.keys(PELLE).map(k => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = PELLE[k]; immagini[k] = i; }))); vestiPelle(); }
 // Colonne e insegna seguono la grafica scelta: 8 o 16 bit.
 const doppie = {}; let ultBit = null;
-export function vestiPelle() { const b = sedici(); if (b === ultBit) return; ultBit = b; ultInsegna = ''; for (const [id, k] of [['latoS', 'lato_dante'], ['latoD', 'lato_virgilio']]) el(id).style.backgroundImage = `url(${b ? (doppie[k] = doppie[k] || raddoppia(immagini[k]).toDataURL()) : PELLE[k]})`; }
+export function vestiPelle() {
+  if (superG()) { if (!tagli16.lato_dante_s) { if (el('latoS').style.display === 'block') caricaTagli(); } else { if (ultBit === 's') return; ultBit = 's'; ultInsegna = ''; for (const [id, k] of [['latoS', 'lato_dante_s'], ['latoD', 'lato_virgilio_s']]) Object.assign(el(id).style, { backgroundImage: `url(${tagli16[k].src})`, imageRendering: 'auto', backgroundSize: 'cover', backgroundPosition: 'center bottom' }); return; } }
+  const b = sedici(); if (b === ultBit) return; ultBit = b; ultInsegna = ''; for (const id of ['latoS', 'latoD']) Object.assign(el(id).style, { imageRendering: '', backgroundSize: '', backgroundPosition: '' }); for (const [id, k] of [['latoS', 'lato_dante'], ['latoD', 'lato_virgilio']]) el(id).style.backgroundImage = `url(${b ? (doppie[k] = doppie[k] || raddoppia(immagini[k]).toDataURL()) : PELLE[k]})`; }
 
 // ---------- le copertine del cabinato: ognuna col suo titolo, le sue luci e la sua cornice attorno allo schermo (0.1.15) ----------
 // luci: [disegno, colori]; aria = quello che si muove sopra la copertina.
@@ -28,9 +30,22 @@ export const skinOra = () => SKIN.find(q => q.id === save.skin) || SKIN[0];
 export function cambiaSkin(d) { const i = SKIN.indexOf(skinOra()); save.skin = SKIN[(i + d + SKIN.length) % SKIN.length].id; ultInsegna = ''; storeSave(); if (ganciSkin.fatto) ganciSkin.fatto(); }
 export const ganciSkin = { fatto: null };
 // Copertina in alto: ferma. Le luci e le cose che si muovono stanno su un foglio sopra (luci9).
+// Ogni copertina ha tre tagli: normale (16:9, sempre qui), larga (21:9, quando la barra grande lascia poco spazio) e alta (3:2, con la barra stretta). I due in più arrivano da copertine.js, appena servono.
+export const tagli16 = {}; let attesaC = null;
+export function caricaTagli() {
+  if (attesaC) return attesaC; const s1 = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  return (attesaC = (async () => { if (!window.DCW_COP) { try { await s1('copertine.js'); } catch (e) { await s1('museo/copertine.js'); } } await Promise.all(Object.keys(window.DCW_COP).map(k => new Promise(r => { const i = new Image(); i.onload = () => { tagli16[k] = i; r(); }; i.onerror = r; i.src = window.DCW_COP[k]; }))); window.DCW_COP = {}; ultInsegna = ''; if (ganciSkin.fatto) ganciSkin.fatto(); })().catch(() => { /* senza rete resta il taglio normale */ }));
+}
+// Intera, sempre: si prende il taglio che riempie meglio e, se avanza spazio, dietro c'è la stessa immagine sfocata e scura.
+function intera(q, L, w, h) {
+  const F = L.filter(im => im && im.width).map(im => { const r = Math.min(w / im.width, h / im.height); return [im, r, im.width * r * im.height * r]; }).sort((a, b) => b[2] - a[2])[0]; if (!F) return false; const [im, r] = F, iw = im.width * r, ih = im.height * r; q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high';
+  if (iw / w > .93 && ih / h > .93) { q.drawImage(im, 0, 0, w, h); return true; } // manca un soffio: si stira appena
+  const p = document.createElement('canvas'); p.width = 24; p.height = Math.max(4, Math.round(24 * h / w)); const x = p.getContext('2d'), R = Math.max(p.width / im.width, p.height / im.height); x.imageSmoothingEnabled = true; x.drawImage(im, (p.width - im.width * R) / 2, (p.height - im.height * R) / 2, im.width * R, im.height * R); q.drawImage(p, 0, 0, w, h); q.fillStyle = 'rgba(4,0,14,.5)'; q.fillRect(0, 0, w, h);
+  const X = (w - iw) / 2, Y = (h - ih) / 2; q.fillStyle = 'rgba(0,0,0,.55)'; q.fillRect(X - 3, Y - 3, iw + 6, ih + 6); q.drawImage(im, X, Y, iw, ih); return true;
+}
 export function insegna(cw, ch) {
-  const c = el('insegna'), h = Math.min(260, Math.round(ch / (cw / 360))), K = skinOra(), key = h + '/' + K.id + (save.logo || '') + sedici(); if (key === ultInsegna || h < 20) return; ultInsegna = key;
-  c.width = 1440; c.height = h * 4; const q = c.getContext('2d'); q.scale(4, 4); if (K.id) { const im = immagini['sk_' + K.id], r = Math.max(360 / im.width, h / im.height), w = im.width * r, hh = im.height * r; q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.drawImage(im, (360 - w) / 2, hh > h ? 2 : 0, w, hh); return; }
+  caricaTagli(); const c = el('insegna'), h = Math.min(300, Math.round(ch / (cw / 360))), K = skinOra(), key = h + '/' + K.id + (save.logo || '') + sedici() + Object.keys(tagli16).length; if (key === ultInsegna || h < 20) return; ultInsegna = key;
+  c.width = 1440; c.height = h * 4; const q = c.getContext('2d'); q.scale(4, 4); const n = K.id || 'sala'; if (K.id || (save.logo !== 'primo' && tagli16.sala_t)) { if (intera(q, [K.id ? immagini['sk_' + n] : null, tagli16[n + '_w'], tagli16[n + '_t']], 360, h)) return; }
   q.imageSmoothingEnabled = false; const eroi = sedici() ? (doppie.insegna = doppie.insegna || raddoppia(immagini.insegna)) : immagini.insegna, e2 = eroi.width / 360, primo = save.logo === 'primo', alto = h < 203 ? Math.max(36, h - 122) : h - 141; q.fillStyle = '#181028'; q.fillRect(0, 0, 360, h);
   for (let i = 0; i < 40; i++) { q.fillStyle = i & 1 ? '#881400' : '#5a0c30'; q.beginPath(); const a = i / 40 * Math.PI - Math.PI, b = a + Math.PI / 40; q.moveTo(180, alto + 24); q.lineTo(180 + Math.cos(a) * 300, alto + 24 + Math.sin(a) * 300); q.lineTo(180 + Math.cos(b) * 300, alto + 24 + Math.sin(b) * 300); q.fill(); }
   q.drawImage(eroi, 0, 62 * e2, 360 * e2, 141 * e2, 0, alto, 360, 141);

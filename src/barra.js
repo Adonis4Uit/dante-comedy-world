@@ -10,8 +10,9 @@ import { el } from './pelle.js';
 import { etichette } from './pad.js';
 
 export const BW = 240, BH = 62, CASELLE = {};
-// Tre modi, da Opzioni o dal tasto Pad: grande sopra allo schermo; grande col percorso sotto, dentro allo schermo; stretta come nelle prime versioni.
-export const BARRE = [{ v: '', n: 'GRANDE', d: 'TUTTO SPIEGATO, SOPRA ALLO SCHERMO. NON COPRE NIENTE.' }, { v: 'sotto', n: 'GRANDE, TRAGUARDO SOTTO', d: 'LA BARRA SOPRA, LA STRISCIA DEL TRAGUARDO IN FONDO ALLO SCHERMO.' }, { v: 'stretta', n: 'STRETTA', d: 'UNA RIGA SOLA DENTRO ALLO SCHERMO, COME ALL\'INIZIO.' }];
+// Quattro modi, da Opzioni o dal tasto Pad: stretta dentro allo schermo, col percorso in fondo (di serie) o senza; grande sopra allo schermo, col percorso dentro alla barra o in fondo.
+export const BARRE = [{ v: '', n: 'STRETTA, TRAGUARDO SOTTO', d: 'UNA RIGA SOLA IN ALTO, LA STRISCIA DEL TRAGUARDO IN FONDO.' }, { v: 'liscia', n: 'STRETTA E BASTA', d: 'UNA RIGA SOLA IN ALTO. IL TRAGUARDO È UNA SORPRESA.' }, { v: 'grande', n: 'GRANDE', d: 'TUTTO SPIEGATO, SOPRA ALLO SCHERMO. NON COPRE NIENTE.' }, { v: 'sotto', n: 'GRANDE, TRAGUARDO SOTTO', d: 'LA BARRA SOPRA, LA STRISCIA DEL TRAGUARDO IN FONDO ALLO SCHERMO.' }];
+export const barraStretta = () => !['grande', 'sotto'].includes(save.barra || '');
 export const barraOra = () => BARRE.find(q => q.v === (save.barra || '')) || BARRE[0];
 export function cambiaBarra(d) { const i = BARRE.indexOf(barraOra()); save.barra = BARRE[(i + d + BARRE.length) % BARRE.length].v; storeSave(); if (app.fit) app.fit(); }
 export function barraFuori(v) { app.fuori = v; mettiAlto(v ? 2 : 23); }

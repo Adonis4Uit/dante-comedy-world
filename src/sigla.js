@@ -1,4 +1,5 @@
 // Sigla d'apertura: chi presenta, i personaggi uno per uno, la gran corsa e il titolo. Si salta con qualsiasi tasto.
+import { conScelta } from './prima.js';
 import { g, W, H, PAL, spr, sprBody, sprFeet, sprPart, rect, text, textC, wrap, fade, hit, rnd, frameSize, clamp } from './core.js';
 import { play, sfx, initAudio } from './audio.js';
 import { drawBolt } from './world.js';
@@ -9,7 +10,7 @@ import { app, go, logo, bigText, Loading, CREDITO } from './scenes.js';
 export class Gettone {
   constructor() { this.cinema = true; this.t = 0; app.ui = 'menu'; }
   tap() { return true; }
-  step() { this.t++; if (this.via) { if (++this.via > 34) { this.via = -999; go(() => new Sigla(() => new Loading())); } return; } if (hit.a || hit.b || hit.c || hit.d || hit.start) { initAudio(); sfx('fiorino'); this.via = 1; } }
+  step() { this.t++; if (this.via) { if (++this.via > 34) { this.via = -999; go(() => conScelta(() => new Sigla(() => new Loading()))); } return; } if (hit.a || hit.b || hit.c || hit.d || hit.start) { initAudio(); sfx('fiorino'); this.via = 1; } }
   draw() {
     const t = this.t; for (let i = 0; i < 46; i++) { const a = i * 2.4 + t * .004, r = (i * 7 + t * .5) % 190; rect(160 + Math.cos(a) * r, 84 + Math.sin(a) * r * .7, 2, 2, ['r', 'o', 'y'][i % 3]); }
     logo(160, 2, .8);

@@ -3,6 +3,6 @@ const req = createRequire(import.meta.url); let pw; try { pw = req('playwright')
 export async function apri(vp = { width: 960, height: 540 }, extra = {}) {
   const file = 'file://' + path.resolve(import.meta.dirname, '../index.html') + '#prova';
   const b = await pw.chromium.launch(); const c = await b.newContext({ viewport: vp, ...extra }); const pg = await c.newPage(); const err = [];
-  pg.on('pageerror', e => err.push(e.stack.slice(0, 500))); pg.on('console', m => m.type() === 'error' && err.push(m.text()));
+  pg.on('pageerror', e => err.push(e.stack.slice(0, 500))); pg.on('console', m => m.type() === 'error' && !/ERR_FILE_NOT_FOUND/.test(m.text()) && err.push(m.text())); // i pacchetti di disegni si cercano prima accanto alla pagina, poi in museo/
   await pg.goto(file); await pg.waitForFunction(() => window.DCW); await pg.evaluate(() => { DCW.save.schede = 0; DCW.save.graficaScelta = 1; DCW.save.nointro9 = true; }); return { b, pg, err };
 }

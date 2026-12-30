@@ -1,0 +1,98 @@
+// Super grafica 2.5D (0.1.16): il pacchetto a parte, il terreno con la faccia di sopra, le ombre morbide, la luce, le cose in primo piano.
+import { g, W, H, TILE, save, storeSave, SUP, mettiSuper, mettiZ, setAtlas, atlas, hasFrame, svuota, frameSize, fonte, text, leggera } from './core.js';
+import { app } from './scenes.js';
+import { avvisi } from './quadri.js';
+
+// ---------- si carica una volta sola, quando serve ----------
+let attesaS = null;
+export const statoS = { t: 0, tot: 0, err: '' };
+const scriptS = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+export function caricaSuper() {
+  if (SUP) return Promise.resolve(true); if (attesaS) return attesaS; statoS.err = '';
+  attesaS = (async () => {
+    if (!window.DCW_SUPER) { try { await scriptS('super-grafica.js'); } catch (e) { await scriptS('museo/super-grafica.js'); } }
+    const P = window.DCW_SUPER; statoS.tot = P.img.length; statoS.t = 0; const img = await Promise.all(P.img.map(s => new Promise((ok, no) => { const i = new Image(); i.onload = () => { statoS.t++; (i.decode ? i.decode() : Promise.resolve()).then(() => ok(i), () => ok(i)); }; i.onerror = no; i.src = s; })));
+    mettiSuper({ f: P.f, img }); P.img = null; return true;
+  })().catch(() => { attesaS = null; statoS.err = 'NON TROVO I DISEGNI DELLA SUPER GRAFICA'; return false; });
+  return attesaS;
+}
+// Prima dei disegni si resta a 16 bit; quando sono pronti si passa di qua senza ricominciare niente.
+export async function accendiSuper(poi) { const ok = await caricaSuper(); if (!ok) { if (save.grafica === 32) { save.grafica = 16; storeSave(); } avvisi.push({ sopra: 'SUPER GRAFICA', n: 'DISEGNI NON TROVATI', i: 'icone/ingranaggio', t: 0 }); } mettiZ(); setAtlas(atlas); if (app.fit) app.fit(); if (poi) poi(ok); return ok; }
+
+// ---------- pennelli morbidi, preparati una volta ----------
+const PEN = {}; svuota.push(() => { for (const k in PEN) delete PEN[k]; });
+function tondoS(col) { if (PEN[col]) return PEN[col]; const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'), G = q.createRadialGradient(64, 64, 0, 64, 64, 64); G.addColorStop(0, col + 'ff'); G.addColorStop(.35, col + '90'); G.addColorStop(.7, col + '28'); G.addColorStop(1, col + '00'); q.fillStyle = G; q.fillRect(0, 0, 128, 128); return (PEN[col] = c); }
+export function alone(x, y, r, col, a = 1, piu = true) { g.save(); g.globalAlpha = a; if (piu) g.globalCompositeOperation = 'lighter'; g.drawImage(tondoS(col), x - r, y - r, r * 2, r * 2); g.restore(); }
+export function ombraS(x, y, w, a = .5) { g.save(); g.globalAlpha = a; g.drawImage(tondoS('#000008'), x - w * .75, y - w * .16, w * 1.5, w * .32); g.restore(); }
+
+// ---------- terreno: faccia di sopra, muro che si scurisce scendendo, bordi arrotondati dalla luce ----------
+export function terraS(wd, c, tx, ty, X, Y) {
+  const d = wd.def, B = SUP.f['_cima_' + d.biome], M = SUP.f['_muro_' + d.biome]; if (!B || !M) return false; const su = ty > 0 && wd.at(tx, ty - 1) !== '#', k = ((tx % 5) + 5) % 5;
+  if (su) g.drawImage(SUP.img[B[0]], B[1] + k * 64, B[2], 64, 76, X, Y - 3, 16, 19); else g.drawImage(SUP.img[M[0]], M[1] + k * 64, M[2] + (((ty % 3) + 3) % 3) * 64, 64, 64, X, Y, 16, 16);
+  if (!su) { let n = 0; while (n < 6 && wd.at(tx, ty - 1 - n) === '#') n++; const v = d.biome === 'paradiso' ? .028 : .07; if (n === 1) { g.fillStyle = 'rgba(0,0,10,.3)'; g.fillRect(X, Y, 16, 1); g.fillStyle = 'rgba(0,0,10,.18)'; g.fillRect(X, Y + 1, 16, 2); g.fillStyle = 'rgba(0,0,10,.08)'; g.fillRect(X, Y + 3, 16, 2); } if (n > 1) { g.fillStyle = `rgba(4,0,16,${(n - 1) * v})`; g.fillRect(X, Y, 16, 16); } }
+  const e = su ? 1 : 0; if (tx > 0 && wd.at(tx - 1, ty) !== '#') { g.fillStyle = 'rgba(255,240,210,.3)'; g.fillRect(X, Y + e, .5, 16 - e); g.fillStyle = 'rgba(255,240,210,.12)'; g.fillRect(X + .5, Y + e, 1, 16 - e); }
+  if (tx < wd.w - 1 && wd.at(tx + 1, ty) !== '#') { g.fillStyle = 'rgba(0,0,12,.5)'; g.fillRect(X + 15.25, Y + e, .75, 16 - e); g.fillStyle = 'rgba(0,0,12,.24)'; g.fillRect(X + 13.5, Y + e, 1.75, 16 - e); g.fillStyle = 'rgba(0,0,12,.1)'; g.fillRect(X + 11, Y + e, 2.5, 16 - e); }
+  if (ty < wd.h - 1 && wd.at(tx, ty + 1) !== '#') { g.fillStyle = 'rgba(0,0,12,.55)'; g.fillRect(X, Y + 15.25, 16, .75); g.fillStyle = 'rgba(0,0,12,.26)'; g.fillRect(X, Y + 13, 16, 2.25); }
+  return true;
+}
+// Ombra che i blocchi e le passerelle gettano sullo sfondo: dà distanza.
+export function ombreMuri(wd, x0, y0, cx, cy) { g.fillStyle = 'rgba(0,0,14,.2)'; for (let ty = y0; ty <= y0 + 12; ty++) for (let tx = x0 - 1; tx <= x0 + 21; tx++) { if (tx < 0 || tx >= wd.w) continue; const c = wd.at(tx, ty); if (c === '#') { if (wd.at(tx + 1, ty) !== '#' || wd.at(tx, ty + 1) !== '#') { g.fillRect(tx * TILE - cx + 4, ty * TILE - cy + 3, 16, 16); } } else if (c === '=') g.fillRect(tx * TILE - cx + 3, ty * TILE - cy + 5, 16, 6); } }
+
+// Oggetti che nelle altre grafiche sono disegnati a mano dal codice: qui hanno il loro disegno, stirato nel riquadro chiesto.
+export function cosaS(n, x, y, w, h, a = 1) { const m = SUP && save.grafica === 32 && SUP.f['cosa/' + n]; if (!m) return false; if (a < 1) { g.save(); g.globalAlpha *= a; } g.drawImage(SUP.img[m[0]], m[1], m[2], m[3], m[4], x, y, w, h); if (a < 1) g.restore(); return true; }
+// I colpi disegnati a rettangoli: al loro posto l'oggetto vero, girato come vola.
+const girato = (n, x, y, w, h, a, sx = 1) => { if (!SUP.f['cosa/' + n]) return false; g.save(); g.translate(x, y); if (a) g.rotate(a); if (sx < 0) g.scale(-1, 1); cosaS(n, -w / 2, -h / 2, w, h); g.restore(); return true; };
+const COLPI = {
+  chiave: (s, X, Y, t) => girato('chiavona', X + 11, Y + 4, 30, 14, t * .2 * (s.vx < 0 ? -1 : 1)), coda: (s, X, Y, t) => { const m = SUP.f['cosa/coda']; if (!m) return false; for (let i = 0; i < 15; i++) { const w = m[3] / 15, k = s.vx < 0 ? i : 14 - i, dy = Math.sin(t * .3 + i * .5) * 1.8; g.save(); g.translate(X - 6 + i * 4.4 + 2.2, 0); if (s.vx > 0) g.scale(-1, 1); g.drawImage(SUP.img[m[0]], m[1] + k * w, m[2], w, m[4], -2.3, Y - 5 + dy, 4.7, 18); g.restore(); } return true; },
+  foglio: (s, X, Y, t) => girato('modulo', X + 5, Y + 4, 13, 12, Math.sin(t * .15) * .7), bava: (s, X, Y, t) => girato('bava', X + 3.5, Y + 3.5, 10, 10, t * .1), monetona: (s, X, Y, t) => { const m = SUP.f['icone/fiorino']; if (!m) return false; g.save(); g.translate(X + 13, Y + 13); g.rotate(t * .12 * (s.vx < 0 ? -1 : 1)); g.drawImage(SUP.img[m[0]], m[1], m[2], m[3], m[4], -14, -14, 28, 28); g.restore(); return true; },
+  pungolo: (s, X, Y) => girato('pungolo', X + 7, Y + 3.5, 20, 9, 0, s.vx > 0 ? -1 : 1), sasso: (s, X, Y, t) => girato('masso', X + 6.5, Y + 6, 17, 16, t * .06), caffe: (s, X, Y, t) => girato('caffe', X + 4, Y + 4, 11, 11, t * .1), cialda: (s, X, Y, t) => girato('cialda', X + 4.5, Y + 4.5, 12, 12, t * .15), stalattite: (s, X, Y) => girato('stalattite', X + 4, Y + 8, 12, 21, 0),
+  pugno: (s, X, Y) => cosaS('pugno', X - 6, Y - 78, 40, 114), fiocco: (s, X, Y, t) => girato('fiamma', X + 3.5, Y + 4, 11, 13, Math.sin(t * .2) * .3), tasto: (s, X, Y) => { if (!girato('tasto', X + 4, Y + 3.5, 13, 13, 0)) return false; text(s.ch, X, Y, 'k'); return true; }
+};
+export const colpoS = (s, X, Y, t) => { const f = COLPI[s.kind]; return f ? f(s, X, Y, t) : false; };
+export function buioS(x, y, r, q) { const G = q.createRadialGradient(x, y, r * .5, x, y, r * 1.18); G.addColorStop(0, 'rgba(0,0,0,1)'); G.addColorStop(.45, 'rgba(0,0,0,.82)'); G.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = G; q.fillRect(x - r * 1.2, y - r * 1.2, r * 2.4, r * 2.4); }
+// Volume per i pezzi disegnati a tinta unita (nastri, blocchi a tempo, porte): luce sopra, ombra sotto.
+export function volumeS(L) { let c = PEN.volume; if (!c) { c = PEN.volume = document.createElement('canvas'); c.width = 4; c.height = 64; const q = c.getContext('2d'), G = q.createLinearGradient(0, 0, 0, 64); G.addColorStop(0, 'rgba(255,255,255,.5)'); G.addColorStop(.2, 'rgba(255,255,255,.1)'); G.addColorStop(.5, 'rgba(0,0,10,0)'); G.addColorStop(1, 'rgba(0,0,10,.5)'); q.fillStyle = G; q.fillRect(0, 0, 4, 64); } for (const [x, y, w, h] of L) g.drawImage(c, x, y, w, h); }
+
+// ---------- primo piano: sagome fuori fuoco che passano davanti ----------
+const DAVANTI = { selva: ['scena/albero', 'scena/funghi', 'scena/cespuglio'], acheronte: ['scena/lapide', 'scena/lampione'], limbo: ['scena/candelabro', 'scena/colonna'], lussuria: ['scena/lampionecuore', 'scena/rose9'], gola: ['scena/funghi', 'scena/bidone'], avarizia: ['scena/oro', 'scena/valigie'], dite: ['scena/braciere', 'scena/teschi'], malebolge: ['scena/tronco', 'scena/teschi'], cocito: ['scena/pupazzo', 'scena/lapide'], paradiso: ['scena/colonna', 'scena/arpa'], tetti: ['scena/lampione', 'scena/comignolo'], sabbia: ['scena/ombrellone'], posta: ['scena/valigie', 'scena/telefono'], amore: ['scena/lampionecuore', 'scena/rose9'], cucina: ['scena/pentola', 'scena/bidone'], miniera: ['scena/oro', 'scena/lanterna9'], mercato: ['scena/bancarella', 'scena/cesta'], giostra: ['scena/palloncini', 'scena/lampione'], pista: ['scena/pupazzo'], silenzio: ['scena/colonna', 'scena/busto'], teatro: ['scena/riflettore', 'scena/sedia9'], biblioteca: ['scena/libreria', 'scena/candelabro'] };
+function sfocata(n) {
+  const k = 'sf' + n; if (PEN[k]) return PEN[k]; const q = fonte(n), [w, h] = frameSize(n), P = 10, a = document.createElement('canvas'), b = document.createElement('canvas'), c = document.createElement('canvas'); a.width = w + P * 2; a.height = h + P * 2; const x = a.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(q[0], q[1], q[2], w * q[3], h * q[3], P, P, w, h); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(6,2,18,.66)'; x.fillRect(0, 0, a.width, a.height);
+  // Sfocatura senza filtri (non tutti i telefoni li hanno): tante copie leggere, appena spostate.
+  b.width = a.width; b.height = a.height; const y = b.getContext('2d'); let n9 = 0; for (let r = 0; r < 3; r++) for (let i = 0; i < 8; i++) { const an = i * .785 + r * .4; y.globalAlpha = 1 / ++n9; y.drawImage(a, Math.cos(an) * (r + .4) * .9, Math.sin(an) * (r + .4) * .9); }
+  c.width = a.width * 4; c.height = a.height * 4; const z = c.getContext('2d'); z.imageSmoothingEnabled = true; z.imageSmoothingQuality = 'high'; z.drawImage(b, 0, 0, c.width, c.height); c.p = P; return (PEN[k] = c);
+}
+export function primoPianoS(gm, cx) {
+  if (leggera || save.nodavanti || gm.boss || gm.def.stanza || gm.def.penna || gm.win) return; const L = (DAVANTI[gm.def.biome] || []).filter(hasFrame); if (!L.length) return; const o = cx * 1.5, passo = 620; for (let i = Math.floor(o / passo) - 1; i <= Math.floor((o + W) / passo) + 1; i++) { if (i < 1) continue; const n = L[((i * 7) % L.length + L.length) % L.length], q = sfocata(n), [w, h] = frameSize(n), z = Math.min(3.2, 128 / h), X = i * passo + ((i * 137) % 160) - o, w1 = q.width / 4 * z, h1 = q.height / 4 * z; if (X < -w1 || X > W + w1) continue; g.save(); g.globalAlpha = .96; g.translate(X, H + h1 - Math.min(h1 * .5, 32)); if (i & 1) g.scale(-1, 1); g.drawImage(q, -w1 / 2, -h1, w1, h1); g.restore(); }
+}
+
+// ---------- luce: aloni delle cose accese, polvere, angoli scuri ----------
+const ACCESE = { 'scena/braciere': ['#ff8030', 46, -20], 'scena/fuoco': ['#ff7020', 40, -14], 'scena/lampione': ['#ffd070', 48, -38], 'scena/lampionecuore': ['#ff5080', 44, -40], 'scena/candelabro': ['#ffc060', 42, -34], 'scena/lanterna9': ['#ffc860', 40, -14], 'scena/jukebox': ['#ff60c0', 40, -20], 'scena/portale0': ['#b060ff', 52, -28], 'scena/distributore': ['#ff5030', 32, -20], 'scena/negozio': ['#ffc060', 44, -16], 'scena/riflettore': ['#fff0b0', 44, -20], 'scena/teschi': ['#ffb040', 34, -30], 'scena/palo': ['#ffc860', 36, -26] };
+export function luceS(gm, cx, cy) {
+  const t = gm.t, wd = gm.wd, p = gm.p; for (const e of wd.ents) { const n = e.f || (e.s && e.s.c && e.fr) || ''; const q = ACCESE[n] || (typeof n === 'string' && n.startsWith('scena/portale') ? ACCESE['scena/portale0'] : null); if (!q || e.gone) continue; const X = (e.s ? e.s.x : e.x) - cx, Y = (e.s ? e.s.y : e.y) - cy + q[2]; if (X < -60 || X > W + 60) continue; alone(X, Y, q[1] + Math.sin(t * .13 + X) * 3, q[0], .42 + Math.sin(t * .31 + X * .7) * .05); }
+  for (const s of wd.shots) if (s.kind === 'fuoco' || s.kind === 'fiamma') alone(s.x + s.w / 2 - cx, s.y + s.h / 2 - cy, 34, '#ff7a20', .4); else if (s.from === 'p' && (s.kind === 'aureola' || s.kind === 'onda' || s.kind === 'parola' || s.kind === 'fascio')) alone(s.x + s.w / 2 - cx, s.y + s.h / 2 - cy, 20, '#ffe070', .38);
+  if (p.who === 'virgilio' || p.partner === 'virgilio') { const q = p.who === 'virgilio' ? p : p.trail && p.trail[0]; if (q) alone((q.cx === undefined ? q.x : q.cx + p.face * 7) - cx, (q.feet === undefined ? q.y : q.feet) - 14 - cy, 40 + Math.sin(t * .2) * 2, '#ffb848', .22); }
+}
+export function veloS() { if (leggera) return; const k = 'veloS'; let c = PEN[k]; if (!c) { c = PEN[k] = document.createElement('canvas'); c.width = 320; c.height = 180; const q = c.getContext('2d'); let G = q.createRadialGradient(160, 92, 70, 160, 92, 205); G.addColorStop(0, 'rgba(0,0,10,0)'); G.addColorStop(.62, 'rgba(0,0,12,.1)'); G.addColorStop(1, 'rgba(0,0,16,.52)'); q.fillStyle = G; q.fillRect(0, 0, 320, 180); G = q.createLinearGradient(0, 0, 0, 60); G.addColorStop(0, 'rgba(0,0,16,.2)'); G.addColorStop(1, 'rgba(0,0,16,0)'); q.fillStyle = G; q.fillRect(0, 0, 320, 60); } g.drawImage(c, 0, 0, W, H); }
+// Ombra a terra sotto a chi si muove: morbida, più piccola quando salta.
+export function ombreS(gm, cx, cy) {
+  const wd = gm.wd, sotto = (x, y) => { const tx = Math.floor(x / TILE); for (let ty = Math.floor((y - 2) / TILE); ty < Math.floor(y / TILE) + 6 && ty < wd.h; ty++) if (wd.isSolid(tx, ty) || wd.at(tx, ty) === '=') return ty * TILE; return null; };
+  const una = (x, y, w) => { if (x - cx < -40 || x - cx > W + 40) return; const s = sotto(x, y); if (s === null) return; const h = s - y; if (h > 90 || h < -6) return; ombraS(x - cx, s - cy + .6, w * (1 - h / 150), .62 * (1 - h / 100)); };
+  for (const e of wd.ents) { if (e.gone) continue; if (e.enemy) una(e.x + e.w / 2, e.y + e.h, Math.max(18, e.w * 1.5)); else if (e.deco && e.f && hasFrame(e.f)) una(e.x, e.y, Math.min(70, frameSize(e.f)[0] * .95)); else if (e.k || e.trig || e.s) { const q = e.s || e; if (q.y) una(q.x, q.y, 22); } }
+  const p = gm.p; una(p.cx, p.feet, 22); if (p.partner && p.trail && p.trail[0] && !p.resta) una(p.trail[0].x, p.trail[0].y, 20); if (p.resta) una(p.resta.x, p.resta.y, 20); if (gm.boss) for (const b of gm.boss.parti || [gm.boss]) if (b && b.w > 4 && !b.gone) una(b.x + b.w / 2, b.y + b.h, b.w * 1.4);
+}
+// ---------- acqua e lava: onde vere, trasparenza, riflessi, bagliore ----------
+const FONDI = { '#0a3a9c': [18, 92, 190], '#4c2404': [150, 84, 26], '#801000': [255, 96, 20], '#0c2c38': [28, 104, 112], '#1c5890': [74, 160, 216] };
+export function acquaS(wd, C, onda, su, cx, cy, davanti) {
+  const t = wd.t, lava = !!wd.def.lava, v = lava ? .6 : 1, y0 = Math.floor(cy / TILE), x0 = Math.floor(cx / TILE), R = FONDI[C[0]] || [18, 92, 190], rgba = (k, a) => `rgba(${R.map(z => Math.min(255, Math.round(z * k))).join()},${a})`;
+  for (let ty = y0; ty <= y0 + 12 && ty < wd.h; ty++) for (let tx = Math.max(0, x0); tx <= x0 + 21 && tx < wd.w; tx++) {
+    if (wd.at(tx, ty) !== 'w' || wd.at(tx, ty - 1) === 'w') continue; let e = tx; while (e + 1 < wd.w && e < x0 + 22 && wd.at(e + 1, ty) === 'w' && wd.at(e + 1, ty - 1) !== 'w') e++; let giu = ty; while (giu + 1 < wd.h && wd.at(tx, giu + 1) === 'w') giu++;
+    const X0 = tx * TILE - cx, X1 = (e + 1) * TILE - cx, Y = ty * TILE - cy - su, B = (giu + 1) * TILE - cy, riva = (o, k) => { g.beginPath(); g.moveTo(X0, B); for (let x = X0; x <= X1; x += 3) g.lineTo(x, Y + o + onda(x + cx + k, t, v)); g.lineTo(X1, Y + o + onda(X1 + cx + k, t, v)); g.lineTo(X1, B); g.closePath(); };
+    if (davanti) { riva(1.5, 0); const G = g.createLinearGradient(0, Y, 0, Y + 26); G.addColorStop(0, rgba(1.5, lava ? .7 : .42)); G.addColorStop(1, rgba(.8, lava ? .92 : .62)); g.fillStyle = G; g.fill(); }
+    else {
+      riva(-2, 40); g.fillStyle = rgba(.62, .9); g.fill(); riva(0, 0); const G = g.createLinearGradient(0, Y, 0, B); G.addColorStop(0, rgba(1.25, .96)); G.addColorStop(.35, rgba(.8, 1)); G.addColorStop(1, rgba(.3, 1)); g.fillStyle = G; g.fill();
+      if (lava) { g.save(); g.globalCompositeOperation = 'lighter'; for (let x = X0; x < X1; x += 26) alone(x + 13 + Math.sin(t * .02 + x) * 6, Y + 5, 26, '#ff7a18', .34 + Math.sin(t * .06 + x) * .08); g.restore(); }
+      g.save(); riva(0, 0); g.clip(); for (let i = 0; i < (X1 - X0) / 22; i++) { const q = ((i * 97 + tx * 31) % 53), x = X0 + ((i * 22 + q + t * .22 * v) % (X1 - X0)), y = Y + 8 + ((i * 41 + q) % Math.max(8, B - Y - 12)); g.globalAlpha = .1 + .1 * Math.sin(t * .05 + i * 2); g.fillStyle = lava ? '#ffe070' : '#ffffff'; g.beginPath(); g.ellipse(x, y, 7, .7, 0, 0, 7); g.fill(); } g.restore();
+    }
+    g.lineWidth = .9; g.strokeStyle = lava ? 'rgba(255,236,150,.95)' : 'rgba(255,255,255,.85)'; g.beginPath(); for (let x = X0; x <= X1; x += 3) { const y = Y + (davanti ? 1.5 : 0) + onda(x + cx, t, v); if (x === X0) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke(); tx = e;
+  }
+}

@@ -114,9 +114,9 @@ public class MainActivity extends Activity {
                 if (nostra(u)) {
                     try { return new WebResourceResponse("text/html", "utf-8", getAssets().open(u.getPath().substring(1))); } catch (IOException e) { return vuoto(); }
                 }
-                // Le immagini che le sale del museo hanno in comune.
-                if (CASA.equals(u.getHost()) && "/museo-immagini.js".equals(u.getPath())) {
-                    try { return new WebResourceResponse("text/javascript", "utf-8", getAssets().open("museo-immagini.js")); } catch (IOException e) { return vuoto(); }
+                // Disegni che si caricano solo quando servono: quelli in comune fra le sale del museo, la super grafica, le copertine in più.
+                if (CASA.equals(u.getHost()) && ("/museo-immagini.js".equals(u.getPath()) || "/super-grafica.js".equals(u.getPath()) || "/copertine.js".equals(u.getPath()))) {
+                    try { return new WebResourceResponse("text/javascript", "utf-8", getAssets().open(u.getPath().substring(1))); } catch (IOException e) { return vuoto(); }
                 }
                 // Unica porta aperta: l'indirizzo dei salvataggi e dei pacchetti.
                 if ("https".equals(u.getScheme()) && u.toString().startsWith(SITO + "api/")) return null;

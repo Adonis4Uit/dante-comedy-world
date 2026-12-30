@@ -1,6 +1,6 @@
 # Dante Comedy World
 
-Platform comico in pixel, a 8 o a 16 bit (si sceglie nelle opzioni). Beatrice, chitarrista punk, evade dal Paradiso perché ci si annoia, si intrufola nell'Inferno e viene catturata da Lucifero. Tocca a Dante, che sviene per un nonnulla, scendere a riprenderla con un Virgilio che ha fatto questo tour troppe volte.
+Platform comico in tre grafiche: 8 bit, 16 bit e super 2.5D (si sceglie alla prima apertura e si cambia quando si vuole). Beatrice, chitarrista punk, evade dal Paradiso perché ci si annoia, si intrufola nell'Inferno e viene catturata da Lucifero. Tocca a Dante, che sviene per un nonnulla, scendere a riprenderla con un Virgilio che ha fatto questo tour troppe volte.
 
 ![Dante Comedy World](docs/copertina.png)
 
@@ -90,6 +90,7 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 
 - 320×180 pixel, ingranditi di numeri interi quando lo schermo lo permette; eroi alti 32 pixel, mattonelle 16×16
 - Personaggi, oggetti e mattonelle usano una tavolozza comune di 24 colori; gli sfondi ne hanno pochi in più
+- **Super 2.5D** (0.1.16): disegni a quattro volte la misura logica in `assets/super/`, chiusi da `tools/super.py` in `museo/super-grafica.js`, che il gioco carica solo quando serve; luci, ombre, acqua e primo piano in `src/supera.js`
 - A 16 bit ogni disegno ha il doppio dei punti (`assets/hd/`), con luci e ombre calcolate dal motore, e gli sfondi sono dipinti a 640×360
 - 60 passi al secondo fissi, al massimo tre versi sullo schermo
 - Quattro canali audio: due onde quadre, una triangolare, un rumore. Tutte le musiche sono originali; il tema dei boss cita il *Dies irae* medievale

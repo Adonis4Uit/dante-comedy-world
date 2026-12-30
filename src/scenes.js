@@ -1,5 +1,5 @@
 // Scene: titolo, filmati, gioco, mappa, bottega, galleria.
-import { DEMO, VERSIONE, g, W, H, PAL, spr, sprFeet, sprBody, sprPart, rect, text, scritta9, textC, wrap, panel, fade, pad, hit, save, storeSave, clamp, sign, rnd, hasFrame, frameSize, clearInput, fontCanvas, FONT_ORDER } from './core.js';
+import { DEMO, VERSIONE, mettiLeggera, g, W, H, PAL, spr, sprFeet, sprBody, sprPart, rect, text, scritta9, textC, wrap, panel, fade, pad, hit, save, storeSave, clamp, sign, rnd, hasFrame, frameSize, clearInput, fontCanvas, FONT_ORDER } from './core.js';
 import { FRAMES } from './atlas.js';
 import { play, sfx, setMute, initAudio, setVol, stile, nuovoBrano, togliBrani } from './audio.js';
 import { VOCI, COMBO, TROFEI, DOPPIAGGIO } from './voci.js';
@@ -24,6 +24,9 @@ import { padOra, cambiaPad, azioneRapida } from './pad.js';
 import { barraOra, cambiaBarra } from './barra.js';
 import { ALTO } from './messaggi.js';
 import { acquaSopra } from './cura.js';
+const ariaS = (id, t, cx, cy) => { pulviscolo(true); aria(id, t, cx, cy, true); pulviscolo(false); };
+import { ombreS, luceS, primoPianoS, veloS, accendiSuper } from './supera.js';
+import { tesoriAlti } from './abilita.js';
 import { GRADI, grado9, mettiGrado, SceltaGrado, passoConsigli, drawConsigli, cuori9 } from './consigli.js';
 import { GRAFICHE, SceltaGrafica } from './scelte.js';
 import { skinOra, cambiaSkin } from './pelle.js';
@@ -242,7 +245,7 @@ export class Play {
   }
   build(check) {
     this.sca = null; this.carr9 = null; this.H9 = []; this.strisce9 = null; this.orme9 = null; this.pelo = null; this.freccia = 0; this.perso = 0; this.piuInLa = 0;
-    const old = this.wd; this.wd = new World(this.def); const wd = this.wd;
+    const old = this.wd; this.wd = new World(this.def); const wd = this.wd; this.alti9 = []; tesoriAlti(this);
     // Dopo uno svenimento restano presi gli oggetti già raccolti.
     if (old) for (const s of old.spawns) if (s.dead && !ENEMY_CHARS.includes(s.c)) { const q = wd.spawns.find(z => z.tx === s.tx && z.ty === s.ty); if (q) q.dead = true; }
     if (old) for (const s of old.spawns) if (s.used || s.letta) { const q = wd.spawns.find(z => z.tx === s.tx && z.ty === s.ty); if (q) { q.used = s.used; q.letta = s.letta; } }
@@ -379,19 +382,20 @@ export class Play {
   }
   draw() {
     const wd = this.wd, p = this.p, { cx, cy } = wd.view();
-    const zP = zoomPelo(this); if (zP > 1) { const X = p.cx - cx, Y = p.cy - cy; g.save(); g.translate(clamp(W / 2, W - zP * (W - X), zP * X), clamp(H * .56, H - zP * (H - Y), zP * (Y - 17) + 17)); g.scale(zP, zP); g.translate(-X, -Y); } if (this.def.ascensore) drawAscensore(this); else if (this.def.sale9) drawPelo9(cy); else wd.drawBack(); aria(this.def.id, wd.t, cx, cy, false); this.fumo = null; drawFinestre(this, cx, cy); drawTavola(this, cx, cy); drawDietro(this, cx, cy); drawTribuna(this, cx, cy); if (this.volo) drawCorsie(this); if (this.chase) this.chase.draw(cx, cy);
+    const zP = zoomPelo(this); if (zP > 1) { const X = p.cx - cx, Y = p.cy - cy; g.save(); g.translate(clamp(W / 2, W - zP * (W - X), zP * X), clamp(H * .56, H - zP * (H - Y), zP * (Y - 17) + 17)); g.scale(zP, zP); g.translate(-X, -Y); } if (this.def.ascensore) drawAscensore(this); else if (this.def.sale9) drawPelo9(cy); else wd.drawBack(); pulviscolo(true); aria(this.def.id, wd.t, cx, cy, false); pulviscolo(false); this.fumo = null; drawFinestre(this, cx, cy); drawTavola(this, cx, cy); drawDietro(this, cx, cy); drawTribuna(this, cx, cy); if (this.volo) drawCorsie(this); if (this.chase) this.chase.draw(cx, cy);
     if (this.buio9 > 0 && !this.taglio) fade(Math.min(.55, this.buio9 / 60)); // dietro si abbassano le luci: la super si vede bene
-    this.ombre(cx, cy); if (this.boss && this.boss.pass) this.boss.draw(cx, cy);
-    for (const e of wd.ents) if (e.deco || e.k || e.trig) e.draw(this, cx, cy);
-    wd.drawTiles(); drawOrme(this, cx, cy); drawMucchi(this, cx, cy); drawTavolaSopra(this, cx, cy); ombreLunghe(this, cx, cy);
-    for (const e of wd.ents) if (!(e.deco || e.k || e.trig) && !e.gone) e.draw(this, cx, cy);
+    if (!superG()) this.ombre(cx, cy); if (this.boss && this.boss.pass) this.boss.draw(cx, cy);
+    pulviscolo(true); for (const e of wd.ents) if (e.deco || e.k || e.trig) e.draw(this, cx, cy); pulviscolo(false);
+    wd.drawTiles(); if (superG()) ombreS(this, cx, cy); pulviscolo(true); drawOrme(this, cx, cy); drawMucchi(this, cx, cy); pulviscolo(false); drawTavolaSopra(this, cx, cy); if (!superG()) ombreLunghe(this, cx, cy);
+    pulviscolo(true); for (const e of wd.ents) if (!(e.deco || e.k || e.trig) && !e.gone) e.draw(this, cx, cy); pulviscolo(false);
     if (this.boss && !this.boss.pass) this.boss.draw(cx, cy);
     if (this.vis) sprBody('virgilio/lanterna', this.vis.x - cx, this.vis.y - cy + 1, true);
     if (this.trans) this.drawTrans(cx, cy); else if (this.entrata) this.drawEntrata(cx, cy); else if (this.corsa) drawCorsa(this, cx, cy); else { const G = gigante(this), sella = mezzo(this) ? mezzo(this).su || 0 : 0; if (sella) { g.save(); g.translate(0, -sella); } if (G > 1) { g.save(); const X = p.cx - cx, Y = p.feet - cy; g.translate(X, Y); g.scale(G, G); g.translate(-X, -Y); } if (!(p.nasc9 > 0)) p.draw(cx, cy); if (G > 1) g.restore(); if (sella) g.restore(); drawMezzo(this, cx, cy); }
-    acquaSopra(this, cx, cy); drawAmico(this, cx, cy); drawCarriola(this, cx, cy); drawStrade(this, cx, cy); drawTerzineSopra(this, cx, cy); drawMaestro(this, cx, cy); drawTocchi(this, cx, cy); drawSegreti(this, cx, cy); drawTaglia(this, cx, cy); if (this.soloFoto) { drawSopra(this, cx, cy); drawShots(this, cx, cy); wd.drawParts(); aria(this.def.id, wd.t, cx, cy, true); return; } drawGelo(this, cx, cy); drawSpeciale(this, cx, cy); drawSopra(this, cx, cy); drawShots(this, cx, cy); wd.drawParts(); aria(this.def.id, wd.t, cx, cy, true);
+    acquaSopra(this, cx, cy); drawAmico(this, cx, cy); drawCarriola(this, cx, cy); drawStrade(this, cx, cy); drawTerzineSopra(this, cx, cy); drawMaestro(this, cx, cy); drawTocchi(this, cx, cy); drawSegreti(this, cx, cy); drawTaglia(this, cx, cy); if (this.soloFoto) { drawSopra(this, cx, cy); pulviscolo(true); drawShots(this, cx, cy); pulviscolo(false); wd.drawParts(); ariaS(this.def.id, wd.t, cx, cy); return; } drawGelo(this, cx, cy); drawSpeciale(this, cx, cy); drawSopra(this, cx, cy); pulviscolo(true); drawShots(this, cx, cy); pulviscolo(false); wd.drawParts(); ariaS(this.def.id, wd.t, cx, cy);
+    if (superG()) { luceS(this, cx, cy); primoPianoS(this, cx); veloS(); }
     if (wd.darkA > .1) { const V = p.who === 'virgilio', L = [[p.cx - cx, p.cy - cy, V ? 104 : 44]]; if (p.partner === 'virgilio' && p.trail[0]) L.push([p.trail[0].x - cx, p.trail[0].y - 20 - cy, 40]); { const l = luceAmico(this); if (l) L.push([l[0] - cx, l[1] - cy, 62]); } for (const s of wd.shots) L.push([s.x + 5 - cx, s.y + 5 - cy, 14]); darkness(L, wd.darkA); }
     if (!this.taglio && !this.finale) for (const q of this.pops) if (q.x - cx > -24 && q.x - cx < W + 24 && (q.t < 60 || (q.t >> 2) & 1)) scritta9(q.s, clamp(q.x - cx - q.s.length * 4, 4, W - q.s.length * 8 - 4), Math.max(32, q.y - cy), q.c);
-    if (this.imp > 0 && !p.dead) this.drawImpreca(cx, cy); if (this.flash > 0) fade(Math.min(.35, this.flash / 24)); if (MODI.neve || this.def.nevica) neve(this.t, cx); if (this.win > 14) this.festa();
+    if (this.imp > 0 && !p.dead) this.drawImpreca(cx, cy); if (this.flash > 0) fade(Math.min(.35, this.flash / 24)); if (MODI.neve || this.def.nevica) { pulviscolo(true); neve(this.t, cx); pulviscolo(false); } if (this.win > 14) this.festa();
     if (this.fumo2) { const f = this.fumo2; if (--f.t < 0 || f.e.gone) this.fumo2 = null; else { f.n += 1; this.fumo = { x: f.e.x + 8 - cx, y: f.e.y - 6 - cy, s: f.s, n: f.n, f: f.f }; } }
     if (this.fumo && !this.scheda && save.testi === 'striscia') drawPuntini(this.fumo, this.t);
     if (!this.taglio && !this.finale) drawOno(this, cx, cy); drawPelo(this, cx, cy); drawFreccia(this, cx, cy); if (zP > 1) g.restore(); if (p.dead && p.dead < 400) drawSvieni(save.svenimento, p.dead - 26 > 0 && p.ground ? p.dead - 26 : save.svenimento === 'lento' ? p.dead : 0, p.cx - cx, p.feet - cy + 1, this.t, W, H, p.who + (p.who === 'bea' ? '/colpito' : '/svenuto')); drawConsigli(this, cx, cy); this.hud(); drawMagia(this); hudAscensore(this); hudStrade(this); drawLista(this); drawVeloce(this); drawIncontri(this); if (!this.boss) drawPercorso(this); if (this.finale) { this.drawFinale(cx, cy); return; } if (this.sguardi) { this.drawSguardi(); return; } if (this.taglio) { this.drawTaglio(); return; } if (!this.talk && !this.win && !p.dead) { drawStriscia(this); } drawFoglio(this);
@@ -582,7 +586,7 @@ export function bigText(s, x, y, c = 'y', b = 'k') {
   if (!s) return; const key = s + c + b; let im = bigText.c[key];
   if (!im) {
     im = document.createElement('canvas'); im.width = s.length * 16 + 6; im.height = 22; const z = im.getContext('2d'); z.imageSmoothingEnabled = false;
-    const put = (col, ox, oy) => { const fc = fontCanvas(PAL[col]); for (let i = 0; i < s.length; i++) { const k = FONT_ORDER.indexOf(s[i]); if (k > 0) z.drawImage(fc, (k % 16) * 16, (k >> 4) * 16, 16, 16, i * 16 + ox, oy, 16, 16); } };
+    const put = (col, ox, oy) => { const fc = fontCanvas(PAL[col]); for (let i = 0; i < s.length; i++) { const k = FONT_ORDER.indexOf(s[i]); if (k > 0) z.drawImage(fc, (k % 16) * fc.z * 8, (k >> 4) * fc.z * 8, fc.z * 8, fc.z * 8, i * 16 + ox, oy, 16, 16); } };
     for (const [ox, oy] of [[0, 2], [4, 2], [2, 0], [2, 4], [0, 0], [4, 4], [0, 4], [4, 0], [2, 6], [4, 6]]) put(b, ox, oy);
     put(c, 2, 2); bigText.c[key] = im;
   }
@@ -672,7 +676,7 @@ export class Shop {
   }
 }
 // Gli abiti cambiano i colori direttamente nel foglio degli sprite, come un cambio di tavolozza. Prima si montano varianti e pacchetti.
-export function applySkins() { const [c, q] = componi(); for (const s of SKINS) if (s.map.length && save.wear && save.wear[s.w] === s.id) { ricolora(q, s.w + '/', s.map); ricolora(q, 'ritratti/' + s.w, s.map); } coloreChitarra(ricolora, q); mettiGemma(); monta(c); applicaTesti(); }
+export function applySkins() { mettiZ(); if (save.grafica === 32 && !SUP) accendiSuper(); const [c, q] = componi(); for (const s of SKINS) if (s.map.length && save.wear && save.wear[s.w] === s.id) { ricolora(q, s.w + '/', s.map); ricolora(q, 'ritratti/' + s.w, s.map); } coloreChitarra(ricolora, q); mettiGemma(); monta(c); applicaTesti(); }
 // Battute, frasi da svenimento e musiche dei pacchetti accesi. Quelle del gioco restano da parte e tornano appena si spegne il pacchetto.
 export const VOCI_DI = {}, CIBI = {}; // battute e cibo di un solo cerchio, dai pacchetti
 const TESTI_VERI = {}, SVENI_VERI = FAINT_LINES.slice();
@@ -683,7 +687,7 @@ function applicaTesti() {
   FAINT_LINES.push(...(S.length ? S : SVENI_VERI)); montaSuoni(U);
 }
 // ---------- opzioni ----------
-const OPZ_BASE = { nointro9: false, barra: '', skin: '', pad: 'classico', nopassi: false, nofacce: false, vestitirotti: false, nofinestre: false, nolunghe: false, nostorie: false, notavole: false, nonatura: false, nocoro: false, noremix: false, svenimento: '',  nofreccia: false, contorni: 1, percorso: 1, nozoom: false, nosogni: false, interi: 0, pad: '', padfx: 1, testi: '', legenda: 1, sp: {}, nonovita: false, fissa: false, nopiani: false, noombre: false, nopunk: false, mus: 4, fx: 4, mute: false, fill: false, frame: true, scan: false, still: false, vib: true, easy: false, grado: 2, grafica: 8, logo: '', schede: 1 };
+const OPZ_BASE = { nodavanti: false, leggera: 1, nointro9: false, barra: '', skin: '', pad: 'classico', nopassi: false, nofacce: false, vestitirotti: false, nofinestre: false, nolunghe: false, nostorie: false, notavole: false, nonatura: false, nocoro: false, noremix: false, svenimento: '',  nofreccia: false, contorni: 1, percorso: 1, nozoom: false, nosogni: false, interi: 0, pad: '', padfx: 1, testi: '', legenda: 1, sp: {}, nonovita: false, fissa: false, nopiani: false, noombre: false, nopunk: false, mus: 4, fx: 4, mute: false, fill: false, frame: true, scan: false, still: false, vib: true, easy: false, grado: 2, grafica: 8, logo: '', schede: 1 };
 export function applyOpz() { setVol(save.mus, save.fx); setMute(save.mute); if (app.fit) app.fit(); }
 // Opzioni in quattro pagine con righe alte, comode anche col dito.
 const PAG_OPZ = ['SCHERMO', 'SUONO', 'GIOCO', 'PAD', 'TASTI'];
@@ -697,10 +701,10 @@ export class Options {
       ...(app.full ? [{ n: 'SCHERMO INTERO', v: () => app.isFull() ? 'SÌ' : 'NO', f: () => app.full() }] : []), { n: 'IMMAGINE', v: () => save.fill ? 'ALLARGATA' : 'INTERA', f: () => { save.fill = !save.fill; } }, sn('CORNICE DA SALA GIOCHI', 'frame'), sn('LINEE DA TV', 'scan'), sn('SCOSSE DELLO SCHERMO', 'still', true), sn('PRIMI PIANI NELLE SUPER', 'nopiani', true)],
     [vol('MUSICA', 'mus'), vol('EFFETTI', 'fx'), sn('SENZA AUDIO', 'mute'), sn('MUSICA PUNK CON BEATRICE', 'nopunk', true)],
     [{ n: 'DIFFICOLTÀ', forte: 1, v: () => GRADI[grado9()].n, f: d => mettiGrado((grado9() + (d || 1) + 4) % 4) }, { n: 'INTRODUZIONI DEI LIVELLI', v: () => save.nointro9 ? 'NO' : 'SÌ', f: () => { save.nointro9 = !save.nointro9; } }, sn('DIFFICOLTÀ CHE SI ADATTA', 'fissa', true), { n: 'SCHEDE CHE SPIEGANO', v: () => save.schede === 0 ? 'NO' : 'SÌ', f: () => { save.schede = save.schede === 0 ? 1 : 0; } }, { n: 'RIVEDI TUTTE LE SCHEDE', f: () => { save.lette = {}; save.superViste = {}; save.schede = 1; this.dico('RICOMINCIANO'); } }, { n: 'ALTRI AIUTI…', f: () => { this.P[2] = this.aiuti9(); this.i = 0; } }, { n: 'SCENE E CARATTERE…', f: () => { this.P[2] = this.scene9(); this.i = 0; } }, sn('VIBRAZIONE', 'vib'), sn('AVVISI DALLA RETE', 'nonovita', true), { n: 'LIVELLI', v: () => save.interi ? 'INTERI' : 'IN TRE TAPPE', f: () => { save.interi = save.interi ? 0 : 1; } }],
-    [{ n: 'COMANDI SUL TELEFONO', v: () => padOra().n, f: d => cambiaPad(d || 1) }, { n: 'BARRA IN ALTO', v: () => barraOra().v === 'sotto' ? 'TRAGUARDO SOTTO' : barraOra().n, f: d => cambiaBarra(d || 1) }, { n: 'EFFETTI DEL PAD', v: () => save.padfx === 0 ? 'NO' : 'SÌ', f: () => { save.padfx = save.padfx === 0 ? 1 : 0; } }, { n: 'TESTI IN GIOCO', v: () => save.testi === 'striscia' ? 'STRISCIA' : 'FUMETTI', f: () => { save.testi = save.testi === 'striscia' ? '' : 'striscia'; } }, { n: 'LEGENDA DEI TASTI (PC)', v: () => save.legenda === 0 ? 'NO' : 'SÌ', f: () => { save.legenda = save.legenda === 0 ? 1 : 0; } }, ...['dante', 'virgilio', 'bea'].map(w => ({ n: 'SPECIALE ' + (w === 'bea' ? 'BEATRICE' : w.toUpperCase()), v: () => { const n = speciale(w).n; return n.length > 16 ? n.split(' ')[0] : n; }, f: d => cambiaSpeciale(w, d || 1) }))],
+    [{ n: 'COMANDI SUL TELEFONO', v: () => padOra().n, f: d => cambiaPad(d || 1) }, { n: 'BARRA IN ALTO', v: () => ({ '': 'STRETTA + META', liscia: 'STRETTA', grande: 'GRANDE', sotto: 'GRANDE + META' })[barraOra().v], f: d => cambiaBarra(d || 1) }, { n: 'EFFETTI DEL PAD', v: () => save.padfx === 0 ? 'NO' : 'SÌ', f: () => { save.padfx = save.padfx === 0 ? 1 : 0; } }, { n: 'TESTI IN GIOCO', v: () => save.testi === 'striscia' ? 'STRISCIA' : 'FUMETTI', f: () => { save.testi = save.testi === 'striscia' ? '' : 'striscia'; } }, { n: 'LEGENDA DEI TASTI (PC)', v: () => save.legenda === 0 ? 'NO' : 'SÌ', f: () => { save.legenda = save.legenda === 0 ? 1 : 0; } }, ...['dante', 'virgilio', 'bea'].map(w => ({ n: 'SPECIALE ' + (w === 'bea' ? 'BEATRICE' : w.toUpperCase()), v: () => { const n = speciale(w).n; return n.length > 16 ? n.split(' ')[0] : n; }, f: d => cambiaSpeciale(w, d || 1) }))],
     [{ n: '', tasti: 1 }]];
   }
-  scene9() { const si = (n, k) => ({ n, v: () => save[k] ? 'NO' : 'SÌ', f: () => { save[k] = !save[k]; } }); return [{ n: 'TORNA INDIETRO', forte: 1, f: () => { this.make(); this.i = 0; } }, si('CAMMINATE COL CARATTERE', 'nopassi'), si('FACCE CHE REAGISCONO', 'nofacce'), { n: 'VESTITI CHE SI ROVINANO', v: () => save.vestitirotti ? 'SÌ' : 'NO', f: () => { save.vestitirotti = !save.vestitirotti; } }, si('FINESTRE ABITATE', 'nofinestre'), si('OMBRE LUNGHE', 'nolunghe'), si('STORIA A PUNTATE', 'nostorie'), si('TAVOLE A FUMETTI', 'notavole'), si('SUONI DELLA NATURA', 'nonatura'), si('CORO DEI NEMICI', 'nocoro'), si('REMIX DEI LIVELLI', 'noremix')]; }
+  scene9() { const si = (n, k) => ({ n, v: () => save[k] ? 'NO' : 'SÌ', f: () => { save[k] = !save[k]; } }); return [{ n: 'TORNA INDIETRO', forte: 1, f: () => { this.make(); this.i = 0; } }, si('CAMMINATE COL CARATTERE', 'nopassi'), si('FACCE CHE REAGISCONO', 'nofacce'), { n: 'VESTITI CHE SI ROVINANO', v: () => save.vestitirotti ? 'SÌ' : 'NO', f: () => { save.vestitirotti = !save.vestitirotti; } }, si('FINESTRE ABITATE', 'nofinestre'), si('COSE DAVANTI (SUPER 2.5D)', 'nodavanti'), { n: 'SUPER PIÙ LEGGERA SE FATICA', v: () => save.leggera === 0 ? 'NO' : 'SÌ', f: () => { save.leggera = save.leggera === 0 ? 1 : 0; mettiLeggera(0); } }, si('OMBRE LUNGHE', 'nolunghe'), si('STORIA A PUNTATE', 'nostorie'), si('TAVOLE A FUMETTI', 'notavole'), si('SUONI DELLA NATURA', 'nonatura'), si('CORO DEI NEMICI', 'nocoro'), si('REMIX DEI LIVELLI', 'noremix')]; }
   aiuti9() { const s0 = (n, k) => ({ n, v: () => save[k] === 0 ? 'NO' : 'SÌ', f: () => { save[k] = save[k] === 0 ? 1 : 0; } }), si = (n, k) => ({ n, v: () => save[k] ? 'NO' : 'SÌ', f: () => { save[k] = !save[k]; } }); return [{ n: 'TORNA INDIETRO', forte: 1, f: () => { this.make(); this.i = 0; } }, { n: 'APRI LA GUIDA', f: () => { const me = this; go(() => new app.Guida(() => me)); } }, si('FRECCIA SE TI PERDI', 'nofreccia'), s0('CONTORNO D\'ORO', 'contorni'), s0('STRISCIA DEL PERCORSO', 'percorso'), si('ZOOM «PER UN PELO»', 'nozoom'), si('SOGNI QUANDO SVIENI', 'nosogni')]; }
   get r() { return this.P[this.pg]; }
   dico(s) { this.ok = { s, t: 90 }; }

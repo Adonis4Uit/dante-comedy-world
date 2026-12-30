@@ -1,7 +1,7 @@
 // Officina degli asset: varianti, pacchetti (mod e DLC) e cronologia. Niente si cancella: ogni cosa sostituita resta e si può rimettere.
 // Un pacchetto è solo dati (immagini, colori, testi, valori, livelli, brani): non contiene mai codice.
 import { FRAMES, CASA, TESTE } from './atlas.js';
-import { base, setAtlas, save, storeSave, ganci, clamp } from './core.js';
+import { base, setAtlas, save, storeSave, ganci, clamp, SUP, mettiVestiS } from './core.js';
 
 const BASE = {}; for (const k in FRAMES) BASE[k] = FRAMES[k];
 export const originali = BASE;
@@ -145,11 +145,45 @@ export function vestito(w, k, a) {
   if (a.olo) { const d = q.getImageData(0, 0, c.width, c.height), z = d.data; for (let i = 0; i < z.length; i += 4) if (z[i + 3]) { const y = (i >> 2) / c.width | 0, l = (z[i] * 2 + z[i + 1] * 4 + z[i + 2]) / 7; z[i] = l * .35; z[i + 1] = 70 + l * .7; z[i + 2] = 130 + l * .5; z[i + 3] = y & 1 ? 110 : 205; } q.putImageData(d, 0, 0); }
   return { c, ax: (f[4] === undefined ? f[2] >> 1 : f[4]) + dx, testa: agg ? [dx + T[0], mento] : null };
 }
+// ---------- gli stessi vestiti per la super grafica: tinte cambiate sui colori vicini, cappelli e teste a quattro punti per punto ----------
+const TINTE4 = {
+  dante: (r, v, b) => r > 70 && v < r * .5 && b < r * .5, bea: (r, v, b) => Math.max(r, v, b) < 92 && Math.max(r, v, b) - Math.min(r, v, b) < 26 && r + v + b > 48, virgilio: (r, v, b) => r > 84 && r - b < r * .48 && r >= b - 4 && v > r * .77,
+  pelle: (r, v, b) => r > 105 && v > r * .5 && v < r * .84 && b > r * .3 && b < v * .93, biondo: (r, v, b) => r > 90 && v > r * .52 && b < v * .62, grigio: (r, v, b) => r > 60 && Math.abs(r - v) < 20 && Math.abs(v - b) < 24
+};
+export function vestitoS(w, k, a) {
+  const E = SUP && SUP.f[k], f = BASE[k], T = TESTE[k]; if (!E || !f) return null; const foto = a.testa === 'foto' && save.eroe && viste[save.eroe.foto], tf = a.testa && a.testa !== w ? foto ? null : SUP.f['abiti/t_' + a.testa] : null, nt = foto ? [0, 0, foto.width, foto.height] : tf && BASE['abiti/t_' + a.testa], C = a.cappello && SUP.f['abiti/c_' + a.cappello], V = a.viso && SUP.f['abiti/v_' + a.viso], agg = T && k !== 'bea/gira' && (nt || C || V), dx = agg ? 10 : 0, dy = agg ? 18 : 0, l = E[5], t = E[6];
+  const c = document.createElement('canvas'); c.width = E[3] + dx * 8; c.height = E[4] + dy * 4; const q = c.getContext('2d', { willReadFrequently: true }), ox = l, oy = t; q.imageSmoothingEnabled = true; q.drawImage(SUP.img[E[0]], E[1], E[2], E[3], E[4], dx * 4, dy * 4, E[3], E[4]);
+  const mento = T ? (dy + T[2]) * 4 + oy : 0, cx = agg ? (dx + T[0]) * 4 + ox : 0;
+  if (a.veste || a.pelle || a.capelli) {
+    const d = q.getImageData(0, 0, c.width, c.height), z = d.data, R = [], capo0 = T ? mento - 60 : 0, tinta = (s, h, lum, dove) => { const x = esa(h); R.push([TINTE4[s], x[0] / lum, x[1] / lum, x[2] / lum, dove]); };
+    if (a.capelli && w === 'bea') tinta('biondo', CAPELLI[a.capelli][1], 175, 0); if (a.capelli && w === 'virgilio') tinta('grigio', CAPELLI[a.capelli][1], 150, -1);
+    if (a.veste) tinta(w, VESTI[a.veste][1], w === 'dante' ? 88 : w === 'bea' ? 62 : 215, w === 'virgilio' ? 1 : 0); if (a.pelle) tinta('pelle', PELLI[a.pelle][1], 190, 0);
+    for (let i = 0; i < z.length; i += 4) { if (z[i + 3] < 8) continue; const r = z[i], v = z[i + 1], b = z[i + 2], y = (i >> 2) / c.width | 0; for (const [s, x0, x1, x2, dove] of R) { if (dove > 0 && y < mento || dove < 0 && (y > mento || y < capo0) || !s(r, v, b)) continue; const lu = r * .5 + v * .4 + b * .1; z[i] = lu * x0; z[i + 1] = lu * x1; z[i + 2] = lu * x2; break; } }
+    q.putImageData(d, 0, 0);
+  }
+  const posa = (e, n, x, y) => { q.drawImage(SUP.img[e[0]], e[1], e[2], e[3], e[4], x * 4 + ox - e[5], y * 4 + oy - e[6], e[3], e[4]); };
+  if (agg) {
+    const X = dx + T[0], M = dy + T[2]; let cima = dy + T[1];
+    if (nt && w === 'bea') { const d = q.getImageData(0, 0, c.width, c.height), z = d.data; for (let i = 0; i < z.length; i += 4) if (((i >> 2) % c.width) < cx - 6 && TINTE4.biondo(z[i], z[i + 1], z[i + 2])) z[i + 3] = 0; q.putImageData(d, 0, 0); }
+    if (nt) { q.clearRect(w === 'bea' ? 0 : cx - 52, 0, w === 'bea' ? cx + 52 : 112, mento + 4); const y = M + 1 - nt[3], x = X - (nt[2] >> 1) + 1; if (foto) { q.imageSmoothingEnabled = false; q.drawImage(foto, x * 4 + ox, y * 4 + oy, nt[2] * 4, nt[3] * 4); q.imageSmoothingEnabled = true; } else posa(tf, nt, x, y); cima = y; }
+    if (V) { const n = BASE['abiti/v_' + a.viso], m = VISI.find(z => z[0] === a.viso); posa(V, n, X + m[2] - (n[2] >> 1) + (nt ? 0 : 1), M - m[3]); }
+    if (C) { const n = BASE['abiti/c_' + a.cappello], m = CAPPELLI.find(z => z[0] === a.cappello), y = a.cappello === 'astronauta' ? M + 3 - n[3] : a.cappello === 'cuffie' ? M - 1 - n[3] : cima + m[2] - n[3]; posa(C, n, X - (n[2] >> 1) + (m[3] || 0), Math.max(0, y)); }
+  }
+  if (a.olo) { const d = q.getImageData(0, 0, c.width, c.height), z = d.data; for (let i = 0; i < z.length; i += 4) if (z[i + 3]) { const y = (i >> 2) / c.width | 0, u = (z[i] * 2 + z[i + 1] * 4 + z[i + 2]) / 7; z[i] = u * .35; z[i + 1] = 70 + u * .7; z[i + 2] = 130 + u * .5; z[i + 3] = z[i + 3] * ((y >> 2) & 1 ? .45 : .82); } q.putImageData(d, 0, 0); }
+  return { c, m: [0, 0, 0, c.width, c.height, l, t], ax: (f[4] === undefined ? f[2] >> 1 : f[4]) + dx, testa: agg ? [cx, mento] : null };
+}
+const copieS = {}, vestitiS = new Set();
+mettiVestiS(k => {
+  const d = copieS[k]; if (d) { const e = SUP.f[d[0]]; if (!e) return null; if (!d[1]) return [SUP.img[e[0]], e[1] + e[5], e[2] + e[6], 4, e]; const f = BASE[d[0]], c = document.createElement('canvas'); c.width = e[3]; c.height = e[4]; const q = c.getContext('2d'); q.translate(e[3], 0); q.scale(-1, 1); q.drawImage(SUP.img[e[0]], e[1], e[2], e[3], e[4], 0, 0, e[3], e[4]); const l = e[3] - f[2] * 4 - e[5]; return [c, l, e[6], 4, [0, 0, 0, e[3], e[4], l, e[6]]]; }
+  const r = /^ritratti\/(dante|bea|virgilio)(\d)$/.exec(k), w = r ? r[1] : k.split('/')[0]; if (!vestitiS.has(k)) return null; const a = abito(w); if (!a) return null;
+  if (r) { const v = vestitoS(w, w + '/fermo0', a); if (!v || !v.testa) return null; const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'); q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.drawImage(v.c, v.testa[0] - 40, v.testa[1] - 66, 80, 80, 0, (r[2] & 1) * 4, 128, 128); return [c, 0, 0, 4]; }
+  const v = vestitoS(w, k, a); return v && [v.c, v.m[5], v.m[6], 4, v.m];
+});
 function vestiEroe(extra, w) {
   const a = abito(w); if (!a || !Object.values(a).some(Boolean)) return;
-  for (const k in BASE) if (k.startsWith(w + '/') && !extra[k]) { const v = vestito(w, k, a); if (v) extra[k] = { src: v.c, x: 0, y: 0, w: v.c.width, h: v.c.height, ax: v.ax }; }
+  for (const k in BASE) if (k.startsWith(w + '/') && !extra[k]) { const v = vestito(w, k, a); if (v) { extra[k] = { src: v.c, x: 0, y: 0, w: v.c.width, h: v.c.height, ax: v.ax }; vestitiS.add(k); } }
   // Con una testa nuova cambia anche il ritratto: la stessa testa, grande il doppio.
-  const v = a.testa && a.testa !== w && vestito(w, w + '/fermo0', a); if (v && v.testa) for (let i = 0; i < 8; i++) { const c = document.createElement('canvas'); c.width = c.height = 32; const q = c.getContext('2d', { willReadFrequently: true }); q.imageSmoothingEnabled = false; q.drawImage(v.c, v.testa[0] - 8, v.testa[1] - 13, 16, 16, 0, i & 1, 32, 32); extra['ritratti/' + w + i] = { src: c, x: 0, y: 0, w: 32, h: 32 }; }
+  const v = a.testa && a.testa !== w && vestito(w, w + '/fermo0', a); if (v && v.testa) for (let i = 0; i < 8; i++) { const c = document.createElement('canvas'); c.width = c.height = 32; const q = c.getContext('2d', { willReadFrequently: true }); q.imageSmoothingEnabled = false; q.drawImage(v.c, v.testa[0] - 8, v.testa[1] - 13, 16, 16, 0, i & 1, 32, 32); extra['ritratti/' + w + i] = { src: c, x: 0, y: 0, w: 32, h: 32 }; vestitiS.add('ritratti/' + w + i); }
 }
 
 // ---------- composizione del foglio: base + pacchetti + varianti ----------
@@ -157,9 +191,9 @@ const viste = {}; // immagini già decodificate
 const carica = u => viste[u] ? Promise.resolve(viste[u]) : new Promise(r => { const i = new Image(); i.onload = () => r(viste[u] = i.width <= 1024 && i.height <= 1024 ? i : null); i.onerror = () => r(null); i.src = u; });
 export async function prepara() { const U = new Set(); for (const p of tuttiPacchi()) for (const k in p.img) U.add(p.img[k]); for (const v of archivio.varianti) for (const k in v.img) U.add(v.img[k]); if (save.eroe && save.eroe.foto) U.add(save.eroe.foto); await Promise.all([...U].map(carica)); }
 export function componi() {
-  const extra = {}; for (const k in FRAMES) delete FRAMES[k]; for (const k in BASE) FRAMES[k] = BASE[k];
-  const via = b => { for (let i = 0; FRAMES[b + i]; i++) delete FRAMES[b + i]; }, copia = (k, da, flip) => { const f = BASE[da]; if (f) extra[k] = { src: base, x: f[0], y: f[1], w: f[2], h: f[3], flip, ax: f[4] === undefined ? undefined : flip ? f[2] - 1 - f[4] : f[4] }; };
-  const daImg = (img, anc) => { const visti = {}; for (const k in img) { const i = viste[img[k]]; if (!i) continue; const b = gruppo(k); if (k !== b && !visti[b]) { visti[b] = 1; if (img[b + 0]) { for (let j = 0; extra[b + j]; j++) delete extra[b + j]; via(b); } } const o = BASE[k]; extra[k] = { src: i, x: 0, y: 0, w: i.width, h: i.height, ax: anc && anc[k] !== undefined ? anc[k] : o && o[4] !== undefined ? Math.round(o[4] / o[2] * i.width) : undefined }; } };
+  const extra = {}; vestitiS.clear(); for (const k in copieS) delete copieS[k]; for (const k in FRAMES) delete FRAMES[k]; for (const k in BASE) FRAMES[k] = BASE[k];
+  const via = b => { for (let i = 0; FRAMES[b + i]; i++) delete FRAMES[b + i]; }, copia = (k, da, flip) => { const f = BASE[da]; if (f) copieS[k] = [da, !!flip]; if (f) extra[k] = { src: base, x: f[0], y: f[1], w: f[2], h: f[3], flip, ax: f[4] === undefined ? undefined : flip ? f[2] - 1 - f[4] : f[4] }; };
+  const daImg = (img, anc) => { const visti = {}; for (const k in img) { const i = viste[img[k]]; if (!i) continue; const b = gruppo(k); if (k !== b && !visti[b]) { visti[b] = 1; if (img[b + 0]) { for (let j = 0; extra[b + j]; j++) delete extra[b + j]; via(b); } } const o = BASE[k]; delete copieS[k]; extra[k] = { src: i, x: 0, y: 0, w: i.width, h: i.height, ax: anc && anc[k] !== undefined ? anc[k] : o && o[4] !== undefined ? Math.round(o[4] / o[2] * i.width) : undefined }; } };
   const scelta = (cosa, v) => {
     if (!v) return; if (v.startsWith('mia-')) { const q = archivio.varianti.find(z => z.cosa === cosa && 'mia-' + z.id === v); if (q) daImg(q.img, q.ancore); return; }
     const c = cosaDi(cosa); if (!c || c.scelta) return;

@@ -1,6 +1,7 @@
 // Mondo: mappa, urti, telecamera, particelle, disegno dello sfondo.
-import { drawAcqua9 } from './cura.js';
-import { g, W, H, TILE, PAL, spr, sprPart, sprFeet, sprBody, rect, text, hasFrame, frameSize, clamp, rnd, overlap, save, svuota, sedici } from './core.js';
+import { terraS, ombreMuri, alone, volumeS, buioS, cosaS } from './supera.js';
+import { drawAcqua9, drawAcquaS } from './cura.js';
+import { g, W, H, TILE, PAL, spr, sprPart, sprFeet, sprBody, rect, text, hasFrame, frameSize, clamp, rnd, overlap, save, svuota, sedici, superG, pulviscolo } from './core.js';
 import { DECO } from './actors.js';
 import { corrente, drawCorrente, drawVagone, drawPennarello } from './ambienti.js';
 
@@ -17,6 +18,7 @@ function nuvolone(n) {
   const m = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : M[y * w + x]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (!m(x, y)) continue; const o = (y * w + x) * 4, orlo = !m(x - 1, y) || !m(x + 1, y) || !m(x, y - 1) || !m(x, y + 1), sotto = !m(x, y + 2 * z) || !m(x + z, y + 2 * z), mezzo = z > 1 && (!m(x, y + 3 * z) || !m(x + z, y + 3 * z)), col = orlo ? [0, 0, 0] : sotto ? [164, 212, 252] : mezzo ? [214, 236, 252] : [252, 252, 252]; I.data[o] = col[0]; I.data[o + 1] = col[1]; I.data[o + 2] = col[2]; I.data[o + 3] = 255; }
   q.putImageData(I, 0, 0); return (NUV9[k] = c);
 }
+const VOLUME = { '⇒': 16, '⇐': 16, '♪': 7, '[': 8, ']': 8, 'v': 8 };
 export class World {
   constructor(def) {
     this.def = def; this.w = def.map[0].length; this.h = def.map.length;
@@ -129,20 +131,22 @@ export class World {
     // Secondo strato, più vicino: si muove al doppio della velocità dello sfondo.
     const st = 'sfondi/strato_' + d.id, { cy } = this.view();
     if (d.id === 'acheronte' && d.strato !== '' && this.t % 640 < 9 && !save.still) drawBolt(60 + (Math.floor(this.t / 640) * 83) % 200, 104, this.t);
-    if (hasFrame(st) && d.strato !== '') { const o2 = Math.floor(cx * .5), m = Math.floor(o2 / W), h = frameSize(st)[1]; for (let i = m; i <= m + 1; i++) spr(st, i * W - o2, 164 - h - (cy - 12), (i & 1) === 1); }
+    if (hasFrame(st) && d.strato !== '' && !superG()) { const o2 = Math.floor(cx * .5), m = Math.floor(o2 / W), h = frameSize(st)[1]; for (let i = m; i <= m + 1; i++) spr(st, i * W - o2, 164 - h - (cy - 12), (i & 1) === 1); }
   }
   drawTiles() {
     const { cx, cy } = this.view(), d = this.def, x0 = Math.floor(cx / TILE), y0 = Math.floor(cy / TILE);
     if (d.penna) { this.drawPenna(cx, cy, x0, y0); return; }
+    if (superG()) ombreMuri(this, x0, y0, cx, cy);
     // Fogli giganti dietro alle righe su cui si salta.
     for (const [a, y, b] of this.fogli) { const X = a - cx, Y = y - cy, w = b - a, h = this.h * TILE - 40 - y; if (X > W || X + w < 0) continue; rect(X + 3, Y + 3, w, h, '#100820'); rect(X, Y, w, h, 'k'); rect(X + 1, Y + 1, w - 2, h - 2, '#d8c898'); rect(X + 2, Y + 2, w - 5, h - 5, 'e'); for (let k = 12; k < h - 6; k += 8) rect(X + 14, Y + k, w - 24 - (k * 7) % 40, 1, '#c0b080'); rect(X + 9, Y + 2, 1, h - 5, 'p'); }
-    for (let ty = y0; ty <= y0 + 12; ty++) for (let tx = x0; tx <= x0 + 21; tx++) {
+    const lus = superG() ? [] : null; let ac = false; for (let ty = y0; ty <= y0 + 12; ty++) for (let tx = x0; tx <= x0 + 21; tx++) {
       const c = tx < 0 || tx >= this.w ? '.' : this.at(tx, ty); if (c === '.') continue;
-      const X = tx * TILE - cx, Y = ty * TILE - cy;
+      const X = tx * TILE - cx, Y = ty * TILE - cy; if (lus && VOLUME[c]) { if (c !== '[' && c !== ']' || (c === ']') === (this.fase === 1)) lus.push([X, Y, 16, VOLUME[c]]); }
       if (corrente(c)) { drawCorrente(c, X, Y, this.t, !corrente(this.at(tx, ty - 1)) && c !== '˅'); continue; } if (d.pennarello && drawPennarello(this, c, tx, ty, X, Y)) continue; if (d.treno && c === '#') { drawVagone(this, tx, ty, X, Y); continue; }
       if (c === '⇒' || c === '⇐') { const v = c === '⇒' ? 1 : -1, k = ((this.t * v >> 1) % 8 + 8) % 8; rect(X, Y, 16, 16, 'k'); rect(X, Y + 1, 16, 6, 'd'); for (let i = -8; i < 16; i += 8) { const x = X + i + k; if (x >= X && x < X + 14) { rect(x, Y + 2, 2, 4, 'y'); rect(x + (v > 0 ? 2 : -1), Y + 3, 1, 2, 'y'); } } rect(X, Y + 7, 16, 1, 'l'); sprPart(d.biome + '_fill', (tx & 1) * 16, 0, 16, 7, X, Y + 9); rect(X + 6, Y + 9, 5, 5, 'k'); rect(X + 7, Y + 10, 3, 3, 'l'); continue; }
       if (c === '♪') { const v = this.suono, su = v > 0, lamp = v < 46 && (this.t >> 2) & 1, y = Y + Math.round(Math.sin(this.t * .1 + tx * .8) * (su ? 1 : 0)); if (su && !lamp) { rect(X, y, 16, 7, 'k'); rect(X, y + 1, 16, 5, 'yocp'[tx & 3]); rect(X, y + 1, 16, 1, 'w'); rect(X + 7, y + 3, 2, 2, 'k'); } else for (let i = 0; i < 16; i += 5) rect(X + i, Y + 2, 2, 1, su ? 'y' : '#7c7cb0'); continue; }
       if (c === '#') {
+        if (superG() && terraS(this, c, tx, ty, X, Y)) continue;
         const up = this.at(tx, ty - 1) !== '#' || ty === 0;
         sprPart(d.biome + (up && ty > 0 ? '_top' : '_fill'), (tx & 1) * 16, (ty & 1) * 16, 16, 16, X, Y);
         // Ogni tanto, dentro i muri, un dettaglio: finestra, fossile, teschio.
@@ -155,7 +159,7 @@ export class World {
         sprPart(d.biome + '_fill', (tx & 1) * 16, 0, 16, 8, X, Y); rect(X, Y + 7, 16, 1, 'k'); for (let k = 0; k < 16; k += 4) { rect(X + k, Y + 8, 3, 1, 'k'); rect(X + k + 1, Y + 9, 1, 1 + ((tx * 7 + k) & 3) % 2, 'k'); }
         if (tx > 0 && !this.isSolid(tx - 1, ty)) rect(X, Y, 1, 8, 'k'); if (!this.isSolid(tx + 1, ty)) rect(X + 15, Y, 1, 8, 'k');
       } else if (c === '_') {
-        const k = this.inch[tx + ',' + ty], j = k !== undefined ? 1 : 0; rect(X, Y + j, 16, 16, 'k'); rect(X, Y + 1 + j, 16, 14, 'n'); rect(X, Y + 1 + j, 16, 2, k !== undefined && (k >> 1) & 1 ? 'c' : 'u'); for (let i = 0; i < 3; i++) rect(X + 2 + i * 5, Y + 5 + ((tx * 5 + i * 3) % 7) + j, 3, 1, 'v'); if (this.at(tx, ty + 1) !== '_' && this.at(tx, ty + 1) !== '#') for (let i = 0; i < 4; i++) rect(X + 1 + i * 4, Y + 16, 2, 1 + ((tx * 3 + i * 5 + (this.t >> 4)) % 5), 'n');
+        if (superG() && cosaS('crollo', X, Y + (this.inch[tx + ',' + ty] !== undefined ? ((this.t >> 1) & 1) : 0), 16, 16)) continue; const k = this.inch[tx + ',' + ty], j = k !== undefined ? 1 : 0; rect(X, Y + j, 16, 16, 'k'); rect(X, Y + 1 + j, 16, 14, 'n'); rect(X, Y + 1 + j, 16, 2, k !== undefined && (k >> 1) & 1 ? 'c' : 'u'); for (let i = 0; i < 3; i++) rect(X + 2 + i * 5, Y + 5 + ((tx * 5 + i * 3) % 7) + j, 3, 1, 'v'); if (this.at(tx, ty + 1) !== '_' && this.at(tx, ty + 1) !== '#') for (let i = 0; i < 4; i++) rect(X + 1 + i * 4, Y + 16, 2, 1 + ((tx * 3 + i * 5 + (this.t >> 4)) % 5), 'n');
       } else if (c === 'Δ') { if (!this.porta) spr('portone', X, Y); else { rect(X, Y, 2, 16, 'k'); rect(X + 14, Y, 2, 16, 'k'); if (!this.isSolid(tx, ty - 1) && this.at(tx, ty - 1) !== 'Δ' || this.at(tx, ty - 1) === '#') spr('portone', X, Y - 12); } }
       else if (c === '[' || c === ']') {
         const on = (c === ']') === (this.fase === 1), a = c === '[' ? ['r', 'R', 'p'] : ['u', 'n', 'c'], lampo = this.faseT < 14 && (this.t >> 1) & 1; if (on) { rect(X, Y, 16, 8, 'k'); rect(X, Y + 1, 16, 6, lampo ? 'w' : a[0]); rect(X, Y + 1, 16, 1, a[2]); rect(X, Y + 6, 16, 1, a[1]); rect(X + 7, Y + 3, 2, 2, 'w'); } else for (let i = 0; i < 16; i += 4) { rect(X + i, Y, 2, 1, a[0]); rect(X + i + 1, Y + 7, 2, 1, a[0]); }
@@ -167,10 +171,11 @@ export class World {
           let l = 0, n = 1; while (this.at(tx - l - 1, ty) === '=') l++; while (this.at(tx + n, ty) === '=') n++; n += l; const q = nuvolone(n); g.drawImage(q, l * 16 * q.z, 0, 16 * q.z, 16 * q.z, X, Y - 2, 16, 16);
         } else { const l = this.at(tx - 1, ty) === '=', r = this.at(tx + 1, ty) === '='; sprPart(d.plat, l && r ? 16 : l ? 32 : 0, 0, 16, 8, X, Y); }
       } else if (c === '^') spr(d.spike || 'spine1', X, Y);
-      else if (c === 'w') drawAcqua9(this, tx, ty, X, Y);
+      else if (c === 'w') { if (superG()) ac = true; else drawAcqua9(this, tx, ty, X, Y); }
       else if (c === 'X') spr('crepa', X, Y);
-      else if (c === 'D') { rect(X, Y, 16, 16, 'k'); rect(X + 2, Y, 3, 16, 'y'); rect(X + 10, Y, 3, 16, 'y'); rect(X + 5, Y, 1, 16, 'o'); rect(X + 13, Y, 1, 16, 'o'); if (ty & 1) rect(X, Y + 7, 16, 2, 'o'); }
+      else if (c === 'D') { if (superG() && this.at(tx, ty - 1) !== 'D') { let n = 1; while (this.at(tx, ty + n) === 'D') n++; for (let i = 0; i < n; i += 2) cosaS('sbarre', X - 1, Y + i * 16, 18, Math.min(2, n - i) * 16); } if (superG()) continue; rect(X, Y, 16, 16, 'k'); rect(X + 2, Y, 3, 16, 'y'); rect(X + 10, Y, 3, 16, 'y'); rect(X + 5, Y, 1, 16, 'o'); rect(X + 13, Y, 1, 16, 'o'); if (ty & 1) rect(X, Y + 7, 16, 2, 'o'); }
     }
+    if (lus && lus.length) volumeS(lus); if (ac) drawAcquaS(this, cx, cy, false);
   }
   // Stanza bonus: tutto tratteggiato a penna su un foglio a righe.
   drawPenna(cx, cy, x0, y0) {
@@ -179,12 +184,14 @@ export class World {
       else if (c === '=') { rect(X, Y + (tx + j & 1), 16, 2, 'n'); rect(X, Y + 5, 16, 1, 'n'); for (let k = 0; k < 16; k += 3) rect(X + k, Y + 3, 1, 1, 'u'); }
     }
   }
-  drawParts() {
+  drawParts() { pulviscolo(true); this.drawParts9(); pulviscolo(false); }
+  drawParts9() {
     const { cx, cy } = this.view();
     for (const b of this.bolts) drawBolt(b.x - cx, b.y - cy, b.t);
     for (const p of this.parts) {
       const X = p.x - cx, Y = p.y - cy;
-      if (p.f === 'fumo') { const k = Math.min(2, Math.floor((1 - p.life / p.max) * 3)); spr('fumo' + k, X - 10, Y - 10); }
+      if (superG() && p.f === 'fumo') { const k = p.life / p.max; alone(X, Y, 5 + (1 - k) * 9, '#e8e4f4', k * .55, false); } else if (superG() && p.f === 'scintilla') { const k = p.life / p.max; alone(X, Y, 7 * k + 2, '#ffd860', .9); alone(X, Y, 3 * k + 1, '#ffffff', 1); }
+      else if (p.f === 'fumo') { const k = Math.min(2, Math.floor((1 - p.life / p.max) * 3)); spr('fumo' + k, X - 10, Y - 10); }
       else if (p.f === 'scintilla') spr('scintilla' + ((p.life >> 2) & 1), X - 3, Y - 3);
       else if (p.ch) text(p.ch, X - 4, Y - 4, p.c || 'y', 'k');
       else if (p.f) { const [a, b] = frameSize(p.f); spr(p.f, X - (a >> 1), Y - (b >> 1)); }
@@ -206,6 +213,7 @@ export function darkness(list, alpha) {
   if (alpha <= 0) return;
   dx.globalCompositeOperation = 'source-over'; dx.clearRect(0, 0, W, H); dx.fillStyle = '#000'; dx.fillRect(0, 0, W, H);
   dx.globalCompositeOperation = 'destination-out';
+  if (superG()) { for (const [x, y, r] of list) buioS(x, y, r, dx); g.save(); g.imageSmoothingEnabled = true; g.globalAlpha = Math.min(.94, alpha); g.drawImage(dk, 0, 0); g.restore(); return; }
   for (const [x, y, r] of list) {
     for (let j = -r; j < r; j += 2) {
       const h = Math.floor(Math.sqrt(r * r - j * j) / 2) * 2, i = Math.max(0, Math.floor(Math.sqrt(Math.max(0, (r - 7) * (r - 7) - j * j)) / 2) * 2);

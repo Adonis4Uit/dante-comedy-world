@@ -1,29 +1,30 @@
 # Piano di lavoro
 
-Ultimo aggiornamento: 30 dicembre 2026. Versione pubblicata: **0.1.15**. Prossima: **0.1.16, super grafica 2.5D**.
+Ultimo aggiornamento: 30 dicembre 2026. Versione pubblicata: **0.1.16**. Prossima: **0.1.17, livelli dove si nuota, si vola e si va sui binari**.
 
 ## Cosa c'è già
-Dieci cerchi in trenta tappe, 8 e 16 bit, tutti i boss, sala giochi, laboratorio, museo, salvataggi col codice, app per tutto. Elenco completo nel `README.md`, storia in `CHANGELOG.md`.
+Dieci cerchi in trenta tappe, tre grafiche (8 bit, 16 bit, super 2.5D), tutti i boss, sala giochi, laboratorio, museo, salvataggi col codice, app per tutto. Elenco completo nel `README.md`, storia in `CHANGELOG.md`.
 Con la 0.1.15: quindici pad, nove copertine del cabinato, barra in alto nuova, acqua rifatta, mira in alto e in diagonale, colpo caricato, cambio arma veloce, quattro difficoltà, consigli a fumetto, boss spiegati, cinque partite, intervista rifatta.
 
-## 0.1.16: super grafica 2.5D (in corso)
-Terza scelta oltre a 8 e 16 bit: personaggi, nemici, oggetti e mondo come statuine 3D. Metodo in `docs/ARTE.md`.
+Con la 0.1.16: super grafica 2.5D, scelta della grafica alla prima apertura, super salto e volo a libro aperto, barra stretta di serie, copertine sempre intere, tablet e computer sistemati.
 
-- [x] Stile deciso (foglio di Dante) e fogli di riferimento nel ramo `arte`
-- [x] Generati: Dante (4 fogli), Beatrice (4), Virgilio (3), nemici (12 su 13), boss (6)
-- [ ] Da rifare: San Pietro, i cinque disegni devono avere lo stesso vestito azzurro
-- [ ] Da generare: comparse (8 fogli), scena (7), icone (2), ritratti (5), ospiti (2), celebrità (4), Gemma, abiti, mattonelle, piattaforme, effetti, sfondi a strati
-- [ ] Ritaglio automatico dei fogli con i nomi giusti, e controllo di ogni faccia
-- [ ] Motore: terza grafica in `GRAFICHE` (`src/scelte.js`), buffer 1280×720 (`Z = 4`), disegni quattro volte la misura logica con lo stesso nome; chi non ce l'ha usa quello a 16 bit
-- [ ] Luce dinamica, nebbia, primo piano, profondità; pacchetto scaricato a parte per non appesantire
-- [ ] Abilità che si imparano andando avanti: super salto diverso per ognuno, Dante plana con la Divina Commedia aperta
+## 0.1.17: muoversi in altri modi, e vestito nuovo per il cabinato (richieste di Adonis del 30/12, pomeriggio)
+- [ ] **Livelli dove si nuota** (Stige, Flegetonte di lava), **dove si vola**, **dove si corre sui binari** con salti, scambi e pezzi che mancano. Stile nostro e dantesco: niente di riconoscibile da altri giochi
+- [ ] **Cinque skin nuove** del cabinato, più quelle in stile dantesco; ogni copertina ha tre tagli (16:9 in `assets/pelle/sk_<id>.webp`, larga e alta in `assets/copertine/<id>_w.webp` e `_t.webp`)
+- [ ] **Barre in alto personalizzabili** in stile dantesco
+- [ ] **Cartoline** nuove
+- [ ] **Pad nuovi**, anche con la levetta analogica
 - [ ] Le idee approvate (sotto)
 
-## 0.1.17 e dopo
+## 0.1.18: modalità 3D per computer
+- [ ] Non 2.5D: 3D vero, come un gioco a parte. Stessa storia, meccaniche simili ma diverse (ci si muove anche in profondità). Motore nostro in WebGL, senza librerie
+
+## Dopo
 - [ ] **Battaglie a turni** in stile fumetto: modalità a parte, e dentro i livelli quando si incontra un gruppo (il cerchio si chiude e si riapre sulla battaglia). Squadra di due o tre in prospettiva, punti vita, armi, magie, oggetti. Nomi e aspetto nostri
 - [ ] **Compagni che seguono** e si scambiano, ognuno con la sua abilità
 - [ ] **Editor dei livelli**: disegnare, provare, condividere
 - [ ] Facce e sprite a 8 e 16 bit ancora migliori (tenendo quelli di adesso)
+- [ ] Super grafica: disegni 2.5D anche per le varianti vecchie e i pacchetti (adesso restano in pixel)
 
 ## Idee approvate
 Testi completi e spunte nel piano privato di Adonis, nelle schede con i nomi qui sotto. Le idee non spuntate stanno in «Da rivedere».
@@ -32,7 +33,7 @@ Testi completi e spunte nel piano privato di Adonis, nelle schede con i nomi qui
 - **Altre 60 idee** (con le 10 sulle copertine): tutte tranne 9, 10, 35, 40, 63, 65
 
 ## Da provare su apparecchi veri
-Telefono Android vero con ogni pad, app per Windows e Mac, gamepad.
+Telefono Android vero con ogni pad, app per Windows e Mac, gamepad. Super grafica su telefoni vecchi: velocità, e se scatta da sola la versione leggera.
 
 ## Messaggio di ripartenza
 Da incollare in una chat nuova di Claude, su qualsiasi account:

@@ -36,7 +36,9 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 
 ## Com'è fatto
 - `src/*.js` sono moduli ES **uniti in un file solo** da `tools/build.py` (toglie `import` ed `export`). Quindi: ogni nome a livello alto deve essere **unico in tutto `src/`** (il costruttore avvisa «nome doppio», tranne nelle dichiarazioni con più nomi sulla stessa riga: lì lo dice la sintassi); gli `import` in cima; un solo `export` per riga e a inizio riga. L'ordine dei file è in `tools/build.py` (`order`): un file nuovo va aggiunto lì.
-- Schermo logico **320×180**, mattonelle 16×16, 60 passi al secondo fissi, buffer 640×360 (`Z = 2`). Disegni a 8 bit in `assets/`, a 16 bit (doppi) in `assets/hd/` con gli stessi nomi. `sedici()` dice quale si usa. `fonte(nome)` dà immagine, posizione e punti per pixel.
+- Schermo logico **320×180**, mattonelle 16×16, 60 passi al secondo fissi, buffer 640×360 (`Z = 2`; in super grafica 1280×720, `Z = 4`, o `Z = 3` se il telefono fatica). `Z` cambia mentre si gioca: non salvarlo in una costante. Disegni a 8 bit in `assets/`, a 16 bit (doppi) in `assets/hd/` con gli stessi nomi. `sedici()` dice quale si usa. `fonte(nome)` dà immagine, posizione e punti per pixel.
+- **Super grafica 2.5D** (`save.grafica === 32`, `superG()`): fotogrammi in `assets/super/s*.webp` + `super.json` (nome → foglio, x, y, larghezza, altezza, margine sinistro, margine sopra), chiusi da `python3 tools/super.py` in `museo/super-grafica.js`, caricato da `caricaSuper()` solo quando serve. Chi non ha il disegno usa quello a 16 bit ingrandito. Gli oggetti senza sprite (disegnati a rettangoli dal codice) hanno `cosaS(nome, x, y, w, h)` con i disegni `cosa/*`; i colpi dei boss passano da `COLPI` in `supera.js`. `pulviscolo(true)` trasforma i rettangolini in puntini morbidi. Vestiti e varianti: `vestitoS` in `pacchi.js`.
+- **Pacchetti a parte** accanto alla pagina (stessa cartella quando il gioco è installato, `museo/` nella repo): `museo-immagini.js`, `super-grafica.js`, `copertine.js`. Un file nuovo così va aggiunto anche in `MainActivity.java`.
 - `assets/pelle/` = immagini fuori dal foglio, per la cornice: `pan_*` fondali dei pad, `sk_*` copertine, `ic_*` icone dipinte.
 - Livelli: mappe di caratteri in `src/levels.js`, `cerchi.js`, `basso.js`, `extra.js`; tre tappe per cerchio in `tappe.js`. Cosa crea ogni carattere: `MAKE`, `ITEM`, `DECO` in `actors.js` e nei file che li estendono. `world.js` appoggia a terra gli oggetti da solo.
 - `gm` = la partita in corso (classe `Play`, `scenes.js`), `gm.p` = chi guida, `gm.wd` = il mondo, `gm.boss`, `gm.def` = definizione del livello. `save` = tutto quello che si salva.
@@ -49,7 +51,10 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `bosses.js`, `capi.js`, `capi2.js`, `nemesi.js` | boss |
 | `consigli.js` | quattro difficoltà, consigli a fumetto, come si batte ogni boss, battute di inizio tappa |
 | `partite.js` | cinque partite: scegli, copia, ricomincia, cancella |
-| `scelte.js` | cambio arma veloce, scelta della grafica |
+| `scelte.js` | cambio arma veloce, scelta della grafica all'inizio della partita |
+| `prima.js` | scelta della grafica alla prima apertura e dopo un aggiornamento (`save.vers`) |
+| `supera.js` | super grafica: caricamento, terreni, luci, ombre, acqua, primo piano, colpi |
+| `abilita.js` | super salto, Dante che plana, tesori alti |
 | `barra.js`, `pad.js`, `pelle.js` | barra in alto, quindici pad, copertine e luci del cabinato |
 | `messaggi.js`, `quadri.js`, `rapida.js` | fascia, schede, fumetti; guida a pagine; borsa |
 | `cura.js` | acqua, lava, spruzzi, pesci |
@@ -67,8 +72,8 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 ## Rilascio
 1. `VERSIONE` in `src/core.js`, `desktop/package.json`, testo in `sito/pagine/presentazione.html`; sezione `## x` in `CHANGELOG.md`; README.
 2. Museo: la versione che si lascia va in `SALE` di `tools/museo.py` (col suo commit), in `SALE` di `src/laboratorio.js` (più uno sfondo e due personaggi), in `PAGINE` di `desktop/main.js` e nell'elenco di `tests/laboratorio.mjs`; poi `python3 tools/museo.py`.
-3. `python3 tools/build.py`; tutte le prove; foto e pagine del sito: `node tools/foto.mjs /tmp/foto && python3 tools/pagine.py /tmp/foto`; trailer se serve: `node tools/trailer.mjs /tmp/trailer`.
+3. `python3 tools/super.py && python3 tools/copertine.py` se sono cambiati i disegni; `python3 tools/build.py`; tutte le prove; foto e pagine del sito: `node tools/foto.mjs /tmp/foto && python3 tools/pagine.py /tmp/foto`; trailer se serve: `node tools/trailer.mjs /tmp/trailer`.
 4. Commit e `git push origin HEAD:main`. GitHub Actions compila e pubblica la Release (una decina di minuti): è completa con 11 file, compresa `prova-linux.png`. Controllo: `gh api repos/Adonis4Uit/dante-comedy-world/releases/tags/v<x> --jq '.assets[].name'`.
 5. Sito: si scarica lo zip web della Release nella cartella del gioco, dopo aver fatto una copia di quella di prima. Istruzioni e percorsi nel piano privato. **Non toccare nient'altro sul server.**
-6. Versione giocabile dentro Claude: si aggiornano solo i file cambiati (`index.html`, `gestore.html`, `museo-immagini.js`, pagine nuove del museo).
+6. Versione giocabile dentro Claude: si aggiornano solo i file cambiati (`index.html`, `gestore.html`, `museo-immagini.js`, `super-grafica.js`, `copertine.js`, pagine nuove del museo).
 7. Piano privato, `PIANO_LAVORO.md`, resoconto e messaggio di ripartenza.

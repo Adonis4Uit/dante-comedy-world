@@ -1,5 +1,28 @@
 # Novità
 
+## 0.1.16
+**In carne e marmo: la super grafica 2.5D.** È una versione di prova.
+
+### Tre grafiche, una partita
+- **Super 2.5D**: oltre 900 disegni nuovi. Dante, Beatrice, Virgilio, nemici, boss, gente, oggetti e celebrità come statuine vive; terreni scolpiti, luci vere, ombre morbide, acqua e lava trasparenti, sagome che passano in primo piano.
+- **Prima apertura**: tre inferni affiancati, la stessa scena dal vivo. Chi corre da una parte all'altra si trasforma passando la lama. Dopo un aggiornamento chiede se si continua come prima.
+- Le grafiche a 8 e 16 bit restano, identiche. Si cambia quando si vuole, anche a metà livello.
+- «Il tuo eroe» funziona anche in 2.5D: cappelli, occhiali, teste, tinte. I cappelli non spariscono più mentre si cammina.
+- Se il telefono fatica, la super grafica si alleggerisce da sola (si può spegnere dalle opzioni).
+
+### Abilità che si imparano scendendo
+- **Super salto**, dopo l'Acheronte: fermi, si tiene Giù finché si brilla, poi Salta. Dante rimbalza sul naso, Virgilio gonfia la toga, Beatrice salta dal palco.
+- **Dante plana** con la Divina Commedia aperta, dopo il Limbo.
+- Tesori in alto in ogni tappa, dove si arriva solo così.
+
+### Barra in alto e copertine
+- Di serie adesso c'è la **barra stretta, con il traguardo in fondo**. Si può scegliere anche stretta e basta, grande, o grande col traguardo in fondo.
+- **Copertine del cabinato sempre intere**: ogni copertina ha tre tagli, e si usa quello che ci sta.
+
+### Tablet e computer
+- Sul tablet sdraiato i comandi hanno la loro striscia sotto allo schermo e non coprono più il gioco. In piedi sono più grandi.
+- Al computer, se avanza spazio sopra, compare la copertina. Ai lati, in super grafica, Dante e Virgilio sulle colonne.
+
 ## 0.1.15
 **Vestito nuovo: pad, cabinato, barra in alto, acqua, consigli e cinque partite.** È una versione di prova.
 

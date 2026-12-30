@@ -23,7 +23,7 @@ const R = await pg.evaluate(() => {
   // Domande: prima di ripetersi escono tutte.
   R['tante domande, senza ripetizioni'] = D.QUIZ.length >= 30 && (() => { D.save.quizFatti = []; const V = new Set(); for (let i = 0; i < D.QUIZ.length; i++) V.add(D.nuovaDomanda()[0]); return V.size === D.QUIZ.length; })();
   // Grafica: da 16 a 8 bit e ritorno, senza perdere niente.
-  const o = S(new D.Options()); D.disegna(); const img = () => { D.disegna(); const d = D.cv.getContext('2d').getImageData(0, 0, 64, 64).data; return d.length; }; tocca('a'); R['16 bit'] = D.save.grafica === 16; P([], 70); img(); tocca('a'); P([], 70); R['8 bit'] = D.save.grafica === 8; o.i = o.r.length; D.save.mus = 1; tocca('a'); R['torna al predefinito'] = D.save.mus === 4;
+  const o = S(new D.Options()); D.disegna(); const img = () => { D.disegna(); const d = D.cv.getContext('2d').getImageData(0, 0, 64, 64).data; return d.length; }; tocca('a'); R['16 bit'] = D.save.grafica === 16; P([], 70); img(); tocca('a'); R['super 2.5D'] = D.save.grafica === 32; P([], 70); img(); tocca('a'); P([], 70); R['8 bit'] = D.save.grafica === 8; o.i = o.r.length; D.save.mus = 1; tocca('a'); R['torna al predefinito'] = D.save.mus === 4;
   // Combo finale con le sue illustrazioni.
   gm = S(new D.Play(1, { arena: true })); for (let i = 0; i < 500 && !gm.boss; i++) P(i % 12 < 3 ? ['a'] : []); gm.p.inv = 1e6; gm.finale = { B: gm.boss, t: 0, coppia: 'virgilio' }; for (let i = 0; i < 230 && gm.finale; i++) { P(); D.disegna(); } R['combo finale'] = !gm.finale && gm.boss && gm.boss.hp <= 0;
   // Guida e mappa di Beatrice.

@@ -22,6 +22,7 @@ export function entraOfficina(torna) { clearInput(); chiediPassword(() => { clea
 // ---------- effetti sull'immagine intera ----------
 export const EFFETTI = [['', 'NESSUNO'], ['bn', 'BIANCO E NERO'], ['seppia', 'SEPPIA'], ['tascabile', 'CONSOLE TASCABILE'], ['notte', 'NOTTE'], ['viola', 'TUTTO VIOLA'], ['negativo', 'NEGATIVO'], ['mosaico', 'MOSAICO'], ['specchio', 'ALLO SPECCHIO'], ['capovolto', 'A TESTA IN GIÙ'], ['fumetto', 'FUMETTO IN BIANCO E NERO'], ['tramonto', 'TRAMONTO'], ['neon', 'NEON']];
 const tmp = document.createElement('canvas'); tmp.width = W * Z; tmp.height = H * Z; const tq = tmp.getContext('2d'); tq.imageSmoothingEnabled = false;
+const misuraT = () => { if (tmp.width !== W * Z) { tmp.width = W * Z; tmp.height = H * Z; tq.imageSmoothingEnabled = false; } };
 const velo = (op, c) => { g.globalCompositeOperation = op; g.fillStyle = c; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; };
 // Stile fumetto: bianco, nero e due retini di puntini. I retini stanno fermi sul foglio, come nella carta stampata.
 function fumetto() { const L = W * Z, d = g.getImageData(0, 0, L, H * Z), a = new Uint32Array(d.data.buffer), n = a.length; for (let i = 0; i < n; i++) { const p = a[i], l = (p & 255) * 77 + (p >> 8 & 255) * 151 + (p >> 16 & 255) * 28 >> 8, x = i % L, y = i / L | 0; a[i] = (l > 188 ? 1 : l > 118 ? !((x + (y & 2)) % 4 === 0 && (y & 1) === 0) : l > 52 ? ((x + y) & 1) === 0 : l > 26 ? (x + (y & 2)) % 4 === 0 && (y & 1) === 0 : 0) ? 0xffffffff : 0xff000000; } g.putImageData(d, 0, 0); }

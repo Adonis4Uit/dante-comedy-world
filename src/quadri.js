@@ -1,5 +1,5 @@
 // Riquadri del gioco: tasti disegnati, testo con i tasti dentro, guide con la dimostrazione, facce a fumetto, trofei.
-import { g, W, H, PAL, spr, sprBody, sprFeet, sprPart, rect, text, textC, panel, dev, clamp, rnd, hasFrame, frameSize, wrap } from './core.js';
+import { g, W, H, PAL, superG, tondaS, lustroS, spr, sprBody, sprFeet, sprPart, rect, text, textC, panel, dev, clamp, rnd, hasFrame, frameSize, wrap } from './core.js';
 import { sfx } from './audio.js';
 
 // ---------- tasti ----------
@@ -11,9 +11,19 @@ const VOLTI9 = { pegni0: [10, -20], pegni1: [12, -22], banditore0: [2, 2], bandi
 export function volto(f, x, y) {
   if (hasFrame(f) && f.startsWith('ritratti/')) { spr(f, x, y); return; } const n = f.split('/').pop(), q = ['comparse/', 'nemici/', 'boss/', 'ospiti/', 'celebri/'].map(z => z + n).find(z => hasFrame(z)) || (hasFrame(f) ? f : null); if (!q) return; const [w, h] = frameSize(q), [ox, oy] = VOLTI9[n] || [0, 0]; rect(x - 3, y - 3, 38, 38, 'd'); g.save(); g.beginPath(); g.rect(x - 3, y - 3, 38, 38); g.clip(); spr(q, x + 16 - (w >> 1) + ox, y - 1 + Math.max(0, 34 - h) + oy, true); g.restore();
 }
+// Gli stessi tasti, lisci e lucidi, per la super grafica. Tornano la stessa larghezza.
+function tastoS(k, x, y) {
+  const T = TASTO[k], tb = dev.k === 'tasti' && !FRECCIA[k], s = tb ? KBN[k] : '', w = tb ? s.length * 8 + 4 : T ? 12 : 11, h = T && !tb ? 12 : 11; g.save(); tondaS(x, y + .8, w, h, T && !tb ? 6 : 3, 'rgba(0,0,8,.45)');
+  if (T && !tb) { tondaS(x, y, 12, 12, 6, 'k'); tondaS(x + .8, y + .8, 10.4, 10.4, 5.2, T[2]); tondaS(x + .8, y + .8, 10.4, 9.2, 4.8, T[1]); tondaS(x + .8, y + .8, 10.4, 9.2, 4.8); lustroS(x, y, 12, 11, 1.4); g.fill(); text(dev.k === 'pad' ? PADN[k] : T[0], x + 2.5, y + 2, k === 'd' ? 'k' : 'w'); g.restore(); return 13; }
+  tondaS(x, y, w, h, 3, 'k'); tondaS(x + .8, y + .8, w - 1.6, h - 1.6, 2.4, '#b8b4cc'); tondaS(x + .8, y + .8, w - 1.6, h - 3, 2.4, '#fcfcff');
+  if (FRECCIA[k]) { const [a, b] = FRECCIA[k], X = x + 5.5, Y = y + 5; g.fillStyle = '#181028'; g.beginPath(); if (a) { g.moveTo(X + a * 3, Y); g.lineTo(X - a * 2, Y - 3.4); g.lineTo(X - a * 2, Y + 3.4); } else { g.moveTo(X, Y + b * 3); g.lineTo(X - 3.4, Y - b * 2); g.lineTo(X + 3.4, Y - b * 2); } g.closePath(); g.fill(); }
+  else if (tb) text(s, x + 2, y + 2, 'k'); else if (k === 'borsa') { tondaS(x + 2.6, y + 4.4, 5.8, 4.2, 1, '#181028'); g.lineWidth = .9; tondaS(x + 4, y + 2.6, 3, 3, 1.2, null, '#181028'); } else { tondaS(x + 3, y + 2.6, 1.9, 5, .6, '#181028'); tondaS(x + 6.1, y + 2.6, 1.9, 5, .6, '#181028'); }
+  g.restore(); return tb ? w + 1 : 12;
+}
 export function tastoW(k) { return FRECCIA[k] ? 12 : dev.k === 'tasti' ? KBN[k].length * 8 + 5 : k === 'start' ? 12 : 12; }
 export function tasto(k, x, y) {
   x |= 0; y |= 0;
+  if (superG()) return tastoS(k, x, y);
   if (FRECCIA[k]) {
     const [a, b] = FRECCIA[k]; rect(x, y, 11, 11, 'k'); rect(x + 1, y + 1, 9, 8, 'w'); rect(x + 1, y + 9, 9, 1, 'l');
     for (let i = 0; i < 4; i++) { const p = 3 - i; if (a) rect(x + 5 + a * (p - 1), y + 5 - i, 1, i * 2 + 1 - (i > 3 ? 1 : 0), 'k'); else rect(x + 5 - i, y + 5 + b * (p - 1), i * 2 + 1, 1, 'k'); }

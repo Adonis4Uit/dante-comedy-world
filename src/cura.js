@@ -1,5 +1,6 @@
 // Cura dei dettagli (0.1.15): acqua viva con onde e schiuma, pesci che escono dall'acqua con le gocce, spruzzi quando qualcosa entra o esce.
-import { g, rect, spr, frameSize, rnd, sedici, clamp, sign } from './core.js';
+import { g, rect, spr, frameSize, rnd, sedici, clamp, sign, superG } from './core.js';
+import { acquaS } from './supera.js';
 import { sfx } from './audio.js';
 
 // [fondo, in mezzo, chiaro, schiuma]
@@ -12,8 +13,10 @@ export function drawAcqua9(wd, tx, ty, X, Y) {
   const C = tinta9(wd.def), su = wd.at(tx, ty - 1) !== 'w', t = wd.t, p = sedici() ? 1 : 2, v = wd.def.lava ? .6 : 1; if (!su) { rect(X, Y, 16, 16, C[0]); if ((tx * 7 + ty * 3 + (t >> 5)) % 5 === 0) rect(X + 4, Y + 6, 7, 1, C[1]); return; }
   rect(X, Y + 5, 16, 11, C[0]); for (let i = 0; i < 16; i += p) { const x = tx * 16 + i, h = Math.round(ondA9(x, t, v) / p) * p, y = Y - SU + h; g.fillStyle = C[1]; g.fillRect(X + i, y, p, SU + 6 - h); g.fillStyle = C[2]; g.fillRect(X + i, y + p, p, 2); g.fillStyle = C[3]; g.fillRect(X + i, y, p, ondA9(x + 3, t, v) < ondA9(x, t, v) - .1 ? p : 1); const q = (x + t * .5 * v) % 46; if (q < 9) { g.fillStyle = C[2]; g.fillRect(X + i, Y + 4 + ((tx * 5) & 3), p, 1); } const r = (x * 1.3 - t * .35 * v + 400) % 61; if (r < 7) { g.fillStyle = C[1]; g.fillRect(X + i, Y + 10, p, 1); } }
 }
+export const drawAcquaS = (wd, cx, cy, davanti) => acquaS(wd, tinta9(wd.def), ondA9, SU, cx, cy, davanti);
 // Il velo davanti: chi è nell'acqua si vede immerso.
 export function acquaSopra(gm, cx, cy) {
+  if (superG()) { drawAcquaS(gm.wd, cx, cy, true); return; }
   const wd = gm.wd, C = tinta9(wd.def), t = wd.t, v = wd.def.lava ? .6 : 1, y0 = Math.floor(cy / 16), x0 = Math.floor(cx / 16); for (let ty = y0; ty <= y0 + 12; ty++) for (let tx = Math.max(0, x0); tx <= x0 + 21 && tx < wd.w; tx++) if (wd.at(tx, ty) === 'w' && wd.at(tx, ty - 1) !== 'w') { const X = tx * 16 - cx, Y = ty * 16 - cy; g.globalAlpha = wd.def.lava ? .75 : .5; for (let i = 0; i < 16; i += 2) { const h = ondA9(tx * 16 + i + 21, t * 1.15, v); g.fillStyle = C[1]; g.fillRect(X + i, Y - 2 + h, 2, 18 - h); g.fillStyle = C[2]; g.fillRect(X + i, Y - 2 + h, 2, 1); } g.globalAlpha = 1; }
 }
 // Pelo dell'acqua sotto a un punto, se c'è: serve agli spruzzi.

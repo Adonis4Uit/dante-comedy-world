@@ -1,5 +1,7 @@
 // Protagonisti, nemici, oggetti e proiettili.
-import { AL9, g, W, H, PAL, atlas, fonte, svuota, spr, sprBody, sprFeet, rect, text, textC, pad, hit, rel, save, clamp, sign, rnd, overlap, frameSize } from './core.js';
+import { superSalto, salita9, planaLibro, drawAbilita } from './abilita.js';
+import { cosaS, alone, colpoS } from './supera.js';
+import { AL9, g, W, H, PAL, atlas, fonte, svuota, spr, sprBody, sprFeet, rect, text, textC, pad, hit, rel, save, clamp, sign, rnd, overlap, frameSize, superG, tondaS, lustroS } from './core.js';
 import { FRAMES } from './atlas.js';
 import { Orme, Seguace } from './seguito.js';
 import { sfx, play, nota } from './audio.js';
@@ -60,6 +62,7 @@ export class Player {
       // Timbrato o abbagliato: ogni tasto premuto accorcia l'attesa.
       if (hit.a || hit.b || hit.c || hit.d || hit.left || hit.right) { this.bollo -= 9; if (this.bolloF === 'modulo') sfx('bla2'); } if (--this.bollo <= 0) { this.bollo = 0; this.inv = Math.max(this.inv, 50); if (this.bolloF === 'modulo') { gm.trofeo('bollo'); sfx('ok'); } } this.vx = 0; this.idle = 0; this.charge = 0;
     } else if (this.hurtT > 0) { this.hurtT--; } else {
+      if (free) superSalto(this, gm, D);
       // Accovacciarsi e rialzarsi, solo se c'è spazio sopra la testa.
       if (D && this.ground && !this.low && !this.angel) { this.setLow(true); this.idle = 0; }
       else if (this.low && (!D || !this.ground) && this.canStand()) this.setLow(false);
@@ -68,7 +71,7 @@ export class Player {
       if (dir) { frenata(this, gm, dir); this.face = dir; this.vx += dir * this.acc * (this.vx * dir < 0 ? 2 : 1) * (scivola(this, gm) ? .5 : 1); this.vx = clamp(this.vx, -m, m); this.idle = 0; }
       else { this.vx = Math.abs(this.vx) < this.fric * (scivola(this, gm) ? .16 : 1) ? 0 : this.vx - sign(this.vx) * this.fric * (scivola(this, gm) ? .16 : this.ground ? 1 : .5); this.idle++; }
       if (free && pad.up && this.ground && !dir && !this.low) { this.look = true; this.idle = 0; }
-      if (A) this.buf = 7; else if (this.buf > 0) this.buf--;
+      if (A && !this.alto9) this.buf = 7; else if (this.buf > 0) this.buf--;
       if (this.ground) { this.coyote = 7; this.jumps = 0; this.spin = 0; } else if (this.coyote > 0) this.coyote--;
       if (this.angel > 0 || (T.volo && AH)) { this.buf = 0; if (AH) this.vy = Math.max(this.vy - .42, -2.3); this.jumps = 0; this.bounced = true; }
       else if (this.buf > 0) {
@@ -85,8 +88,8 @@ export class Player {
     if (this.vy >= 0) this.bounced = false;
     if (this.spin > 0) this.spin--;
     // Virgilio apre la toga e scende piano.
-    const wasG = this.gliding; this.gliding = (this.who === 'virgilio' || this.gallina > 0) && AH && this.vy > .3 && !this.ground && !this.hurtT; if (this.gliding && !wasG) sfx('plana');
-    this.vy = this.angel > 0 ? Math.min(this.vy + .12, 1.1) : Math.min(this.vy + (this.vy < 0 ? this.up : this.down) * MODI.gravita, this.gliding ? .85 : 4.6);
+    const wasG = this.gliding; this.gliding = (this.who === 'virgilio' || this.gallina > 0 || planaLibro(this)) && AH && this.vy > .3 && !this.ground && !this.hurtT; if (this.gliding && !wasG) sfx('plana');
+    this.vy = this.angel > 0 ? Math.min(this.vy + .12, 1.1) : Math.min(this.vy + (this.vy < 0 ? this.up : this.down) * MODI.gravita, this.gliding ? this.who === 'dante' && !(this.gallina > 0) ? 1.05 : .85 : 4.6); salita9(this);
     if (this.angel > 0 && this.y < 26) { this.y = 26; this.vy = Math.max(0, this.vy); }
     ambiente(this, gm); if (this.ride) this.x += this.ride.dx || 0; if (this.ride && this.ride.spinge && !this.dead) this.ride.spinge(this, gm);
     const aria = wd.vento && !this.dead ? wd.vento * (this.low ? 0 : this.ground ? .3 : this.gliding ? 1.05 : .72) : 0;
@@ -281,7 +284,7 @@ export class Player {
     if (MODI.testa > 1) testona(f, X, Y, flip, tint); drawBollo(this, X, Y); g.globalAlpha = 1; if (this.gm.cappello && !this.low && !this.dead) spr('icone/giullare', X - 10, Y - (B ? 42 : 38) + ((this.anim >> 3) & 1 && Math.abs(this.vx) > .3 ? 1 : 0), flip); sopraEroe(this, X, Y);
     if (this.shield) { const a = this.anim * .08; for (let i = 0; i < 4; i++) spr('foglia', X + Math.cos(a + i * 1.57) * 17 - 2, Y - 15 + Math.sin(a + i * 1.57) * 15 - 2); }
     if (this.guard > 0 && (this.guardT > 120 || (this.guardT >> 2) & 1)) for (let i = 0; i < 6 * this.guard; i++) { const a = i / (6 * this.guard) * 6.283 + this.anim * .05; rect(X + Math.cos(a) * 21, Y - 15 + Math.sin(a) * 21, 2, 2, 'cw'[i & 1]); }
-    segnoCarica(this, X, Y); if (this.suT > 0) this.suT--;
+    segnoCarica(this, X, Y); drawAbilita(this, X, Y); if (this.suT > 0) this.suT--;
     if (this.charge > 3) {
       const n = B ? this.terz : 1, wT = n * 16; rect(X - wT / 2 - 1, Y - 48, wT + 1, 5, 'k');
       for (let i = 0; i < n; i++) rect(X - wT / 2 + i * 16, Y - 47, clamp((this.charge - i * 30) / 30, 0, 1) * 15, 3, 'yow'[i]);
@@ -336,7 +339,7 @@ export function drawShots(gm, cx, cy) {
     else if (s.kind === 'aureola') { if (f) spr('aureola0', X, Y); else spr('aureola1', X + 4, Y - 1); }
     else if (s.kind === 'onda') spr('onda0', X, Y, f);
     else if (s.kind === 'riff') { for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283; rect(X + s.r + Math.cos(a) * s.r, Y + s.r + Math.sin(a) * s.r, 3, 3, (i + f) & 1 ? 'y' : 'r'); } }
-    else if (s.art) s.art(s, X, Y, s.t || 0);
+    else if (s.art) { if (!superG() || !colpoS(s, X, Y, s.t || 0)) s.art(s, X, Y, s.t || 0); }
     else if (s.f) { const [a, b] = frameSize(s.f); spr(s.f, X + s.w / 2 - a / 2, Y + s.h / 2 - b / 2, s.vx > 0 && !s.noflip, null, s.spin && (s.t >> 3) & 1); }
     else rect(X, Y, s.w, s.h, s.c || 'w');
   }
@@ -434,7 +437,7 @@ class Prop {
     else if (this.k === 'l') { const [a, b] = frameSize('scena/leva'); spr('scena/leva', X - (a >> 1), Y - b, this.on); }
     else if (this.k === 'G') {
       // Graffito di Beatrice: un'aureola con la A di anarchia, spruzzata in rosa.
-      const c = this.on ? 'p' : 'd', n = this.on ? Math.min(20, this.t) : 20; rect(X - 13, Y - 27, 26, 24, 'k'); rect(X - 12, Y - 26, 24, 22, this.on ? 'n' : 'l'); rect(X - 2, Y - 4, 4, 4, 'k');
+      const c = this.on ? 'p' : 'd', n = this.on ? Math.min(20, this.t) : 20; if (cosaS('graffito0', X - 15, Y - 27, 30, 28)) { if (this.on) { alone(X, Y - 14, 30, '#ff40c0', .3 * n / 20); cosaS('graffito1', X - 15, Y - 27, 30, 28, n / 20); } return; } rect(X - 13, Y - 27, 26, 24, 'k'); rect(X - 12, Y - 26, 24, 22, this.on ? 'n' : 'l'); rect(X - 2, Y - 4, 4, 4, 'k');
       const px = [[-6, -23, 12, 2], [-8, -21, 2, 2], [6, -21, 2, 2], [-6, -19, 12, 2], [-1, -17, 3, 3], [-3, -14, 3, 4], [2, -14, 3, 4], [-6, -11, 13, 2], [-5, -9, 3, 3], [4, -9, 3, 3]];
       px.slice(0, Math.ceil(n / 2)).forEach(([a, b, w, h]) => rect(X + a, Y + b, w, h, c));
     }
@@ -448,7 +451,7 @@ class Guida {
   draw(gm, cx, cy) {
     const b = Math.round(Math.sin(this.t * .06) * 3), X = this.x - cx, Y = this.y - cy - 30 + b; if (X < -40 || X > W + 40) return;
     spr('nuvola', X - 16, Y + 1); sprFeet(gm.def.guidaSpr + ((this.t >> 4) & 1), X, Y + 5, gm.p.cx > this.x);
-    if (!this.s.letta) { rect(X - 5, Y - 34 + ((this.t >> 3) & 1), 10, 11, 'k'); rect(X - 4, Y - 33 + ((this.t >> 3) & 1), 8, 9, 'y'); text('?', X - 4, Y - 32 + ((this.t >> 3) & 1), 'k'); } else if (this.near) tasto('su', X - 5, Y - 36);
+    if (!this.s.letta && superG()) { const y = Y - 35 + Math.sin(this.t * .1); tondaS(X - 6, y, 12, 13, 4, 'k'); tondaS(X - 5, y + 1, 10, 11, 3.2, 'y'); tondaS(X - 5, y + 1, 10, 11, 3.2); lustroS(X, y, 10, 12, 1.2); g.fill(); text('?', X - 4, y + 3, 'k'); } else if (!this.s.letta) { rect(X - 5, Y - 34 + ((this.t >> 3) & 1), 10, 11, 'k'); rect(X - 4, Y - 33 + ((this.t >> 3) & 1), 8, 9, 'y'); text('?', X - 4, Y - 32 + ((this.t >> 3) & 1), 'k'); } else if (this.near) tasto('su', X - 5, Y - 36);
   }
 }
 class Deco { constructor(s) { this.s = s; this.x = s.x; this.y = s.y; this.w = 1; this.h = 1; this.f = DECO[s.c]; this.deco = true; } step() { } draw(gm, cx, cy) { sprFeet(this.f, this.x - cx, this.y - cy + 1); if (this.s.c === 'R' && !(gm.wd.t % 9)) gm.wd.part(this.x + rnd(8) - 4, this.y - 20, 0, -.6, 20, { c: 'y', s: 1 }); } }
