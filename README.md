@@ -67,10 +67,13 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - **Beatrice in gabbia**: cinque tentativi di fuga giocabili fra un cerchio e l'altro, il murale, le lettere di Dante corrette in rosso, una band da reclutare e un secondo finale
 - Dieci copertine dipinte da collezionare, il libro bianco che racconta la tua partita
 - Compagni a scelta (gatto, gufo, Ciacco), affiatamento e mosse in coppia, fantasma maestro, correzioni a penna
-- Diciannove livelli Plus, album di figurine, juke-box, giornale del gufo, più di 140 trofei, 30 pagine perdute
+- **Affari**: contrattazione in bottega, tessera a timbri, banco dei pegni, asta infernale, lista della spesa di Virgilio
+- **Boss fuori serie**: Capaneo che si batte ignorandolo, il sumo dei golosi, il boss riciclato
+- **Altre strade**: la barca del nipote di Caronte, la comitiva di turisti, il livello a terzine, carriola, altalene, quadri storti, leve bugiarde, nemici risparmiati che tornano amici
+- Venticinque livelli Plus, album di figurine, juke-box, giornale del gufo, più di 160 trofei, 30 pagine perdute
 - Quindici armi e mosse, nove oggetti da tasca: si scelgono con la borsa veloce mentre il gioco aspetta
 - Botteghe in cui entrare, sacchi di fiorini, fontane, panchine e distributori
-- Guida in quindici pagine e schede che spiegano le cose la prima volta che succedono
+- Guida in diciassette pagine e schede che spiegano le cose la prima volta che succedono
 - Laboratorio: creatore dell'eroe (anche da una foto), voci registrate, negozio delle mod, museo delle versioni
 - Otto pacchetti di casa, officina segreta, gestore degli asset, mod e DLC: [docs/MOD.md](docs/MOD.md)
 
@@ -120,6 +123,7 @@ Servono Node e Playwright.
 - `node tests/capi.mjs` batte gli otto boss nuovi, ognuno col suo trucco
 - `node tests/luoghi.mjs` prova crollo, scale, correnti, teatro, treno, calendario
 - `node tests/bonus.mjs` prova sogno, ascensore, scalata, cielo, gente e nemici nuovi, obiettivi, aiuti, foto, bacheca, partita veloce
+- `node tests/nemesi.mjs` prova i boss fuori serie, gli affari e le strade nuove
 - `node tests/amici.mjs` prova la gabbia, la band, le copertine, i compagni, il duetto e il finale doppio
 - `node tests/laboratorio.mjs` prova creatore, foto, voci (microfono finto), negozio, pacchetti, duello rapido e museo
 - `node tests/folla.mjs` prova nemici e personaggi nuovi

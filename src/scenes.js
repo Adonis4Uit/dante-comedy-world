@@ -1,5 +1,5 @@
 // Scene: titolo, filmati, gioco, mappa, bottega, galleria.
-import { DEMO, VERSIONE, g, W, H, PAL, spr, sprFeet, sprBody, sprPart, rect, text, textC, wrap, panel, fade, pad, hit, save, storeSave, clamp, sign, rnd, hasFrame, frameSize, clearInput, fontCanvas, FONT_ORDER } from './core.js';
+import { DEMO, VERSIONE, g, W, H, PAL, spr, sprFeet, sprBody, sprPart, rect, text, scritta9, textC, wrap, panel, fade, pad, hit, save, storeSave, clamp, sign, rnd, hasFrame, frameSize, clearInput, fontCanvas, FONT_ORDER } from './core.js';
 import { FRAMES } from './atlas.js';
 import { play, sfx, setMute, initAudio, setVol, stile, nuovoBrano, togliBrani } from './audio.js';
 import { VOCI, COMBO, TROFEI, DOPPIAGGIO } from './voci.js';
@@ -29,6 +29,8 @@ import { stepMagia, drawMagia, gigante } from './portali.js';
 import { vaiAlSogno, sognoNuovo, passoSogno, stepAscensore, drawAscensore, hudAscensore, stepScalata, drawGelo, drawPelo9 } from './bonus.js';
 import { passoIncontri, drawIncontri } from './incontri.js';
 import { fatti9, preparaOb, chiudiOb, drawOb, scegliTaglia, drawTaglia, segnaNemico, drawPercorso, drawFreccia, lavagna, Foto9, Segnala, Enciclopedia, Bacheca, Riassunto, manca9 } from './aiuti.js';
+import { stepLista, drawLista } from './affari.js';
+import { stepStrade, drawStrade, hudStrade, drawTerzineSopra, drawCarriola } from './strade.js';
 import { stepMaestro, drawMaestro, stepPenna, stepAmico, drawAmico, luceAmico, stepAffi, drawTribuna, Compagni } from './amici.js';
 import { Lettere, Copertine, Copertina, LibroBianco } from './cella.js';
 import { passoFinezze, drawMucchi, drawOrme, drawPelo, zoomPelo, drawTocchi, drawVeloce, Giro, partiVeloce } from './finezze.js';
@@ -228,7 +230,7 @@ export class Play {
     this.obol = false; this.over = false; this.boss = null; this.score = (o.carry && o.carry.score) || 0; this.combo = 0; this.comboT = 0; this.fac = null; this.guida = null; this.guidaT = 0; this.ult = {}; this.facT = 0; this.build(null); app.ui = 'gioco'; if (o.carry) { this.hits = o.carry.hits || 0; for (const k of ['kills', 'cadute', 'poteri', 'foto', 'aiuti', 't0', 'svenuto']) if (o.carry[k] !== undefined) this[k] = o.carry[k]; } this.dopo9 = o.dopo; preparaOb(this); scegliTaglia(this);
   }
   build(check) {
-    this.sca = null; this.strisce9 = null; this.orme9 = null; this.pelo = null; this.freccia = 0; this.perso = 0; this.piuInLa = 0;
+    this.sca = null; this.carr9 = null; this.H9 = []; this.strisce9 = null; this.orme9 = null; this.pelo = null; this.freccia = 0; this.perso = 0; this.piuInLa = 0;
     const old = this.wd; this.wd = new World(this.def); const wd = this.wd;
     // Dopo uno svenimento restano presi gli oggetti già raccolti.
     if (old) for (const s of old.spawns) if (s.dead && !ENEMY_CHARS.includes(s.c)) { const q = wd.spawns.find(z => z.tx === s.tx && z.ty === s.ty); if (q) q.dead = true; }
@@ -281,7 +283,8 @@ export class Play {
   entraLibro(n) { const q = STANZE[((this.i < 0 ? 0 : this.i) + n) % STANZE.length]; this.sospeso = true; go(() => new Play(q, { torna: this }), 'pagina'); }
   esceLibro() { const t = this.torna, S9 = this.def.sogno, n = this.presi || 0; if (!t) { this.esceFesta(); return; } go(() => { app.ui = 'gioco'; t.sospeso = false; t.score = Math.min(999999, t.score + this.score); t.p.terz = Math.max(t.p.terz, this.p.terz); play(''); play(t.def.music); t.pop(t.p.cx, t.p.y - 12, S9 ? 'CHE BEL SOGNO…' : this.def.festa ? 'BUONE FESTE!' : n ? n + ' FIORINI DAL LIBRO' : 'BEL LIBRO', 'y'); if (!this.def.festa && !S9) trofeo('segnalibro'); if (this.tutto) trofeo('divoratore'); return t; }, 'pagina'); }
   say(l, cb) { this.talk = new Talk(l, () => { this.talk = null; clearInput(); cb && cb(); }, true); }
-  pop(x, y, s, c) { this.pops.push({ x, y, s, c, t: 0 }); if (this.pops.length > 4) this.pops.shift(); }
+  // Le scritte non si sovrappongono mai: la nuova sale finché trova posto, e non finisce sotto la barra in alto.
+  pop(x, y, s, c) { const L = q => { const n = q.s.length * 8, a = clamp(q.x - this.wd.cx - n / 2, 4, W - n - 4); return [a, a + n]; }, A = L({ x, s: String(s) }); for (let k = 0; k < 6; k++) { const u = this.pops.find(q => q.t < 79 && Math.abs(q.fy - y) < 10 && L(q)[0] < A[1] + 4 && L(q)[1] > A[0] - 4); if (!u) break; y = u.fy - 10; } this.pops.push({ x, y, fy: y, s: String(s), c, t: 0 }); if (this.pops.length > 6) this.pops.shift(); }
   bossStart() {
     play(''); if ((this.def.alt && this.i !== 0) || this.rifatto) { this.nextBoss(); return; } this.rifatto = true;
     const B = BATTUTE[this.def.boss]; if (B) { this.say(B, () => this.nextBoss()); return; }
@@ -345,7 +348,7 @@ export class Play {
       if (wd.at(tx, ty) === 'D') { if (this.obol) { wd.openDoor(); wd.shake = 10; sfx('leva'); this.pop(p.cx, p.y - 12, 'OBOLO ACCETTATO', 'y'); } else if (!this.nag || this.t - this.nag > 240) { this.nag = this.t; p.vx = 0; this.say([['CARONTE', 'caronte0', 'CANCELLO A PEDAGGIO. SERVE L\'OBOLO: È IN ALTO, POCO DOPO LE PRIME ZATTERE.']]); } }
     }
     for (const e of wd.ents) if (e.plat) e.step(this);
-    primaMezzo(this); p.step(); passoMondo(this); stepMagia(this); passoSogno(this); stepAscensore(this); stepScalata(this); passoIncontri(this); passoFinezze(this); stepMaestro(this); stepPenna(this); stepAmico(this); stepAffi(this); stepVolo(p, this);
+    primaMezzo(this); p.step(); passoMondo(this); stepMagia(this); passoSogno(this); stepAscensore(this); stepScalata(this); passoIncontri(this); passoFinezze(this); stepMaestro(this); stepPenna(this); stepAmico(this); stepAffi(this); stepLista(this); stepStrade(this); stepVolo(p, this);
     for (const e of wd.ents) if (!e.plat && !e.trig && !e.gone) e.step(this);
     for (const e of wd.ents) if (e.trig && !e.gone2 && Math.abs(p.cx - e.sx) < 10 && Math.abs(p.feet - e.sy) < 70) this.trigger(e);
     if (this.boss && !p.dead && !(this.sonno > 0)) this.boss.step(); if (this.chase) this.chase.step();
@@ -370,13 +373,13 @@ export class Play {
     if (this.boss && !this.boss.pass) this.boss.draw(cx, cy);
     if (this.vis) sprBody('virgilio/lanterna', this.vis.x - cx, this.vis.y - cy + 1, true);
     if (this.trans) this.drawTrans(cx, cy); else if (this.entrata) this.drawEntrata(cx, cy); else if (this.corsa) drawCorsa(this, cx, cy); else { const G = gigante(this), sella = mezzo(this) ? mezzo(this).su || 0 : 0; if (sella) { g.save(); g.translate(0, -sella); } if (G > 1) { g.save(); const X = p.cx - cx, Y = p.feet - cy; g.translate(X, Y); g.scale(G, G); g.translate(-X, -Y); } if (!(p.nasc9 > 0)) p.draw(cx, cy); if (G > 1) g.restore(); if (sella) g.restore(); drawMezzo(this, cx, cy); }
-    drawAmico(this, cx, cy); drawMaestro(this, cx, cy); drawTocchi(this, cx, cy); drawTaglia(this, cx, cy); if (this.soloFoto) { drawSopra(this, cx, cy); drawShots(this, cx, cy); wd.drawParts(); aria(this.def.id, wd.t, cx, cy, true); return; } drawGelo(this, cx, cy); drawSpeciale(this, cx, cy); drawSopra(this, cx, cy); drawShots(this, cx, cy); wd.drawParts(); aria(this.def.id, wd.t, cx, cy, true);
+    drawAmico(this, cx, cy); drawCarriola(this, cx, cy); drawStrade(this, cx, cy); drawTerzineSopra(this, cx, cy); drawMaestro(this, cx, cy); drawTocchi(this, cx, cy); drawTaglia(this, cx, cy); if (this.soloFoto) { drawSopra(this, cx, cy); drawShots(this, cx, cy); wd.drawParts(); aria(this.def.id, wd.t, cx, cy, true); return; } drawGelo(this, cx, cy); drawSpeciale(this, cx, cy); drawSopra(this, cx, cy); drawShots(this, cx, cy); wd.drawParts(); aria(this.def.id, wd.t, cx, cy, true);
     if (wd.darkA > .1) { const V = p.who === 'virgilio', L = [[p.cx - cx, p.cy - cy, V ? 104 : 44]]; if (p.partner === 'virgilio' && p.trail[0]) L.push([p.trail[0].x - cx, p.trail[0].y - 20 - cy, 40]); { const l = luceAmico(this); if (l) L.push([l[0] - cx, l[1] - cy, 62]); } for (const s of wd.shots) L.push([s.x + 5 - cx, s.y + 5 - cy, 14]); darkness(L, wd.darkA); }
-    if (!this.taglio && !this.finale) for (const q of this.pops) if (q.x - cx > -24 && q.x - cx < W + 24 && (q.t < 60 || (q.t >> 2) & 1)) text(q.s, clamp(q.x - cx - q.s.length * 4, 4, W - q.s.length * 8 - 4), q.y - cy, q.c, 'k');
+    if (!this.taglio && !this.finale) for (const q of this.pops) if (q.x - cx > -24 && q.x - cx < W + 24 && (q.t < 60 || (q.t >> 2) & 1)) scritta9(q.s, clamp(q.x - cx - q.s.length * 4, 4, W - q.s.length * 8 - 4), Math.max(32, q.y - cy), q.c);
     if (this.imp > 0 && !p.dead) this.drawImpreca(cx, cy); if (this.flash > 0) fade(Math.min(.35, this.flash / 24)); if (MODI.neve || this.def.nevica) neve(this.t, cx); if (this.win > 14) this.festa();
     if (this.fumo2) { const f = this.fumo2; if (--f.t < 0 || f.e.gone) this.fumo2 = null; else { f.n += 1; this.fumo = { x: f.e.x + 8 - cx, y: f.e.y - 6 - cy, s: f.s, n: f.n, f: f.f }; } }
     if (this.fumo && !this.scheda && save.testi === 'striscia') drawPuntini(this.fumo, this.t);
-    if (!this.taglio && !this.finale) drawOno(this, cx, cy); drawPelo(this, cx, cy); drawFreccia(this, cx, cy); if (zP > 1) g.restore(); this.hud(); drawMagia(this); hudAscensore(this); drawVeloce(this); drawIncontri(this); if (!this.boss) drawPercorso(this); if (this.finale) { this.drawFinale(cx, cy); return; } if (this.sguardi) { this.drawSguardi(); return; } if (this.taglio) { this.drawTaglio(); return; } if (!this.talk && !this.win && !p.dead) { drawStriscia(this); } drawFoglio(this);
+    if (!this.taglio && !this.finale) drawOno(this, cx, cy); drawPelo(this, cx, cy); drawFreccia(this, cx, cy); if (zP > 1) g.restore(); this.hud(); drawMagia(this); hudAscensore(this); hudStrade(this); drawLista(this); drawVeloce(this); drawIncontri(this); if (!this.boss) drawPercorso(this); if (this.finale) { this.drawFinale(cx, cy); return; } if (this.sguardi) { this.drawSguardi(); return; } if (this.taglio) { this.drawTaglio(); return; } if (!this.talk && !this.win && !p.dead) { drawStriscia(this); } drawFoglio(this);
     if (!this.talk && !this.trans && !p.dead && !this.win) {
       if (this.def.palestra && !this.guida) this.drawLezione();
     }

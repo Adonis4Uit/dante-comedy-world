@@ -1,5 +1,33 @@
 # Novità
 
+## 0.1.12
+**Tre boss nuovi, aste e pegni, una comitiva da portare in salvo e una barca guidata malissimo.** È una versione di prova.
+
+### Tre boss che si battono in modo strano
+- **Capaneo**: insulta tutti. Più gli rispondi e più ci gode: voltagli le spalle finché scoppia.
+- **Il sumo dei golosi**: i colpi non fanno male, spingono. Chi esce dal ring salta la cena.
+- **Il boss riciclato**: San Pietro e il Minotauro attaccati con lo scotch. Non vanno d'accordo nemmeno su dove andare.
+
+### Affari loschi
+- **Contrattare in bottega**: un complimento falso e il prezzo scende. Uno di troppo, e sale.
+- **Tessera a timbri**: ogni dieci acquisti un caffè omaggio. È vecchio, ma fa correre.
+- **Banco dei pegni**: lasci un'arma, prendi fiorini subito, la riscatti dopo.
+- **Asta infernale**: un pezzo unico, un banditore col martelletto e tre rivali che rilanciano.
+- **La lista della spesa di Virgilio**: se la completi, in negozio parla lui e ti fanno lo sconto.
+
+### Strade nuove
+- **Il nipote di Caronte** ha preso il patentino ieri: il timone lo tieni tu, fra teschi, papere con le corna e coccodrilli col boccaglio.
+- **Guida turistica**: sei turisti da portare in fondo. I nemici li spaventano e una guida rivale te li ruba. Alla fine arriva la recensione.
+- **Livello a terzine**: tre strade che si intrecciano come le rime, ABA BCB CAC.
+- **Carriola**: uno spinge e l'altro fa il re. Travolge tutto finché regge la ruota.
+- **Tre leve, tre cartelli**: uno mente.
+- **Quadri storti** da raddrizzare e **altalene** fra gli alberi.
+- **I nemici risparmiati si ricordano di te**: più avanti qualcuno ti aspetta con un regalo.
+
+### Anche
+- Le scritte che saltano fuori durante il gioco hanno il contorno intero e non si coprono più fra loro.
+- Due pagine nuove nella guida, ventuno trofei. Il museo ha anche la 0.1.11.
+
 ## 0.1.11
 **Beatrice in gabbia, una band da mettere insieme, dieci copertine dipinte e gli amici a scelta.** È una versione di prova.
 

@@ -1,7 +1,7 @@
 // Nucleo: schermo, colori, comandi, disegno. Risoluzione vera 320x180, 60 passi al secondo.
 import { ATLAS_SRC, FRAMES, HD_SRC, HDF } from './atlas.js';
 
-export const VERSIONE = '0.1.11';
+export const VERSIONE = '0.1.12';
 // Versione dimostrativa: Paradiso e Selva, il resto nel gioco completo. La partita resta la stessa e continua di là.
 export const DEMO = !!window.DCWDemo || /[?&]demo\b/.test(location.search);
 export const W = 320, H = 180, TILE = 16;
@@ -128,6 +128,8 @@ export function text(s, x, y, color = 'w', shadow = null) {
     if (k > 0) g.drawImage(c, (k % 16) * 16, (k >> 4) * 16, 16, 16, x + i * 8, y, 8, 8);
   }
 }
+// Testo col contorno intero: si legge su qualunque sfondo.
+export function scritta9(s, x, y, c) { for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) text(s, x + a, y + b, 'k'); text(s, x, y, c); }
 export function textC(s, y, color, shadow, cx = W / 2) { text(s, cx - String(s).length * 4, y, color, shadow); }
 export function wrap(s, cols) {
   const out = []; let line = '';

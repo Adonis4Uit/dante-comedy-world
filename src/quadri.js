@@ -7,8 +7,9 @@ export const TASTO = { a: ['A', 'g', 'G'], b: ['B', 'r', 'R'], c: ['C', 'u', 'n'
 const PADN = { a: 'A', b: 'X', c: 'Y', d: 'B', e: 'R', f: 'L', g: 'Z' }, KBN = { a: 'SPAZIO', b: 'X', c: 'C', d: 'V', e: 'E', f: 'G', g: 'R', start: 'INVIO', borsa: 'Q' };
 const FRECCIA = { su: [0, -1], giu: [0, 1], sx: [-1, 0], dx: [1, 0] };
 // Il volto di chi parla: il ritratto se c'è, altrimenti il personaggio intero dentro al riquadro.
+const VOLTI9 = { pegni0: [10, -20], pegni1: [12, -22], banditore0: [2, 2], banditore1: [2, 2] };
 export function volto(f, x, y) {
-  if (hasFrame(f) && f.startsWith('ritratti/')) { spr(f, x, y); return; } const n = f.split('/').pop(), q = ['comparse/', 'nemici/', 'boss/', 'ospiti/', 'celebri/'].map(z => z + n).find(z => hasFrame(z)) || (hasFrame(f) ? f : null); if (!q) return; const [w, h] = frameSize(q), l = Math.max(0, (w - 34) >> 1); rect(x - 3, y - 3, 38, 38, 'd'); g.save(); g.beginPath(); g.rect(x - 3, y - 3, 38, 38); g.clip(); spr(q, x + 16 - (w >> 1), y - 1 + Math.max(0, 34 - h), true); g.restore();
+  if (hasFrame(f) && f.startsWith('ritratti/')) { spr(f, x, y); return; } const n = f.split('/').pop(), q = ['comparse/', 'nemici/', 'boss/', 'ospiti/', 'celebri/'].map(z => z + n).find(z => hasFrame(z)) || (hasFrame(f) ? f : null); if (!q) return; const [w, h] = frameSize(q), [ox, oy] = VOLTI9[n] || [0, 0]; rect(x - 3, y - 3, 38, 38, 'd'); g.save(); g.beginPath(); g.rect(x - 3, y - 3, 38, 38); g.clip(); spr(q, x + 16 - (w >> 1) + ox, y - 1 + Math.max(0, 34 - h) + oy, true); g.restore();
 }
 export function tastoW(k) { return FRECCIA[k] ? 12 : dev.k === 'tasti' ? KBN[k].length * 8 + 5 : k === 'start' ? 12 : 12; }
 export function tasto(k, x, y) {
