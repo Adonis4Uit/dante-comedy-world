@@ -79,6 +79,13 @@ const S = {};
     p1: line('D4/4 A4/4 G4/2 F4/2 E4/4 | F4/4 D5/6 C5/2 A4/4 | A#4/4 D5/4 C5/2 A#4/2 A4/4 | G4/6 F4/2 E4/8 | D4/4 A4/4 G4/2 F4/2 E4/4 | F4/4 D5/6 E5/2 F5/4 | E5/4 D5/2 C#5/2 D5/2 E5/2 C#5/4 | D5/12 ./4'),
     p2: arp(cT, 16, '0121', 4), tr: arp(cT, 16, '0-0-2-0-', 2), no: drums('k..hs..hk.khs.hh', 8),
   };
+  // L'apertura del gioco in 3D: timpani e salita, poi il tema, poi la chitarra si arrabbia.
+  const cW = 'Dm Dm F A Dm Bb C A Dm Bb C Dm Dm C Bb A';
+  S.apertura = {
+    t: 6, d1: .5, d2: .25,
+    p1: line('D4/8 ./4 D4/2 E4/2 | F4/8 ./4 F4/2 G4/2 | A4/8 ./2 A4/2 A#4/2 C5/2 | C#5/4 E5/4 A5/4 A4/2 C5/2 | D5/6 A4/2 D5/4 F5/4 | A#5/6 A5/2 G5/4 F5/4 | G5/6 F5/2 E5/4 G5/4 | A5/6 G5/2 F5/2 E5/2 C#5/4 | D5/6 A4/2 D5/4 F5/4 | A#5/4 D6/4 C6/4 A#5/4 | A5/4 G5/4 E5/4 G5/4 | F5/4 E5/2 F5/2 D5/8 | D5/2 D5/2 F5/2 D5/2 G5/2 D5/2 G#5/2 G5/2 | E5/2 C5/2 E5/2 G5/2 A#5/2 A5/2 G5/2 E5/2 | F5/2 D5/2 A#4/2 D5/2 F5/2 A#5/2 A5/2 F5/2 | E5/2 C#5/2 A4/2 C#5/2 E5/2 G5/2 A5/4'),
+    p2: arp(cW, 16, '0121012101210123', 4), tr: arp(cW, 16, '0-0-0-0-0-0-2-3-', 2), no: drums('k.......k...k.k.', 3).concat(drums('k.k.k.kkskskssss', 1), drums('k..hs..hk.khs.hh', 7), drums('k.hks.hkk.hksshs', 1), drums('k.h.s.h.kkh.s.hs', 4)),
+  };
   const cP = 'C F C G C F G C';
   S.paradiso = {
     t: 6, d1: .5, d2: .25, soft: 1,

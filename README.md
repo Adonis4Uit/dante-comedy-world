@@ -37,6 +37,23 @@ Presentazione, trailer e libretto: **https://adonisgagliardi.com/dantecomedyworl
 
 Sul telefono ci sono **venti controller**, **diciassette copertine del cabinato** e **sette vestiti per la barra in alto**, con le luci attorno che si accendono dove si vuole: si cambiano col tondo «Pad», mentre il gioco aspetta. I tasti cambiano disegno con chi guida e, nei menu, dicono cosa fanno.
 
+## In tre dimensioni
+
+Dal menu, «In 3D» apre un gioco a parte in 3D vero (WebGL 2, motore nostro, nessuna libreria): la selva che si gira con una manovella, l'Acheronte, la bufera, Lucifero da scalare, la piazza dei nove cerchi, il Gran Premio dei Gironi, Casa Alighieri da arredare e il fotografo. Si gioca anche in due a schermo diviso e con gli occhialini rossi e blu. Sorgenti in `tre/`, si costruisce con `python3 tools/tre.py`.
+
+| Azione | Tastiera e mouse | Gamepad | Telefono |
+| --- | --- | --- | --- |
+| Muoversi | WASD o frecce | levetta sinistra | levetta |
+| Girare la camera | trascinare col mouse, Q e R | levetta destra | un dito sullo schermo |
+| Saltare (Virgilio plana, Beatrice salta due volte) | Spazio | A | Salta |
+| Colpire, parlare, usare | X o clic | X | Colpo |
+| Cambiare personaggio | C | Y | Cambio |
+| Super (tre rime) | V | B | Super |
+| Con gli occhi di Dante | F | R3 | Naso |
+| Fotografo | P | Select | dalla pausa |
+
+In due: il primo usa WASD, Spazio, F, G, R; il secondo frecce, Maiusc destro, Invio, Backspace, Ctrl destro. O due gamepad.
+
 ## Nuotare, volare, andare in treno
 
 Fra un cerchio e l'altro ci sono quattro viaggi (poi si rifanno dai livelli Plus):
