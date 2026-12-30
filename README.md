@@ -19,7 +19,9 @@ Presentazione, trailer e libretto: **https://adonisgagliardi.com/dantecomedyworl
 | --- | --- | --- | --- |
 | Muoversi, guardare in alto, abbassarsi e strisciare | Croce | Frecce oppure WASD | Croce o levetta |
 | Saltare (Beatrice: doppio salto; Virgilio, tenendo premuto: plana) | **A** | Spazio, Z | A |
-| Attaccare: parole, aureola, lanterna | **B** | X | X |
+| Attaccare: parole, aureola, lanterna. Tenendo premuto: colpo caricato | **B** | X | X |
+| Mirare in alto; in basso mentre si salta | Su + B, Giù + B in aria | Su + X, Giù + X | Su + X, Giù + X |
+| Mirare in diagonale | levetta o disco | due frecce | levetta |
 | Scambiare Dante e Virgilio | **C** | C | Y |
 | Potere: terzina, chitarra, scudo di luce | **D** | V, Maiusc | B |
 | Borsa veloce: il gioco aspetta | Pulsante con la borsa | Q, Tab | Select |
@@ -29,10 +31,11 @@ Presentazione, trailer e libretto: **https://adonisgagliardi.com/dantecomedyworl
 | Scendere da una passerella | Giù + A | Giù + Spazio | Giù + A |
 | Pausa, salta scena | II | Invio, Esc | Start |
 | Mossa speciale (energia piena) | E | E, B | RB |
-| Oggetto in tasca · cambia arma | pad avanzato | G · R | LB · LT |
+| Cambio arma veloce (il gioco aspetta) | tasto sopra **B** | R | LT |
+| Oggetto in tasca | pad avanzato | G | LB |
 | Schermo intero | Opzioni | F, F11 | |
 
-Sul telefono ci sono **dieci controller**: si cambiano col pulsante Pad. I tasti cambiano disegno con chi guida e, nei menu, dicono cosa fanno.
+Sul telefono ci sono **quindici controller** e **nove copertine del cabinato**: si cambiano col tondo «Pad», mentre il gioco aspetta. I tasti cambiano disegno con chi guida e, nei menu, dicono cosa fanno.
 
 ## La chitarra di Beatrice
 
@@ -77,7 +80,9 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - Trenta livelli Plus, album di figurine, juke-box, giornale del gufo, più di 180 trofei, 30 pagine perdute
 - Quindici armi e mosse, nove oggetti da tasca: si scelgono con la borsa veloce mentre il gioco aspetta
 - Botteghe in cui entrare, sacchi di fiorini, fontane, panchine e distributori
-- Guida in venti pagine e schede che spiegano le cose la prima volta che succedono
+- Guida in ventitré pagine e schede che spiegano le cose la prima volta che succedono, compreso come si batte ogni boss
+- Quattro difficoltà, da super facile (ti dicono tutto) a difficile (nessuno dice niente)
+- Cinque partite da scegliere, copiare, ricominciare e cancellare
 - Laboratorio: creatore dell'eroe (anche da una foto), voci registrate, negozio delle mod, museo delle versioni
 - Otto pacchetti di casa, officina segreta, gestore degli asset, mod e DLC: [docs/MOD.md](docs/MOD.md)
 
@@ -104,7 +109,8 @@ sito/           versione web su adonisgagliardi.com, coi salvataggi a codice, pa
 linux/          pacchetti AppImage, .deb, .rpm, .tar.gz e PKGBUILD
 tools/          pixel.py disegna mattonelle e font, icone.py le icone, build.py crea index.html
 tests/          prove automatiche
-docs/           come installare e bozze
+docs/           come installare, come si fanno i disegni, bozze
+CLAUDE.md       contesto e regole per chi lavora al progetto (con PIANO_LAVORO.md)
 ```
 
 Dopo una modifica: `python3 tools/pixel.py && python3 tools/ritocchi.py && python3 tools/varianti.py && python3 tools/nuovi.py && python3 tools/teste.py && python3 tools/build.py`
@@ -127,6 +133,7 @@ Servono Node e Playwright.
 - `node tests/capi.mjs` batte gli otto boss nuovi, ognuno col suo trucco
 - `node tests/luoghi.mjs` prova crollo, scale, correnti, teatro, treno, calendario
 - `node tests/bonus.mjs` prova sogno, ascensore, scalata, cielo, gente e nemici nuovi, obiettivi, aiuti, foto, bacheca, partita veloce
+- `node tests/consigli.mjs` prova difficoltà, consigli, schede dei boss, partite, mira, colpo caricato, copertine
 - `node tests/segreti.mjs` prova le porte segrete e Gemma
 - `node tests/carattere.mjs` prova diario, tavole, liuteria, riff, svenimenti, torneo e ruoli scambiati
 - `node tests/nemesi.mjs` prova i boss fuori serie, gli affari e le strade nuove

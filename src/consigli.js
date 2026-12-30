@@ -82,7 +82,7 @@ const COME = {
 };
 const chiave9 = b => Object.keys(COME).find(k => b.name === k || (b.name || '').includes(k)) || '';
 function spiegaBoss(gm) {
-  const b = gm.boss, G = grado9(), k = chiave9(b); if (!k || b.detto9) return; b.detto9 = 1; const M = save.boss9 = save.boss9 || {}, q = M[k] = M[k] || { v: 0, p: 0 }, persi = gm.svenuto | 0, C = COME[k]; q.v++;
+  const b = gm.boss, G = grado9(), k = chiave9(b); if (!k || b.detto9 || save.schede === 0) return; b.detto9 = 1; const M = save.boss9 = save.boss9 || {}, q = M[k] = M[k] || { v: 0, p: 0 }, persi = gm.svenuto | 0, C = COME[k]; q.v++;
   if (G < 3 && (q.v === 1 || G === 0 && persi === 0)) scheda(gm, 'boss', ['COME SI BATTE', bos(C[0]), C[1]]); else if (persi >= (G === 3 ? 4 : 2) && q.p !== gm.i * 100 + persi) { q.p = gm.i * 100 + persi; scheda(gm, 'boss', ['UN CONSIGLIO, DA AMICI', bos(C[0]), C[2]]); } storeSave();
 }
 // ---------- controllo: ogni pochi passi ----------

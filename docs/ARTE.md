@@ -1,0 +1,36 @@
+# Come si fanno i disegni
+
+Le illustrazioni di partenza si generano con **Higgsfield** (connettore MCP di Claude, collegato all'account di Adonis) e poi diventano sprite con i nostri script. Le immagini originali restano nel suo account: non si cancellano mai.
+
+## Regole di generazione
+- Modello `gpt_image_2_6`, `resolution: "2k"`, `quality: "medium"` e sempre **`use_unlim: true`**: così è gratis (piano illimitato). Senza `use_unlim` si spendono crediti: non farlo mai senza il sì di Adonis. I video costano sempre crediti.
+- Al massimo **due generazioni insieme** in tutto l'account; la terza viene rifiutata. Ogni foglio impiega uno o due minuti.
+- Si usa `generate_image_batch` con due richieste, poi `jobs_wait`. Le richieste lunghe si scrivono in un file nella sandbox di Higgsfield e si richiamano con `{"ref": "sandbox:~/s25/req.json#/p0"}`.
+- Faccia di Dante e Virgilio: scrivere «plain smooth chin and upper lip like a child». La parola «clean-shaven» fa venire il pizzetto. **Ingrandire e controllare ogni faccia**; se c'è un'ombra di barba, un secondo passaggio con `use_case: "edit"` e il lavoro precedente come riferimento.
+- Chiedere «Transparent background. No text, no grid lines, no shadows on the ground». Il risultato arriva con la trasparenza vera.
+- Niente personaggi, marchi o premi riconoscibili, neanche per caso: se capita (una statuetta, un logo), si corregge.
+
+## Riferimenti già pronti (id nell'account di Adonis)
+| Cosa | Id | Uso |
+|---|---|---|
+| Eroi, disegno di partenza | `0e6f2c33-ba76-4740-a42f-171dc9dd6b37` | `image_references` |
+| Stile delle illustrazioni | `74f0d2cb-0065-4c7e-a7d5-dc02b833ab28` | `image_references` |
+| **Super grafica, Dante** (stile di tutto il 2.5D) | `b793d302-198f-4fbb-b77c-31a96f145546` | secondo riferimento |
+| Super grafica, Beatrice | `3683821b-21c3-41a7-8200-75da8f2add69` | secondo riferimento per lei |
+| Super grafica, Virgilio | `e2112d2a-aebd-484f-9cb7-525f99b01197` | secondo riferimento per lui |
+
+## Sprite a 8 e 16 bit
+Foglio generato → taglio e riduzione sulla griglia nella sandbox → PNG in `assets/hd/<cartella>/<nome>.png` (il doppio esatto della versione a 8 bit) → `python3 tools/otto.py` rifà gli 8 bit partendo dai 16.
+
+## Super grafica 2.5D (0.1.16)
+1. `python3 tools/arte/fogli.py cartella` crea i **fogli di riferimento**: gli sprite a 16 bit in griglia, uno per casella. Sono già nel ramo `arte`, con `fogli.json` che dice cosa c'è in ogni casella.
+2. Ogni foglio si importa con `media_import_url` (indirizzo raw di GitHub) e si genera con due riferimenti: il foglio dà posizione e posa, il foglio di Dante in 2.5D dà lo stile. Testi e id già importati: `tools/arte/sandbox/richieste.py`, `media.py`, `coppie.py`.
+3. Il risultato ha le stesse caselle del foglio: si ritaglia da solo e ogni riquadro prende il nome dello sprite che sostituisce. Così animazioni, misure e scontri restano quelli del gioco.
+
+## Cornice, pad e copertine
+- Fondali dei pad: 4:3, centro liscio e vuoto, decorazioni solo sui bordi → `tools/arte/sandbox/pannelli.py` → `assets/pelle/pan_<tema>.webp`.
+- Copertine: 16:9 con il titolo e i tre eroi → `copertine.py` → `sk_<id>.webp`, più una riga in `SKIN` (`src/pelle.js`).
+- Icone: foglio 4×3 trasparente → `icone.py` → `ic_<nome>.webp`.
+
+## Portare i file dalla sandbox alla repo
+La shell di Claude non raggiunge il deposito delle immagini di Higgsfield; la sandbox sì. Nella sandbox `python3 spedisci.py /tmp/f1.png file…` chiude i file in un PNG (massimo 512 KB) da restituire con `image_paths`; qui, in una chiamata successiva, `bash tools/arte/ricevi.sh cartella` li rimette com'erano.

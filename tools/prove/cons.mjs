@@ -1,0 +1,14 @@
+import { tel } from './tel.mjs'; import fs from 'fs'; fs.rmSync('/tmp/shots', { recursive: true, force: true }); const { b, pg, err, foto } = await tel({ width: 640, height: 360 }, 1);
+await pg.evaluate(() => { DCW.save.schede = 1; DCW.save.grafica = 16; DCW.app.tocco = false; });
+const S = '#schermo';
+await foto('grafica', `() => { vai(new DCW.SceltaGrafica(() => {}, () => {})); passi(40); }`, S);
+await foto('grado', `() => { vai(new DCW.SceltaGrado(() => {}, () => {})); passi(40); }`, S);
+await foto('apre', `() => { vai(new DCW.Play(2, { tappa: 1 })); passi(90); }`, S);
+await foto('campane', `() => { let c, i, n; for (i = 0; i < 9 && !c; i++) for (n = 1; n < 4 && !c; n++) { vai(new DCW.Play(i, { tappa: n })); c = window.S.wd.spawns.find(s => s.c === '&'); } window.S.t9ap = 1; passi(4, () => { libero(); return []; }); vaiA(c.x - 50, c.y); passi(60, () => { window.S.talk = null; window.S.t9ap = 1; return []; }); }`, S);
+await foto('silenzio', `() => { vai(new DCW.Play(0, { tappa: 2 })); window.S.t9ap = 1; passi(70, () => { window.S.t9ap = 1; window.S.talk = null; return []; }); }`, S);
+await foto('silenzio2', `() => { window.S.scheda = null; passi(20, k => k === 4 ? ['b'] : []); }`, S);
+await foto('metronotte', `() => { let c, n; for (n = 1; n < 4 && !c; n++) { vai(new DCW.Play(0, { tappa: n })); c = window.S.wd.spawns.find(s => s.c === 'n'); } vaiA(c.x - 150, c.y); passi(60, () => { window.S.talk = null; window.S.t9ap = 1; return []; }); }`, S);
+await foto('boss', `() => { vai(new DCW.Play(0, { arena: true })); for (let i = 0; i < 60; i++) { passi(20, k => window.S.talk && k === 10 ? ['a'] : []); if (window.S.scheda) break; } passi(20); }`, S);
+await foto('porta', `() => { let c, i, n; for (i = 0; i < 9 && !c; i++) for (n = 1; n < 4 && !c; n++) { vai(new DCW.Play(i, { tappa: n })); c = window.S.wd.spawns.find(s => s.c === 'l'); } let X, Y; window.S.wd.grid.forEach((r, y) => r.forEach((q, x) => { if (q === 'D') { X = x; Y = y; } })); DCW.save.lette['c-portone'] = 1; vaiA(X * 16 - 24, Y * 16 + 16); window.S.p.face = 1; passi(60, () => { window.S.talk = null; window.S.t9ap = 1; return []; }); }`, S);
+await foto('ponte', `() => { let X, i, n; for (i = 1; i < 9 && X === undefined; i++) for (n = 1; n < 4 && X === undefined; n++) { vai(new DCW.Play(i, { tappa: n })); window.S.wd.grid.forEach((r, y) => r.forEach((q, x) => { if (q === '?' && X === undefined) { X = x; window.YY = y; } })); } const w = window.S; vaiA(X * 16 - 12, YY * 16); w.p.partner = 'virgilio'; w.p.who = 'dante'; w.p.face = 1; passi(90, () => { w.talk = null; w.t9ap = 1; w.scheda = null; return []; }); }`, S);
+console.log(err.slice(0, 3)); await b.close();

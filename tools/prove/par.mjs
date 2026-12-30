@@ -1,0 +1,11 @@
+import { tel } from './tel.mjs'; import fs from 'fs'; fs.rmSync('/tmp/shots', { recursive: true, force: true }); const { b, pg, err, foto } = await tel({ width: 640, height: 360 }, 1);
+await pg.evaluate(() => { DCW.save.grafica = 16; DCW.app.tocco = false; }); const S = '#schermo';
+await pg.evaluate(() => { const s = DCW.save; s.level = 3; s.florins = 145; s.trofei = { a: 1, b: 1, c: 1 }; s.stat.tempo = 5400; s.tappa = { limbo: 2 }; s.hero = 'dante'; DCW.storeSave && DCW.storeSave(); });
+await foto('p1', `() => { vai(new DCW.Partite()); passi(40); }`, S);
+await foto('p2', `() => { passi(20, k => k === 4 ? ['a'] : []); }`, S);
+const r = await pg.evaluate(() => { const o = []; o.push(DCW.copiaPosto(0, 2)); DCW.apriPosto(1, { level: 1, florins: 7, trofei: { z: 1 }, tappa: { selva: 3 }, stat: { tempo: 300 } }); o.push([DCW.attivaP(), DCW.save.level, DCW.save.florins, Object.keys(DCW.save.trofei).length]); DCW.apriPosto(2); o.push([DCW.attivaP(), DCW.save.level, DCW.save.florins]); DCW.apriPosto(0); o.push([DCW.attivaP(), DCW.save.level, DCW.save.florins, DCW.save.grafica]); o.push(DCW.elencoP().map(d => d && d.level)); return o; }); console.log(JSON.stringify(r));
+await foto('p3', `() => { vai(new DCW.Partite()); passi(40); passi(4, k => k === 1 ? ['down'] : []); }`, S);
+await foto('p4', `() => { vai(new DCW.Partite('nuova')); passi(40); }`, S);
+await foto('p5', `() => { passi(10, k => k === 1 ? ['up'] : []); passi(10, k => k === 1 ? ['a'] : []); }`, S);
+await foto('t1', `() => { const T = new DCW.Title(); T.menu = true; vai(T); passi(80); }`, S);
+console.log(err.slice(0, 3)); await b.close();

@@ -1,5 +1,42 @@
 # Novità
 
+## 0.1.15
+**Vestito nuovo: pad, cabinato, barra in alto, acqua, consigli e cinque partite.** È una versione di prova.
+
+### Comandi sul telefono
+- **Quindici pad** ridisegnati uno per uno, in verticale e in orizzontale: i dieci di prima più Paradiso, Fucina, Cattedrale, Tascabile e Invisibile. Pannelli e icone dipinti, targhette leggibili.
+- **Bottone tondo «Pad»**: il gioco si ferma e si scelgono pad, copertina del cabinato e barra in alto.
+- **Copertine del cabinato**: nove, ognuna con il suo titolo, la sua cornice e le sue luci che girano.
+- **Menu in basso più grande**: Borsa, Armi, Zaino, Negozio, Pausa.
+- **Cambio arma veloce**: il tasto sopra Colpo apre la scelta a metà schermo.
+
+### Mira e colpo caricato
+- Su e colpo per tirare in alto, giù mentre si salta per tirare in basso. In diagonale con levetta, disco, tastiera e gamepad.
+- Tenendo premuto Colpo parte una parola intera, un'aureola gigante o un fascio di luce.
+
+### Capire cosa fare
+- **Quattro difficoltà**: super facile, facile, normale, difficile. Cambiano cuori, nemici e consigli.
+- Una scheda la prima volta che si incontra una campana, una passerella che vive di suoni, un muro crepato, una porta con la leva, un metronotte.
+- Un **cartellino sulla testa** dice quando serve l'altro personaggio, e una freccia porta alla leva.
+- **Come si batte ogni boss**: una scheda all'inizio, un secondo consiglio dopo due sconfitte, e la scritta «Colpisci ora!» quando si può.
+- Due battute all'inizio di ogni tappa. Le introduzioni dei cerchi ora partono anche dalla mappa (si possono spegnere).
+- I funghi rossi rimbalzano, come ci si aspetta.
+
+### Cinque partite
+- Dal menu, Partite: si sceglie, si copia, si ricomincia, si cancella. Volumi, pad e grafica restano gli stessi per tutte.
+
+### Grafica
+- **Acqua e lava rifatte**: onde, schiuma, spruzzi, pesci che saltano.
+- **Barra in alto** fuori dallo schermo, più grande e leggibile. Si può spostare il traguardo in basso o tornare a quella stretta.
+- Si parte a 8 bit; quando si inizia a giocare si sceglie la grafica, e si cambia quando si vuole.
+- Cinque illustrazioni delle mosse speciali rifatte, con Dante senza barba né baffi.
+- Le super mosse si vedono al rallentatore, con le luci basse dietro. I quadri sono appesi a un filo. Oggetti e persone non stanno più per aria.
+- L'intervista di fine livello ha uno studio, due nomi e un microfono vero.
+- Il conto di fine livello arriva dopo il balletto e si legge con calma.
+
+### Anche
+- Tre pagine nuove nella guida. Il museo ha anche la 0.1.14.
+
 ## 0.1.14
 **Tre porte che non sono sulla mappa, e un personaggio segreto.** È una versione di prova.
 

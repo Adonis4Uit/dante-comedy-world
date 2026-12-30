@@ -1,0 +1,11 @@
+# Script per guardare il gioco mentre si lavora
+
+Servono Node, Playwright (con Chromium) e Python con Pillow. Le foto finiscono in `/tmp/shots`.
+
+- `bash tools/prove/controlla.sh`: costruisce il gioco e controlla la sintassi. Da lanciare dopo ogni modifica.
+- `tel.mjs`: apre il gioco in un telefono finto e dà i comandi `vai(scena)`, `passi(n, k => ['a'])`, `vaiA(x, y)`, `libero()` e `foto(nome, funzione, selettore)`. Tutti gli altri partono da qui.
+- `node tools/prove/visita.mjs 16 0 4 4`: fotografa i cerchi da 0 a 4, quattro punti per ogni tappa, a 16 bit (oppure 8). Poi `python3 tools/prove/mosaico.py /tmp/vis16 0 1` mette tutto in `/tmp/z.jpg`.
+- `pads.mjs`, `sovr.mjs`: tutti i pad, in piedi e sdraiati, e controllo che i tasti non si sovrappongano.
+- `sk.mjs`: copertine del cabinato. `barre.mjs`: barra in alto. `acqua.mjs`: acqua. `mira.mjs`: mira e colpo caricato.
+- `cons.mjs`: schede e consigli. `sup.mjs`: super mosse. `par.mjs`: partite. `gui.mjs`: guida. `int.mjs`: intervista.
+- `python3 tools/prove/ventaglio.py 3 560 0 6`: affianca le foto da 0 a 6 in tre colonne larghe 560 e scrive `/tmp/z.jpg`.

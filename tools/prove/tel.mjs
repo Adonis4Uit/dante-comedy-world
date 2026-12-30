@@ -1,0 +1,7 @@
+import { apri } from '../../tests/comune.mjs'; import fs from 'fs';
+export async function tel(vp = { width: 360, height: 780 }, dsf = 3) {
+  const { b, pg, err } = await apri(vp, { deviceScaleFactor: dsf, hasTouch: true, isMobile: true }); fs.mkdirSync('/tmp/shots', { recursive: true });
+  await pg.evaluate(() => { const D = DCW; D.ferma = true; Object.assign(D.save, { schede: 0, level: 10, florins: 88, faints: 12, ultima: Date.now() }); window.vai = s => { D.app.scene = s; D.app.out = 0; D.app.next = null; window.S = s; return s; }; window.passi = (n, tasti = () => []) => { for (let k = 0; k < n; k++) { const t = tasti(k); for (const z of ['left', 'right', 'up', 'down', 'a', 'b', 'c', 'd', 'e', 'start']) t.includes(z) ? D.press(z) : D.release(z); D.stepInput(); D.stepApp(); if (D.app.next) { D.app.scene = window.S = D.app.next(); D.app.next = null; D.app.out = 0; } } D.disegna(); }; window.libero = () => { S.talk = null; S.domanda = null; S.control = true; S.p.inv = 0; }; window.vaiA = (x, y) => { S.p.place(x, y || 160); S.wd.updateCam(S.p, true); S.spawnNear(true); }; });
+  let i = 0; const foto = async (n, f, el) => { const e = await pg.evaluate(`(async()=>{try{await (${f})()}catch(e){return e.stack.slice(0,300)}})()`); if (e) console.log(n, e); await pg.waitForTimeout(120); const p = `/tmp/shots/${String(i++).padStart(2, '0')}_${n}.png`; if (el) await pg.locator(el).screenshot({ path: p }); else await pg.screenshot({ path: p }); return p; };
+  return { b, pg, err, foto };
+}

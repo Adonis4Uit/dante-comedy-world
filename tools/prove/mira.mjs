@@ -1,0 +1,8 @@
+import { tel } from './tel.mjs'; import fs from 'fs'; fs.rmSync('/tmp/shots', { recursive: true, force: true }); const { b, pg, err, foto } = await tel({ width: 800, height: 450 }, 1);
+const R = await pg.evaluate(() => { const O = {}; DCW.app.tocco = false; for (const w of ['dante', 'bea', 'virgilio']) { vai(new DCW.Play(1, { tappa: 1 })); passi(30, () => { libero(); return []; }); S.p.who = w; S.p.partner = w === 'dante' ? 'virgilio' : 'dante'; S.spawnNear = () => {}; S.wd.ents = S.wd.ents.filter(e => !e.enemy); const pr = (n, T) => { S.wd.shots = []; S.p.haloOut = false; S.p.throwT = 0; passi(1, () => T); passi(2, () => T.filter(k => k !== 'b')); const s = S.wd.shots[0]; O[w + ' ' + n] = s ? [s.kind, +(s.x - S.p.cx).toFixed(0), +(s.y - S.p.cy).toFixed(0), +s.vx.toFixed(1), +s.vy.toFixed(1)].join() : 'niente'; passi(60, () => []); }; pr('dritto', ['b']); pr('su', ['b', 'up']); pr('diag', ['b', 'up', 'right']); S.wd.shots = []; passi(56, () => ['b']); passi(3, () => []); O[w + ' carico'] = S.wd.shots.map(s => s.kind + (s.grande ? '!' : '')).join(); passi(80, () => []); } return O; });
+console.log(R);
+await foto('a', `() => { vai(new DCW.Play(1, { tappa: 1 })); passi(30, () => { libero(); return []; }); passi(50, () => ['b']); }`, '#schermo');
+await foto('b', `() => { passi(8, () => []); }`, '#schermo');
+await foto('c', `() => { S.p.who = 'virgilio'; S.p.partner = 'dante'; passi(56, () => ['b', 'up']); passi(9, () => ['up']); }`, '#schermo');
+await foto('d', `() => { passi(60, () => []); S.p.who = 'bea'; S.p.partner = 'dante'; passi(56, () => ['b', 'up']); passi(14, () => ['up']); }`, '#schermo');
+console.log(err); await b.close();

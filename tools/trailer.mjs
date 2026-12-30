@@ -8,7 +8,7 @@ await pg.evaluate(() => {
   const D = window.DCW; D.ferma = true; const off = new OfflineAudioContext(1, 44100 * 90, 44100); window.off = off; window.F = 0; let batti = null;
   window.AudioContext = function () { return new Proxy(off, { get(o, k) { if (k === 'currentTime') return F / 60; if (k === 'state') return 'running'; if (k === 'resume') return () => { }; const v = o[k]; return typeof v === 'function' ? v.bind(o) : v; } }); };
   const si = window.setInterval; window.setInterval = (f, n) => { if (n === 25 && !batti) { batti = f; return 0; } return si(f, n); }; D.initAudio(); window.setInterval = si; window.batti = () => batti(); 
-  const S = D.disegni; D.app.zitto = true; Object.assign(D.save, { level: 6, hero: 'dante', trucchi: {}, nopiani: false, fissa: true }); 
+  const S = D.disegni; D.app.zitto = true; Object.assign(D.save, { grafica: 16, nointro9: true, level: 6, hero: 'dante', trucchi: {}, nopiani: false, fissa: true }); 
   // Pilota: corre, salta i vuoti e i muri, attacca.
   window.pilota = (gm, n, o = {}) => { const p = gm.p, wd = gm.wd, k = []; if (gm.talk) gm.talk = null; if (gm.domanda) gm.domanda = null; gm.control = true; const tx = x => Math.floor(x / 16), d = o.v || 1; if (!o.fermo) k.push(d > 0 ? 'right' : 'left');
     const vuoto = p.ground && !wd.isSolid(tx(p.cx + d * 18), tx(p.feet + 4)) && !wd.isSolid(tx(p.cx + d * 18), tx(p.feet + 20)), muro = p.hitX || wd.isSolid(tx(p.cx + d * 16), tx(p.feet - 6)), nem = wd.ents.some(e => e.enemy && !e.gone && (e.x - p.x) * d > 0 && (e.x - p.x) * d < 40 && Math.abs(e.y - p.y) < 30);

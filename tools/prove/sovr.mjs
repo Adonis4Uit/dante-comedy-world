@@ -1,0 +1,8 @@
+// cerca tasti che si toccano o escono, in tutti i pad e in tutte le misure
+import { apri } from '../../tests/comune.mjs';
+for (const [w, h] of [[360, 780], [393, 851], [360, 640], [412, 915], [780, 360], [915, 412], [667, 375], [800, 1180], [1180, 800]]) {
+  const { b, pg, err } = await apri({ width: w, height: h }, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+  const R = await pg.evaluate(() => { DCW.ferma = true; DCW.app.scene = new DCW.Play(1); DCW.app.next = null; DCW.app.scene.talk = null; DCW.app.scene.control = true; const O = []; for (const P of DCW.PADS) { DCW.mettiPad(P.id); DCW.fit(); const L = []; for (const id of ['ta', 'tb', 'tc', 'td', 'te', 'tf', 'tg', 'tp', 'tz', 'tar', 'tv', 'tn', 'ts', 'croce']) { const r = document.getElementById(id).getBoundingClientRect(); if (r.width) L.push([id, r.left, r.top, r.width, r.height]); }
+      for (const [i, x, y, a, c] of L) if (x < 0 || y < 0 || x + a > innerWidth + .5 || y + c > innerHeight + .5) O.push(P.id + ': ' + i + ' esce'); const giro = i => /^t[a-gp]$/.test(i); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const A = L[i], B = L[j]; let sep; if (giro(A[0]) && giro(B[0])) { const ry = k => k[0] === 'tp' ? .5 : .41; const d = Math.hypot(A[1] + A[3] / 2 - B[1] - B[3] / 2, A[2] + A[4] * ry(A) - B[2] - B[4] * ry(B)), z = k => k[3] * (k[0] === 'tp' ? .5 : .44); sep = d - z(A) - z(B); } else sep = Math.max(A[1] - B[1] - B[3], B[1] - A[1] - A[3], A[2] - B[2] - B[4], B[2] - A[2] - A[4]); if (sep < -2.5) O.push(P.id + ': ' + A[0] + '-' + B[0] + ' ' + sep.toFixed(0)); } } return O; });
+  console.log(w + 'x' + h, R.length ? R.join(' | ') : 'ok', err.slice(0, 1)); await b.close();
+}
