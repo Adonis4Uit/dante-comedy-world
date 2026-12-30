@@ -1,0 +1,140 @@
+{
+"terra0": {
+"b": [
+"selva",
+"acheronte",
+"limbo",
+"lussuria"
+]
+},
+"terra1": {
+"b": [
+"gola",
+"avarizia",
+"dite",
+"malebolge"
+]
+},
+"terra2": {
+"b": [
+"cocito",
+"paradiso",
+"silenzio",
+"tetti"
+]
+},
+"terra3": {
+"b": [
+"sabbia",
+"posta",
+"amore",
+"cucina"
+]
+},
+"terra4": {
+"b": [
+"miniera",
+"mercato",
+"giostra",
+"pista"
+]
+},
+"terra5": {
+"b": [
+"teatro",
+"biblioteca",
+"autogrill",
+"fogne"
+]
+},
+"pass0": {
+"col": 2,
+"rig": 8,
+"l": [
+"tiles/pass_busta",
+"tiles/pass_crosta",
+"tiles/pass_cuori",
+"tiles/pass_ferro",
+"tiles/pass_ghiaccio",
+"tiles/pass_legno",
+"tiles/pass_luci",
+"tiles/pass_mestolo",
+"tiles/pass_oro",
+"tiles/pass_pietra",
+"tiles/pass_riga",
+"tiles/pass_rotaia",
+"tiles/pass_tegola",
+"tiles/pass_tenda",
+"tiles/nuvola",
+"tiles/nuvola2"
+]
+},
+"pie0": {
+"col": 3,
+"rig": 2,
+"l": [
+"boss/pietro0",
+"boss/pietro1",
+"boss/pietro2",
+"boss/pietro3",
+"boss/pietro4"
+]
+},
+"fx0": {
+"col": 6,
+"rig": 5,
+"l": [
+"fx/aureola0",
+"fx/aureola1",
+"fx/cattivo0",
+"fx/cattivo1",
+"fx/chiave0",
+"fx/foglia",
+"fx/forca",
+"fx/fumo0",
+"fx/fumo1",
+"fx/fumo2",
+"fx/ghianda",
+"fx/goccia",
+"fx/libro0",
+"fx/libro1",
+"fx/libro2",
+"fx/nota",
+"fx/onda0",
+"fx/piuma",
+"fx/plettro",
+"fx/schiuma",
+"fx/scintilla0",
+"fx/scintilla1",
+"fx/terra",
+"ui/cuore0",
+"ui/cuore1",
+"ui/moneta0",
+"ui/moneta1",
+"ui/moneta2",
+"ui/moneta3",
+"ui/moneta4"
+]
+},
+"fx1": {
+"col": 5,
+"rig": 4,
+"l": [
+"ui/moneta5",
+"ui/soldo",
+"ui/avanti",
+"ui/cursore",
+"tiles/spine0",
+"tiles/spine1",
+"tiles/spine2",
+"tiles/crepa",
+"tiles/portone",
+"tiles/dettaglio_acheronte",
+"tiles/dettaglio_gola",
+"tiles/dettaglio_limbo",
+"tiles/dettaglio_lussuria",
+"tiles/dettaglio_paradiso",
+"tiles/dettaglio_selva"
+]
+}
+}
