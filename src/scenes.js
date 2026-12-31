@@ -84,7 +84,7 @@ export function stepApp() {
   { const S9 = app.scene; stepAvvisi(S9.scenaSp || S9.finale || S9.taglio); } app.scene.step();
 }
 export function drawApp() {
-  g.fillStyle = '#000'; g.fillRect(0, 0, W, H); app.scene.draw(); drawAvvisi(app.scene.boss);
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H); app.scene.draw(); drawAvvisi(app.scene.boss, app.scene.avvisoY);
   if (app.out) drawSipario(app.next ? app.out / 18 : -app.out / 18, app.t);
 }
 

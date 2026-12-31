@@ -438,7 +438,7 @@ function rampa24(chiaro, scuro, netta) {
     let s = i / 127; if (netta) s = s < .34 ? 0 : s < .74 ? .5 : s < 1.62 ? 1 : 1.5; for (let j = 0; j < 3; j++) { let v = s < .5 ? B[j] * (netta ? 0 : Math.pow(s * 2, 1.15)) : s <= 1 ? B[j] + (A[j] - B[j]) * (s - .5) * 2 : A[j] + (255 - A[j]) * (s - 1) * .72; if (netta && s === 0) v = j === 2 ? 6 : 0; O[i * 3 + j] = v; } }
   return (rampe24[k] = O);
 }
-const PAL24 = ['#000000', '#fcfcfc', '#d8d0c8', '#a0a0a8', '#5c5c68', '#34343e', '#f8b888', '#c87048', '#f03c28', '#d82800', '#881400', '#58b030', '#107818', '#0c4810', '#f8d838', '#e48418', '#9c5814', '#7c4000', '#c88040', '#54341c', '#a4e4fc', '#3c84f0', '#1c3c9c', '#181868', '#f878c8', '#c02878', '#6840ac', '#f0e0b0', '#f4a0a0'].map(esa24), vicino24 = {};
+const PAL24 = ['#000000', '#fcfcfc', '#d8d0c8', '#a0a0a8', '#5c5c68', '#34343e', '#f8b888', '#c87048', '#f03c28', '#d82800', '#881400', '#58b030', '#107818', '#0c4810', '#a4b030', '#6c7c20', '#3e4a14', '#f8d838', '#e48418', '#9c5814', '#7c4000', '#c88040', '#54341c', '#a4e4fc', '#3c84f0', '#1c3c9c', '#181868', '#f878c8', '#c02878', '#6840ac', '#f0e0b0', '#f4a0a0'].map(esa24), vicino24 = {};
 function piatto24(r, v, b) { const k = (r >> 3) << 10 | (v >> 3) << 5 | b >> 3; let q = vicino24[k]; if (q !== undefined) return PAL24[q]; let bd = 1e9; PAL24.forEach((c, i) => { const m = (r + c[0]) / 2, a = r - c[0], d = v - c[1], e = b - c[2], x = (2 + m / 256) * a * a + 4 * d * d + (2 + (255 - m) / 256) * e * e; if (x < bd) { bd = x; q = i; } }); vicino24[k] = q; return PAL24[q]; }
 // Un pezzo colorato: base grigia, mappa delle zone, tre rampe.
 function colora24(nome, R, netta) {
@@ -480,7 +480,7 @@ class Manichino {
   }
   // Una posa: {c, l, t} con c a 4 punti per punto e l, t quanto sporge a sinistra e sopra al fotogramma di sempre.
   posa(n, netta, opz = {}) {
-    const k = this.w + '/' + n, P = PZ.pose[k], C = PZ.corpi[k], f = PZ.f[k]; if (!P || !f) return null; const M = this.misure(), R = opz.R || PZ.raggio[this.w], z = opz.z || 1, [cx, cy, ang, fac0, vs0] = P, th = ang * Math.PI / 180, fac = opz.faccia === undefined ? fac0 : opz.faccia, vs = vs0, T = M.T;
+    const k = this.w + '/' + n, P = PZ.pose[k], C = PZ.corpi[k], f = PZ.f[k]; if (!P || !f) return null; const M = this.misure(), R = opz.R || PZ.raggio[this.w], z = opz.z || 1, [cx, cy, ang, fac0, vs0] = P, th = (ang + (n === 'svenuto' && this.testa === 'burattino' ? 34 : 0)) * Math.PI / 180, fac = opz.faccia === undefined ? fac0 : opz.faccia, vs = vs0, T = M.T;
     const B = [C[0], C[1], C[0] + f[3], C[1] + f[4]], conta = (x, y) => { B[0] = Math.min(B[0], x); B[1] = Math.min(B[1], y); B[2] = Math.max(B[2], x); B[3] = Math.max(B[3], y); }, diR = (x, y) => [cx + (Math.cos(th) * x * vs - Math.sin(th) * y) * R, cy + (Math.sin(th) * x * vs + Math.cos(th) * y) * R];
     const tf = T.f[fac]; for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { conta(...diR(tf[0] + tf[2] * x, tf[1] + tf[3] * y)); for (const q of M.L) { const X = (x - q.ax) * q.s, Y = (y * q.h - q.ay) * q.s; conta(...diR(q.x + Math.cos(q.r) * X - Math.sin(q.r) * Y, q.y + Math.sin(q.r) * X + Math.cos(q.r) * Y)); } }
     let cd = null; if (M.coda && n !== 'svenuto') { const b = n.replace(/\d$/, ''), i = CODA24[n] !== undefined ? CODA24[n] : CODA24[b] !== undefined ? CODA24[b] : /1$/.test(n) ? 3 : 0, q = PZ.f['coda' + i], lu = 3.35 * R / 170, r = diR(-.62, -.42), oscilla = /[13]$/.test(n) ? .12 : 0; cd = { i, q, lu, r, a: th * .45 + oscilla * (i === 1 ? -1 : 1), v: vs }; const d = Math.hypot(q[3], q[4]) * lu; for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const X = (x - RADICE24[i][0]) * q[3] * lu * vs, Y = (y - RADICE24[i][1]) * q[4] * lu; conta(r[0] + Math.cos(cd.a) * X - Math.sin(cd.a) * Y, r[1] + Math.sin(cd.a) * X + Math.cos(cd.a) * Y); } }
@@ -3181,8 +3181,9 @@ class Faccia {
 const avvisi = [];
 let ferme9 = false; // durante una mossa speciale o un finale i trofei aspettano: prima coprivano il titolo (0.1.22)
 function stepAvvisi(aspetta) { const a = avvisi[0]; ferme9 = !!aspetta; if (!a || aspetta) return; if (a.t === 0) sfx('trofeo'); if (++a.t > 190) avvisi.shift(); }
-function drawAvvisi(su) {
-  const a = avvisi[0]; if (!a || ferme9) return; const w = Math.max(a.n.length * 8, 72) + 36, x = (W - w) >> 1, y = H - (su ? 50 : 30) + (a.t < 10 ? (10 - a.t) * 4 : a.t > 180 ? (a.t - 180) * 4 : 0);
+function drawInAlto24(a, x, w, alto) { const y = alto - (a.t < 10 ? (10 - a.t) * 4 : a.t > 180 ? (a.t - 180) * 4 : 0); panel(x, y, w, 26, 'y', 'n'); spr(a.i, x + 6, y + 5); text(a.sopra || 'TROFEO!', x + 28, y + 5, 'y'); text(a.n, x + 28, y + 15, 'w'); }
+function drawAvvisi(su, alto) {
+  const a = avvisi[0]; if (!a || ferme9) return; const w = Math.max(a.n.length * 8, 72) + 36, x = (W - w) >> 1, y = H - (su ? 50 : 30) + (a.t < 10 ? (10 - a.t) * 4 : a.t > 180 ? (a.t - 180) * 4 : 0); if (alto !== undefined) { drawInAlto24(a, x, w, alto); return; }
   panel(x, y, w, 26, 'y', 'n'); spr(a.i, x + 6, y + 5); text(a.sopra || 'TROFEO!', x + 28, y + 5, 'y'); text(a.n, x + 28, y + 15, 'w');
 }
 
@@ -4629,7 +4630,7 @@ function stepApp() {
   { const S9 = app.scene; stepAvvisi(S9.scenaSp || S9.finale || S9.taglio); } app.scene.step();
 }
 function drawApp() {
-  g.fillStyle = '#000'; g.fillRect(0, 0, W, H); app.scene.draw(); drawAvvisi(app.scene.boss);
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H); app.scene.draw(); drawAvvisi(app.scene.boss, app.scene.avvisoY);
   if (app.out) drawSipario(app.next ? app.out / 18 : -app.out / 18, app.t);
 }
 
@@ -10720,11 +10721,13 @@ function apriTappa(gm) { const k = gm.i + '.' + gm.tappa, L = APRE[k], M = save.
 let attesaS = null;
 const statoS = { t: 0, tot: 0, err: '' };
 const scriptS = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+// Il browser butta via i fogli aperti e poi li riapre nel bel mezzo del gioco (uno scatto da 150 ms, sul telefono di più). Così restano aperti; sui telefoni con poca memoria si fa come prima (0.1.24).
+const tieni24 = async i => { if (navigator.deviceMemory < 3 || !window.createImageBitmap) return i; try { return await createImageBitmap(i); } catch (e) { return i; } };
 function caricaSuper() {
   if (SUP) return Promise.resolve(true); if (attesaS) return attesaS; statoS.err = '';
   attesaS = (async () => {
     if (!window.DCW_SUPER) { try { await scriptS('super-grafica.js'); } catch (e) { await scriptS('museo/super-grafica.js'); } }
-    const P = window.DCW_SUPER; statoS.tot = P.img.length; statoS.t = 0; const img = await Promise.all(P.img.map((s, i9) => i9 >= (P.pigri || 999) ? (statoS.t++, s) : new Promise((ok, no) => { const i = new Image(); i.onload = () => { statoS.t++; (i.decode ? i.decode() : Promise.resolve()).then(() => ok(i), () => ok(i)); }; i.onerror = no; i.src = s; })));
+    const P = window.DCW_SUPER; statoS.tot = P.img.length; statoS.t = 0; const img = await Promise.all(P.img.map((s, i9) => i9 >= (P.pigri || 999) ? (statoS.t++, s) : new Promise((ok, no) => { const i = new Image(); i.onload = () => { statoS.t++; (i.decode ? i.decode() : Promise.resolve()).then(() => tieni24(i), () => i).then(ok); }; i.onerror = no; i.src = s; })));
     mettiSuper({ f: P.f, img }); P.img = null; naso9(); return true;
   })().catch(() => { attesaS = null; statoS.err = 'NON TROVO I DISEGNI DELLA SUPER GRAFICA'; return false; });
   return attesaS;
@@ -11645,7 +11648,7 @@ const METEO23 = [
 ];
 function passoMeteo(gm) {
   if (gm.meteo23 === undefined) { const n = save.stat.previsioni | 0; gm.meteo23 = !save.nometeo && tappa23(gm) && gm.i > 0 && !gm.def.buia && !gm.def.muta && rnd() < .34 ? { q: METEO23[n % METEO23.length], t: -200 } : null; if (gm.meteo23) save.stat.previsioni = n + 1; }
-  const M = gm.meteo23; if (!M) return; if (gm.boss || gm.win) { gm.meteo23 = null; return; } if (!calmo23(gm)) return; M.t++; const { cx, cy } = gm.wd.view();
+  const M = gm.meteo23; if (!M) return; if (gm.boss || gm.win) { gm.meteo23 = null; return; } if (!calmo23(gm)) return; if (M.t <= 300) { const o = gm.nuv || gm.stri; M.via = clamp((M.via || 0) + (o ? 1 : -1), 0, 12); if (o) return; } M.t++; const { cx, cy } = gm.wd.view(); // se qualcuno parla il televisore si fa da parte e aspetta (0.1.24)
   if (M.t === 0) sfx('telefono'); if (M.t === 330) { cronaca23.meteo = M.q.k; sfx(M.q.k === 'sole' ? 'luce' : M.q.k === 'fiorini' ? 'moneta' : M.q.k === 'vento' ? 'vento' : 'tuono'); } if (M.t === 430 && !gm.fac) dico23(gm, gm.p.who === 'bea' ? 'bea' : 'dante', M.q.k === 'fiorini' ? 6 : 5, M.q.d); if (M.t > 330 && M.t < 900) { const u = M.t - 330;
     if (M.q.k === 'pioggia') { if (u % 5 === 0) gm.wd.part(cx + rnd(W), cy + 158, rnd(1) - .5, -1, 12, { c: 'c', s: 1 }); } else if (M.q.k === 'fiorini' && u % 46 === 1 && u < 420) butta(gm, '$', clamp(gm.p.cx + gm.p.face * 40 + rnd(130) - 65, cx + 8, cx + W - 8), cy + 22, 0, 0); else if (M.q.k === 'vento' && u % 3 === 0) gm.wd.part(cx + W + 6, cy + 20 + rnd(120), -3 - rnd(3), rnd(1) - .4, 80, { c: 'gGoB'[Math.floor(rnd(4))], s: 2 }); }
   if (M.t > 900) gm.meteo23 = null;
@@ -11653,7 +11656,7 @@ function passoMeteo(gm) {
 function disegnaMeteo(gm) {
   const M = gm.meteo23; if (!M || M.t < 0 || gm.talk || gm.win || gm.pause) return; const t = M.t; if (M.q.k === 'pioggia' && t > 330) { const k = Math.min(1, (t - 330) / 30, (900 - t) / 30); g.save(); g.globalAlpha = .7; for (let i = 0; i < 70 * k; i++) { const x = (i * 71 - t * 2 + 9000) % (W + 20) - 10, y = 17 + (i * 43 + t * 7) % 165; rect(x, y, 1, 7, i % 3 ? 'c' : 'w'); } g.restore(); if (t < 344 && t & 2) { g.save(); g.globalAlpha = .4; rect(0, 17, W, H, 'w'); g.restore(); } }
   if (M.q.k === 'vento' && t > 372 && t < 470) { const u = t - 372; g.save(); g.translate(W + 50 - u * 4.6, 78 + Math.sin(u * .12) * 14); g.rotate(-u * .09); g.scale(1.2, 1.2); sprFeet('scena/albero', 0, 26); g.restore(); } if (M.q.k === 'sole' && t > 330) { const k = Math.min(1, (t - 330) / 40, (900 - t) / 40), X = 278, Y = 50 + (1 - k) * -60; for (let i = 0; i < 12; i++) { const a = i * .5236 + t * .01; rect(X + Math.cos(a) * 24 - 1, Y + Math.sin(a) * 24 - 1, 4, 4, i & 1 ? 'y' : 'o'); } tondaS(X - 17, Y - 17, 34, 34, 17, '#000'); tondaS(X - 16, Y - 16, 32, 32, 16, '#f8d838'); rect(X - 12, Y - 5, 10, 6, 'k'); rect(X + 2, Y - 5, 10, 6, 'k'); rect(X - 2, Y - 4, 4, 2, 'k'); rect(X - 6, Y + 6, 12, 2, 'k'); rect(X - 8, Y + 4, 2, 2, 'k'); rect(X + 6, Y + 4, 2, 2, 'k'); }
-  if (t > 300) return; const inn = t < 12 ? (12 - t) ** 2 : t > 288 ? (t - 288) ** 2 : 0, x = 16 - inn, y = 24; rect(x + 26, y - 7, 1, 8, 'l'); rect(x + 34, y - 7, 1, 8, 'l'); tondaS(x, y, 116, 72, 6, '#000'); tondaS(x + 2, y + 2, 112, 68, 5, '#6c4420'); rect(x + 6, y + 6, 88, 48, 'k'); rect(x + 7, y + 7, 86, 46, '#2848a0'); for (let i = 0; i < 5; i++) rect(x + 7, y + 10 + i * 9, 86, 1, '#3458b8'); for (let i = 0; i < 3; i++) { rect(x + 100, y + 10 + i * 12, 8, 8, 'k'); rect(x + 101, y + 11 + i * 12, 6, 6, i ? 'l' : 'r'); }
+  if (t > 300 || M.via >= 12) return; const inn = (M.via || 0) ** 2 + (t < 12 ? (12 - t) ** 2 : t > 288 ? (t - 288) ** 2 : 0), x = 16 - inn, y = 24; rect(x + 26, y - 7, 1, 8, 'l'); rect(x + 34, y - 7, 1, 8, 'l'); tondaS(x, y, 116, 72, 6, '#000'); tondaS(x + 2, y + 2, 112, 68, 5, '#6c4420'); rect(x + 6, y + 6, 88, 48, 'k'); rect(x + 7, y + 7, 86, 46, '#2848a0'); for (let i = 0; i < 5; i++) rect(x + 7, y + 10 + i * 9, 86, 1, '#3458b8'); for (let i = 0; i < 3; i++) { rect(x + 100, y + 10 + i * 12, 8, 8, 'k'); rect(x + 101, y + 11 + i * 12, 6, 6, i ? 'l' : 'r'); }
   sprFeet('nemici/meteo' + ((t >> 4) & 1), x + 26, y + 53, false); const X = x + 68, Y = y + 28; if (M.q.i === 'sole') { tondaS(X - 9, Y - 9, 18, 18, 9, '#f8d838'); for (let i = 0; i < 8; i++) rect(X + Math.cos(i * .785 + t * .03) * 14 - 1, Y + Math.sin(i * .785 + t * .03) * 14 - 1, 3, 3, 'o'); } else if (M.q.i === 'calma') { for (let i = 0; i < 3; i++) rect(X - 12, Y - 6 + i * 6, 24, 2, 'w'); } else { tondaS(X - 13, Y - 9, 26, 12, 6, '#fcfcfc'); tondaS(X - 6, Y - 14, 14, 12, 6, '#fcfcfc'); for (let i = 0; i < 4; i++) rect(X - 9 + i * 6, Y + 5 + ((t >> 2) + i * 3) % 9, 2, M.q.i === 'neve' ? 2 : 4, M.q.i === 'neve' ? 'w' : 'c'); }
   rect(x + 6, y + 56, 88, 12, 'k'); g.save(); g.beginPath(); g.rect(x + 7, y + 57, 86, 10); g.clip(); text(M.q.s, x + 94 - t * 1.25, y + 58, 'y'); g.restore(); if ((t >> 4) & 1) { rect(x + 98, y + 57, 5, 5, 'r'); }
 }
@@ -12647,6 +12650,7 @@ const CORPI = [['dante', 'DANTE'], ['bea', 'BEATRICE'], ['virgilio', 'VIRGILIO']
 // Le pose dell'anteprima: si cambiano con C o toccando il personaggio.
 const POSE24 = [['FERMO', t => 'fermo' + ((t >> 6) & 1)], ['CORRE', t => 'corsa' + ((t >> 3) & 3)], ['CAMMINA', t => 'passo' + ((t >> 3) & 3)], ['SALTA', () => 'salto'], ['BALLA', t => 'balla' + ((t >> 4) & 1)], ['COLPITO', () => 'colpito'], ['STRISCIA', t => 'striscia' + ((t >> 4) & 1)], ['GUARDA SU', () => 'guardasu'], ['NUOTA', t => 'nuota' + ((t >> 3) & 3)], ['SVIENE', () => 'svenuto'], ['VINCE', () => 'vittoria'], ['SUONA', () => 'chitarra']];
 class Sartoria {
+  get avvisoY() { return 1; } // il trofeo sta in alto: sotto c'è la striscia da toccare
   constructor(torna) { this.torna = torna || (() => new Laboratorio(0)); this.t = 0; this.i = 2; this.po = 0; app.ui = 'menu'; play('dolce'); this.e = { ...EROE0, ...(save.eroe || {}) }; this.nome = null; this.fai(); }
   get tasti() { return this.nome ? { a: 'AVANTI', b: 'FATTO' } : { a: 'OK', b: 'ESCI', c: 'POSA' }; }
   get righe() {
@@ -12676,7 +12680,7 @@ class Sartoria {
   draw() {
     fondo(this.t, '#2a1c38'); testata('IL TUO EROE'); const R = this.righe; R.forEach((q, i) => { const y = 19 + i * 10, s = i === this.i; if (s) rect(4, y, 210, 10, '#50386c'); text(q.n, 16, y + 1, s ? 'w' : q.forte ? 'y' : 'l'); if (s) spr('cursore', 6, y + 1); const v = q.v(); if (v) { const c = q.col && q.col(); if (c) { rect(203, y + 1, 8, 8, 'k'); rect(204, y + 2, 6, 6, c); } text(v.slice(0, 17), (c ? 200 : 211) - Math.min(17, v.length) * 8, y + 1, s ? 'y' : 'c'); } });
     // Il palchetto: un faretto, le assi, il personaggio che si muove.
-    const X = 266, Y = 126; rect(218, 20, 96, 114, 'k'); rect(219, 21, 94, 112, '#4a3460'); g.save(); g.globalAlpha = .16; for (let i = 0; i < 9; i++) rect(X - 12 - i * 4, 21 + i * 12, 24 + i * 8, 12, '#fff0c0'); g.restore(); for (let i = 0; i < 94; i += 12) rect(219 + i, 120, 12, 13, (i / 12) & 1 ? '#54341c' : '#64401f'); rect(219, 120, 94, 1, '#8c6030');
+    const X = 266, Y = 126; rect(218, 20, 96, 114, 'k'); rect(219, 21, 94, 112, '#4a3460'); g.save(); g.globalAlpha = .16; for (let i = 0; i < 9; i++) rect(X - 12 - i * 4, 21 + i * 12, 24 + i * 8, 12, '#fff0c0'); g.restore(); for (let i = 0; i < 94; i += 12) rect(219 + i, 120, Math.min(12, 94 - i), 13, (i / 12) & 1 ? '#54341c' : '#64401f'); rect(219, 120, 94, 1, '#8c6030');
     const PO = this.pose(), P = PO.length ? PO[this.po % PO.length] : POSE24[0], n = P[1](this.t), v = this.no ? null : posa24(this.m, haPosa(this.e.corpo, n) ? n : 'fermo0'), k = this.e.corpo + '/' + n; g.save(); g.beginPath(); g.rect(219, 21, 94, 112); g.clip();
     if (v) { const q = this.vero ? null : v, f = originali[hasFrame(k) ? k : this.e.corpo + '/fermo0'], ax = f[4] === undefined ? f[2] >> 1 : f[4], z = Math.min(2, 88 / (f[2] + 6)); g.translate(X, Y); g.scale(z, z); if (q) { const m = q[4]; g.drawImage(q[0], -ax - m[5] / m[7], -f[3] - m[6] / m[7], m[3] / m[7], m[4] / m[7]); } else sprBody(hasFrame(k) ? k : this.e.corpo + '/fermo0', 0, 0); } else if (this.no) { g.translate(X, Y); g.scale(2, 2); sprBody(this.e.corpo + '/fermo0', 0, 0); } else textC('UN ATTIMO…', 74, 'l', null, X); g.restore();
     textC(P[0], 23, 'l', null, X); textC((this.e.nome || CORPI.find(q => q[0] === this.e.corpo)[1]).slice(0, 11), 137, save.eroe && save.eroe.on ? 'g' : 'y', null, X);
