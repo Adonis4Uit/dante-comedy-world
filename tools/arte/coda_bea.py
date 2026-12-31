@@ -89,4 +89,14 @@ if len(sys.argv) > 1:
         if x + im.width > 1600: x = 0; y += h + 4; h = 0
         o.paste(im, (x, y), im); x += im.width + 4; h = max(h, im.height)
     o.save(sys.argv[1])
+# La colonna di ogni riga che si può allungare senza rompere il disegno: un punto biondo vicino al mezzo della coda (solo 8 e 16 bit)
+A62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'; COL = {}
+for k, d in ((1, 'assets/bea/'), (2, 'assets/hd/bea/')):
+    COL[k * 8] = {}
+    for n, q in D[k * 8].items():
+        a = np.asarray(Image.open(f'{R}/{d}{n}.png').convert('RGBA')).astype(int); s = ''; prima = None
+        for i, b in enumerate(q[3:]):
+            y = q[0] + i; op = np.where(a[y, :b + 1, 3] > 0)[0]; x0 = int(op[0]) if len(op) else 0; m = (x0 + b) / 2; m = m if prima is None else (m + prima) / 2; gi = [x for x in range(x0 + 1, b) if a[y, x, 3] and a[y, x, 0] > 200 and a[y, x, 2] < 110]; x = min(gi, key=lambda x: abs(x - m)) if gi else int(round((x0 + b) / 2)); prima = x; s += A62[min(61, x)]
+        COL[k * 8][n] = s
+C = json.dumps(COL, separators=(',', ':')).replace('"8"', '8').replace('"16"', '16').replace('"', "'"); open('/tmp/col.js', 'w').write(C); print('colonne', len(C))
 T = json.dumps(D, separators=(',', ':')).replace('"8"', '8').replace('"16"', '16').replace('"32"', '32').replace('"', "'"); print({k: len(v) for k, v in D.items()}, len(T)); open('/tmp/coda.js', 'w').write(T)
