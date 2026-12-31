@@ -6,7 +6,7 @@ import { Gioco, GIOCHI } from './giochi.js';
 import { drawSvieni } from './carattere.js';
 
 const PROVE23 = [['', 'CLASSICO'], ['opera', 'OPERA LIRICA'], ['lento', 'RALLENTATORE'], ['diva', 'DIVA'], ['quadro', 'NATURA SVENUTA']];
-const MOSSE23 = [['SOSPIRO', 'dante/guardasu', 'AAAH…'], ['MANO SULLA FRONTE', 'dante/occhi', 'OHIMÈ…'], ['CADUTA', 'dante/colpito', 'TONF!']];
+const MOSSE23 = [['SOSPIRO', 'dante/guardasu', 'AAAH…'], ['MANO SULLA FRONTE', 'dante/guarda', 'OHIMÈ…'], ['CADUTA', 'dante/colpito', 'TONF!']];
 // Ogni giudice guarda una cosa sua: peso di sospiro, mano e caduta, e quanto è buono o cattivo.
 const GIURIA23 = [
   { n: 'CONTESSA', x: 28, c: 'p', p: [.5, .2, .3], b: .8, si: ['HO PIANTO. NEL BINOCOLO.', 'MI RICORDA IL MIO TERZO MARITO.', 'CHE ABBANDONO! CHE POLSO!'], ni: ['CARINO. MANCA IL DOLORE.', 'L\'HO VISTO MEGLIO A TEATRO. NEL 1100.'], no: ['È INCIAMPATO. NON È SVENUTO.', 'IL MIO BARBONCINO CADE MEGLIO.'] },
@@ -19,7 +19,7 @@ const pesca23 = L => L[Math.floor(rnd(L.length))];
 class GaraSveni extends Gioco {
   fai() { this.vite = 0; this.n = 0; this.tot = 0; this.V = []; this.nuova(); }
   tocco() { return true; }
-  nuova() { this.fase = 'entra'; this.k = 0; this.m = 0; this.P3 = [0, 0, 0]; this.detto = ''; this.info = 'PROVA ' + (this.n + 1) + '/5'; }
+  nuova() { this.fase = 'entra'; this.k = 0; this.m = 0; this.P3 = [0, 0, 0]; this.detto = ''; this.info = (this.n + 1) + '/5'; }
   bersaglio() { this.k = 0; this.fase = 'tempo'; this.z = .24 + rnd(.52); this.largo = 15 - this.n * 1.7; this.vel = .0085 + this.n * .0016 + this.m * .001; this.sf = rnd(1); }
   get dove() { const q = (this.k * this.vel + this.sf) % 2; return q > 1 ? 2 - q : q; }
   gioca() {
@@ -39,7 +39,7 @@ class GaraSveni extends Gioco {
     this.fase = 'voti'; this.k = 0; this.v = GIURIA23.map(G => clamp(Math.round(G.p.reduce((a, p, i) => a + p * this.P3[i], 0) + G.b), 0, 10)); this.som = this.v[0] + this.v[1] + this.v[2]; this.tot += this.som; this.sc = this.tot * 4; this.V.push(this.som);
     const best = this.v.indexOf(this.som >= 15 ? Math.max(...this.v) : Math.min(...this.v)), G = GIURIA23[best]; this.chi = best; this.frase = pesca23(this.v[best] >= 8 ? G.si : this.v[best] >= 5 ? G.ni : G.no);
   }
-  avanti() { this.n++; if (this.n < 5) { this.nuova(); return; } this.fase = 'podio'; this.k = 0; this.info = 'CLASSIFICA'; this.C = [['DANTE', this.tot, this.tot >= 130 ? 'NATO PER QUESTO' : this.tot >= 99 ? 'CADE DA PROFESSIONISTA' : 'CADE. E BASTA.'], ...RIVALI23].sort((a, b) => b[1] - a[1] || (b[0] === 'DANTE' ? 1 : -1)); this.primo = this.C[0][0] === 'DANTE'; }
+  avanti() { this.n++; if (this.n < 5) { this.nuova(); return; } this.fase = 'podio'; this.k = 0; this.info = ''; this.C = [['DANTE', this.tot, this.tot >= 130 ? 'NATO PER QUESTO' : this.tot >= 99 ? 'CADE DA PROFESSIONISTA' : 'CADE. E BASTA.'], ...RIVALI23].sort((a, b) => b[1] - a[1] || (b[0] === 'DANTE' ? 1 : -1)); this.primo = this.C[0][0] === 'DANTE'; }
   // Il palcoscenico è una finestra: gli effetti degli svenimenti sono gli stessi della partita.
   palco(q, lento) {
     const f = this.fase, st = PROVE23[Math.min(4, this.n)][0], X = 77, Y = 90, j = (this.t >> 5) & 1; g.save(); g.beginPath(); g.rect(160, 22, 154, 104); g.clip(); g.translate(160, 22); spr('sfondi/quinte', -92, -62); rect(0, 90, 154, 14, 'k'); rect(0, 90, 154, 2, 'o'); for (let x = 6; x < 154; x += 14) rect(x, 95, 7, 2, 'b');
@@ -67,4 +67,4 @@ class GaraSveni extends Gioco {
     if (k > 150) { sprBody('dante/' + (this.primo ? 'vittoria' : 'svenuto'), 160, 176); if (this.primo) for (let i = 0; i < 10; i++) rect((i * 37 + k * 2) % W, 40 + (i * 29 + k * 1.4) % 130, 3, 3, 'yrcgpo'[i % 6]); textC(this.primo ? 'SVENUTO D\'ORO!' : 'IL PUBBLICO HA APPLAUDITO IL PAVIMENTO', 150, this.primo ? 'y' : 'w', 'k'); }
   }
 }
-GIOCHI.push({ id: 'sveni', n: 'GARA DI SVENIMENTI', C: GaraSveni, c: 'p', unita: 50, tasti: { a: 'ORA!', b: 'ORA!' }, d: 'SOSPIRO, MANO SULLA FRONTE, CADUTA: PREMI QUANDO LA RIGA È NEL VERDE. TRE GIUDICI, CINQUE PROVE. PAOLO E FRANCESCA NE HANNO 99.' });
+GIOCHI.push({ id: 'sveni', n: 'GARA DI SVENUTI', C: GaraSveni, c: 'p', unita: 50, tasti: { a: 'ORA!', b: 'ORA!' }, d: 'SOSPIRO, MANO SULLA FRONTE, CADUTA: PREMI QUANDO LA RIGA È NEL VERDE. TRE GIUDICI, CINQUE PROVE. PAOLO E FRANCESCA NE HANNO 99.' });

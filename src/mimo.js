@@ -1,5 +1,5 @@
 // Il Gran Mimo: un boss che non dice una parola. Muri, corde, scale e casse che non si vedono, cartelli da film muto e, alla fine, la voce.
-import { W, H, PAL, g, spr, sprFeet, rect, text, textC, wrap, save, clamp, sign, rnd, overlap } from './core.js';
+import { W, H, PAL, g, spr, sprFeet, rect, text, textC, wrap, save, clamp, sign, rnd, overlap, pulviscolo } from './core.js';
 import { sfx } from './audio.js';
 import { Boss, BOSSES } from './bosses.js';
 import { PLUS } from './cerchi.js';
@@ -52,11 +52,11 @@ class Mimo extends Boss {
   }
   cassa23(gm, x, y, vx, vy) { gm.wd.shots.push({ from: 'e', chi: 'boss', kind: 'cassa23', hard: true, noflip: true, x: x - 10, y, w: 20, h: 18, vx, vy, g: .13, life: 240, passo(s, G) { if (s.y + s.h >= PAV23) { s.life = 0; sfx('tonfo'); G.wd.shake = 6; for (let i = 0; i < 6; i++) G.wd.part(s.x + 10, PAV23, rnd(4) - 2, -rnd(1.2), 22, { f: 'fumo' }); G.pop(s.x + 10, PAV23 - 20, 'TONF', 'l'); } }, art(s, X, Y, t) {
     // Si vede solo il contorno tratteggiato, e l'ombra per terra dice dove arriva.
-    const q = (t >> 2) % 6; g.save(); g.globalAlpha = .75; for (let i = -q; i < 20; i += 6) { const a = Math.max(0, i), w = Math.min(20, i + 4) - a; if (w > 0) { rect(X + a, Y, w, 1, 'w'); rect(X + 20 - a - w, Y + 17, w, 1, 'w'); } } for (let i = -q; i < 18; i += 6) { const a = Math.max(0, i), w = Math.min(18, i + 4) - a; if (w > 0) { rect(X + 19, Y + a, 1, w, 'w'); rect(X, Y + 18 - a - w, 1, w, 'w'); } } text('?', X + 7, Y + 5, 'w'); const h = clamp((s.y + 30) / PAV23, .2, 1); g.globalAlpha = .5 * h; rect(X + 10 - 14 * h, PAV23 - 2 + (Y - s.y), 28 * h, 3, 'k'); g.restore(); } }); }
+    const q = (t >> 2) % 6; pulviscolo(false); g.save(); g.globalAlpha = .75; for (let i = -q; i < 20; i += 6) { const a = Math.max(0, i), w = Math.min(20, i + 4) - a; if (w > 0) { rect(X + a, Y, w, 1, 'w'); rect(X + 20 - a - w, Y + 17, w, 1, 'w'); } } for (let i = -q; i < 18; i += 6) { const a = Math.max(0, i), w = Math.min(18, i + 4) - a; if (w > 0) { rect(X + 19, Y + a, 1, w, 'w'); rect(X, Y + 18 - a - w, 1, w, 'w'); } } text('?', X + 7, Y + 5, 'w'); const h = clamp((s.y + 30) / PAV23, .2, 1); g.globalAlpha = .5 * h; rect(X + 10 - 14 * h, PAV23 - 2 + (Y - s.y), 28 * h, 3, 'k'); g.restore(); pulviscolo(true); } }); }
   touch() { if (this.st === 'posa' || this.st === 'corda' || this.st === 'muro') super.touch(); }
   end() {
     const gm = this.gm, E = gm.ep, t = this.dying; this.muro = null; this.y = Math.min(PAV23 - this.h, this.y + 5); this.cart = null; if (E && E.rubati) for (let i = 0; i < 4; i++) E.rubati[i] = Math.max(0, E.rubati[i] - (t > 60 ? .03 : 0));
-    const P = [[70, 'AHIA.', 'w'], [104, '…HO PARLATO?', 'y'], [146, 'HO PARLATO! DOPO SETTECENTO ANNI!', 'y'], [196, 'QUANTE COSE HO DA DIRE! COMINCIO DAL 1300…', 'o'], [246, '…POI MIA ZIA, CHE AVEVA UN CANE…', 'o'], [290, '…E IL CANE AVEVA UN CUGINO…', 'o']]; for (const [k, s, c] of P) if (t === k) { gm.pop(clamp(this.c23, 110, 210), this.y - 8, s, c); sfx(k < 140 ? 'faccia' : 'bla2'); } if (t > 196 && t % 14 === 0) sfx('bla');
+    const P = [[70, 'AHIA.', 'w'], [104, '…HO PARLATO?', 'y'], [146, 'HO PARLATO! DOPO SETTECENTO ANNI!', 'y'], [196, 'ALLORA: ERA IL MILLETRECENTO…', 'o'], [246, '…POI MIA ZIA, CHE AVEVA UN CANE…', 'o'], [290, '…E IL CANE AVEVA UN CUGINO…', 'o']]; for (const [k, s, c] of P) if (t === k) { gm.pop(clamp(this.c23, 110, 210), this.y - 8, s, c); sfx(k < 140 ? 'faccia' : 'bla2'); } if (t > 196 && t % 14 === 0) sfx('bla');
     if (t === 262) gm.pop(gm.p.cx, gm.p.y - 14, 'ERA MEGLIO PRIMA.', 'c'); if (t > 336) { this.gone = true; if (E) E.rubati = null; gm.nextBoss(); }
   }
   posa23() { const k = this.k; if (this.dying) return this.dying < 62 ? 6 : this.dying < 140 ? 0 : (this.t >> 4) & 1 ? 5 : 0; return { posa: 0, muro: 1, corda: 2, scala: k <= 60 ? 3 : 4, cassa: k % 44 < 34 ? 4 : 0, cade: 6, ride: 5, stordito: 6, supplica: 7 }[this.st]; }
