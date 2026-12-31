@@ -24,6 +24,13 @@ Fogli `.webp` e un indice (`super.json`): nome → foglio, x, y, larghezza, alte
 
 Se per qualche secondo si resta sotto i 40 fotogrammi, passa da sola alla versione leggera (`Z = 3`) e lo dice.
 
+### Nitidezza (0.1.22)
+Ogni voce di `super.json` è `[foglio, x, y, larghezza, altezza, margine sinistro, margine sopra, punti per punto logico]`; l'ultimo numero manca quando vale 4.
+- **Fogli pigri**: quelli dal 12 in su (titolo, sigla, primi piani, illustrazioni, eroi a 8 punti) si aprono solo quando servono. `apparecchia([nomi])` li prepara prima; finché non sono pronti si vede il disegno a 16 bit.
+- **Schermi grandi**: `fit()` in `main.js` misura quanti punti veri ha lo schermo e sceglie `Z` 4, 6 o 8 (`mettiFine`). Se il computer non ce la fa, `misura16` torna a 4 e poi a 3.
+- **Eroi doppi**: le voci `otto/<eroe>/<posa>` hanno il doppio dei punti e ricordano da quale disegno vengono (foglio, x, y). `spr` le usa con `Z` alto o dentro `nitidi(1)`, e solo se l'eroe non ha vestiti addosso.
+- **Scritte**: il carattere e le scritte grandi si preparano già alla misura giusta, senza sfumature.
+
 ## Vestiti, varianti, pacchetti (`pacchi.js`)
 Niente si cancella: ogni cosa sostituita resta e si può rimettere. Un vestito può cambiare testa, cappello, viso e colori. Se il cambio di colore è regolare, il motore ricolora anche i disegni grandi.
 

@@ -41,6 +41,7 @@ Le scelte fatte allora, che valgono ancora:
 | [0.1.19](#0119) | 30/12/2026 | La grafica impazzisce | `a5a792b` |
 | [0.1.20](#0120) | 30/12/2026 | Faccia intera | `4451c1e` |
 | [0.1.21](#0121) | 30/12/2026 | La terza dimensione | `2f0004c` |
+| [0.1.22](#0122) | 31/12/2026 | La sala giochi in casa | `c0537a3` |
 
 ## Come è cresciuto
 
@@ -614,3 +615,34 @@ Si cade dalle stelle, le lettere piombano giù una alla volta, entra la chitarra
 
 #### Comandi in 3D
 WASD o frecce, mouse per la camera, spazio salta, X colpisce, C cambia personaggio, V super, F occhi di Dante, P fotografo. Va anche col controller e con le dita. Tre livelli di grafica; se il dispositivo fatica la nitidezza si abbassa da sola.
+
+## 0.1.22
+31/12/2026 · commit `c0537a3`
+
+*La sala giochi in casa.* Schermata iniziale nuova, cabinato attorno allo schermo del computer, disegni nitidi sugli schermi grandi, e una lunga lista di cose sistemate dopo la prova di Adonis.
+
+#### Sul computer
+- **Lo schermo sta al centro di un cabinato**: diciassette copertine illustrate, una per ogni skin, con le luci attorno. La misura si cambia con + e -, o da Opzioni, Schermo. Con F si gioca a tutto schermo, come prima.
+- **La stanza segue l'ora vera**: mattino, pomeriggio, sera e notte.
+- **L'interruttore** spegne e accende il cabinato. **F9** quando arriva il capo: compare un foglio di calcolo molto serio.
+- I tasti disegnati sotto lo schermo **si abbassano quando li premi**; il puntatore è la lanterna di Virgilio.
+- Tutti i suggerimenti sul salto dicono i tasti giusti: **Spazio o Z**. Nella guida c'è la pagina «Il cabinato del computer».
+
+#### La schermata iniziale
+**La grande discesa**: Lucifero ride alle spalle di Dante, Beatrice e Virgilio, e i tre rispondono con quello che pensano. In tutte e tre le grafiche. Quella di prima, «I tre regni», resta nelle varianti del laboratorio.
+
+#### Disegni
+- **Illustrazioni rifatte ad alta definizione** per la super grafica: le dieci mosse speciali, le tre combo in coppia, i primi piani degli occhi, i nove personaggi della sigla, il caricamento e il logo.
+- **Dantone gigante** e gli eroi sugli schermi grandi usano disegni con il doppio dei punti: non sono più sfocati. Lo stesso per le scritte grandi.
+- **Virgilio ha il naso dei suoi ritratti**, lungo e a punta, in 2.5D, 16 e 8 bit. In Opzioni, Schermo, «Naso di Virgilio»: nuovo, gigante o quello di prima.
+- **I gargoyle** si girano dalla parte di chi guardano, e ogni volta che si fermano hanno una posa diversa. E una scusa.
+- **L'aureola e l'alloro che girano attorno** sono più grandi e luminosi e si vedono anche sul telefono.
+- Nuoto ridisegnato a 16 bit. In Paradiso il terreno è fatto di nuvole anche ai bordi.
+
+#### Cose sistemate
+- **Schermo bianco** quando si batteva il primo boss con la super mossa: era il lampo della combo finale, che restava acceso. Ora il boss vola via.
+- **Niente più cose per aria**: stendipanni, molle, venditori e arredi hanno sempre terra sotto. Una prova automatica controlla tutte le tappe.
+- **Il compagno si abbassa con te** invece di sparire; diventa trasparente solo nei cunicoli stretti.
+- **Dai minigiochi si esce quando si vuole**: tasto in alto, menu di pausa o Esc. I fiorini guadagnati restano.
+- **Il colpo caricato è spiegato**: scheda alla prima occasione, promemoria per ogni eroe, lezione in palestra, e le parole «Tieni…» e «Lascia!» le prime volte.
+- Le scritte volanti non si accavallano, i trofei aspettano la fine delle scene, i comandi sul telefono si fanno trasparenti durante le mosse speciali, e sugli schermi 16:9 i pulsanti non coprono più la faccia e i punti.

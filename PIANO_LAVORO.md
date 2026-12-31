@@ -1,6 +1,6 @@
 # Piano di lavoro
 
-Ultimo aggiornamento: 31 dicembre 2026. Versione pubblicata: **0.1.21**. In corso: **manuale e guida strategica in PDF, poi mini sito e home page**. A parte: **3D Advance**, da provare. Prossima versione: **0.1.22, mostri, boss, viaggi e luoghi**.
+Ultimo aggiornamento: 31 dicembre 2026, sera. Versione: **0.1.22**. Prossima: **0.1.23, le prime idee della scheda «100 idee nuove»** (approvate tutte), poi manuale e guida strategica in PDF, mini sito e home page. **Il 3D è fermo** finché Adonis non dice di riprenderlo («la parte 3D vediamo dopo»).
 
 ## Cosa c'è già
 Dieci cerchi in trenta tappe, tre grafiche (8 bit, 16 bit, super 2.5D), tutti i boss, sala giochi, laboratorio, museo, salvataggi col codice, app per tutto. Elenco completo nel `README.md`, storia in `CHANGELOG.md`.
@@ -18,7 +18,14 @@ Con la 0.1.20: faccia intera nella barra in alto e tasti in una linguetta sotto 
 
 Con la 0.1.21: il gioco in 3D vero (cartella `tre/`), con selva, Acheronte, bufera, Lucifero, piazza, Gran Premio, Casa Alighieri, fotografo, due giocatori e occhialini. Idee realizzate: 15 il mondo che gira di lato, 16 con gli occhi di Dante, 17 arrampicata su Lucifero, 18 Gran Premio dei Gironi, 19 in due sullo stesso computer, 20 occhialini rossi e blu, 21 la piazza dei nove cerchi, 22 fotografo dell'Inferno, 23 Casa Alighieri
 
-## Il 3D che manca
+Con la 0.1.22 (dopo la prova di Adonis): schermata iniziale «La grande discesa», cabinato sul computer con misura regolabile e diciassette illustrazioni, disegni nitidi (speciali, combo, primi piani, sigla, logo, eroi a 8 punti), naso di Virgilio come nei ritratti, gargoyle, aureole, colpo caricato spiegato, uscita dai minigiochi, compagno che si abbassa, niente cose per aria, schermo bianco corretto. Idee fatte della scheda nuova: 1, 3, 6, 7, 8.
+
+## Da far provare ad Adonis (0.1.22)
+- [ ] Telefono: titolo nuovo, aureola che gira, combo finale col primo boss, compagno abbassato, uscita dai minigiochi
+- [ ] Computer: cabinato (misure con + e -, F, F9, interruttore), nitidezza del gigante e delle scritte
+- [ ] Naso di Virgilio: va bene così? (in Opzioni restano il gigante e quello di prima)
+
+## Il 3D che manca (fermo)
 - [ ] I cinque cerchi sbarrati in piazza: Gola, Avarizia, Ira, Eresia, Malebolge. I cieli ci sono già in `tre/dati/` (gola, avarizia, stige, dite, malebolge)
 - [ ] Provarlo su telefoni e computer veri: velocità, comodità dei tasti, occhialini
 - [ ] Altre piste e altri mezzi per il Gran Premio, altri mobili, nemici e boss degli altri cerchi
@@ -38,7 +45,10 @@ Con la 0.1.21: il gioco in 3D vero (cartella `tre/`), con selva, Acheronte, bufe
 - [ ] Mini sito `/dantecomedyworld/dcw-manual`, da sfogliare, stampare e scaricare
 - [ ] Home page del gioco «strafiga, piena di animazioni, un po' gioco, un po' fumetto, coi personaggi e le battute». A un indirizzo suo finché Adonis non dice di metterla come pagina principale
 
-## 0.1.22 e seguenti: mostri, boss, viaggi, luoghi
+## 0.1.23 e seguenti: le 100 idee nuove, tutte approvate
+Elenco con le spunte nel piano privato, scheda «100 idee nuove». Si fanno a gruppi di dieci o quindici per versione, mescolando i tipi (qualche risata, un boss, un livello, un oggetto, una cosa di grafica). Primo gruppo proposto: 71 titoli di giornale, 72 previsioni sbagliate, 73 pubblicità finte, 78 gara di svenimenti, 84 contro il tuo fantasma, 59 metronomo, 66 virgola gigante, 16 statua che bara, 21 gabbiano ladro, 29 il Mimo boss, 94 impronte, 100 sipario fra le tappe.
+
+## Dalle schede di prima: mostri, boss, viaggi, luoghi
 - [ ] Viaggi 24–30, mostri 32, 34–38, boss 39, 41, 43, 44, livelli 45–53, personaggi 54–60, Minosse ti giudica 68 (opzionale, non sempre), livello al contrario 70, palestra su misura 72, la copia firmata da nascondere e collezionare 73, finali diversi 74 (spenti di serie, si accendono dalle opzioni), album delle cartoline 76, Dante sulla schermata del telefono 80
 
 ## Dopo
@@ -51,6 +61,7 @@ Con la 0.1.21: il gioco in 3D vero (cartella `tre/`), con selva, Acheronte, bufe
 ## Idee approvate
 Testi completi e spunte nel piano privato di Adonis, nelle schede con i nomi qui sotto. Le idee non spuntate stanno in «Da rivedere».
 
+- **100 idee nuove** (31 dicembre): tutte. Fatte: 1, 3, 6, 7, 8
 - **80 idee nuovissime**: 67 su 80 (non approvate: 4, 10, 12, 31, 33, 40, 42, 66, 67, 69, 71, 75, 77, spostate in «Da rivedere»). Le modifiche di Adonis alle voci 63, 68, 73, 74, 78, 79 sono scritte nel piano e valgono
 - **100 idee fresche**: tutte tranne 1, 4, 55, 67, 84, 88, 95
 - **Altre 60 idee** (con le 10 sulle copertine): tutte tranne 9, 10, 35, 40, 63, 65
