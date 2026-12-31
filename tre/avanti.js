@@ -24,7 +24,7 @@ vec3 ggx(vec3 n,vec3 v,vec3 l,float r,vec3 f0){vec3 h=normalize(v+l);float a=r*r
 void main(){if(uAl<.99){vec2 q=gl_FragCoord.xy;if(fract(sin(dot(floor(q),vec2(12.9898,78.233)))*43758.5453)>uAl)discard;}
  float dq=length(uOcchio-vP);if(dq<uVi&&fract(52.9829*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00583))))>(dq-.4)/.8)discard;
  vec3 g=normalize(vN)*(gl_FrontFacing?1.:-1.),t=normalize(vT.xyz-g*dot(g,vT.xyz)),b=cross(g,t)*vT.w,m=texture(uNor,vU).xyz*2.-1.,n=normalize(t*m.x*1.5+b*m.y*1.5+g*m.z),v=normalize(uOcchio-vP);
- vec3 a=texture(uCol,vU).rgb;a=a*a*(a*.305+.695)*uTinta.rgb;vec3 orm=texture(uOrm,vU).rgb;float ru=clamp(orm.g,.12,1.),me=orm.b,oc=mix(1.,orm.r,.8)*(gl_FrontFacing?1.:.35);
+ vec3 a=texture(uCol,vU).rgb;a=a*a*(a*.305+.695)*uTinta.rgb;vec3 orm=texture(uOrm,vU).rgb;float ru=clamp(orm.g,.12,1.),me=orm.b,oc=mix(1.,orm.r,.62)*(gl_FrontFacing?1.:.5);
  // le palpebre scendono sugli occhi, la bocca si apre: tutto disegnato sulla faccia, che è già bombata
  if(vB.z>uCg.w){if(uViso.x>.01)for(int i=0;i<2;i++){vec2 e=(vB.xy-uOc[i].xy)/uOc[i].zw;float r=dot(e,e);if(r<1.3){float y=sqrt(max(.02,1.-min(1.,e.x*e.x))),h=(e.y/y+1.)*.5,q=1.-uViso.x,f=fwidth(h)+.02,k=smoothstep(q-f,q+f,h)*smoothstep(1.3,1.02,r);vec3 p=uPal*(.84+.18*smoothstep(q,1.,h));p=mix(vec3(.05,.022,.016),p,smoothstep(.08,.19,h-q+.02));a=mix(a,p,k);n=normalize(mix(n,g,k));ru=mix(ru,.55,k);me*=1.-k;}}
   if(uViso.y>.02){vec2 e=(vB.xy-uBc.xy+vec2(0.,-.002))/vec2(uBc.z*(.62-.12*uViso.y),uBc.w*.5*uViso.y+.0015);e.y+=.92;float r=length(e),f=fwidth(r)+.03,k=smoothstep(1.+f,1.-f,r);vec3 p=mix(vec3(.05,.006,.008),vec3(.5,.1,.1),smoothstep(-.25,-.55,e.y+e.x*e.x*.25));p=mix(p,vec3(.82,.78,.7),smoothstep(.52,.6,e.y)*step(abs(e.x),.72));a=mix(a,p,k);ru=mix(ru,.3,k);oc*=1.-.35*k;me*=1.-k;}}
@@ -139,6 +139,9 @@ AV9.posa = (F, chi, T0, s, lista) => {
   const mano = n => { const d = n === 'Left' ? 1 : -1, c = o[O[n + 'Hand']][2], g = o[O[n + 'ForeArm']][2], al = Math.atan2(abs(c[0] - g[0]), g[1] - c[1]); return J(G[O[n + 'Hand']], J(M.trs(c[0] + d * .05, c[1] - .06, c[2] + .02, 0, 0, d * al), M.trs(0, .375, -.03))); }, ct = o[O.Head][2];
   return { av: 1, corpo: J(G[O.Spine01], M.trs(0, H[1], 0)), testa: J(G[O.Head], M.trs(ct[0], ct[1] - .02, ct[2])), dx: mano('Left'), sx: mano('Right') };
 };
+
+// Le bestie e i capi modellati: ossa con un nome, ogni osso gira attorno alla sua giuntura. R = { Osso: [x, y, z] }. Dà le matrici delle ossa, o niente se il modello non c'è (allora si disegna quello scolpito).
+AV9.bestia = (k, T0, R, o = {}) => { const X = mod9[k]; if (!X || AV9.plastilina) return null; const G = {}, L = [], out = new Float32Array(40 * 16); X.ossa.forEach(([n, p, c], i) => { const r = R[n], A = p < 0 ? T0 : L[p]; let m = r ? M.per(A, G9(c, r[0] || 0, r[1] || 0, r[2] || 0)) : A; if (r && r[3]) m = M.per(m, M.per(M.trs(c[0], c[1], c[2], 0, 0, 0, r[3]), M.trs(-c[0], -c[1], -c[2]))); L[i] = G[n] = m; out.set(m, i * 16); }); const s = Math.hypot(T0[0], T0[1], T0[2]), q = X.meta9 || (X.meta9 = X.lo.map((v, i) => v + X.di[i] / 2)); lista.push({ m: X, T: M.trs(0, 0, 0), o: { ...o, ossa: out, c9: M.punto(T0, q), r9: Math.hypot(...X.di) * .75 * s } }); return G; };
 
 // La chitarra di Beatrice, sempre elettrica: legno laccato, battipenna, tre microfoni, ponte, manopole, tasti e meccaniche.
 AV9.chitarra = () => { const R9 = PI / 2, cr = '#dfe4ee', TA = [], PU = []; for (let i = 0; i < 15; i++) { const y = .6 - .43 * (1 - Math.pow(2, -(15 - i) / 12)) / (1 - Math.pow(2, -15 / 12)); TA.push(scatola(0, y, .0325, .0235, .0016, .0022, .001)); if ([3, 5, 7, 9, 12].includes(15 - i)) PU.push(uovo(0, y + .012, .031, .0045, .0045, .002)); }

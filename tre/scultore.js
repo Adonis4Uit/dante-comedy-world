@@ -1,7 +1,7 @@
 // Lo scultore: le figure si descrivono con palle, uova, ossa e scatole che si fondono (distanze), e qui diventano superfici lisce. Ogni pezzo ha il suo colore; il buio negli angoli si calcola una volta sola e resta nei vertici.
 import { abs, min, max, floor, sqrt, hyp, sin, cos, clamp, colore, rumore, norma } from './base.js';
 
-export const TERRE = ['liscio', 'roccia', 'muschio', 'corteccia', 'ghiaccio', 'lava', 'marmo', 'sabbia', 'monete', 'mattoni', 'assi', 'ciottoli', 'fango', 'ametista', 'brace', 'palude', 'tappeto'];
+export const TERRE = ['liscio', 'roccia', 'muschio', 'corteccia', 'ghiaccio', 'lava', 'marmo', 'sabbia', 'monete', 'mattoni', 'assi', 'ciottoli', 'fango', 'ametista', 'brace', 'palude', 'tappeto', 'sentiero'];
 export const strato = n => max(0, TERRE.indexOf(n || 'liscio'));
 // Una forma alla volta: dà la distanza dal bordo (dentro è negativa).
 function dForma(q, x, y, z) {
