@@ -58,7 +58,7 @@ let ritto = false;
 const metti = (id, x, y, w, h, on = true) => { const s = el(id).style; s.display = on ? 'block' : 'none'; s.left = Math.round(x) + 'px'; s.top = Math.round(y) + 'px'; s.width = Math.round(w) + 'px'; s.height = Math.round(h) + 'px'; };
 let misure = null, eraLettura = null, luceQ = null;
 // Quando si legge (menu, borsa, guide, dialoghi) i comandi vanno ai lati e non coprono niente; quando si gioca tornano grandi.
-const lettura = () => { const s = app.scene; return !(s instanceof Play) ? app.ui === 'gioco' ? 0 : 2 : s.scheda || s.rapida || s.pause || s.talk || s.domanda || s.win > 190 || (s.p.dead > 60 && s.faintMsg) ? 1 : 0; };
+const lettura = () => { const s = app.scene; return !(s instanceof Play) ? app.ui === 'gioco' && !(s instanceof Options) ? 0 : 2 : s.scheda || s.rapida || s.pause || s.talk || s.domanda || s.win > 190 || (s.p.dead > 60 && s.faintMsg) ? 1 : 0; };
 // Mette croce e tasti ai loro posti, secondo il pad scelto. u = un tasto; cyS = altezza del gruppo di sinistra, se diversa.
 function disponi({ sx, dx, cy, cyS, u, w, on }) {
   const P = padOra(), [tipo, z] = P.s, largo = tipo === 'frecce' || tipo === 'verso', cw = u * z, ch = largo ? cw * .667 : cw, orlo = Math.min(...Object.values(P.p).map(q => dx + q[0] * u - u * q[2] / 2)); sx = Math.max(cw / 2 + 3, Math.min(sx, orlo - 5 - cw / 2)); if (P.specchio) { sx = w - sx; dx = w - dx; } const yS = cyS || cy; metti('croce', clamp(sx - cw / 2, 3, w - cw - 3), yS - ch / 2, cw, ch, on);

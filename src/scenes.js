@@ -78,7 +78,7 @@ function drawSipario(q, t) {
 }
 export function stepApp() {
   app.t++;
-  if (app.next) { app.out++; if (app.out > 18) { const m = app.next; app.next = null; app.out = -18; clearInput(); app.scene = m(); app.scene.step && 0; } return; }
+  if (app.next) { app.out++; if (app.out > 18) { const m = app.next; app.next = null; app.out = -18; clearInput(); app.scene = m(); if (app.scene instanceof Play) app.ui = 'gioco'; } return; }
   if (app.out < 0) app.out++;
   { const S9 = app.scene; stepAvvisi(S9.scenaSp || S9.finale || S9.taglio); } app.scene.step();
 }
