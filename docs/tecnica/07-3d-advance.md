@@ -59,6 +59,14 @@ Tutto nello shader della pelle, senza ossa in più: la posizione di partenza del
 - `viso9(chi, stato)` decide la faccia: battito da solo, parla quando il fumetto è il suo (`Schermo.dia.w`), grida quando salta, `umore` come nel fotografo (`paura`, `ira`, `furbo`, `triste`), `parla9` per farlo parlare comunque. `stato.viso = [palpebre, bocca, sopracciglia, 0]` comanda a mano.
 - Per un personaggio nuovo: aggiungere le sue misure in `FACCE9` (occhi, bocca, sopracciglia, da che z comincia la faccia, colore delle palpebre).
 
+## Sui telefoni: i numeri corti (31/12)
+Sul telefono di Adonis il cielo era nero con aloni bianchi. Nelle pagine WebGL2 una `sampler2D` senza precisione dichiarata vale 16 bit sui telefoni e 32 sui computer: `1.0001 - profondità` diventava zero, e uno diviso zero sporcava tutto il cielo (il bagliore poi allargava il bianco).
+- `TESTA` in `tre/resa.js` chiede `precision highp sampler2D`; i conti sulla profondità hanno sempre un minimo; ogni passata scarta i numeri impossibili.
+- **Rete di sicurezza**: `AV9.aria` rilegge una colonna del risultato al 3°, 40° e 400° disegno; se trova numeri impossibili mette `AV9.guasto` e spegne luce e fuoco. Il gioco si vede come il 3D normale.
+- Opzione «LUCE DA CINEMA» sì o no.
+- Nitidezza: sui telefoni veloci sale da sola fino a 1,6 volte e torna indietro se scende sotto i 54 disegni al secondo.
+- **Prova obbligatoria a ogni modifica degli shader**: `node tests/telefono3d.mjs PAGINA.html` (anche con `DURA=1` e `GUASTO=1`). Il computer di prova da solo non se ne accorge.
+
 ## La vetrina (`tre/vetrina.js`, solo in questa versione)
 Dal titolo, «GLI EROI DA VICINO»: chi, cosa fa, che faccia, da dove si guarda; si gira col dito e gira da sola.
 

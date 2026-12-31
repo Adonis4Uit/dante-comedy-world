@@ -6,7 +6,8 @@ export let gl = null, qual = 2; let cv = null, P = {}, bianca, terre, cieli = {}
 export const conta = { tri: 0, dis: 0 };
 // Gli agganci della versione Advance (tre/avanti.js): qui non fanno niente finché quel file non c'è.
 export const AV9 = { modelli: {} }, dentroAV = () => ({ VSQ: VS_Q, cieli, bianca, tele, w: LL, h: AA, ombraT, quad, uni });
-const TESTA = '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2DShadow;\n';
+// La precisione alta va chiesta anche per le sampler2D: di serie i telefoni le leggono (e ci fanno i conti) con 16 bit. Prova: tests/telefono3d.mjs.
+const TESTA = '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DArray;precision highp sampler2DShadow;\n';
 const VS = `
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec4 aC;layout(location=3) in vec4 aM;
 #ifdef IST
@@ -51,7 +52,7 @@ uniform float uVic;void main(){vec3 n=normalize(vN),v=normalize(uOcchio-vP);
  float nl=dot(n,uSole),w=clamp((nl+.32)/1.32,0.,1.);w*=w;float s=nl>-.32?ombra(vL,clamp(nl,0.,1.)):0.;s=mix(s,1.,.0);
  vec3 amb=mix(uGiu,uSu,n.y*.5+.5)*vC.a;vec3 c=a*(amb+uSoleC*w*s*mix(.7,1.,vC.a));
  vec3 h=normalize(uSole+v);float g=1.-ru;g=8.+g*g*220.;c+=uSoleC*s*step(0.,nl)*pow(max(0.,dot(n,h)),g)*(g+8.)*.012*sp*3.;
- float f=pow(1.-max(0.,dot(n,v)),3.2);float bo=vS>.5?.16:mix(1.,.12,smoothstep(.86,.97,ru));c+=uBordo*f*(.35+.65*s)*vC.a*(1.-ru*.5)*bo;c+=uSu*f*sp*.6*bo;
+ float f=pow(1.-clamp(dot(n,v),0.,1.),3.2);float bo=vS>.5?.16:mix(1.,.12,smoothstep(.86,.97,ru));c+=uBordo*f*(.35+.65*s)*vC.a*(1.-ru*.5)*bo;c+=uSu*f*sp*.6*bo;
  for(int i=0;i<8;i++){if(i>=uNL)break;vec3 l=uLP[i].xyz-vP;float d=length(l);float k=clamp(1.-d/uLP[i].w,0.,1.);k*=k;l/=d+.001;float q=clamp((dot(n,l)+.25)/1.25,0.,1.);c+=a*uLC[i]*k*q*mix(.6,1.,vC.a)+uLC[i]*k*pow(max(0.,dot(n,normalize(l+v))),g)*sp*.5;}
  c+=a*vM.y*5.+uEmC*uEm;c=nebbia(c,vP);o=vec4(c,1.);}`;
 const VS_OM = `
@@ -80,14 +81,14 @@ float H(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float N(
 float F(vec2 p){return N(p)*.6+N(p*2.3+4.)*.28+N(p*5.1)*.12;}
 void main(){vec2 q=vP.xz*uO.z;vec2 m=vec2(uT*.11,uT*.07)*uO.w;float a=F(q+m),b=F(q*1.7-m*1.4+3.);vec2 e=vec2(.08,0);vec3 n=normalize(vec3((F(q+m-e.xy)-F(q+m+e.xy))*2.2,1.,(F(q+m-e.yx)-F(q+m+e.yx))*2.2));vec3 v=normalize(uOcchio-vP);float s=ombra(vL,1.);
  if(uO.y>.5){float r=abs(a-b);float c=smoothstep(.0,.3,r);vec3 t=texture(uTe,vec3(vP.xz*.16+m*.4,4.)).rgb;vec3 k=mix(uB*3.4,uA*(.35+t.r*.8),c);k+=uB*pow(max(0.,1.-r*3.4),3.)*2.2;o=vec4(nebbia(k,vP),1.);return;}
- float f=pow(1.-max(0.,dot(n,v)),4.);vec3 c=mix(uA,uB,clamp(a*.9+vH*.12,0.,1.));c*=(uSu*1.3+uSoleC*.55*s);c=mix(c,uSu*1.6+uNebC*.5,f*.62);vec3 h=normalize(uSole+v);c+=uSoleC*s*pow(max(0.,dot(n,h)),240.)*2.6;float w=smoothstep(.0,.05,.045-abs(a-b)*1.)+smoothstep(.62,.8,a*b*1.9+vH*.08)*.5;c+=uSch*w*.28*(uSu+uSoleC*s*.6);o=vec4(nebbia(c,vP),1.);}`;
+ float f=pow(1.-clamp(dot(n,v),0.,1.),4.);vec3 c=mix(uA,uB,clamp(a*.9+vH*.12,0.,1.));c*=(uSu*1.3+uSoleC*.55*s);c=mix(c,uSu*1.6+uNebC*.5,f*.62);vec3 h=normalize(uSole+v);c+=uSoleC*s*pow(max(0.,dot(n,h)),240.)*2.6;float w=smoothstep(.0,.05,.045-abs(a-b)*1.)+smoothstep(.62,.8,a*b*1.9+vH*.08)*.5;c+=uSch*w*.28*(uSu+uSoleC*s*.6);o=vec4(nebbia(c,vP),1.);}`;
 const VS_PA = `
 layout(location=0) in vec2 aP;layout(location=4) in vec4 iP;layout(location=5) in vec4 iC;layout(location=6) in vec4 iE;uniform mat4 uVP;uniform vec3 uDx,uSu3;out vec2 u;out vec4 vC;flat out float vK;
 void main(){float c=cos(iE.y),s=sin(iE.y);vec2 q=vec2(aP.x*c-aP.y*s,aP.x*s+aP.y*c)*iP.w;u=aP;vC=iC;vK=iE.x;gl_Position=uVP*vec4(iP.xyz+uDx*q.x+uSu3*q.y,1.);}`;
 const FS_PA = `
 in vec2 u;in vec4 vC;flat in float vK;out vec4 o;void main(){float r=length(u),a;int k=int(vK+.5);if(k==0)a=smoothstep(1.,.0,r);else if(k==1){float t=atan(u.x,u.y);a=1.-smoothstep(.0,.08,r-(.42+.3*cos(t*5.)));}else if(k==2){a=smoothstep(1.,.55,r)*.85;}else if(k==3)a=smoothstep(.16,.0,abs(r-.82));else if(k==4){vec2 q=u*1.25;q.y=q.y-.18-sqrt(abs(q.x))*.62;a=1.-smoothstep(.62,.72,length(q));}else {a=step(max(abs(u.x),abs(u.y)),.7);}
  a*=vC.a;if(a<.004)discard;vec3 c=vC.rgb;if(k==2)c*=.72+.28*(u.y*.5+.5);o=vec4(c*a,k==0||k==3?a*.0:a);}`;
-const FS_GIU = 'in vec2 u;out vec4 o;uniform sampler2D uA;uniform vec4 uK;void main(){vec2 d=uK.xy;vec3 c=texture(uA,u).rgb*4.+texture(uA,u+vec2(-d.x,-d.y)).rgb+texture(uA,u+vec2(d.x,-d.y)).rgb+texture(uA,u+vec2(-d.x,d.y)).rgb+texture(uA,u+d).rgb;c/=8.;if(uK.z>0.){float y=max(c.r,max(c.g,c.b));c*=max(0.,y-uK.z)/max(y,1e-4);c=min(c,vec3(12.));}o=vec4(c,1.);}';
+const FS_GIU = 'in vec2 u;out vec4 o;uniform sampler2D uA;uniform vec4 uK;void main(){vec2 d=uK.xy;vec3 c=texture(uA,u).rgb*4.+texture(uA,u+vec2(-d.x,-d.y)).rgb+texture(uA,u+vec2(d.x,-d.y)).rgb+texture(uA,u+vec2(-d.x,d.y)).rgb+texture(uA,u+d).rgb;c/=8.;if(uK.z>0.){float y=max(c.r,max(c.g,c.b));c*=max(0.,y-uK.z)/max(y,1e-4);}c=min(max(c,vec3(0.)),vec3(12.));if(!(c.r+c.g+c.b<40.))c=vec3(0.);o=vec4(c,1.);}';
 const FS_SU = 'in vec2 u;out vec4 o;uniform sampler2D uA;uniform vec4 uK;void main(){vec2 d=uK.xy;vec3 c=texture(uA,u+vec2(-d.x*2.,0)).rgb+texture(uA,u+vec2(d.x*2.,0)).rgb+texture(uA,u+vec2(0,d.y*2.)).rgb+texture(uA,u+vec2(0,-d.y*2.)).rgb+(texture(uA,u+vec2(-d.x,d.y)).rgb+texture(uA,u+d).rgb+texture(uA,u+vec2(d.x,-d.y)).rgb+texture(uA,u-d).rgb)*2.;o=vec4(c/12.*uK.z,1.);}';
 const FS_FINE = `
 in vec2 u;out vec4 o;uniform sampler2D uA,uB;uniform vec4 uK,uG,uE;uniform vec3 uTi;uniform float uT;
