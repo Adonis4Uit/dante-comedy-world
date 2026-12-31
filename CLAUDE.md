@@ -12,7 +12,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | App pronte | https://github.com/Adonis4Uit/dante-comedy-world/releases/latest |
 | Gioco sul sito | https://adonisgagliardi.com/dantecomedyworld/ (presentazione: `presentazione.html`) |
 | Piano, idee approvate, note private | documento privato di Adonis su Claude, «Dante Comedy World»: https://claude.ai/artifact/XB39p4bJMwuCf13bhR1JHA |
-| Versione giocabile dentro Claude | artifact privato di Adonis con lo stesso nome del gioco |
+| Versione giocabile dentro Claude | artifact privato di Adonis sull'account nuovo (dalla 0.1.24): https://claude.ai/artifact/8JHnFz6BqHPdbv3457E711 |
 | Fogli di riferimento per la super grafica | ramo `arte` di questa repo |
 | Documentazione completa | `docs/README.md` (indice): tecnica, installazione, storia (`python3 tools/storia.py` a ogni rilascio), futuro |
 
@@ -134,5 +134,5 @@ Prove: `node tests/tre.mjs [nome]` (un pilota fa davvero i salti). Foto: `node t
 3. `python3 tools/super.py && python3 tools/copertine.py` se sono cambiati i disegni; `python3 tools/build.py`; `python3 tools/tre.py` **sempre** (usa `audio.js` e il numero di versione); tutte le prove; foto e pagine del sito: `node tools/foto.mjs /tmp/foto && node tools/foto3d.mjs /tmp/foto && python3 tools/pagine.py /tmp/foto`; trailer se serve: `node tools/trailer.mjs /tmp/trailer`.
 4. Commit e `git push origin HEAD:main`. GitHub Actions compila e pubblica la Release (una decina di minuti): è completa con 11 file, compresa `prova-linux.png`. Controllo: `gh api repos/Adonis4Uit/dante-comedy-world/releases/tags/v<x> --jq '.assets[].name'`.
 5. Sito: si scarica lo zip web della Release nella cartella del gioco, dopo aver fatto una copia di quella di prima. Istruzioni e percorsi nel piano privato. **Non toccare nient'altro sul server.**
-6. Versione giocabile dentro Claude: si aggiornano solo i file cambiati (`index.html`, `gestore.html`, `museo-immagini.js`, `super-grafica.js`, `copertine.js`, pagine nuove del museo).
+6. Versione giocabile dentro Claude: si aggiornano solo i file cambiati (`index.html`, `gestore.html`, `museo-immagini.js`, `super-grafica.js`, `copertine.js`, `personaggio.js`, pagine nuove del museo), tutti nella stessa cartella e senza `museo/` nel nome. Massimo 64 MB per invio: `index.html`, `gestore.html`, `super-grafica.js`, `copertine.js` e `personaggio.js` stanno in uno, il resto in altri due.
 7. Piano privato, `PIANO_LAVORO.md`, resoconto e messaggio di ripartenza.
