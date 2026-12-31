@@ -115,7 +115,7 @@ public class MainActivity extends Activity {
                     try { return new WebResourceResponse("text/html", "utf-8", getAssets().open(u.getPath().substring(1))); } catch (IOException e) { return vuoto(); }
                 }
                 // Disegni che si caricano solo quando servono: quelli in comune fra le sale del museo, la super grafica, le copertine in più.
-                if (CASA.equals(u.getHost()) && ("/museo-immagini.js".equals(u.getPath()) || "/super-grafica.js".equals(u.getPath()) || "/copertine.js".equals(u.getPath()) || "/personaggio.js".equals(u.getPath()) || "/tre-dati.js".equals(u.getPath()))) {
+                if (CASA.equals(u.getHost()) && ("/museo-immagini.js".equals(u.getPath()) || "/super-grafica.js".equals(u.getPath()) || "/copertine.js".equals(u.getPath()) || "/personaggio.js".equals(u.getPath()) || "/tre-dati.js".equals(u.getPath()) || "/tre-eroi.js".equals(u.getPath()) || "/tre-prima-dati.js".equals(u.getPath()))) {
                     try { return new WebResourceResponse("text/javascript", "utf-8", getAssets().open(u.getPath().substring(1))); } catch (IOException e) { return vuoto(); }
                 }
                 // Unica porta aperta: l'indirizzo dei salvataggi e dei pacchetti.
@@ -155,7 +155,7 @@ public class MainActivity extends Activity {
         web.requestFocus();
     }
 
-    private static boolean nostra(Uri u) { return CASA.equals(u.getHost()) && u.getPath() != null && u.getPath().matches("/(index|gestore|tre|museo-\\d{3,4})\\.html"); }
+    private static boolean nostra(Uri u) { return CASA.equals(u.getHost()) && u.getPath() != null && u.getPath().matches("/(index|gestore|tre|tre-prima|museo-\\d{3,4})\\.html"); }
 
     @Override
     public void onRequestPermissionsResult(int cosa, String[] p, int[] esiti) {
