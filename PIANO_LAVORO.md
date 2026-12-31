@@ -25,7 +25,8 @@ Con la 0.1.21: il gioco in 3D vero (cartella `tre/`), con selva, Acheronte, bufe
 
 ## 3D Advance (versione a parte, più realistica)
 - [x] Dante, Beatrice, Virgilio: modello, scheletro, facce che si muovono, chitarra nuova, vetrina «Gli eroi da vicino»
-- [ ] Adonis lo prova sul telefono (artifact privato «Dante Comedy World 3D Advance (prova)») e dice se va liscio
+- [x] Prima prova di Adonis sul telefono: cielo nero e aloni bianchi. Causa trovata, riprodotta e corretta (`tests/telefono3d.mjs`)
+- [ ] Seconda prova di Adonis: dice se ora si vede bene e se va liscio
 - [ ] Decidere come uscire: pacchetto a parte dentro l'app o solo sul sito
 - [ ] Prossimi personaggi: 14 crediti l'uno, prima si chiede (proposta: Lucifero, Caronte, la lupa, il diavoletto)
 - [ ] Terreni, alberi e oggetti con rilievo vero (generazione illimitata delle immagini, nessun credito)
