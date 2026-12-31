@@ -76,14 +76,14 @@ function scriviLegenda() { if (isTouch || el('legenda').style.display !== 'block
 function fit() {
   const w = innerWidth, h = innerHeight, d = devicePixelRatio || 1, z = getComputedStyle(el('bordi')), S = k => parseFloat(z['padding' + k]) || 0, st = S('Top'), sb = S('Bottom'), sl = S('Left'), sr = S('Right');
   ritto = h > w * 1.05; const cab = ritto && isTouch; app.tocco = isTouch; app.ritto = ritto; root.classList.toggle('ritto', ritto); root.classList.toggle('cabinato', cab); let gw, gh, gx, gy;
-  const via23 = !!daCuiEsci(), larghi = via23 ? ['ts'] : ['tz', 'tar', 'tv', 'tn', 'ts']; let luce = null; if (via23) for (const k of ['tz', 'tar', 'tv', 'tn']) metti(k, 0, 0, 0, 0, false);
+  const larghi = ['tz', 'tar', 'tv', 'tn', 'ts']; let luce = null;
   if (cab) {
     // In verticale: insegna in alto, barra, schermo al centro con le luci attorno, pannello coi comandi sotto.
     const b = 8; gw = w - b * 2; gh = gw * H / W; let hb = Math.round((w - 4) * BH / BW); const resto = h - st - gh - b * 2 - 3; if (resto - hb < 214 + sb || barraStretta()) hb = 0; const libero = resto - hb, pan0 = Math.max(Math.min(Math.min(w > 600 ? 440 : 326, h * .398) + sb, libero), libero - w * 240 / 360), pan = Math.min(pan0, Math.max(262 + sb, libero - w * .4)), ins = libero - pan; gx = b; gy = st + ins + (hb ? hb + 3 : 0) + b; barraFuori(hb > 0); metti('barra', 2, st + ins + 2, w - 4, hb, hb > 0);
     metti('insegna', 0, st, w, ins, ins > 30); const py = gy + gh + b; metti('pannello', 0, py, w, h - py); metti('latoS', 0, 0, 0, 0, false); metti('latoD', 0, 0, 0, 0, false);
     const ph = h - py - sb, riga = clamp(ph * .2, 54, w > 600 ? 82 : 66), alt = ph - riga; misure = { ins, w, pan: h - py }; luce = [0, st, w, py - st, gx, gy, gw, gh, ins];
     const [y0, y1] = sporge(padOra()), su = Math.min(14, alt * .05), u = Math.min(w * .186, (alt - su - 4) / (y1 - y0), alt * .29, w > 600 ? 128 : 98); disponi({ sx: w * .275, dx: Math.min(w * .73, w - 5 - u * Math.max(...Object.values(padOra().p).map(q => q[0] + q[2] / 2))), cy: py + su + (alt - su - 3 - (y1 - y0) * u) / 2 - y0 * u, cyS: py + alt * .545, u, w, on: true });
-    const pw = via23 ? Math.min(w - 40, 330) : Math.min(w > 600 ? 118 : 76, (w - 14) / larghi.length - 5), x0 = (w - larghi.length * (pw + 5) + 5) / 2; metti('pieno', 0, 0, 0, 0, false); larghi.forEach((k, i) => metti(k, x0 + i * (pw + 5), py + ph - riga, pw, riga - 6)); const d = clamp(u * .64, 38, w > 600 ? 64 : 50); metti('tp', w * (padOra().specchio ? .592 : .408) - d / 2, py + Math.max(5, alt * .02), d, d);
+    const pw = Math.min(w > 600 ? 118 : 76, (w - 14) / larghi.length - 5), x0 = (w - larghi.length * (pw + 5) + 5) / 2; metti('pieno', 0, 0, 0, 0, false); larghi.forEach((k, i) => metti(k, x0 + i * (pw + 5), py + ph - riga, pw, riga - 6)); const d = clamp(u * .64, 38, w > 600 ? 64 : 50); metti('tp', w * (padOra().specchio ? .592 : .408) - d / 2, py + Math.max(5, alt * .02), d, d);
   } else {
     const sal = !isTouch && inSala(w, h), leg = isTouch ? (eraLettura = lettura()) : 0, av9 = w - W * h / H, sedici9 = isTouch && !leg && !save.fill && av9 > -W * h / H * .05 && av9 < 116, m99 = clamp(w * .046, 46, 58), largo = leg === 2 ? w - 2 * clamp(h * .19, 58, 84) : sedici9 ? w - 2 * m99 : w, tutto = save.fill && !leg && !sal, k = sal ? quanto9(w, h, d) : Math.min(largo / W, h / H); gw = tutto ? w : W * k; gh = tutto ? h : H * k; gx = (w - gw) / 2; gy = (h - gh) / 2; const lato = gx, cor = save.frame && lato >= 40 && !sal; if (sal) { gw = Math.round(gw * d) / d; gh = Math.round(gh * d) / d; gx = Math.round((w - gw) / 2 * d) / d; gy = Math.round(clamp(h * centro9() - gh / 2, 30, h - gh - 54) * d) / d; } const m9 = clamp(h * .017, 9, 18); sala9(sal, { w, h, gx, gy, gw, gh, m: m9 });
     // Se avanza spazio sopra e sotto: sul tablet lo schermo sale e i comandi hanno la loro striscia in basso; al computer ci va la copertina, intera.
@@ -181,10 +181,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { cle
 window.DCWIndietro = () => { press('start'); setTimeout(() => release('start'), 60); };
 
 // Disegni sui tasti: cambiano con chi guida.
-// Nei minigiochi la fila in basso diventa un solo tasto rosso: «Esci» (0.1.23). Le altre pillole lì non servono.
+// Nei minigiochi, al posto di «Pausa» c'è «Esci dal minigioco», grande uguale; le altre pillole lì non servono e si nascondono (0.1.24).
 function daCuiEsci() { const s = app.scene; if (!isTouch || !s || s instanceof Play) return null; if (s.esci23) return s.st === 'fine' || s.talk ? null : () => s.esci23(); return s.st === 'gioca' && s.tasti && s.tasti.b === 'ESCI' ? () => { press('b'); setTimeout(() => release('b'), 60); } : null; }
 let eraVia = false;
-function pillolaEsci() { const v = !!daCuiEsci(); if (v === eraVia) return; eraVia = v; root.classList.toggle('esce9', v); const q = el('ts'); q.querySelector('b').textContent = v ? 'Esci' : 'Pausa'; q.querySelector('i').textContent = v ? 'dal gioco' : 'opzioni'; q.setAttribute('aria-label', v ? 'Esci dal gioco' : 'Pausa'); fit(); }
+function pillolaEsci() { const v = !!daCuiEsci(); if (v === eraVia) return; eraVia = v; root.classList.toggle('esce9', v); const q = el('ts'); q.querySelector('b').textContent = v ? 'Esci' : 'Pausa'; q.querySelector('i').textContent = v ? 'minigioco' : 'opzioni'; q.setAttribute('aria-label', v ? 'Esci dal minigioco' : 'Pausa'); }
 function vesti(subito) {
   const s = app.scene; if (!s) return; if (!subito) pillolaEsci(); root.classList.toggle('cinema', !!s.cinema); root.classList.toggle('cine9', !!(s.scenaSp || s.finale || s.taglio)); if (!isTouch) { if (misure && misure.ins > 30) insegna(misure.w, misure.ins); vestiPelle(); scriviLegenda(); return; }
   vestiPelle(); const E = etichette(); for (const k of TASTI) { const q = E[k] || {}; tastoPad(k, { ...q, icona: q.icona === 'icone/libro' ? 'icone/pagina' : q.icona, giu: premuti.has(k) }); }
