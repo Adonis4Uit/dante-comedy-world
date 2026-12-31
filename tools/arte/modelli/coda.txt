@@ -1,0 +1,8 @@
+lupa|/home/user/tre3/lupa_tq.png|18|2048|42
+pipi|/home/user/tre3/pipi_d.png|14|1280|42
+tronco|/home/user/tre3/tronco_d.png|15|1536|42
+caronte|/home/user/tre3/caronte_d.png|16|1792|42
+turista|/home/user/tre3/turista_d.png|15|1536|42
+minosse|/home/user/tre3/minosse_d.png|17|2048|42
+lucifero|/home/user/tre3/lucifero_d.png|17|2048|42
+anima|/home/user/tre3/anima_d.png|13|1280|42

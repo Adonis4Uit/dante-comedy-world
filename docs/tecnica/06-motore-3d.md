@@ -57,21 +57,39 @@ La camera segue alle spalle, si accorcia se c'è un muro, guarda avanti lungo il
 ## I livelli
 Registrati in `LIVELLI`: `selva`, `acheronte`, `vento`, `scalata`, `stelle`, `corsa`, `piazza`, `casa`, `titolo`, `titoloprima`. Ognuno ha `luce()`, `costruisci(L, G)`, e se serve `inizio`, `passo`, `camera`.
 
-**Come si gira il mondo nella selva.** L'inizio è già in 3D, ma la camera guarda di lato senza prospettiva e la scena passa da un filtro a grandi pixel. La manovella ruota la camera, riaccende la prospettiva e scioglie i pixel. Il muro era solo di profilo.
+**L'inizio della selva (0.1.25).** Si parte subito in 3D a tutto tondo (`inizio3()`), con un cancello che la manovella apre. L'inizio di prima, visto di lato e a pixel, resta nelle opzioni (LA SELVA COMINCIA: PIATTA).
+
+## L'aspetto nuovo (0.1.25)
+| Cosa | Dove | Come |
+|---|---|---|
+| Piante dipinte | `verde.js` | foglie, felci, fiori e cespugli sono immagini su fogli curvi; ondeggiano, si piegano quando passa un eroe, da lontano si diradano |
+| Querce | `avanti/quercia*`, `mondo.js` | tronco modellato, chioma di `verde.js` |
+| Terreno | `mettiMappa` in `resa.js` | una mappa del livello vista dall'alto dice dove passa il sentiero e dove fa ombra: erba, terra e sassi si mescolano, con rilievo |
+| Acqua | `resa.js` | riflette il cielo dipinto, schiuma ai bordi |
+| Scintille, fumo, foglie | `effetti.js` | fogli di immagini animate, scie, onde a terra, segni che restano |
+| Prologo | `apertura.js` | la fuga nella selva fino all'orlo; un tocco lo salta |
+| Titolo | `logo.js`, `dati/lettere.json` | lettere in 3D ricavate da un carattere vero con `tools/arte/lettere.py` |
 
 ## Interfaccia (`ui.js`, `stile.css`)
-Cuori, dialoghi e menu sono normale HTML sopra alla tela: testo sempre nitido e facile da adattare al telefono.
+Cuori, dialoghi e menu sono normale HTML sopra alla tela: testo sempre nitido e facile da adattare al telefono. Rifatta da zero nella 0.1.25:
+- **in alto** il ritratto con la vita, i fiorini e le pagine; a destra il tasto MENU, che c'è sempre;
+- **gli avvisi** stanno tutti in una colonna sola (`.avvisi`), uno sotto l'altro: non si coprono mai;
+- **i comandi del telefono**: la levetta nasce dove si appoggia il pollice; i tasti hanno icone dipinte (`tre/dati/u_*.webp`), quello del cambio mostra la faccia dell'altro, quello del potere si riempie come un anello;
+- nel CSS `url(u:nome)` diventa l'immagine `u_nome.webp` chiusa nella pagina.
 
 ## Salvataggio
 Chiave `dcw3` nella memoria del browser: livelli fatti, fiorini, pagine, mobili, opzioni.
 
 ## Costruire e provare
 ```
-python3 tools/tre.py            # museo/tre.html e tre-dati.js
+python3 tools/tre.py            # museo/tre.html, tre-dati.js, tre-eroi.js
+bash tools/prove/tre_ok.sh /tmp/x  # costruisce da un'altra parte e controlla la sintassi
 node tests/tre.mjs              # tredici prove, con un pilota che gioca davvero
 node tools/foto3d.mjs /tmp/foto # venti fotografie
 ```
+Foto veloci: `tre25.mjs` (momenti della selva), `livelli25.mjs` (tutti i livelli), `mosse25.mjs` (colpi e poteri a istanti), `bestie25.mjs` (nemici), `intro25.mjs`, `ui25.mjs` in `tools/prove/`.
+
 Con `#prova` nell'indirizzo c'è l'oggetto `T3`: `T3.G.apri('selva')`, `T3.passo(1/60)`, `T3.disegna()`.
 
 ## Quanto pesa
-Fra 250 e 730 mila triangoli per fotogramma. I conti della fisica prendono meno di un decimo di millisecondo per passo. Resta da misurare su telefoni veri.
+Fra 250 e 900 mila triangoli per fotogramma (le piante lontane si diradano). I conti della fisica prendono meno di un decimo di millisecondo per passo. Resta da misurare su telefoni veri.

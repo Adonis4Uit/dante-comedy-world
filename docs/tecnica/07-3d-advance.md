@@ -1,26 +1,41 @@
-# 7. 3D Advance
+# 7. I modelli e i materiali del 3D
 
-Il 3D più realistico: stesso motore, stessi livelli, pacchetto a parte. Il 3D di prima resta com'è e continua a crescere.
+Nato come «3D Advance», un 3D più realistico in prova. **Dalla 0.1.25 è il 3D normale**: tutti i livelli usano personaggi modellati, materiali veri e luce da cinema. Le figure scolpite di prima restano nelle opzioni (EROI: PLASTILINA) e il gioco di prima resta intero in `tre-prima.html`.
 
-## Cosa cambia
-| | 3D | 3D Advance |
+## Cosa c'è di nuovo rispetto alle figure scolpite
+| | Scolpite (`figure.js`, `mostri.js`) | Modellate (`avanti.js`) |
 |---|---|---|
-| Personaggi | scolpiti da formule | modelli da 40.000 triangoli, partiti da un'illustrazione |
-| Movimento | pezzi rigidi | scheletro di 28 ossa, pelle e stoffa che si piegano |
+| Forma | formule | rete di triangoli partita da un'illustrazione |
+| Movimento | pezzi rigidi | scheletro, pelle e stoffa che si piegano |
 | Materiali | colore, lucido, metallo | colore, rilievo, ruvidità e metallo per ogni punto |
 | Luce | diretta, cielo, terreno | in più: riflessi del cielo dipinto, pelle che lascia passare la luce, peluria dei tessuti |
 | Aria | nebbia | raggi fra gli alberi, ombra morbida negli angoli, fuoco da macchina da presa |
-| Peso | 2 MB | 2 MB più circa 1,4 MB a personaggio |
 
-## Dal disegno al personaggio
-1. **Illustrazione** di fronte, braccia a 45 gradi, mani vuote, sfondo grigio (generazione illimitata). Faccia ingrandita e controllata.
+Se un modello non c'è (o si sceglie PLASTILINA) il gioco disegna da solo la figura scolpita.
+
+## Due strade per fare un modello
+### A. A pagamento, per gli eroi (14 crediti a personaggio: si chiede sempre prima)
+1. **Illustrazione** di fronte, braccia a 45 gradi, mani vuote, sfondo grigio (generazione illimitata).
 2. **Modello** dall'immagine: colore, rilievo e ruvidità compresi (9 crediti).
-3. **Si gira** verso davanti e si mette lo **scheletro** (5 crediti).
-4. **Si impacchetta**: vertici da 28 byte, indici a 16 bit, tutto compresso.
-5. **`tools/avanti.py` aggiusta i pesi**, cioè quale osso muove quale punto:
-   - la veste segue tutte e due le gambe con calma, invece di strapparsi;
-   - il drappo di Virgilio sta sul corpo, non sul braccio;
-   - la coda di Beatrice riceve otto ossa sue. Si riconosce dal colore e dalla posizione.
+3. Si gira verso davanti e si mette lo **scheletro** (5 crediti).
+4. Si impacchetta e **`tools/avanti.py` aggiusta i pesi** (veste, drappo, coda di Beatrice).
+
+### B. Gratis, per nemici, comparse e alberi (dalla 0.1.25)
+Tutto in `tools/arte/modelli/`, da lanciare in un computer Linux qualunque (4 processori, 16 GB): **niente scheda grafica, niente crediti**.
+1. **Un'immagine sola con quattro viste** dello stesso personaggio in griglia 2×2 (davanti, dietro, sinistra, destra), sfondo grigio uguale, luce piatta (generazione illimitata).
+2. **La forma**: `sg.py` usa TripoSG, un generatore aperto (licenza MIT). Da un'immagine tira fuori un solido completo. Circa 12 secondi a passo, 13–18 passi. `coda.sh` legge `coda.txt` (`nome|immagine|passi|gettoni|seme`), salva a metà e riprende da dove era.
+3. **Si guarda**: `mostra.py forma.ply foto.jpg` fa quattro foto della forma.
+4. **La scheda** (`lupa.json`, `diavolo.json`… sono gli esempi): altezza, quanti triangoli, quale riquadro dell'immagine è quale vista, e l'elenco delle ossa `[nome, padre, [inizio], [fine], raggio]`. Un riquadro con `*` è specchiato.
+5. **`modello25.py scheda.json`**: riduce i triangoli, stende la superficie, **proietta sopra le quattro viste** (ogni punto prende il colore dalla vista che lo guarda meglio), calcola rilievo e ombre negli angoli dalla forma fine, lega i punti alle ossa e scrive `NOME.binz` più tre immagini.
+6. I quattro file vanno in `tre/avanti/`, `python3 tools/tre.py` li chiude in `tre-eroi.js`.
+
+Per usarlo nel gioco:
+```js
+const G = AV9.bestia('lupa', T, { Testa: [-.2, .1, 0], Mandibola: [.4, 0, 0] }, o); // [avanti, giro, fianco, grandezza]
+if (G) return;              // disegnato: G ha la posizione di ogni osso, per attaccarci una forca
+/* altrimenti la figura scolpita */
+```
+Foto di controllo: `node tools/prove/bestie25.mjs CARTELLA lupa`.
 
 ## Il pacchetto `.binz`
 Zlib di: 4 byte di lunghezza, intestazione JSON (`nv`, `ni`, `lo`, `hi`, `ossa` con nome, padre e giuntura), vertici, indici.
@@ -34,47 +49,37 @@ Zlib di: 4 byte di lunghezza, intestazione JSON (`nv`, `ni`, `lo`, `hi`, `ossa` 
 | 24–27 | quanto pesa ognuna |
 
 ## Le pose
-Ogni osso gira attorno alla sua giuntura **negli assi del corpo** (fianco, alto, avanti) e trascina i figli. Così valgono le stesse pose delle figure scolpite: camminata, corsa, salto, planata, arrampicata, saluto, panico, chitarra. Il passo ha ginocchia che si piegano mentre la gamba torna avanti e piedi che rullano.
+Ogni osso gira attorno alla sua giuntura **negli assi del corpo** (fianco, alto, avanti) e trascina i figli. Il passo ha ginocchia che si piegano mentre la gamba torna avanti e piedi che rullano.
 
-**La coda di cavallo** è una catena di otto nodi con molla, attrito e lunghezza fissa. In alto segue la testa, in basso pende. Non entra nella schiena.
+**Le mosse (0.1.25)**: una combinazione di tre colpi per eroe (`mossa` in `eroi.js`), con affondo, giro del busto e peso; il gioco si ferma per tre centesimi quando il colpo arriva (`G.ferma9`) e rallenta nei poteri (`G.rallenta`). Gli effetti stanno in `effetti.js`.
+
+**La coda di cavallo** è una catena di otto nodi con molla, attrito e lunghezza fissa. Un anello non può piegarsi più di 0,36 radianti rispetto a quello prima; se lei si gira o si sposta di colpo la coda va con lei.
 
 ## L'aria (`FS_ARIA`)
 A mezza definizione: da ogni punto dello schermo si cammina verso l'occhio in 18 passi e si chiede alla mappa delle ombre «qui arriva la luna?». La somma sono i raggi. Nello stesso giro si calcola l'ombra negli angoli. Poi si stende senza passare sopra ai bordi.
 
+## Le facce
+Tutto nello shader della pelle, senza ossa in più: la posizione di partenza del punto (`vB`) dice se è un occhio, la bocca o un sopracciglio.
+- **Palpebre**: due ellissi sugli occhi (`FACCE9[chi].oc`), riempite dall'alto col colore della pelle e un filo scuro di ciglia.
+- **Bocca**: un'ellisse che si apre sotto la linea delle labbra, con denti e lingua; intanto i punti del mento scendono.
+- **Sopracciglia**: i punti della fascia salgono o scendono.
+- `viso9(chi, stato)` decide la faccia: battito da solo, parla quando il fumetto è il suo, grida quando salta, `umore` come nel fotografo (`paura`, `ira`, `furbo`, `triste`).
+- Per un personaggio nuovo: aggiungere le sue misure in `FACCE9`.
+
+## Sui telefoni: i numeri corti
+Nelle pagine WebGL2 una `sampler2D` senza precisione dichiarata vale 16 bit sui telefoni e 32 sui computer: `1.0001 - profondità` diventava zero, e uno diviso zero sporcava tutto il cielo.
+- `TESTA` in `tre/resa.js` chiede `precision highp sampler2D`; i conti sulla profondità hanno sempre un minimo; ogni passata scarta i numeri impossibili.
+- **Rete di sicurezza**: `AV9.aria` rilegge una colonna del risultato al 3°, 40° e 400° disegno; se trova numeri impossibili mette `AV9.guasto` e spegne luce e fuoco.
+- **Prova obbligatoria a ogni modifica degli shader**: `node tests/telefono3d.mjs PAGINA.html` (anche con `DURA=1` e `GUASTO=1`). Il computer di prova da solo non se ne accorge.
+
 ## File
 | | |
 |---|---|
-| `tre/avanti.js` | tutto il codice di questa versione, agganciato a `resa.js` tramite `AV9` |
-| `tre/avanti/*.binz`, `*_col/_nor/_orm.webp` | i personaggi |
-| `tools/avanti.py` | aggiusta i pesi |
-| `python3 tools/tre.py CARTELLA --avanti` | costruisce `avanti.html` e `avanti-dati.js` |
+| `tre/avanti.js` | modelli, ossa, pose, facce, aria; agganciato a `resa.js` tramite `AV9` |
+| `tre/avanti/*.binz`, `*_col/_nor/_orm.webp` | i modelli |
+| `museo/tre-eroi.js` | tutti i modelli chiusi in un file, scritto da `tools/tre.py` |
+| `tools/avanti.py` | aggiusta i pesi degli eroi |
+| `tools/arte/modelli/` | la strada gratis |
+| `tre/vetrina.js` | «GLI EROI»: guardarli da vicino |
 
-Senza `avanti.js` gli agganci non fanno niente: il 3D normale non cambia di un pixel.
-
-## Le facce (31/12)
-Tutto nello shader della pelle, senza ossa in più: la posizione di partenza del punto (`vB`) dice se è un occhio, la bocca o un sopracciglio.
-- **Palpebre**: due ellissi sugli occhi (`FACCE9[chi].oc`), riempite dall'alto col colore della pelle e un filo scuro di ciglia. L'occhio sotto è già bombato, quindi sembrano vere.
-- **Bocca**: un'ellisse che si apre sotto la linea delle labbra, con denti e lingua; intanto i punti del mento scendono.
-- **Sopracciglia**: i punti della fascia salgono o scendono.
-- `viso9(chi, stato)` decide la faccia: battito da solo, parla quando il fumetto è il suo (`Schermo.dia.w`), grida quando salta, `umore` come nel fotografo (`paura`, `ira`, `furbo`, `triste`), `parla9` per farlo parlare comunque. `stato.viso = [palpebre, bocca, sopracciglia, 0]` comanda a mano.
-- Per un personaggio nuovo: aggiungere le sue misure in `FACCE9` (occhi, bocca, sopracciglia, da che z comincia la faccia, colore delle palpebre).
-
-## Sui telefoni: i numeri corti (31/12)
-Sul telefono di Adonis il cielo era nero con aloni bianchi. Nelle pagine WebGL2 una `sampler2D` senza precisione dichiarata vale 16 bit sui telefoni e 32 sui computer: `1.0001 - profondità` diventava zero, e uno diviso zero sporcava tutto il cielo (il bagliore poi allargava il bianco).
-- `TESTA` in `tre/resa.js` chiede `precision highp sampler2D`; i conti sulla profondità hanno sempre un minimo; ogni passata scarta i numeri impossibili.
-- **Rete di sicurezza**: `AV9.aria` rilegge una colonna del risultato al 3°, 40° e 400° disegno; se trova numeri impossibili mette `AV9.guasto` e spegne luce e fuoco. Il gioco si vede come il 3D normale.
-- Opzione «LUCE DA CINEMA» sì o no.
-- Nitidezza: sui telefoni veloci sale da sola fino a 1,6 volte e torna indietro se scende sotto i 54 disegni al secondo.
-- **Prova obbligatoria a ogni modifica degli shader**: `node tests/telefono3d.mjs PAGINA.html` (anche con `DURA=1` e `GUASTO=1`). Il computer di prova da solo non se ne accorge.
-
-## La vetrina (`tre/vetrina.js`, solo in questa versione)
-Dal titolo, «GLI EROI DA VICINO»: chi, cosa fa, che faccia, da dove si guarda; si gira col dito e gira da sola.
-
-## La coda di Beatrice
-Un anello della catena non può piegarsi più di 0,36 radianti rispetto a quello prima, e se lei si gira o si sposta di colpo la coda va con lei. Attenzione in `tools/avanti.py`: `veste()` riceve `no=coda`, altrimenti la gonna si prende un pezzo di capelli (era il difetto delle prime prove).
-
-## Cosa manca
-- Nemici, boss e comparse modellati (ogni personaggio costa 14 crediti: si chiede prima).
-- Mani che stringono davvero il manico della chitarra.
-- Terreni, alberi e oggetti con rilievo vero.
-- Misura su computer veri e una versione più leggera per i telefoni.
+Senza `tre-eroi.js` il gioco parte lo stesso, con le figure scolpite.

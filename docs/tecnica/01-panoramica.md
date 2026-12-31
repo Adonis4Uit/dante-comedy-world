@@ -11,7 +11,7 @@
 | Cartella | Cosa c'è | Si modifica a mano? |
 |---|---|---|
 | `src/` | gioco in 2D, 70 moduli | sì |
-| `tre/` | gioco in 3D, con `tre/dati/` (terre, cieli, ritratti) e `tre/avanti/` (modelli di 3D Advance) | sì |
+| `tre/` | gioco in 3D, con `tre/dati/` (terre, cieli, ritratti) e `tre/avanti/` (modelli) | sì |
 | `assets/` | disegni: 8 bit, `hd/` 16 bit, `super/` 2.5D, `pelle/` cornice | sì |
 | `tools/` | script che costruiscono e controllano | sì |
 | `tests/` | prove automatiche | sì |
@@ -28,7 +28,7 @@ assets/   ──┤ tools/build.py ──► index.html, gestore.html
             │ tools/super.py ──► museo/super-grafica.js   (disegni 2.5D)
             │ tools/copertine.py ► museo/copertine.js     (copertine in più)
             │ tools/museo.py ──► museo/museo-*.html, museo-immagini.js
-tre/*.js  ──┴ tools/tre.py  ──► museo/tre.html, museo/tre-dati.js
+tre/*.js  ──┴ tools/tre.py  ──► museo/tre.html, museo/tre-dati.js, museo/tre-eroi.js
 ```
 `tools/build.py` fa quattro cose:
 1. incolla tutti i PNG di `assets/` in un foglio unico e scrive `src/atlas.js` con le posizioni;
@@ -52,7 +52,7 @@ Tutto quello che si vede è una **scena**: un oggetto con `step()` e `draw()`. T
 ## I pacchetti accanto
 Quattro file pesanti stanno fuori dalla pagina e si caricano solo se servono: `super-grafica.js`, `copertine.js`, `museo-immagini.js`, `personaggio.js` (i pezzi del tuo eroe). Il gioco li cerca prima accanto a sé, poi in `museo/`. Se mancano, continua senza.
 
-## Numeri (0.1.24)
+## Numeri (0.1.25)
 | | |
 |---|---|
 | Righe di codice | circa 13.200 in 2D e 1.500 in 3D, quasi tutte lunghe |
