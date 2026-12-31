@@ -1,5 +1,5 @@
 // Portali magici, celebrità di passaggio e turisti del tempo che hanno sbagliato epoca.
-import { g, W, H, PAL, spr, sprFeet, sprBody, rect, text, textC, bigText, save, storeSave, hit, clamp, sign, rnd, hasFrame, frameSize, overlap, app } from './core.js';
+import { g, W, H, PAL, spr, sprFeet, sprBody, rect, text, textC, bigText, save, storeSave, hit, clamp, sign, rnd, hasFrame, frameSize, overlap, app, apparecchia } from './core.js';
 import { sfx, nota, play } from './audio.js';
 import { MAKE } from './actors.js';
 import { Tipo, butta, invito } from './compagni.js';
@@ -64,7 +64,7 @@ class Portale9 {
     else if (k === 'negozio') { gm.sospeso = true; go(() => new Shop(() => { app.ui = 'gioco'; gm.sospeso = false; play(''); play(gm.def.music); return gm; })); }
     else if (k === 'stanza') gm.entraLibro(Math.floor(rnd(9)));
     else if (k === 'pioggia') gm.magia = { k, t: 420 }; else if (k === 'energia') { caricaE(gm, 100); p.terz = 3; p.hp = p.maxHp; sfx('cura'); gm.pop(p.cx, p.y - 30, 'TUTTO CARICO!', 'g'); }
-    else { gm.magia = { k, t: k === 'gigante' ? 720 : 1080 }; if (k === 'gigante') { sfx('ruggito'); gm.wd.shake = 10; } }
+    else { gm.magia = { k, t: k === 'gigante' ? 720 : 1080 }; if (k === 'gigante') { apparecchia(['otto/dante/fermo0']); sfx('ruggito'); gm.wd.shake = 10; } }
   }
   draw(gm, cx, cy) {
     const X = Math.round(this.x - cx), Y = Math.round(this.y - cy + 1), t = this.t; if (X < -60 || X > W + 60) return; const rotto = this.scena, spento = this.s.fatto, f = rotto || spento ? 'scena/portale1' : 'scena/portale0'; if (!spento && !rotto) { const c = PORTALI[this.s.tipo][1]; for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + t * .04, r = 25 + Math.sin(t * .08 + i) * 3; rect(X + Math.cos(a) * r * .8 - 1, Y - 24 + Math.sin(a) * r - 1, 3, 3, i & 1 ? c : 'w'); } }
