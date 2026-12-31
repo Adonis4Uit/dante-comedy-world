@@ -84,3 +84,13 @@ Provare tutte le combinazioni disegnate una per una vorrebbe dire milioni di imm
 
 ## Portare i file dalla sandbox alla repo
 La shell di Claude non raggiunge il deposito delle immagini di Higgsfield; la sandbox sì. Nella sandbox `python3 spedisci.py /tmp/f1.png file…` chiude i file in un PNG (massimo 512 KB) da restituire con `image_paths`; qui, in una chiamata successiva, `bash tools/arte/ricevi.sh cartella` li rimette com'erano.
+
+## Virgilio nelle copertine (0.1.25)
+Il naso di Virgilio è uno solo: quello di `ritratti/virgilio*`, lungo, carnoso, un po' cadente, con la punta tonda. Per correggere 58 illustrazioni senza toccare il resto:
+1. `python3 tools/arte/virgilio25.py` ritaglia le teste (le posizioni sono in `T`, `W`, `N`, `K`, `H`) e le mette in griglie 3×3 da 2048 punti;
+2. al generatore si manda la griglia più quattro ritratti come riferimento, chiedendo di cambiare **solo il naso** (le griglie e il riferimento sono nel ramo `arte`, cartella `virgilio25/`);
+3. `virgilio25_incolla.py CARTELLA_PRIMA CARTELLA_CELLE foto.jpg` riallinea ogni testa al suo posto coi punti in comune (SIFT), prende le luci di quella copertina e incolla solo la zona cambiata. La stessa testa finisce da sola nei tagli largo e alto. Serve `opencv-python-headless`.
+Gli originali sono nel ramo `arte`, `virgilio25/prima/`. Sigla, insegna e colonna a pixel: `naso25.py`. **Una copertina nuova si controlla subito: se il naso è sbagliato si passa da qui.**
+
+## La coda di Beatrice (0.1.25)
+Si muove quella del disegno, riga per riga (`src/coda.js`): un filo di sette nodi con peso e aria dice di quanto spostare ogni riga, il corpo resta fermo. `python3 tools/arte/coda_bea.py foto.png` trova da solo dove finisce la coda e comincia lei in ogni posa a 8 bit, 16 bit e 2.5D, e scrive la tabella in `/tmp/coda.js` da mettere in `CODA25`. **Si rilancia quando si cambia o si aggiunge una posa di Beatrice.** Foto: `node tools/prove/coda25.mjs`.

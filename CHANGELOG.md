@@ -6,7 +6,7 @@
 ### Si gioca subito in 3D vero
 - **La selva comincia a 360 gradi**: niente più partenza di lato a pixel. In fondo al sentiero c'è un portone, e una leva da non toccare.
 - **Dante, Virgilio e Beatrice veri**, con faccia che parla, palpebre, vestiti che si muovono e la coda di Beatrice che ondeggia. Il peso si vede: si piegano in curva, frenano, si caricano prima di colpire.
-- **Nemici e capi modellati uno per uno**: diavoletti, pipistrelli, tronchi permalosi, turisti, la lupa, Caronte, Minosse, Lucifero e le anime in coda.
+- **Nemici e capi modellati uno per uno**: diavoletti, pipistrelli, tronchi permalosi con l'ascia ancora in testa, turisti in camicia a fiori, la lupa, le anime in coda col numerino in testa, Caronte in sciopero e Minosse con parrucca, scrivania e una coda a squame lunga nove metri.
 
 ### Il mondo
 - **Selva nuova**: querce con la faccia addormentata e funghi che fanno luce, erba, felci, campanule e bacche che si piegano al vento e quando passi, un sentiero di terra battuta.
@@ -30,6 +30,9 @@
 - Nelle opzioni del 3D: eroi di plastilina, piante di prima, partenza piatta a pixel, titolo di prima. E c'è **tutto il 3D della 0.1.24** com'era, da riaprire quando si vuole.
 
 ### Sistemato
+- **Virgilio ha un naso solo.** In 58 illustrazioni (copertine del cabinato, capitoli, mosse speciali, insegna, sigla) il naso mancava o era un altro: adesso è sempre quello dei ritratti. Il resto di ogni disegno è rimasto identico.
+- **La coda di Beatrice è una sola.** Prima, correndo, se ne vedevano due: quella del disegno e una ciocca in più. Adesso si muove quella vera, col vento, i salti e le frenate, a 8 bit, 16 bit e in 2.5D. Nelle opzioni si può fermare.
+- Scrivanie, porte e casse del 3D non hanno più fessure negli spigoli.
 - Nella prima schermata la barra spaziatrice non copre più la scritta.
 
 ## 0.1.24
