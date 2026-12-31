@@ -24,6 +24,8 @@ Con la 0.1.23 (Sipario, prego): statua che bara, gabbiano ladro, Gran Mimo, metr
 
 Con la 0.1.24 (Su misura, chiesta da Adonis dopo la prova dell'APK): «Il tuo eroe» rifatto da capo in 8 bit, 16 bit e 2.5D, senza più blocchi; pausa con «Torna alla schermata iniziale» ed «Esci dal gioco»; tasto piccolo «Esci, minigioco»; casella 2.5D animata nella scelta della grafica; meno scatti in 2.5D per tutti.
 
+Già pronto per la 0.1.25 (sul ramo `lavoro`): nella prima schermata, al computer, «SPAZIO» non finisce più sotto «GIOCO COSÌ!».
+
 ## Da far provare ad Adonis (0.1.24)
 - [ ] «Il tuo eroe» sull'APK: cambiare tutto velocemente, poi giocarci un livello. Si blocca ancora?
 - [ ] La testa da una foto vera: inquadratura giusta?
