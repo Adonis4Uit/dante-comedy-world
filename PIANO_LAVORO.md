@@ -1,6 +1,6 @@
 # Piano di lavoro
 
-Ultimo aggiornamento: 30 dicembre 2026. Versione pubblicata: **0.1.21**. In corso: **documentazione, manuale, guida strategica, mini sito e home page**. Prossima versione: **0.1.22, mostri, boss, viaggi e luoghi**.
+Ultimo aggiornamento: 31 dicembre 2026. Versione pubblicata: **0.1.21**. In corso: **manuale e guida strategica in PDF, poi mini sito e home page**. A parte: **3D Advance**, da provare. Prossima versione: **0.1.22, mostri, boss, viaggi e luoghi**.
 
 ## Cosa c'è già
 Dieci cerchi in trenta tappe, tre grafiche (8 bit, 16 bit, super 2.5D), tutti i boss, sala giochi, laboratorio, museo, salvataggi col codice, app per tutto. Elenco completo nel `README.md`, storia in `CHANGELOG.md`.
@@ -23,9 +23,16 @@ Con la 0.1.21: il gioco in 3D vero (cartella `tre/`), con selva, Acheronte, bufe
 - [ ] Provarlo su telefoni e computer veri: velocità, comodità dei tasti, occhialini
 - [ ] Altre piste e altri mezzi per il Gran Premio, altri mobili, nemici e boss degli altri cerchi
 
+## 3D Advance (versione a parte, più realistica)
+- [x] Dante, Beatrice, Virgilio: modello, scheletro, facce che si muovono, chitarra nuova, vetrina «Gli eroi da vicino»
+- [ ] Adonis lo prova sul telefono (artifact privato «Dante Comedy World 3D Advance (prova)») e dice se va liscio
+- [ ] Decidere come uscire: pacchetto a parte dentro l'app o solo sul sito
+- [ ] Prossimi personaggi: 14 crediti l'uno, prima si chiede (proposta: Lucifero, Caronte, la lupa, il diavoletto)
+- [ ] Terreni, alberi e oggetti con rilievo vero (generazione illimitata delle immagini, nessun credito)
+
 ## Richieste di Adonis del 30/12, ore 21:38
-- [ ] Documentazione tecnica completa di tutto (motore, 3D, livelli, storia dal giorno 1, idee future), guide di installazione per ogni sistema con i comandi
-- [ ] Manuale del gioco «stupendo», stampabile, in PDF; poi in inglese
+- [x] Documentazione tecnica completa di tutto (motore, 3D, livelli, storia dal giorno 1, idee future), guide di installazione per ogni sistema con i comandi
+- [ ] Manuale del gioco «stupendo», stampabile, in PDF; poi in inglese. Pronto: `tools/guida/mappe.mjs` fotografa tutte le mappe in super grafica (`node tools/guida/mappe.mjs /tmp/guida`); due copertine generate, job Higgsfield `443d7364-538b-45ec-8532-7fa945c0122a` (manuale) e `2c9519e4-ffdb-4c08-ad0f-5edd84ca2032` (guida)
 - [ ] Guida strategica in PDF, come quelle ufficiali: mappe, segreti, boss
 - [ ] Mini sito `/dantecomedyworld/dcw-manual`, da sfogliare, stampare e scaricare
 - [ ] Home page del gioco «strafiga, piena di animazioni, un po' gioco, un po' fumetto, coi personaggi e le battute». A un indirizzo suo finché Adonis non dice di metterla come pagina principale

@@ -1,0 +1,29 @@
+// La vetrina del 3D Advance: gli eroi da vicino. Si gira col dito, si sceglie chi guardare, che cosa fa e con che faccia.
+import { M, PI, TAU, sin, cos, clamp, caso, semina } from './base.js';
+import { sbuffo, AV9 } from './resa.js';
+import { Gioco3, LIVELLI } from './gioco.js';
+import { Schermo } from './ui.js';
+import { G1 } from './comandi.js';
+import { Compagno } from './eroi.js';
+import { molle } from './base.js';
+
+const COSA9 = [['FERMO', {}], ['CAMMINA', { v9: 2.4 }], ['CORRE', { v9: 6 }], ['SALTA', { salta: 1 }], ['SALUTA', { saluto: 1 }], ['SI DÀ ARIE', { mani: 'fianchi' }], ['PENSA', { pensa: 1 }], ['PANICO', { panico: 1 }], ['SUONA', { suona: 1 }], ['PLANA', { aria: 1, plana: 1, su9: .5 }]], FACCE = [['LA SUA', {}], ['PARLA', { parla9: 1 }], ['TERRORE', { umore: 'paura' }], ['FURIA', { umore: 'ira' }], ['FURBO', { umore: 'furbo' }], ['TRISTE', { umore: 'triste' }], ['DORME', { viso: [.94, .12, .2, 0] }]], CHI9 = [['TUTTI E TRE', null], ['DANTE', 'dante'], ['VIRGILIO', 'virgilio'], ['BEATRICE', 'bea']], DOVE9 = [['FIGURA INTERA', 0], ['MEZZO BUSTO', 1], ['PRIMO PIANO', 2]];
+LIVELLI.vetrina = { ...LIVELLI.selva, nome: 'GLI EROI DA VICINO', musica: 'dolce', due: false, solo: true, senzaVita: 1, pagine: 0, inizio: null, primaPasso: null, riparti: null, ombraR: 9,
+  costruisci(L, G) {
+    semina(21); const z = L.zolla(0, 0, 0, 15, 14, 5, { tondo: 2.6 }), largo9 = (x, q) => Math.hypot(x, q); L.fondo = -30; L.parte = [0, 0, -5.5, 0]; L.via = [[0, 0, -4], [0, 0, 4]]; L.via = []; L.semina('erba', z, 34, { giu: .02, solo: (x, q) => largo9(x, q) < 2.9 && largo9(x, q) > .5, s0: .5, s1: .9 }); L.semina('erba', z, 240, { giu: .02, solo: (x, q) => largo9(x, q) > 9.6, s0: 1, s1: 1.7 }); L.semina('fungo', z, 12, { solo: (x, q) => largo9(x, q) > 9.6, s0: 1, s1: 2 }); for (const [n, x, zz, s, r] of [['alberaccio', -8.5, -7.8, 1.7, 1], ['albero', 8.2, -8, 1.7, 2], ['alberaccio', 1.6, -11.4, 1.7, 4], ['albero', -11.6, .8, 1.5, 3], ['alberaccio', 11.4, 1.4, 1.5, 5], ['albero', -7.4, 9, 1.6, 6], ['alberaccio', 6.8, 9.4, 1.6, 2.4]]) L.pianta(n, x, 0, zz, s, r); L.pianta('lapide', 9.4, 0, -4.6, 1.3, -.6); L.pianta('lampione', -2.5, 0, -1.7, 1, .5); L.luce(-2.1, 2, -1.3, 7, [2, 1.2, .5], { trema: 1 });
+    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + .3, r = caso(26, 40), q = L.zolla(sin(a) * r, caso(-6, 1), cos(a) * r, caso(2.4, 4.4), caso(2.2, 4.2), caso(3, 6), { tondo: 2.6 }); L.semina('erba', q, 14, { giu: .02 }); L.pianta(i % 2 ? 'alberaccio' : 'albero', q.x, q.y, q.z, caso(.9, 1.3)); }
+    const e = G.eroi[0], V = L.vet = { chi: 0, cosa: 0, faccia: 0, dove: 0, yaw: .25, pitch: innerHeight > innerWidth ? .16 : .06, zoom: 1, giro: 1, t: 0 }, A = {}; e.compagno = null; e.bloccato = true; e.disegna = () => { }; for (const w of ['virgilio', 'bea', 'dante']) { const c = A[w] = new Compagno(w, e); c.passo = () => { }; c.terra = true; }
+    L.metti({ passo(dt) { V.t += dt; }, disegna() {
+      const uno = CHI9[V.chi][1], P = COSA9[V.cosa][1], F = FACCE[V.faccia][1]; let i = -1; for (const w of ['virgilio', 'bea', 'dante']) { i++; if (uno && uno !== w) continue; const c = A[w], h = P.salta ? Math.max(0, sin((V.t + i * .22) * 4.4)) * .85 : P.su9 || 0; Object.assign(c, { x: uno ? 0 : (i - 1) * 1.02, y: h, z: uno || i === 1 ? .1 : 0, ry: uno ? 0 : (1 - i) * .16, v: P.v9 || 0, terra: !(h > .02), vy: cos((V.t + i * .22) * 4.4) * 4 }); Object.assign(c.anim, { saluto: 0, suona: 0, panico: 0, pensa: 0, mani: 0, plana: 0, umore: 0, parla9: 0, viso: 0, svenuto: 0 }, P, F, P.suona && w !== 'bea' ? { suona: 0, saluto: w === 'dante' ? 1 : 0, mani: w === 'virgilio' ? 'fianchi' : 0 } : {}); if (P.aria) c.terra = false; c.disegna(); } if (Math.random() < .2) sbuffo(caso9(6), Math.random() * 3, caso9(6), { c: '#ffe8a0', s: .05, s2: .02, d: 2.4, vy: .15 }); } });
+  },
+  // Il dito (o il mouse) gira attorno; se nessuno tocca, gira da sola.
+  camera9(cam, t, w, h, e, L, dt) {
+    const V = L.vet; if (!V) return; const C = G1, uno = CHI9[V.chi][1], su = h > w; if (C.cx || C.cy || C.zoom) { V.fermo = 6; } else if (V.fermo > 0) V.fermo -= dt; V.yaw -= C.cx || 0; V.pitch = clamp(V.pitch + (C.cy || 0), -.12, 1.1); if (C.zoom) V.zoom = clamp(V.zoom + C.zoom * .002, .55, 1.8); if (!(V.fermo > 0)) V.yaw += dt * (V.dove === 2 ? .1 : .32) * (V.dove === 2 && Math.abs(sin(V.yaw)) > .6 ? 0 : 1);
+    const alt = uno === 'bea' ? .06 : 0, q = [[.92, uno ? (su ? 5.6 : 4.1) : (su ? 8.6 : 4.7), .62], [1.24, uno ? (su ? 3 : 2.3) : (su ? 7.2 : 3.5), .55], [1.4, uno ? (su ? 2 : 1.45) : (su ? 6.4 : 2.9), .5]][V.dove], dt9 = dt || 0; V.y = molle(V.y === undefined ? q[0] : V.y, q[0] + alt + (V.cosa === 9 ? .4 : 0), 5, dt9); V.d = molle(V.d === undefined ? q[1] : V.d, q[1] * V.zoom, 5, dt9); const la = w / h > 1.2 ? .17 * V.d : 0, g = su ? -.16 * V.d : 0, S9 = sin(V.yaw), C9 = cos(V.yaw); cam.a = [C9 * la, V.y + g, -S9 * la]; cam.o = [cam.a[0] + S9 * cos(V.pitch) * V.d, Math.max(.12, V.y + g + sin(V.pitch) * V.d), cam.a[2] + C9 * cos(V.pitch) * V.d]; cam.fov = q[2]; cam.fuoco = [0, 0, 0]; cam.nebD = 0; cam.su = undefined; L.S.vicino = 0; L.S.fuoco = { d: V.d, forza: 1.15, largo: uno ? .9 : 1.6, raggio: .012 };
+  },
+};
+const caso9 = k => (Math.random() * 2 - 1) * k;
+AV9.vetrina = async (G, torna) => {
+  Schermo.chiudiMenu(); await G.apri('vetrina', { zitto: 1 }); G.velo = 1; G.veloA = 0; G.fermo = true; Schermo.nascondi(true); const V = G.liv.vet, gira = (k, L) => d => { V[k] = (V[k] + (d || 1) + L.length) % L.length; };
+  Schermo.menu({ cl: 'foto vetrina', indietro: () => { Schermo.nascondi(false); torna(); }, voci: () => [{ n: 'CHI', v: CHI9[V.chi][0], f: gira('chi', CHI9) }, { n: 'COSA FA', v: COSA9[V.cosa][0], f: gira('cosa', COSA9) }, { n: 'FACCIA', v: FACCE[V.faccia][0], f: gira('faccia', FACCE) }, { n: 'DA DOVE', v: DOVE9[V.dove][0], f: gira('dove', DOVE9) }, { n: 'INDIETRO', f: () => { Schermo.nascondi(false); torna(); } }], piede: 'TRASCINA PER GIRARE' });
+};

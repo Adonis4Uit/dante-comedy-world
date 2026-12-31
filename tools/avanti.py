@@ -17,9 +17,9 @@ class Modello:
         for o in s.T['ossa']: o[2] = [round(a + b, 5) for a, b in zip(o[2], d)]
     def metti(s, v, ossa, pesi): # pesi: lista di vettori lunghi quanto v
         W = np.stack(pesi + [np.zeros(v.sum())] * (4 - len(pesi)), 1); W /= W.sum(1, keepdims=True); s.W[v] = W; s.J[v] = [s.q[o] for o in ossa] + [0] * (4 - len(ossa))
-    def veste(s, su, giu, calza, forza=.62, largo=.17):
+    def veste(s, su, giu, calza, forza=.62, largo=.17, no=None): # «no»: punti da non toccare (la coda di Beatrice)
         x, y, z = s.P.T; L, Q = s.T['ossa'][s.q['LeftLeg']][2], s.T['ossa'][s.q['RightLeg']][2]; via = (np.minimum(np.hypot(x - L[0], z - calza[1]), np.hypot(x - Q[0], z - calza[1])) < calza[0]) & (y < calza[2])
-        v = (y > giu - .012) & (y < su) & (s.peso('Arm', 'Hand') < .3) & ~via; k = (sm(su, giu + .06, y) * forza)[v]; t = sm(-largo, largo, x)[v]; s.metti(v, ['Hips', 'LeftUpLeg', 'RightUpLeg'], [1 - k, k * t, k * (1 - t)]); print('  veste', v.sum(), 'gambe dentro', (via & (y > giu)).sum())
+        v = (y > giu - .012) & (y < su) & (s.peso('Arm', 'Hand') < .3) & ~via & (True if no is None else ~no); k = (sm(su, giu + .06, y) * forza)[v]; t = sm(-largo, largo, x)[v]; s.metti(v, ['Hips', 'LeftUpLeg', 'RightUpLeg'], [1 - k, k * t, k * (1 - t)]); print('  veste', v.sum(), 'gambe dentro', (via & (y > giu)).sum())
     def salva(s, nome):
         W = np.round(s.W * 255); W[np.arange(s.n), W.argmax(1)] += 255 - W.sum(1); s.V[:, 20:24] = s.J; s.V[:, 24:28] = W.astype(np.uint8); h = json.dumps(s.T, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(DOVE + nome, 'wb').write(zlib.compress(struct.pack('<I', len(h)) + h + s.V.tobytes() + s.I, 9)); print(nome, os.path.getsize(DOVE + nome) // 1024, 'KB', len(s.T['ossa']), 'ossa')
 def dante(m): m.veste(.74, .297, (.075, .045, .43))
@@ -48,7 +48,7 @@ def bea(m):
     m.nomi(); f = np.clip((ys[0] - y) / (ys[0] - ys[-1]) * (N - 1), 0, N - 1); i0 = np.minimum(f.astype(int), N - 2); r = f - i0
     for i in range(N - 1): v = coda & (i0 == i); a = r[v]; te = sm(1.5, 1.68, y)[v]; m.metti(v, [f'Coda{i}', f'Coda{i + 1}', 'Head'], [(1 - a) * (1 - te) + 1e-4, a * (1 - te), te])
     # la gonna corta e i capelli davanti
-    v = biondo & ~coda & (y > 1.2); m.metti(v, ['Head'], [np.ones(v.sum())]); m.veste(.93, .615, (.082, .02, .76), .8, .14); m.salva_test = coda
+    v = biondo & ~coda & (y > 1.2); m.metti(v, ['Head'], [np.ones(v.sum())]); m.veste(.93, .615, (.082, .02, .76), .8, .14, coda)
 if __name__ == '__main__':
     da = sys.argv[1]
     for n, f in (('dante', dante), ('virgilio', virgilio), ('bea', bea)):

@@ -3,7 +3,7 @@ import base64, glob, json, os, re, sys
 from PIL import Image
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); T = R + '/tre/'
 AV = '--avanti' in sys.argv; arg = [a for a in sys.argv[1:] if a[0] != '-']; OUT = arg[0] if arg else R + '/museo'; NOME = 'avanti' if AV else 'tre'
-ORDINE = ['base', 'scultore', 'forme', 'resa'] + ['avanti'] * AV + ['figure', 'arredi', 'comandi', 'mondo', 'ui', 'eroi', 'mostri', 'gioco', 'abitanti', 'selva', 'acheronte', 'vento', 'corsa', 'titolo', 'scalata', 'piazza', 'casa', 'foto', 'logo', 'apertura', 'main']
+ORDINE = ['base', 'scultore', 'forme', 'resa'] + ['avanti'] * AV + ['figure', 'arredi', 'comandi', 'mondo', 'ui', 'eroi', 'mostri', 'gioco', 'abitanti', 'selva', 'acheronte', 'vento', 'corsa', 'titolo'] + ['vetrina'] * AV + ['scalata', 'piazza', 'casa', 'foto', 'logo', 'apertura', 'main']
 def pulito(s): s = re.sub(r"^import .*?;\s*$", '', s, flags=re.M | re.S); return re.sub(r'\bexport (?=const |let |function|class |async )', '', s)
 js, visti = [], {}
 for m in ORDINE + ['audio']:

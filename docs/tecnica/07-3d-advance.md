@@ -51,8 +51,22 @@ A mezza definizione: da ogni punto dello schermo si cammina verso l'occhio in 18
 
 Senza `avanti.js` gli agganci non fanno niente: il 3D normale non cambia di un pixel.
 
+## Le facce (31/12)
+Tutto nello shader della pelle, senza ossa in più: la posizione di partenza del punto (`vB`) dice se è un occhio, la bocca o un sopracciglio.
+- **Palpebre**: due ellissi sugli occhi (`FACCE9[chi].oc`), riempite dall'alto col colore della pelle e un filo scuro di ciglia. L'occhio sotto è già bombato, quindi sembrano vere.
+- **Bocca**: un'ellisse che si apre sotto la linea delle labbra, con denti e lingua; intanto i punti del mento scendono.
+- **Sopracciglia**: i punti della fascia salgono o scendono.
+- `viso9(chi, stato)` decide la faccia: battito da solo, parla quando il fumetto è il suo (`Schermo.dia.w`), grida quando salta, `umore` come nel fotografo (`paura`, `ira`, `furbo`, `triste`), `parla9` per farlo parlare comunque. `stato.viso = [palpebre, bocca, sopracciglia, 0]` comanda a mano.
+- Per un personaggio nuovo: aggiungere le sue misure in `FACCE9` (occhi, bocca, sopracciglia, da che z comincia la faccia, colore delle palpebre).
+
+## La vetrina (`tre/vetrina.js`, solo in questa versione)
+Dal titolo, «GLI EROI DA VICINO»: chi, cosa fa, che faccia, da dove si guarda; si gira col dito e gira da sola.
+
+## La coda di Beatrice
+Un anello della catena non può piegarsi più di 0,36 radianti rispetto a quello prima, e se lei si gira o si sposta di colpo la coda va con lei. Attenzione in `tools/avanti.py`: `veste()` riceve `no=coda`, altrimenti la gonna si prende un pezzo di capelli (era il difetto delle prime prove).
+
 ## Cosa manca
 - Nemici, boss e comparse modellati (ogni personaggio costa 14 crediti: si chiede prima).
-- Facce che si muovono: battito delle palpebre, bocca, sopracciglia.
+- Mani che stringono davvero il manico della chitarra.
 - Terreni, alberi e oggetti con rilievo vero.
 - Misura su computer veri e una versione più leggera per i telefoni.
