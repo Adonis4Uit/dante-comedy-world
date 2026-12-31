@@ -38,14 +38,14 @@ ANC = dict(dante=(0, .86, .02, .945, .77, .48, .175, .955, .68, .74, .785), spet
 pulcinella=(.09, .77, .02, .975, .64, .49, .17, .945, .68, .68, .83), scheletro=(0, .95, .02, .975, .71, .405, .27, .78, .51, .70, .735), robot=(.12, .95, .11, .98, .74, .46, .28, .745, .59, .745, .8), fantasma=(.08, .92, .02, .97, .71, .30, .2, .80, .43, .71, .51), pecora=(0, .93, .02, .95, .75, .52, .165, .96, .695, .785, .825), gufo=(.03, .98, .16, .98, .69, .58, .32, .735, .72, .735, .8), pinguino=(0, .87, .02, .985, .715, .435, .24, .965, .59, .79, .69), diavolo=(.10, .96, .16, .985, .75, .57, .26, .905, .67, .73, .85),
 volpe=(.02, .82, .24, .98, .68, .56, .215, .925, .71, .685, .825), gatto=(.02, .93, .13, .98, .665, .49, .25, .757, .575, .77, .70), toro=(.07, .88, .14, .98, .67, .555, .18, .84, .72, .75, .88), medusa=(.2, .82, .2, .985, .68, .635, .21, .79, .72, .69, .855), ragazza=(.04, .93, .02, .95, .72, .49, .21, .855, .615, .73, .745), ragazzo=(.04, .85, .10, .98, .70, .577, .2, .88, .68, .70, .815), riccia=(.08, .86, .02, .92, .705, .508, .167, .83, .62, .717, .745), afro=(.02, .90, .02, .98, .73, .57, .183, .89, .68, .733, .81),
 nonna=(.05, .97, .14, .98, .76, .512, .24, .807, .62, .73, .77), punk=(.03, .78, .02, .97, .61, .572, .195, .735, .68, .63, .79), principessa=(.04, .92, .06, .815, .715, .472, .225, .82, .58, .73, .668), rana=(.02, .97, .16, .98, .61, .262, .387, .73, .40, .63, .53))
-PROF = dict(medusa=.10, gufo=.12, rana=.05, afro=.12, riccia=.16, toro=.10, diavolo=.14, volpe=.10, gatto=.10) # quanto scende il cappello (di serie .2)
+PROF = dict(fantasma=.03, medusa=.10, gufo=.12, rana=.0, afro=.12, riccia=.16, toro=.10, diavolo=.14, volpe=.10, gatto=.10) # quanto scende il cappello (di serie .2)
 MT = {}
 for g in (1, 2, 4): v = np.concatenate([((a[..., :3].max(-1).astype(int) + a[..., :3].min(-1)) / 2)[z == g] for (n, i), (a, z) in O.items() if i == 0]); MT[g] = float(np.percentile(v, 56))
 print('luce delle teste', MT); PEZZI, TESTE = {}, {}
 for n, q in ANC.items():
     if (n, 0) not in O: print('manca la testa', n); continue
     L, Rr, T, B, ex, ey, ew, nx, ny, mx, my = q; a0 = O[n, 0][0]; h0, w0 = a0.shape[:2]; s = 2.06 / ((B - T) * h0 * .6 + (Rr - L) * w0 * .4); cx, cy = (L + Rr) / 2 * w0, (T + B) / 2 * h0; p = lambda x, y: [round((x * w0 - cx) * s, 3), round((y * h0 - cy) * s, 3)]; pr = PROF.get(n, .2)
-    TESTE[n] = dict(f=[], o=[p(ex - ew / 2, ey), p(ex + ew / 2, ey - .01)], n=p(nx, ny), b=p(mx, my), c=[p(L + .01, T + (B - T) * (pr + .16)), p(Rr - .02, T + (B - T) * pr)], t=[round((L * w0 - cx) * s, 3), round((T * h0 - cy) * s, 3), round((Rr * w0 - cx) * s, 3), round((B * h0 - cy) * s, 3)])
+    TESTE[n] = dict(p=pr, f=[], o=[p(ex - ew / 2, ey), p(ex + ew / 2, ey - .01)], n=p(nx, ny), b=p(mx, my), c=[p(L + .01, T + (B - T) * (pr + .16)), p(Rr - .02, T + (B - T) * pr)], t=[round((L * w0 - cx) * s, 3), round((T * h0 - cy) * s, 3), round((Rr * w0 - cx) * s, 3), round((B * h0 - cy) * s, 3)])
     for i in range(3):
         a, z = O[n, i][0].copy(), O[n, i][1]; dx = dy = 0
         if i: # le altre due facce si allineano alla prima guardando la nuca e l'orecchio
@@ -79,7 +79,10 @@ for f, lista in zip(('c0', 'c1'), CAP):
         elif buio: # il bordo di sotto del buio si allarga: il suo contorno non deve restare come una riga sulla faccia
             jm = max(range(len(buio)), key=lambda j: buio[j][0]); buio = [(x, y if j <= jm else y + .06) for j, (x, y) in enumerate(buio)] + [(buio[0][0] - .02, buio[0][1] + .05)]; m = Image.new('L', (w, h)); ImageDraw.Draw(m).polygon([(x * w, y * h) for x, y in buio], fill=255); die = np.array(m) > 0
         if n == 'secchio': die &= hsv(a)[2] < .34; die = nd.binary_opening(die, iterations=1)
-        ava = a.copy(); ava[die] = 0; riponi('c_' + n, ava, K)
+        ava = a.copy(); ava[die] = 0
+        if n == 'secchio': # il manico davanti agli occhi non si può vedere: via tutto quello che sta sotto l'orlo
+            YY, XX = np.mgrid[0:h, 0:w]; ava[YY / h > np.interp(XX / w, [0, .05, .1, .2, .3, .4, .5, .6, .8, .92, .95, 1], [.84, .82, .69, .64, .592, .556, .53, .512, .502, .54, .605, .62])] = 0
+        riponi('c_' + n, ava, K)
         if die.any(): d_ = a.copy(); d_[~nd.binary_dilation(die, iterations=2)] = 0; riponi('d_' + n, d_, K)
         COSE['c_' + n] = dict(a=[round(e1[0], 3), round(e1[1], 3)], b=[round(e2[0], 3), round(e2[1], 3)], r=round(h / w, 4), d=1 if die.any() else 0)
 VIS = [('sole', 'occhi', (.555, .5), (.89, .47)), ('visore', 'occhi', (.60, .49), (.91, .46)), ('baffi', 'baffi', (.60, .42), 2.7), ('barba', 'bocca', (.66, .27), 3.3), ('benda', 'occhio', (.755, .57), 4.1), ('monocolo', 'occhio', (.68, .33), 2.0), ('naso', 'naso', (.5, .5), 1.15), ('bandana', 'baffi', (.74, .30), 4.5), ('maschera', 'occhi', (.5, .51), (.91, .5)), ('tondi', 'occhi', (.53, .5), (.865, .47)), ('cuori', 'occhi', (.51, .42), (.845, .42)), ('pipa', 'bocca', (.03, .47), 2.4)]

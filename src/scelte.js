@@ -42,14 +42,25 @@ export class SceltaGrafica {
   tap(x, y) { const n = GRAFICHE.length, w = (W - 16) / n, k = Math.floor((x - 8) / w); if (y > 26 && y < 146 && k >= 0 && k < n) { if (k !== this.i) { this.metti(k); return false; } return true; } if (y >= 146) return true; if (x > 250 && y < 22 && this.indietro) { sfx('menu'); go(this.indietro); } return false; }
   step() { this.t++; this.lama++; const n = GRAFICHE.length; if (this.t < 10) return; if (hit.left) this.metti((this.i + n - 1) % n); if (hit.right) this.metti((this.i + 1) % n); if ((hit.b || hit.start) && this.indietro) { sfx('menu'); go(this.indietro); return; } if (hit.a) { sfx('ok'); storeSave(); this.poi(); } }
   draw() {
+    if (SUP && !this.foto.vive) this.foto = anteprime(Math.floor((W - 16) / GRAFICHE.length) - 12, 64);
     const t = this.t, n = GRAFICHE.length, w = Math.floor((W - 16) / n); spr('sfondi/selva', 0, 0); fade(.55); rect(0, 0, W, 21, 'k'); textC('CON CHE GRAFICA GIOCHI?', 7, 'y');
     GRAFICHE.forEach((q, i) => { const x = 8 + i * w + 2, su = i === this.i, W1 = w - 4; rect(x - 1, 25, W1 + 2, 122, su ? 'y' : 'k'); rect(x, 26, W1, 120, su ? '#881400' : '#181028'); rect(x + 3, 42, W1 - 6, 66, 'k'); textC(q.n, 31, su ? 'w' : 'l', null, x + W1 / 2);
-      { const F = this.foto[q.v][(t >> 3) & 3]; if (F) { g.save(); g.imageSmoothingEnabled = q.v === 32; g.drawImage(F, x + 4, 43, W1 - 8, 64); g.restore(); } if (q.v === 32 && su && !SUP) { rect(x + 4, 92, W1 - 8, 15, 'k'); const s = statoS.err ? 'NON C\'È' : statoS.tot ? statoS.t + ' DI ' + statoS.tot : 'ARRIVA…'; textC(s, 95, (t >> 3) & 1 ? 'y' : 'w', null, x + W1 / 2); } } wrap(q.d, Math.floor((W1 - 6) / 8)).slice(0, 4).forEach((r, j) => textC(r, 110 + j * 9, su ? 'w' : 'l', null, x + W1 / 2)); });
-    rect(0, 150, W, 30, 'k'); textC('SI CAMBIA QUANDO VUOI NELLE OPZIONI', 154, 'l'); { const s = 'SI PARTE!', X = 160 - s.length * 4; tasto('a', X - tastoW('a') - 4, 165); text(s, X, 167, (t >> 4) & 1 ? 'y' : 'w'); }
+      { const f = (t >> 3) & 3, F = this.foto[q.v], S = immagini.super_ante, l = S && S.width / 4; g.save(); g.imageSmoothingEnabled = q.v === 32; if (F) g.drawImage(F[f], x + 4, 43, W1 - 8, 64); else if (l) g.drawImage(S, f * l, 0, l, S.height, x + 4, 43, W1 - 8, 64); g.restore(); if (q.v === 32 && su && !SUP) { rect(x + 4, 92, W1 - 8, 15, 'k'); const s = statoS.err ? 'NON C\'È' : statoS.tot ? statoS.t + ' DI ' + statoS.tot : 'ARRIVA…'; textC(s, 95, (t >> 3) & 1 ? 'y' : 'w', null, x + W1 / 2); } } wrap(q.d, Math.floor((W1 - 6) / 8)).slice(0, 4).forEach((r, j) => textC(r, 110 + j * 9, su ? 'w' : 'l', null, x + W1 / 2)); });
+    rect(0, 150, W, 30, 'k'); textC('SI CAMBIA QUANDO VUOI NELLE OPZIONI', 154, 'l'); { const s = 'SI PARTE!', X = 160 - s.length * 4 + ((tastoW('a') + 4) >> 1); tasto('a', X - tastoW('a') - 4, 165); text(s, X, 167, (t >> 4) & 1 ? 'y' : 'w'); }
     if (this.lama < 40 && this.prima) { const x = Math.min(W, this.lama * 9); g.save(); g.beginPath(); g.rect(x, 0, W - x, H); g.clip(); g.imageSmoothingEnabled = false; g.drawImage(this.prima, 0, 0, W, H); g.restore(); rect(x - 2, 0, 4, H, 'w'); rect(x - 5, 0, 3, H, 'y'); }
   }
 }
 // Quattro fotogrammi di gioco per ogni grafica, preparati una volta sola: così si vedono tutte insieme, qualunque sia quella accesa adesso.
+// Anche il 2.5D si muove (0.1.24): coi disegni veri se il pacchetto è già aperto, altrimenti con la striscia pronta super_ante (la rifà tools/ante.mjs).
+export function quadretto24(v, f, w, h) {
+  spr('sfondi/selva', -70, -84); const B = v === 32 && SUP && SUP.f._cima_selva; if (B) for (let i = 0; i * 16 < w; i++) g.drawImage(SUP.img[B[0]], B[1] + (i % 5) * 64, B[2], 64, 76, i * 16, h - 12, 16, 19); else { rect(0, h - 7, w, 7, '#5a3410'); rect(0, h - 7, w, 2, 'g'); }
+  const m = w >> 1, y = h - (B ? 8 : 6); sprBody('dante/corsa' + f, m - 30, y); sprBody('bea/' + (f & 1 ? 'chitarra' : 'fermo0'), m, y); sprBody('virgilio/fermo0', m + 30, y, true);
+  const c = document.createElement('canvas'); c.width = w * Z; c.height = h * Z; c.getContext('2d').drawImage(buf, 0, 0, w * Z, h * Z, 0, 0, w * Z, h * Z); return c;
+}
 function anteprime(w, h) {
-  const era = save.grafica, O = {}; if (era === 32) { save.grafica = 16; mettiZ(); } for (const { v } of GRAFICHE) { if (v === 32) { const F = immagini.super_ante; O[v] = [F, F, F, F]; continue; } save.grafica = v; setAtlas(atlas); O[v] = [0, 1, 2, 3].map(f => { spr('sfondi/selva', -70, -84); rect(0, h - 7, w, 7, '#5a3410'); rect(0, h - 7, w, 2, 'g'); const m = w >> 1; sprBody('dante/corsa' + f, m - 34, h - 6); sprBody('bea/' + (f & 1 ? 'chitarra' : 'fermo0'), m, h - 6); sprBody('virgilio/fermo0', m + 34, h - 6, true); const c = document.createElement('canvas'); c.width = w * Z; c.height = h * Z; c.getContext('2d').drawImage(buf, 0, 0, w * Z, h * Z, 0, 0, w * Z, h * Z); return c; }); } save.grafica = era; mettiZ(); setAtlas(atlas); return O;
+  const era = save.grafica, O = {}; for (const { v } of GRAFICHE) {
+    if (v === 32 && !SUP) continue;
+    save.grafica = v; mettiZ(v === 32 ? 4 : 2); setAtlas(atlas); O[v] = [0, 1, 2, 3].map(f => quadretto24(v, f, w, h));
+  }
+  save.grafica = era; mettiZ(); setAtlas(atlas); O.vive = !!SUP; return O;
 }
