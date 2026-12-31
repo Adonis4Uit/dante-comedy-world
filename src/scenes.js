@@ -401,7 +401,7 @@ export class Play {
     drawNascosti(this, cx, cy); acquaSopra(this, cx, cy); drawVelo(this, cx, cy); drawAmico(this, cx, cy); drawCarriola(this, cx, cy); drawStrade(this, cx, cy); drawTerzineSopra(this, cx, cy); drawMaestro(this, cx, cy); dettiFinestre(this); drawTocchi(this, cx, cy); drawSegreti(this, cx, cy); drawTaglia(this, cx, cy); if (this.soloFoto) { drawSopra(this, cx, cy); pulviscolo(true); drawShots(this, cx, cy); pulviscolo(false); wd.drawParts(); ariaS(this.def.id, wd.t, cx, cy); return; } drawGelo(this, cx, cy); drawSpeciale(this, cx, cy); drawSopra(this, cx, cy); pulviscolo(true); drawShots(this, cx, cy); pulviscolo(false); wd.drawParts(); ariaS(this.def.id, wd.t, cx, cy);
     if (superG()) { luceS(this, cx, cy); primoPianoS(this, cx); veloS(); }
     if (wd.darkA > .1) { const V = p.who === 'virgilio', L = [[p.cx - cx, p.cy - cy, V ? 104 : 44]]; if (p.partner === 'virgilio' && p.trail[0]) L.push([p.trail[0].x - cx, p.trail[0].y - 20 - cy, 40]); { const l = luceAmico(this); if (l) L.push([l[0] - cx, l[1] - cy, 62]); } for (const s of wd.shots) L.push([s.x + 5 - cx, s.y + 5 - cy, 14]); darkness(L, wd.darkA); }
-    if (!this.taglio && !this.finale) { const R9 = []; for (let i = this.pops.length - 1; i >= 0; i--) { const q = this.pops[i], n = q.s.length * 8, x = clamp(q.x - cx - n / 2, 4, Math.max(4, W - n - 4)), y = Math.max(32, q.y - cy); if (q.x - cx <= -24 || q.x - cx >= W + 24 || R9.some(r => x < r[0] + r[2] + 2 && x + n + 2 > r[0] && Math.abs(y - r[1]) < 9)) continue; R9.push([x, y, n]); if (q.t < 60 || (q.t >> 2) & 1) scritta9(q.s, x, y, q.c); } }
+    if (!this.taglio && !this.finale) { const R9 = [], E9 = this.etich9 && this.t - this.etich9[3] < 3 ? this.etich9 : null; for (let i = this.pops.length - 1; i >= 0; i--) { const q = this.pops[i], n = q.s.length * 8, x = clamp(q.x - cx - n / 2, 4, Math.max(4, W - n - 4)), y9 = q.y - cy, y = Math.max(32, E9 && x < E9[0] + E9[2] && x + n > E9[0] && Math.abs(y9 - E9[1]) < 11 ? E9[1] - 12 : y9); if (q.x - cx <= -24 || q.x - cx >= W + 24 || R9.some(r => x < r[0] + r[2] + 2 && x + n + 2 > r[0] && Math.abs(y - r[1]) < 9)) continue; R9.push([x, y, n]); if (q.t < 60 || (q.t >> 2) & 1) scritta9(q.s, x, y, q.c); } }
     if (this.imp > 0 && !p.dead) this.drawImpreca(cx, cy); if (this.flash > 0) fade(Math.min(.35, this.flash / 24)); if (MODI.neve || this.def.nevica) { pulviscolo(true); neve(this.t, cx); pulviscolo(false); } if (this.win > 14) this.festa();
     if (this.fumo2) { const f = this.fumo2; if (--f.t < 0 || f.e.gone) this.fumo2 = null; else { f.n += 1; this.fumo = { x: f.e.x + 8 - cx, y: f.e.y - 6 - cy, s: f.s, n: f.n, f: f.f }; } }
     if (this.fumo && !this.scheda && save.testi === 'striscia') drawPuntini(this.fumo, this.t);
@@ -595,7 +595,7 @@ export class Title {
 export function bigText(s, x, y, c = 'y', b = 'k') {
   if (!s) return; const key = s + c + b; let im = bigText.c[key];
   if (!im) {
-    const zb = superG9() ? Math.max(4, fino9) : 1; im = document.createElement('canvas'); im.width = (s.length * 16 + 6) * zb; im.height = 22 * zb; im.z = zb; const z = im.getContext('2d'); z.scale(zb, zb); z.imageSmoothingEnabled = false;
+    const zb = superG() ? Math.max(4, fine9) : 1; im = document.createElement('canvas'); im.width = (s.length * 16 + 6) * zb; im.height = 22 * zb; im.z = zb; const z = im.getContext('2d'); z.scale(zb, zb); z.imageSmoothingEnabled = false;
     const put = (col, ox, oy) => { const fc = fontCanvas(PAL[col]); for (let i = 0; i < s.length; i++) { const k = FONT_ORDER.indexOf(s[i]); if (k > 0) z.drawImage(fc, (k % 16) * fc.z * 8, (k >> 4) * fc.z * 8, fc.z * 8, fc.z * 8, i * 16 + ox, oy, 16, 16); } };
     for (const [ox, oy] of [[0, 2], [4, 2], [2, 0], [2, 4], [0, 0], [4, 4], [0, 4], [4, 0], [2, 6], [4, 6]]) put(b, ox, oy);
     put(c, 2, 2); bigText.c[key] = im;
@@ -623,7 +623,7 @@ export function bigCanvas(s) {
     px(PAL.k, 0, 3, 2); px(PAL.k, 0, 0, 2); px(PAL.r, 0, 3); px(PAL.y, 0, 0); q.globalCompositeOperation = 'source-atop'; bigC[s] = c; }
   return bigC[s];
 }
-import { atlas, svuota, nitidi, superG as superG9, fine9 as fino9 } from './core.js';
+import { atlas, svuota, nitidi, fine9 } from './core.js';
 function atlasRef() { return atlas; }
 svuota.push(() => { for (const k in bigC) delete bigC[k]; bigText.c = {}; });
 

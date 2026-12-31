@@ -180,7 +180,7 @@ window.DCWIndietro = () => { press('start'); setTimeout(() => release('start'), 
 
 // Disegni sui tasti: cambiano con chi guida.
 function vesti(subito) {
-  const s = app.scene; if (!s) return; root.classList.toggle('cinema', !!s.cinema); if (!isTouch) { if (misure && misure.ins > 30) insegna(misure.w, misure.ins); vestiPelle(); scriviLegenda(); return; }
+  const s = app.scene; if (!s) return; root.classList.toggle('cinema', !!s.cinema); root.classList.toggle('cine9', !!(s.scenaSp || s.finale || s.taglio)); if (!isTouch) { if (misure && misure.ins > 30) insegna(misure.w, misure.ins); vestiPelle(); scriviLegenda(); return; }
   vestiPelle(); const E = etichette(); for (const k of TASTI) { const q = E[k] || {}; tastoPad(k, { ...q, icona: q.icona === 'icone/libro' ? 'icone/pagina' : q.icona, giu: premuti.has(k) }); }
   direzioni(['left', 'right', 'up', 'down'].filter(k => premuti.has(k)), leva); if (misure) { if (misure.ins > 30) insegna(misure.w, misure.ins); if (misure.pan) pannello(misure.w, misure.pan, padOra().t); }
 }

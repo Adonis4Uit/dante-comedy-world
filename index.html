@@ -52,6 +52,7 @@ canvas{display:none;image-rendering:crisp-edges;image-rendering:pixelated;pointe
 #scelta u{text-decoration:none;display:grid;place-items:center;flex:none;width:48px;height:52px;border-radius:10px;background:linear-gradient(#f8d838,#b07800);color:#201000;font-size:24px;font-weight:900;box-shadow:0 3px 0 #000}
 #scelta .ok{width:auto;height:44px;margin:8px 4px 0;font-size:16px;background:linear-gradient(#38d050,#087020);color:#fff}
 #scelta i{display:inline-block;width:62px;height:35px;border-radius:5px;background:#000 center/cover;margin-top:3px;border:2px solid #000}
+canvas.t{transition:opacity .2s}.cine9:not(.cabinato) canvas.t{opacity:.1!important}
 #legenda{display:none;color:#f0e0b0;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;pointer-events:none;text-align:center;white-space:normal}
 #legenda b{display:inline-block;background:#fcfcfc;color:#000;border-radius:3px;box-shadow:0 2px 0 #a0a0a8;padding:0 6px;margin:0 5px 0 12px;font-weight:700;line-height:1.35}
 #legenda.colonna{text-align:left;background:rgba(10,4,20,.72);border-radius:10px;padding:10px 8px 4px 12px;box-sizing:border-box}#legenda.colonna div{margin:0 0 7px}#legenda.colonna b{margin-left:0}
@@ -4772,7 +4773,7 @@ class Play {
     drawNascosti(this, cx, cy); acquaSopra(this, cx, cy); drawVelo(this, cx, cy); drawAmico(this, cx, cy); drawCarriola(this, cx, cy); drawStrade(this, cx, cy); drawTerzineSopra(this, cx, cy); drawMaestro(this, cx, cy); dettiFinestre(this); drawTocchi(this, cx, cy); drawSegreti(this, cx, cy); drawTaglia(this, cx, cy); if (this.soloFoto) { drawSopra(this, cx, cy); pulviscolo(true); drawShots(this, cx, cy); pulviscolo(false); wd.drawParts(); ariaS(this.def.id, wd.t, cx, cy); return; } drawGelo(this, cx, cy); drawSpeciale(this, cx, cy); drawSopra(this, cx, cy); pulviscolo(true); drawShots(this, cx, cy); pulviscolo(false); wd.drawParts(); ariaS(this.def.id, wd.t, cx, cy);
     if (superG()) { luceS(this, cx, cy); primoPianoS(this, cx); veloS(); }
     if (wd.darkA > .1) { const V = p.who === 'virgilio', L = [[p.cx - cx, p.cy - cy, V ? 104 : 44]]; if (p.partner === 'virgilio' && p.trail[0]) L.push([p.trail[0].x - cx, p.trail[0].y - 20 - cy, 40]); { const l = luceAmico(this); if (l) L.push([l[0] - cx, l[1] - cy, 62]); } for (const s of wd.shots) L.push([s.x + 5 - cx, s.y + 5 - cy, 14]); darkness(L, wd.darkA); }
-    if (!this.taglio && !this.finale) { const R9 = []; for (let i = this.pops.length - 1; i >= 0; i--) { const q = this.pops[i], n = q.s.length * 8, x = clamp(q.x - cx - n / 2, 4, Math.max(4, W - n - 4)), y = Math.max(32, q.y - cy); if (q.x - cx <= -24 || q.x - cx >= W + 24 || R9.some(r => x < r[0] + r[2] + 2 && x + n + 2 > r[0] && Math.abs(y - r[1]) < 9)) continue; R9.push([x, y, n]); if (q.t < 60 || (q.t >> 2) & 1) scritta9(q.s, x, y, q.c); } }
+    if (!this.taglio && !this.finale) { const R9 = [], E9 = this.etich9 && this.t - this.etich9[3] < 3 ? this.etich9 : null; for (let i = this.pops.length - 1; i >= 0; i--) { const q = this.pops[i], n = q.s.length * 8, x = clamp(q.x - cx - n / 2, 4, Math.max(4, W - n - 4)), y9 = q.y - cy, y = Math.max(32, E9 && x < E9[0] + E9[2] && x + n > E9[0] && Math.abs(y9 - E9[1]) < 11 ? E9[1] - 12 : y9); if (q.x - cx <= -24 || q.x - cx >= W + 24 || R9.some(r => x < r[0] + r[2] + 2 && x + n + 2 > r[0] && Math.abs(y - r[1]) < 9)) continue; R9.push([x, y, n]); if (q.t < 60 || (q.t >> 2) & 1) scritta9(q.s, x, y, q.c); } }
     if (this.imp > 0 && !p.dead) this.drawImpreca(cx, cy); if (this.flash > 0) fade(Math.min(.35, this.flash / 24)); if (MODI.neve || this.def.nevica) { pulviscolo(true); neve(this.t, cx); pulviscolo(false); } if (this.win > 14) this.festa();
     if (this.fumo2) { const f = this.fumo2; if (--f.t < 0 || f.e.gone) this.fumo2 = null; else { f.n += 1; this.fumo = { x: f.e.x + 8 - cx, y: f.e.y - 6 - cy, s: f.s, n: f.n, f: f.f }; } }
     if (this.fumo && !this.scheda && save.testi === 'striscia') drawPuntini(this.fumo, this.t);
@@ -4966,7 +4967,7 @@ class Title {
 function bigText(s, x, y, c = 'y', b = 'k') {
   if (!s) return; const key = s + c + b; let im = bigText.c[key];
   if (!im) {
-    const zb = superG9() ? Math.max(4, fino9) : 1; im = document.createElement('canvas'); im.width = (s.length * 16 + 6) * zb; im.height = 22 * zb; im.z = zb; const z = im.getContext('2d'); z.scale(zb, zb); z.imageSmoothingEnabled = false;
+    const zb = superG() ? Math.max(4, fine9) : 1; im = document.createElement('canvas'); im.width = (s.length * 16 + 6) * zb; im.height = 22 * zb; im.z = zb; const z = im.getContext('2d'); z.scale(zb, zb); z.imageSmoothingEnabled = false;
     const put = (col, ox, oy) => { const fc = fontCanvas(PAL[col]); for (let i = 0; i < s.length; i++) { const k = FONT_ORDER.indexOf(s[i]); if (k > 0) z.drawImage(fc, (k % 16) * fc.z * 8, (k >> 4) * fc.z * 8, fc.z * 8, fc.z * 8, i * 16 + ox, oy, 16, 16); } };
     for (const [ox, oy] of [[0, 2], [4, 2], [2, 0], [2, 4], [0, 0], [4, 4], [0, 4], [4, 0], [2, 6], [4, 6]]) put(b, ox, oy);
     put(c, 2, 2); bigText.c[key] = im;
@@ -10456,7 +10457,7 @@ function drawConsigli(gm, cx, cy) {
   // Leva da cercare: freccia che indica da che parte.
   if (gm.porta9 && G < 3) { const l = gm.wd.spawns.find(s => s.c === 'l'), e = gm.wd.ents.find(q => q.k === 'l'); if (!l || e && e.on || !gm.wd.grid.some(r => r.includes('D'))) gm.porta9 = 0; else if (Math.abs(l.x - p.cx) > 40) { const d = sign(l.x - p.cx), x = d > 0 ? W - 34 : 34, y = clamp(l.y - cy - 20, 48, H - 50), o = (t >> 3) & 3; rect(x - 22, y - 11, 44, 22, 'k'); rect(x - 21, y - 10, 42, 20, '#881400'); const [a, b] = frameSize('scena/leva'); g.save(); g.translate(x - d * 8, y + 8); g.scale(.8, .8); spr('scena/leva', -(a >> 1), -b); g.restore(); for (let i = 0; i < 6; i++) rect(x + d * (14 - i + o), y - i, d, 1 + i * 2, 'y'); } else { const o = (t >> 3) & 3; for (let i = 0; i < 5; i++) rect(l.x - cx - 4 + i, l.y - cy - 40 + i + o, 9 - i * 2, 1, 'y'); } }
   // Boss che si può colpire solo in certi momenti.
-  if (gm.boss && G < 3) for (const b of gm.boss.parti || [gm.boss]) if (b && b.chiuso9 && b.vuln && !b.dying && !b.gone) { const x = b.x + b.w / 2 - cx, y = Math.max(ALTO + 14, b.y - cy - 24 - ((t >> 3) & 1) * 2), s = 'COLPISCI ORA!'; rect(x - s.length * 4 - 3, y - 2, s.length * 8 + 6, 11, 'k'); text(s, clamp(x - s.length * 4, 4, W - s.length * 8 - 4), y, (t >> 3) & 1 ? 'y' : 'w'); for (let i = 0; i < 4; i++) rect(x - 4 + i, y + 10 + i, 8 - i * 2, 1, 'y'); }
+  if (gm.boss && G < 3) for (const b of gm.boss.parti || [gm.boss]) if (b && b.chiuso9 && b.vuln && !b.dying && !b.gone) { const x = b.x + b.w / 2 - cx, y = Math.max(ALTO + 14, b.y - cy - 24 - ((t >> 3) & 1) * 2), s = 'COLPISCI ORA!', x9 = clamp(x - s.length * 4, 4, W - s.length * 8 - 4); gm.etich9 = [x9 - 3, y, s.length * 8 + 6, gm.t]; rect(x9 - 3, y - 2, s.length * 8 + 6, 11, 'k'); text(s, x9, y, (t >> 3) & 1 ? 'y' : 'w'); for (let i = 0; i < 4; i++) rect(x - 4 + i, y + 10 + i, 8 - i * 2, 1, 'y'); }
 }
 
 // ---------- due battute all'inizio di ogni tappa: dicono dove siamo e cosa aspettarsi ----------
@@ -12678,7 +12679,7 @@ window.DCWIndietro = () => { press('start'); setTimeout(() => release('start'), 
 
 // Disegni sui tasti: cambiano con chi guida.
 function vesti(subito) {
-  const s = app.scene; if (!s) return; root.classList.toggle('cinema', !!s.cinema); if (!isTouch) { if (misure && misure.ins > 30) insegna(misure.w, misure.ins); vestiPelle(); scriviLegenda(); return; }
+  const s = app.scene; if (!s) return; root.classList.toggle('cinema', !!s.cinema); root.classList.toggle('cine9', !!(s.scenaSp || s.finale || s.taglio)); if (!isTouch) { if (misure && misure.ins > 30) insegna(misure.w, misure.ins); vestiPelle(); scriviLegenda(); return; }
   vestiPelle(); const E = etichette(); for (const k of TASTI) { const q = E[k] || {}; tastoPad(k, { ...q, icona: q.icona === 'icone/libro' ? 'icone/pagina' : q.icona, giu: premuti.has(k) }); }
   direzioni(['left', 'right', 'up', 'down'].filter(k => premuti.has(k)), leva); if (misure) { if (misure.ins > 30) insegna(misure.w, misure.ins); if (misure.pan) pannello(misure.w, misure.pan, padOra().t); }
 }
