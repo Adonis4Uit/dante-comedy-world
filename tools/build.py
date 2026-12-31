@@ -60,7 +60,9 @@ js = []
 for m in order:
     p = f'{R}/src/{m}.js'
     if not os.path.exists(p): continue
-    s = open(p).read(); s = re.sub(r"^import .*?;\s*$", '', s, flags=re.M | re.S); s = re.sub(r'^export (?=const|let|function|class|async)', '', s, flags=re.M)
+    s = open(p).read()
+    for q in re.findall(r'^import [^;]*\bas\b[^;]*;', s, flags=re.M): raise SystemExit('import con «as» in ' + p + ': i file si uniscono, gli alias spariscono. ' + q[:90])
+    s = re.sub(r"^import .*?;\s*$", '', s, flags=re.M | re.S); s = re.sub(r'^export (?=const|let|function|class|async)', '', s, flags=re.M)
     js.append(f'// ==== {m}.js ====\n' + s)
 # Due funzioni con lo stesso nome in moduli diversi si coprirebbero in silenzio: meglio fermarsi subito.
 visti = {}

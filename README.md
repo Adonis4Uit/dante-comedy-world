@@ -37,6 +37,10 @@ Presentazione, trailer e libretto: **https://adonisgagliardi.com/dantecomedyworl
 
 Sul telefono ci sono **venti controller**, **diciassette copertine del cabinato** e **sette vestiti per la barra in alto**, con le luci attorno che si accendono dove si vuole: si cambiano col tondo «Pad», mentre il gioco aspetta. I tasti cambiano disegno con chi guida e, nei menu, dicono cosa fanno.
 
+## Al computer
+
+Lo schermo sta al centro di un cabinato, uno per ogni copertina, con la luce dell'ora vera. **+** e **-** cambiano la misura, **F** mette tutto schermo, **F9** fa comparire un foglio di calcolo quando arriva il capo. L'interruttore in basso funziona.
+
 ## In tre dimensioni
 
 Dal menu, «In 3D» apre un gioco a parte in 3D vero (WebGL 2, motore nostro, nessuna libreria): la selva che si gira con una manovella, l'Acheronte, la bufera, Lucifero da scalare, la piazza dei nove cerchi, il Gran Premio dei Gironi, Casa Alighieri da arredare e il fotografo. Si gioca anche in due a schermo diviso e con gli occhialini rossi e blu. Sorgenti in `tre/`, si costruisce con `python3 tools/tre.py`.

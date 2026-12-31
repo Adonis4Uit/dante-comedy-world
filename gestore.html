@@ -71,7 +71,7 @@ const CASA = [{"formato":"dcw-pacchetto","v":1,"autore":"AdoniS4U","t":176700000
 
 // Nucleo: schermo, colori, comandi, disegno. Risoluzione vera 320x180, 60 passi al secondo.
 
-const VERSIONE = '0.1.21';
+const VERSIONE = '0.1.22';
 // Versione dimostrativa: Paradiso e Selva, il resto nel gioco completo. La partita resta la stessa e continua di là.
 const DEMO = !!window.DCWDemo || /[?&]demo\b/.test(location.search);
 const W = 320, H = 180, TILE = 16;
@@ -144,6 +144,10 @@ function scambiaV(on, BASE) { if (on === vScambio) return; vScambio = on; for (c
 function prontaS(s) {
   const I = SUP.img, i = s[0], v = I[i]; if (!v || typeof v !== 'string') return !!(v && v.width); if (!SUP.apre) SUP.apre = {}; if (SUP.apre[i]) return false; SUP.apre[i] = 1; const im = new Image(); im.onload = () => { (im.decode ? im.decode().catch(() => 0) : Promise.resolve()).then(() => { I[i] = im; for (const f of [fonti, ...Object.values(fontiE)]) for (const k in f) if (SUP.f[k] && SUP.f[k][0] === i) delete f[k]; }); }; im.src = v; return false;
 }
+// Gli eroi a 8 punti (otto/…): si usano per il gigante e sugli schermi grandi, solo quando il disegno in uso è proprio quello di serie (niente vestiti).
+let nitido9 = 0;
+function nitidi(si) { nitido9 = si ? 1 : 0; }
+function otto9(k, m) { const h = SUP.f['otto/' + k]; return h && h[8] === m[0] && h[9] === m[1] && h[10] === m[2] && prontaS(h) ? h : null; }
 const apparecchia = L => { if (superG()) for (const k of L) if (SUP.f[k]) prontaS(SUP.f[k]); };
 function fonte(k) {
   const M9 = epoca ? fontiE[epoca] : fonti; if (M9[k]) return M9[k]; if (superG()) { const s = SUP.f[k]; if (s && uguale0(k) && prontaS(s)) return (M9[k] = [SUP.img[s[0]], s[1] + s[5], s[2] + s[6], s[7] || 4, s]); if (vestiS && atlas !== base) { const v = vestiS(k); if (v) return (M9[k] = v); } }
@@ -190,8 +194,8 @@ function spr(name, x, y, flip = false, tint = null, flipY = false) {
   if (!f) { mancanti[name] = (mancanti[name] | 0) + 1; return; } // niente quadratini viola: i nomi che mancano si leggono dalle prove
   x = Math.round(x); y = Math.round(y);
   if (x > W || y > H || x + f[2] < 0 || y + f[3] < 0) return;
-  const q = fonte(name), src = tint ? tinted(name, tint) : q[0], m = q[4];
-  if (m) { const z9 = m[7] || 4, a = m[5] / z9, b = m[6] / z9, w = m[3] / z9, h = m[4] / z9, X = tint ? 0 : m[1], Y = tint ? 0 : m[2]; if (!flip && !flipY) { g.drawImage(src, X, Y, m[3], m[4], x - a, y - b, w, h); return; } g.save(); g.translate(x + (flip ? f[2] : 0), y + (flipY ? f[3] : 0)); g.scale(flip ? -1 : 1, flipY ? -1 : 1); g.drawImage(src, X, Y, m[3], m[4], -a, -b, w, h); g.restore(); return; }
+  const q = fonte(name); let src = tint ? tinted(name, tint) : q[0], m = q[4];
+  if (m) { if ((nitido9 || fine9) && !tint && superG() && src === SUP.img[m[0]]) { const h = otto9(name, m); if (h) { src = SUP.img[h[0]]; m = h; } } const z9 = m[7] || 4, a = m[5] / z9, b = m[6] / z9, w = m[3] / z9, h = m[4] / z9, X = tint ? 0 : m[1], Y = tint ? 0 : m[2]; if (!flip && !flipY) { g.drawImage(src, X, Y, m[3], m[4], x - a, y - b, w, h); return; } g.save(); g.translate(x + (flip ? f[2] : 0), y + (flipY ? f[3] : 0)); g.scale(flip ? -1 : 1, flipY ? -1 : 1); g.drawImage(src, X, Y, m[3], m[4], -a, -b, w, h); g.restore(); return; }
   const sx = tint ? 0 : q[1], sy = tint ? 0 : q[2], sw = f[2] * q[3], sh = f[3] * q[3];
   if (!flip && !flipY) { g.drawImage(src, sx, sy, sw, sh, x, y, f[2], f[3]); return; }
   g.save();
@@ -218,7 +222,7 @@ const fontCache = {};
 function fontCanvas(color) {
   if (fontCache[color]) return fontCache[color];
   const f = FRAMES.font, s = fonte('font'), c = document.createElement('canvas');
-  const zf = superG() ? 4 : 2; c.width = f[2] * zf; c.height = f[3] * zf; c.z = zf;
+  const zf = superG() ? Math.max(4, fine9) : 2; c.width = f[2] * zf; c.height = f[3] * zf; c.z = zf;
   const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
   x.drawImage(s[0], s[1], s[2], f[2] * s[3], f[3] * s[3], 0, 0, c.width, c.height);
   x.globalCompositeOperation = 'source-in';

@@ -17,7 +17,7 @@ Se dice «App non installata», la firma di prova è cambiata: crea prima un cod
 ## Con il cavo, dal computer
 ```
 adb devices                                   # il telefono deve comparire
-adb install -r Dante-Comedy-World-0.1.21.apk  # -r = sopra a quella vecchia
+adb install -r Dante-Comedy-World-0.1.22.apk  # -r = sopra a quella vecchia
 adb shell monkey -p com.adonis4u.dantecomedyworld.prova 1   # la apre
 adb uninstall com.adonis4u.dantecomedyworld.prova           # la toglie, partita compresa
 ```

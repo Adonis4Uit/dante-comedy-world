@@ -39,7 +39,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 - `src/*.js` sono moduli ES **uniti in un file solo** da `tools/build.py` (toglie `import` ed `export`). Quindi: ogni nome a livello alto deve essere **unico in tutto `src/`** (il costruttore avvisa «nome doppio», tranne nelle dichiarazioni con più nomi sulla stessa riga: lì lo dice la sintassi); gli `import` in cima; un solo `export` per riga e a inizio riga. L'ordine dei file è in `tools/build.py` (`order`): un file nuovo va aggiunto lì.
 - Schermo logico **320×180**, mattonelle 16×16, 60 passi al secondo fissi, buffer 640×360 (`Z = 2`; in super grafica 1280×720, `Z = 4`, o `Z = 3` se il telefono fatica). `Z` cambia mentre si gioca: non salvarlo in una costante. Disegni a 8 bit in `assets/`, a 16 bit (doppi) in `assets/hd/` con gli stessi nomi. `sedici()` dice quale si usa. `fonte(nome)` dà immagine, posizione e punti per pixel. Per disegnare un pezzo in un'altra epoca: `conEpoca(8|16|32, () => …)` (dentro non si chiama mai `mettiZ`).
 - **Super grafica 2.5D** (`save.grafica === 32`, `superG()`): fotogrammi in `assets/super/s*.webp` + `super.json` (nome → foglio, x, y, larghezza, altezza, margine sinistro, margine sopra), chiusi da `python3 tools/super.py` in `museo/super-grafica.js`, caricato da `caricaSuper()` solo quando serve. Chi non ha il disegno usa quello a 16 bit ingrandito. Gli oggetti senza sprite (disegnati a rettangoli dal codice) hanno `cosaS(nome, x, y, w, h)` con i disegni `cosa/*`; i colpi dei boss passano da `COLPI` in `supera.js`. `pulviscolo(true)` trasforma i rettangolini in puntini morbidi. Vestiti e varianti: `vestitoS` in `pacchi.js`.
-- **Pacchetti a parte** accanto alla pagina (stessa cartella quando il gioco è installato, `museo/` nella repo): `museo-immagini.js`, `super-grafica.js`, `copertine.js`. Un file nuovo così va aggiunto anche in `MainActivity.java`.
+- **Pacchetti a parte** accanto alla pagina (stessa cartella quando il gioco è installato, `museo/` nella repo): `museo-immagini.js`, `super-grafica.js`, `copertine.js`. Un file nuovo così va aggiunto anche in `MainActivity.java`. I cabinati del computer sono `pc-<id>.webp` (nel web, Windows, Linux e Mac; esclusi dall'APK).
 - **Pagina 3D**: `tre.html` e `tre-dati.js`, stessa cartella quando il gioco è installato.
 - `assets/pelle/` = immagini fuori dal foglio, per la cornice: `pan_*` fondali dei pad, `sk_*` copertine, `ic_*` icone dipinte.
 - Livelli: mappe di caratteri in `src/levels.js`, `cerchi.js`, `basso.js`, `extra.js`; tre tappe per cerchio in `tappe.js`. Cosa crea ogni carattere: `MAKE`, `ITEM`, `DECO` in `actors.js` e nei file che li estendono. `world.js` appoggia a terra gli oggetti da solo.
@@ -53,6 +53,8 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `bosses.js`, `capi.js`, `capi2.js`, `nemesi.js` | boss |
 | `consigli.js` | quattro difficoltà, consigli a fumetto, come si batte ogni boss, battute di inizio tappa |
 | `partite.js` | cinque partite: scegli, copia, ricomincia, cancella |
+| `sala.js` | cabinato attorno allo schermo del computer: misure, tasti F, + e -, F9, interruttore, ora vera (`MISURE`, `misuraOra`, `sala9`, tabella `PC9` scritta da `tools/arte/sale.py`) |
+| `orbite.js` | aureole e foglie d'alloro che girano attorno (`orbite9`) |
 | `scelte.js` | cambio arma veloce, scelta della grafica all'inizio della partita |
 | `prima.js` | scelta della grafica alla prima apertura e dopo un aggiornamento (`save.vers`) |
 | `supera.js` | super grafica: caricamento, terreni, luci, ombre, acqua, primo piano, colpi |
@@ -70,6 +72,13 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `laboratorio.js`, `officina.js`, `blocco.js` | laboratorio, officina segreta, password |
 | `nuvola.js` | salvataggi col codice (sito e app) |
 | `main.js` | impaginazione, tocchi, pulsanti fuori dal gioco. Le misure in `luce` sono sempre in punti della pagina: sui telefoni con la fascia in alto (`#bordi`) ogni sottrazione doppia sposta le luci (`tests/luci.mjs` controlla) |
+
+## Da ricordare (0.1.22)
+- **Mai «as» negli import**: i file si uniscono e gli alias spariscono (il costruttore ora si ferma e lo dice). Due funzioni con lo stesso nome in due file si sovrascrivono in silenzio: usare nomi con un suffisso.
+- `fine9`: sui monitor grandi la super grafica si disegna a 6 o 8 punti (`mettiFine` in `core.js`, deciso in `fit()`); se il computer fatica torna a 4 da sola. `nitidi(1)` fa usare gli eroi a 8 punti anche a `Z` normale (gigante).
+- Un arredo nuovo che deve stare per terra va in `piede9()` di `world.js`; `node tests/appoggi.mjs` controlla tutte le tappe.
+- Scene a schermo pieno (`gm.scenaSp`, `gm.finale`, `gm.taglio`): i trofei aspettano e i comandi del telefono si fanno trasparenti (`html.cine9`).
+- Chi apre una schermata da leggere partendo dal gioco: `lettura()` in `main.js` decide i comandi piccoli ai lati.
 
 ## Il gioco in 3D (`tre/`, dalla 0.1.21)
 È una pagina a parte, `museo/tre.html` + `museo/tre-dati.js`, costruita da `python3 tools/tre.py` (con un argomento scrive in un'altra cartella). Stesse regole dei moduli: file uniti in uno, nomi a livello alto unici, ordine in `ORDINE`. Documento completo: `docs/tecnica/06-motore-3d.md`.

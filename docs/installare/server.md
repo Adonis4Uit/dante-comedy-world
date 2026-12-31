@@ -8,7 +8,7 @@
 Tutto funziona, tranne i salvataggi col codice, che hanno bisogno di Node.js.
 
 ```bash
-V=0.1.21; D=/var/www/html/dante
+V=0.1.22; D=/var/www/html/dante
 curl -LO "https://github.com/Adonis4Uit/dante-comedy-world/releases/download/v$V/Dante-Comedy-World-$V-web.zip"
 mkdir -p "$D" && unzip -o "Dante-Comedy-World-$V-web.zip" -d "$D"
 ```

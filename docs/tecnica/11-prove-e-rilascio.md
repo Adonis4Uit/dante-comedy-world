@@ -27,6 +27,8 @@ node tests/percorso.mjs 4      # solo un cerchio
 ```
 Lanciarne due o tre insieme, non di più: con il computer carico alcune falliscono per lentezza. Una prova rossa si rilancia da sola prima di crederle.
 
+`tests/appoggi.mjs` (0.1.22) costruisce tutte le tappe e controlla che arredi, persone e panni stesi abbiano terra sotto. `tests/percorso.mjs` è lento: si lancia a pezzi (`node tests/percorso.mjs 0 1 2`).
+
 ## Le foto
 Le prove dicono se funziona, non se è bello. `tools/prove/` ha gli script per fotografare tutto (elenco in `LEGGIMI.md`). **Le foto si guardano sempre.**
 

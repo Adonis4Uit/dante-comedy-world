@@ -12,7 +12,7 @@ Computer a 64 bit (x86_64), qualunque distribuzione.
 
 ## Scaricare dal terminale
 ```bash
-V=0.1.21
+V=0.1.22
 B="https://github.com/Adonis4Uit/dante-comedy-world/releases/download/v$V"
 curl -LO "$B/dante-comedy-world_${V}_amd64.deb"                    # Debian e parenti
 curl -LO "$B/dante-comedy-world-$V-1.x86_64.rpm"                   # Fedora e parenti

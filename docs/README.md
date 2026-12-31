@@ -29,6 +29,7 @@ Si parte da qui. Ogni documento sta in piedi da solo: si può aprire quello che 
 | [ARTE.md](ARTE.md) | come si fanno i disegni |
 | [STORIA.md](STORIA.md) | tutto quello che è stato fatto, dal primo giorno |
 | [FUTURO.md](FUTURO.md) | idee approvate e possibili strade |
+| [IDEE-100.md](IDEE-100.md) | le cento idee nuove del 31 dicembre, tutte approvate, da fare a gruppi |
 
 ## Regole di questi documenti
 - Italiano semplice, frasi corte. I nomi delle funzioni restano quelli del codice.

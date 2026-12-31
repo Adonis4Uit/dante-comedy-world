@@ -43,7 +43,7 @@ import { passoIncontri, drawIncontri } from './incontri.js';
 import { fatti9, preparaOb, chiudiOb, drawOb, scegliTaglia, drawTaglia, segnaNemico, drawPercorso, drawFreccia, lavagna, Foto9, Segnala, Enciclopedia, Bacheca, Riassunto, manca9 } from './aiuti.js';
 import { stepLista, drawLista } from './affari.js';
 import { annota, stepPuntata, stepTavola, drawTavola, drawTavolaSopra, passaTavola, Diario, Cinema9 } from './vignette.js';
-import { stepCarattere, reagisci, umore9, drawFinestre, ombreLunghe, frenaSveni, drawSvieni, Svenimenti } from './carattere.js';
+import { stepCarattere, reagisci, umore9, drawFinestre, ombreLunghe, dettiFinestre, frenaSveni, drawSvieni, Svenimenti } from './carattere.js';
 import { coro9, stepNatura, scegliRemix, coloreChitarra } from './liuteria.js';
 import { Torneo, stepRuoli, Sfondi9 } from './torneo.js';
 import { stepSegreti, drawSegreti, mettiGemma, paccoGemma } from './segreti.js';
@@ -78,7 +78,7 @@ function drawSipario(q, t) {
 }
 export function stepApp() {
   app.t++;
-  if (app.next) { app.out++; if (app.out > 18) { const m = app.next; app.next = null; app.out = -18; clearInput(); app.scene = m(); app.scene.step && 0; } return; }
+  if (app.next) { app.out++; if (app.out > 18) { const m = app.next; app.next = null; app.out = -18; clearInput(); app.scene = m(); if (app.scene instanceof Play) app.ui = 'gioco'; } return; }
   if (app.out < 0) app.out++;
   { const S9 = app.scene; stepAvvisi(S9.scenaSp || S9.finale || S9.taglio); } app.scene.step();
 }
@@ -397,11 +397,11 @@ export class Play {
     pulviscolo(true); for (const e of wd.ents) if (!(e.deco || e.k || e.trig) && !e.gone) disegnaE(this, e, cx, cy); pulviscolo(false);
     if (this.boss && !this.boss.pass) this.boss.draw(cx, cy);
     if (this.vis) sprBody('virgilio/lanterna', this.vis.x - cx, this.vis.y - cy + 1, true);
-    if (this.trans) this.drawTrans(cx, cy); else if (this.entrata) this.drawEntrata(cx, cy); else if (this.corsa) drawCorsa(this, cx, cy); else { const G = gigante(this), sella = mezzo(this) ? mezzo(this).su || 0 : 0; if (sella) { g.save(); g.translate(0, -sella); } if (G > 1) { g.save(); const X = p.cx - cx, Y = p.feet - cy; g.translate(X, Y); g.scale(G, G); g.translate(-X, -Y); } if (!(p.nasc9 > 0)) p.draw(cx, cy); if (G > 1) g.restore(); if (sella) g.restore(); drawMezzo(this, cx, cy); }
-    drawNascosti(this, cx, cy); acquaSopra(this, cx, cy); drawVelo(this, cx, cy); drawAmico(this, cx, cy); drawCarriola(this, cx, cy); drawStrade(this, cx, cy); drawTerzineSopra(this, cx, cy); drawMaestro(this, cx, cy); drawTocchi(this, cx, cy); drawSegreti(this, cx, cy); drawTaglia(this, cx, cy); if (this.soloFoto) { drawSopra(this, cx, cy); pulviscolo(true); drawShots(this, cx, cy); pulviscolo(false); wd.drawParts(); ariaS(this.def.id, wd.t, cx, cy); return; } drawGelo(this, cx, cy); drawSpeciale(this, cx, cy); drawSopra(this, cx, cy); pulviscolo(true); drawShots(this, cx, cy); pulviscolo(false); wd.drawParts(); ariaS(this.def.id, wd.t, cx, cy);
+    if (this.trans) this.drawTrans(cx, cy); else if (this.entrata) this.drawEntrata(cx, cy); else if (this.corsa) drawCorsa(this, cx, cy); else { const G = gigante(this), sella = mezzo(this) ? mezzo(this).su || 0 : 0; if (sella) { g.save(); g.translate(0, -sella); } if (G > 1) { nitidi(1); g.save(); const X = p.cx - cx, Y = p.feet - cy; g.translate(X, Y); g.scale(G, G); g.translate(-X, -Y); } if (!(p.nasc9 > 0)) p.draw(cx, cy); if (G > 1) { g.restore(); nitidi(0); } if (sella) g.restore(); drawMezzo(this, cx, cy); }
+    drawNascosti(this, cx, cy); acquaSopra(this, cx, cy); drawVelo(this, cx, cy); drawAmico(this, cx, cy); drawCarriola(this, cx, cy); drawStrade(this, cx, cy); drawTerzineSopra(this, cx, cy); drawMaestro(this, cx, cy); dettiFinestre(this); drawTocchi(this, cx, cy); drawSegreti(this, cx, cy); drawTaglia(this, cx, cy); if (this.soloFoto) { drawSopra(this, cx, cy); pulviscolo(true); drawShots(this, cx, cy); pulviscolo(false); wd.drawParts(); ariaS(this.def.id, wd.t, cx, cy); return; } drawGelo(this, cx, cy); drawSpeciale(this, cx, cy); drawSopra(this, cx, cy); pulviscolo(true); drawShots(this, cx, cy); pulviscolo(false); wd.drawParts(); ariaS(this.def.id, wd.t, cx, cy);
     if (superG()) { luceS(this, cx, cy); primoPianoS(this, cx); veloS(); }
     if (wd.darkA > .1) { const V = p.who === 'virgilio', L = [[p.cx - cx, p.cy - cy, V ? 104 : 44]]; if (p.partner === 'virgilio' && p.trail[0]) L.push([p.trail[0].x - cx, p.trail[0].y - 20 - cy, 40]); { const l = luceAmico(this); if (l) L.push([l[0] - cx, l[1] - cy, 62]); } for (const s of wd.shots) L.push([s.x + 5 - cx, s.y + 5 - cy, 14]); darkness(L, wd.darkA); }
-    if (!this.taglio && !this.finale) { const R9 = []; for (let i = this.pops.length - 1; i >= 0; i--) { const q = this.pops[i], n = q.s.length * 8, x = clamp(q.x - cx - n / 2, 4, Math.max(4, W - n - 4)), y = Math.max(32, q.y - cy); if (q.x - cx <= -24 || q.x - cx >= W + 24 || R9.some(r => x < r[0] + r[2] + 2 && x + n + 2 > r[0] && Math.abs(y - r[1]) < 9)) continue; R9.push([x, y, n]); if (q.t < 60 || (q.t >> 2) & 1) scritta9(q.s, x, y, q.c); } }
+    if (!this.taglio && !this.finale) { const R9 = [], E9 = this.etich9 && this.t - this.etich9[3] < 3 ? this.etich9 : null; for (let i = this.pops.length - 1; i >= 0; i--) { const q = this.pops[i], n = q.s.length * 8, x = clamp(q.x - cx - n / 2, 4, Math.max(4, W - n - 4)), y9 = q.y - cy, y = Math.max(32, E9 && x < E9[0] + E9[2] && x + n > E9[0] && Math.abs(y9 - E9[1]) < 11 ? E9[1] - 12 : y9); if (q.x - cx <= -24 || q.x - cx >= W + 24 || R9.some(r => x < r[0] + r[2] + 2 && x + n + 2 > r[0] && Math.abs(y - r[1]) < 9)) continue; R9.push([x, y, n]); if (q.t < 60 || (q.t >> 2) & 1) scritta9(q.s, x, y, q.c); } }
     if (this.imp > 0 && !p.dead) this.drawImpreca(cx, cy); if (this.flash > 0) fade(Math.min(.35, this.flash / 24)); if (MODI.neve || this.def.nevica) { pulviscolo(true); neve(this.t, cx); pulviscolo(false); } if (this.win > 14) this.festa();
     if (this.fumo2) { const f = this.fumo2; if (--f.t < 0 || f.e.gone) this.fumo2 = null; else { f.n += 1; this.fumo = { x: f.e.x + 8 - cx, y: f.e.y - 6 - cy, s: f.s, n: f.n, f: f.f }; } }
     if (this.fumo && !this.scheda && save.testi === 'striscia') drawPuntini(this.fumo, this.t);
@@ -595,12 +595,12 @@ export class Title {
 export function bigText(s, x, y, c = 'y', b = 'k') {
   if (!s) return; const key = s + c + b; let im = bigText.c[key];
   if (!im) {
-    im = document.createElement('canvas'); im.width = s.length * 16 + 6; im.height = 22; const z = im.getContext('2d'); z.imageSmoothingEnabled = false;
+    const zb = superG() ? Math.max(4, fine9) : 1; im = document.createElement('canvas'); im.width = (s.length * 16 + 6) * zb; im.height = 22 * zb; im.z = zb; const z = im.getContext('2d'); z.scale(zb, zb); z.imageSmoothingEnabled = false;
     const put = (col, ox, oy) => { const fc = fontCanvas(PAL[col]); for (let i = 0; i < s.length; i++) { const k = FONT_ORDER.indexOf(s[i]); if (k > 0) z.drawImage(fc, (k % 16) * fc.z * 8, (k >> 4) * fc.z * 8, fc.z * 8, fc.z * 8, i * 16 + ox, oy, 16, 16); } };
     for (const [ox, oy] of [[0, 2], [4, 2], [2, 0], [2, 4], [0, 0], [4, 4], [0, 4], [4, 0], [2, 6], [4, 6]]) put(b, ox, oy);
     put(c, 2, 2); bigText.c[key] = im;
   }
-  g.drawImage(im, Math.round(x), Math.round(y));
+  g.drawImage(im, Math.round(x), Math.round(y), im.width / im.z, 22);
 }
 bigText.c = {};
 // Lettere giganti 4x, ricavate dal font 8x8 con bordo e spessore.
@@ -614,7 +614,7 @@ export function logo(cx, y, z = 1, k = 9) {
 export function logoLargo(cx, y, h) {
   if (save.logo === 'primo' || !hasFrame('titolo/logo')) { logo(cx, y, h / 120); return; } const f = fonte('titolo/logo'), [a, b] = frameSize('titolo/logo'), w = a * h / b, m = f[4]; g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(f[0], f[1], f[2], m ? m[3] : a * f[3], m ? m[4] : b * f[3], cx - w / 2, y, w, h); g.restore(); g.imageSmoothingEnabled = save.grafica === 32;
 }
-export function big(s, x, y) { g.drawImage(bigCanvas(s), Math.round(x), Math.round(y)); }
+export function big(s, x, y) { const l9 = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(bigCanvas(s), Math.round(x), Math.round(y)); g.imageSmoothingEnabled = l9; }
 export function bigCanvas(s) {
   if (!bigC[s]) { const c = document.createElement('canvas'); c.width = s.length * 27 + 6; c.height = 30; const q = c.getContext('2d'), t = document.createElement('canvas'); t.width = s.length * 8; t.height = 8; const z = t.getContext('2d'); const f = FRAMES.font; const O = " !\"'(),-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWXYZ"; q.imageSmoothingEnabled = false;
     const im = document.createElement('canvas'); im.width = f[2]; im.height = f[3]; im.getContext('2d').drawImage(atlasRef(), f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]);
@@ -623,7 +623,7 @@ export function bigCanvas(s) {
     px(PAL.k, 0, 3, 2); px(PAL.k, 0, 0, 2); px(PAL.r, 0, 3); px(PAL.y, 0, 0); q.globalCompositeOperation = 'source-atop'; bigC[s] = c; }
   return bigC[s];
 }
-import { atlas, svuota } from './core.js';
+import { atlas, svuota, nitidi, fine9 } from './core.js';
 function atlasRef() { return atlas; }
 svuota.push(() => { for (const k in bigC) delete bigC[k]; bigText.c = {}; });
 

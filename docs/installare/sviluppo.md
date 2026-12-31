@@ -68,7 +68,7 @@ npx -y electron@45 corpo
 
 # pacchetti per Linux
 npx -y @electron/packager@20 corpo "Dante Comedy World" --platform=linux --arch=x64 --electron-version=45.8.2 --out uscita --asar --executable-name=dante-comedy-world
-bash linux/build-linux.sh 0.1.21 "uscita/Dante Comedy World-linux-x64" uscita-linux
+bash linux/build-linux.sh 0.1.22 "uscita/Dante Comedy World-linux-x64" uscita-linux
 
 # Android (JDK 21, ANDROID_HOME impostato)
 cd android && ./gradlew assembleRelease

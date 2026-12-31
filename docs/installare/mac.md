@@ -14,7 +14,7 @@ Non sai quale? Menu Apple › Informazioni su questo Mac.
 
 ## Dal terminale
 ```bash
-V=0.1.21; A=AppleSilicon      # oppure Intel
+V=0.1.22; A=AppleSilicon      # oppure Intel
 curl -LO "https://github.com/Adonis4Uit/dante-comedy-world/releases/download/v$V/Dante-Comedy-World-$V-Mac-$A.zip"
 shasum -a 256 Dante-Comedy-World-$V-Mac-$A.zip      # da confrontare con la pagina della Release
 ditto -x -k Dante-Comedy-World-$V-Mac-$A.zip /Applications

@@ -6,6 +6,13 @@ La pagina disegna una cornice da sala giochi: insegna sopra, schermo al centro, 
 - **Diciassette copertine** (`SKIN`): titolo, disegno, luci e aria che si muove. Ogni copertina ha tre tagli: normale, larga, alta. Quelle in più stanno in `copertine.js`.
 - Le luci si accendono dove si vuole: tutto, solo in basso, da nessuna parte.
 
+## Il cabinato del computer (`sala.js`, dalla 0.1.22)
+Solo dove non si gioca con le dita. Attorno allo schermo c'è un'illustrazione per copertina, `pc-<id>.webp`, con un rettangolo scuro al centro. `PC9` dice dove sta quel rettangolo (lo misura `tools/arte/sale.py`): `sala9` stira solo i bordi con `border-image`, così le figure non si deformano a nessuna misura.
+- Misure in `MISURE`: ottimale (quella di serie), piccola, media, grande, molto grande, tutto lo schermo. Una per la finestra (`save.misura`) e una per lo schermo intero (`save.misuraP`).
+- Tasti in `tastiSala`: F, + e -, F9. L'interruttore è `interruttore9`, il foglio di calcolo è `capo9`.
+- `ORA9` tinge la stanza con l'ora del computer. `scriviLegenda` abbassa i tasti premuti.
+- Una copertina nuova senza il suo `pc-<id>.webp` mostra solo il colore di fondo: va disegnata e misurata con `tools/arte/sale.py`.
+
 ## Venti controller (`pad.js`)
 Ogni pad è una riga di `PADS`: nome, materiale (`t`), comando di sinistra (`s`: croce, frecce, leva, disco, pomello, timone…) e posizione dei tasti. I tasti cambiano disegno con chi guida e, nei menu, dicono cosa fanno (`etichette()`). Si cambiano col tondo «Pad» mentre il gioco aspetta.
 

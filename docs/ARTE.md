@@ -44,6 +44,23 @@ Pose di chi mira (in su, in diagonale, in giù, naso al cielo) per Dante, Virgil
 ## Disegni della 0.1.19
 In `tools/arte/sandbox/`: `epoche19.py` (richieste: prima il foglio in 2.5D, poi lo stesso foglio rifatto in pixel dando come stile i nostri sprite ingranditi), `foglio2d.py` + `ric19.json` (**taglio generico**: una ricetta dice foglio, gemello a pixel, griglia, nome e misura di ogni cella; fa in un colpo 2.5D e 16 bit), `facce19.py` (ritratti ritagliati dalle figure intere). Qui: `python3 tools/arte/epoche19.py cartella` riempie le tre grafiche e il foglio `s8`. Per un disegno nuovo conviene partire da questi. Fotografie: `node tools/prove/ep19.mjs`, `ep19b.mjs`, `ris19.mjs`.
 
+## Disegni della 0.1.22
+Dove stanno i pezzi, in `tools/arte/sandbox/` (da lanciare in `~/s25` nella sandbox) e in `tools/arte/` (qui):
+| Cosa | Richieste | Taglio | Qui |
+|---|---|---|---|
+| Virgilio col naso dei ritratti (2.5D) | `reqO.json` | `virgN_taglia.py` | `virgn.py` (fogli s9 naso gigante, s10 naso nuovo; il vecchio è `vprima/`) |
+| Naso a 16 e 8 bit | nessuna: ritocco al pixel | | `naso16.py` (vecchi in `assets/hd/vprima`, `assets/vprima`) |
+| Gargoyle, nuoto a 16 bit | `reqP.json` | `ric22.json` con `foglio2d.py`, `nuopx.py` | `nuovi22.py` (foglio s11) |
+| Schermata iniziale | `reqT.json` | `tit22.py` | `titolo22.py` |
+| Illustrazioni nitide (speciali, combo, caricamento) | `reqSP.json` | `ilp.py` (1280×720) | `titolo22.py` |
+| Sigla, primi piani, correzioni | `reqSI.json` | `si22.py`, `tg22.py` | `titolo22.py` |
+| **Eroi a 8 punti** (gigante, schermi grandi) | nessuna: dai fogli grezzi di prima | `otto.py` ritrova da solo ogni posa, `otto2.py` chiude il foglio | `titolo22.py` (nomi `otto/…`) |
+| Cabinati del computer | `reqPC.json` | `pcv.py` | `museo/pc-<id>.webp`, poi `sale.py` misura il buco nero per lo schermo |
+
+Ordine per rifare `super.json` partendo da quello di git: `naso16.py`, `virgn.py`, `nuovi22.py`, `titolo22.py`, poi `python3 tools/super.py`.
+Nel super foglio ogni voce può avere un ottavo numero: i punti per punto logico (4 se manca). I fogli dal 12 in su sono **pigri**: si aprono solo quando servono; `apparecchia([nomi])` li prepara in anticipo, intanto si vede il disegno a 16 bit.
+**Attenzione**: il generatore aggiunge barbe corte, baffi e cicatrici quando «nitido» diventa «realistico». Ingrandire ogni viso prima di accettarlo; per togliere un particolare basta una richiesta di modifica («Keep this picture exactly as it is… change only one thing»). Il filtro di sicurezza blocca i paragoni con i bambini accanto a Beatrice: scrivere «smooth face without beard».
+
 ## Cornice, pad e copertine
 - Fondali dei pad: 4:3, centro liscio e vuoto, decorazioni solo sui bordi → `tools/arte/sandbox/pannelli.py` → `assets/pelle/pan_<tema>.webp`.
 - Copertine: ognuna ha tre tagli. Larga (21:9) e alta (3:2): `copertine2.py` dà le richieste partendo dalla 16:9, i file vanno in `assets/copertine/<id>_w.webp` e `<id>_t.webp`, poi `python3 tools/copertine.py`. Le colonne laterali del computer sono `lato_dante_s` e `lato_virgilio_s`.

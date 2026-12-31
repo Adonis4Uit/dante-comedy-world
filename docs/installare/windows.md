@@ -14,7 +14,7 @@ Windows 10 o 11, 64 bit.
 
 ## Dal terminale (PowerShell)
 ```powershell
-$v = '0.1.21'
+$v = '0.1.22'
 $u = "https://github.com/Adonis4Uit/dante-comedy-world/releases/download/v$v"
 
 # installazione silenziosa

@@ -38,5 +38,5 @@ android {
 }
 
 // Il gioco è un file solo: si copia dentro l'app a ogni compilazione.
-tasks.register('copiaGioco', Copy) { from rootProject.file('../index.html'), rootProject.file('../gestore.html'), rootProject.fileTree('../museo'); into 'src/main/assets' }
+tasks.register('copiaGioco', Copy) { from rootProject.file('../index.html'), rootProject.file('../gestore.html'), rootProject.fileTree('../museo') { exclude 'pc-*.webp' }; into 'src/main/assets' }
 tasks.named('preBuild') { dependsOn 'copiaGioco' }
