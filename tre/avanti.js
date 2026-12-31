@@ -39,7 +39,7 @@ void main(){if(uAl<.99){vec2 q=gl_FragCoord.xy;if(fract(sin(dot(floor(q),vec2(12
  vec3 r=reflect(-v,n);vec3 F=f0+(max(vec3(1.-ru),f0)-f0)*pow(1.-nv,5.);c+=cielo(r,ru*6.5)*F*oc*mix(.5,1.,clamp(r.y+.6,0.,1.));
  c+=uBordo*pow(1.-nv,3.4)*(.3+.7*s)*oc*.55;
  for(int i=0;i<8;i++){if(i>=uNL)break;vec3 l=uLP[i].xyz-vP;float d=length(l);float k=clamp(1.-d/uLP[i].w,0.,1.);k*=k;l/=d+.001;float q=dot(n,l);vec3 ql=mix(vec3(max(0.,q)),vec3(clamp((q+.4)/1.4,0.,1.),clamp((q+.15)/1.15,0.,1.),clamp((q+.1)/1.1,0.,1.)),pe);c+=(di*ql+ggx(n,v,l,ru,f0))*uLC[i]*k*mix(.6,1.,oc);}
- c+=uEmC*uEm;c=nebbia(c,vP);if(!(c.r+c.g+c.b<3e3))c=a;o=vec4(max(c,vec3(0.)),1.);}`;
+ if(uCg.w>90.)c+=a*smoothstep(.12,.32,min(a.g,a.b)-a.r)*2.2;c+=uEmC*uEm;c=nebbia(c,vP);if(!(c.r+c.g+c.b<3e3))c=a;o=vec4(max(c,vec3(0.)),1.);}`;
 const VS_PO = `layout(location=0) in vec3 aP;layout(location=4) in uvec4 aJ;layout(location=5) in vec4 aW;uniform mat4 uB[40],uL;uniform vec3 uLo,uDi;void main(){gl_Position=uL*(uB[aJ.x]*aW.x+uB[aJ.y]*aW.y+uB[aJ.z]*aW.z+uB[aJ.w]*aW.w)*vec4(uLo+uDi*aP,1.);}`;
 // L'aria: quanta luce arriva in ogni punto fra l'occhio e le cose (i raggi fra gli alberi), e l'ombra morbida negli angoli.
 const FS_ARIA = `in vec2 u;out vec4 o;uniform sampler2D uZ;uniform sampler2DShadow uOm;uniform mat4 uI,uL,uVP;uniform vec3 uOcchio,uSole,uSoleC,uNebC;uniform vec4 uA;uniform vec4 uR;
@@ -141,7 +141,7 @@ AV9.posa = (F, chi, T0, s, lista) => {
 };
 
 // Le bestie e i capi modellati: ossa con un nome, ogni osso gira attorno alla sua giuntura. R = { Osso: [x, y, z] }. Dà le matrici delle ossa, o niente se il modello non c'è (allora si disegna quello scolpito).
-AV9.bestia = (k, T0, R, o = {}) => { const X = mod9[k]; if (!X || AV9.plastilina) return null; const G = {}, L = [], out = new Float32Array(40 * 16); X.ossa.forEach(([n, p, c], i) => { const r = R[n], A = p < 0 ? T0 : L[p]; let m = r ? M.per(A, G9(c, r[0] || 0, r[1] || 0, r[2] || 0)) : A; if (r && r[3]) m = M.per(m, M.per(M.trs(c[0], c[1], c[2], 0, 0, 0, r[3]), M.trs(-c[0], -c[1], -c[2]))); L[i] = G[n] = m; out.set(m, i * 16); }); const s = Math.hypot(T0[0], T0[1], T0[2]), q = X.meta9 || (X.meta9 = X.lo.map((v, i) => v + X.di[i] / 2)); lista.push({ m: X, T: M.trs(0, 0, 0), o: { ...o, ossa: out, c9: M.punto(T0, q), r9: Math.hypot(...X.di) * .75 * s } }); return G; };
+AV9.bestia = (k, T0, R, o = {}, dove = lista) => { const X = mod9[k]; if (!X || AV9.plastilina) return null; const G = {}, L = [], out = new Float32Array(40 * 16); X.ossa.forEach(([n, p, c], i) => { const r = R[n], A = p < 0 ? T0 : L[p]; let m = r ? M.per(A, G9(c, r[0] || 0, r[1] || 0, r[2] || 0)) : A; if (r && r[3]) m = M.per(m, M.per(M.trs(c[0], c[1], c[2], 0, 0, 0, r[3]), M.trs(-c[0], -c[1], -c[2]))); L[i] = G[n] = m; out.set(m, i * 16); }); const s = Math.hypot(T0[0], T0[1], T0[2]), q = X.meta9 || (X.meta9 = X.lo.map((v, i) => v + X.di[i] / 2)); dove.push({ m: X, T: M.trs(0, 0, 0), o: { ...o, ossa: out, c9: M.punto(T0, q), r9: Math.hypot(...X.di) * .75 * s } }); return G; };
 
 // La chitarra di Beatrice, sempre elettrica: legno laccato, battipenna, tre microfoni, ponte, manopole, tasti e meccaniche.
 AV9.chitarra = () => { const R9 = PI / 2, cr = '#dfe4ee', TA = [], PU = []; for (let i = 0; i < 15; i++) { const y = .6 - .43 * (1 - Math.pow(2, -(15 - i) / 12)) / (1 - Math.pow(2, -15 / 12)); TA.push(scatola(0, y, .0325, .0235, .0016, .0022, .001)); if ([3, 5, 7, 9, 12].includes(15 - i)) PU.push(uovo(0, y + .012, .031, .0045, .0045, .002)); }

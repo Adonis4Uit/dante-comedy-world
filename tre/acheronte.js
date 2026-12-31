@@ -39,8 +39,8 @@ class BossCaronte {
 }
 const testa9 = (L, G) => { L.traghetto.sk = 0; L.traghetto.corre = 0; };
 
-LIVELLI.acheronte = { nome: 'L\'ACHERONTE', sotto: 'SI PREGA DI PRENDERE IL NUMERO', cielo: ['acheronte'], musica: 'acheronte', terra: { su: 'ciottoli', giu: 'roccia', colSu: '#b8b0c8', colGiu: '#988fa8' }, muro: { tex: 'mattoni', col: '#b0a8c0' },
-  luce: () => ({ sole: { d: [-.5, .66, .56], c: [1.0, .95, 1.4] }, su: [.24, .26, .5], giu: [.1, .12, .2], bordo: [.35, .4, .8], neb: { c: [.045, .05, .12], da: 18, den: .021, y: -2, dy: .25 }, cielo: { k: 'acheronte', su: [.01, .01, .04], giu: [.03, .04, .09], volte: 4 }, bagliore: .75, espo: 1.28, sat: 1.12, terra: .2 }),
+LIVELLI.acheronte = { nome: 'L\'ACHERONTE', sotto: 'SI PREGA DI PRENDERE IL NUMERO', cielo: ['acheronte'], musica: 'acheronte', terra: { su: 'ciottoli', giu: 'roccia', colSu: '#a8a4bc', colGiu: '#988fa8' }, muro: { tex: 'mattoni', col: '#b0a8c0' },
+  luce: () => ({ sole: { d: [-.5, .66, .56], c: [1.0, .95, 1.4] }, su: [.24, .26, .5], giu: [.1, .12, .2], bordo: [.35, .4, .8], neb: { c: [.045, .05, .12], da: 18, den: .021, y: -2, dy: .25 }, cielo: { k: 'acheronte', su: [.01, .01, .04], giu: [.03, .04, .09], volte: 4 }, bagliore: .75, espo: 1.28, sat: 1.1, terra: .26 }),
   costruisci(L, G) {
     L.parte = [-7, 0, 0, PI / 2]; L.fondo = -3; L.via = [[-10, 0, 0], [14, 0, 0], [30, 0, 5], [47, 0, 0], [58, 0, 0], [74, 0, -10], [92, 0, -14], [112, 0, -6], [128, 0, 0], [150, 0, 0], [175, 0, 0]]; L.acqua(80, -1.25, 0, 130, 60, { c1: '#0a1428', c2: '#2c5474', onda: .11, passo: 2.6, sch: '#a8c8e0' });
     // --- la banchina e la coda
