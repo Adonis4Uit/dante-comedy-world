@@ -1,0 +1,36 @@
+# Documentazione di Dante Comedy World
+
+Si parte da qui. Ogni documento sta in piedi da solo: si può aprire quello che serve senza leggere gli altri.
+
+## Per chi gioca
+| Documento | Cosa c'è |
+|---|---|
+| [INSTALLARE.md](INSTALLARE.md) | quale file scaricare, in due minuti |
+| [installare/](installare/) | guida passo passo per [Android](installare/android.md), [Windows](installare/windows.md), [Mac](installare/mac.md), [Linux](installare/linux.md), [iPhone, iPad e browser](installare/browser.md) |
+| [MOD.md](MOD.md) | officina, laboratorio, gestore e pacchetti `.dcw` |
+| Manuale e guida strategica | sul sito, da sfogliare e in PDF |
+
+## Per chi ci lavora
+| Documento | In una riga |
+|---|---|
+| [tecnica/01-panoramica.md](tecnica/01-panoramica.md) | come sta insieme tutto: cartelle, costruzione, giro del tempo |
+| [tecnica/02-motore-2d.md](tecnica/02-motore-2d.md) | comandi, mondo, urti, personaggi, nemici, boss, scene |
+| [tecnica/03-grafica.md](tecnica/03-grafica.md) | 8 bit, 16 bit, super 2.5D, epoche, lente |
+| [tecnica/04-livelli.md](tecnica/04-livelli.md) | mappe di lettere, tappe, viaggi; come si aggiunge un livello, un nemico, un boss |
+| [tecnica/05-interfaccia.md](tecnica/05-interfaccia.md) | cabinato, copertine, luci, pad, barra, messaggi, opzioni |
+| [tecnica/06-motore-3d.md](tecnica/06-motore-3d.md) | il gioco in 3D: scultore, luce, fisica, livelli |
+| [tecnica/07-3d-advance.md](tecnica/07-3d-advance.md) | la versione realistica: modelli, scheletri, materiali, aria |
+| [tecnica/08-audio.md](tecnica/08-audio.md) | quattro canali, brani scritti a lettere, effetti |
+| [tecnica/09-dati.md](tecnica/09-dati.md) | salvataggi, partite, codice sul sito, pacchetti, archivio |
+| [tecnica/10-app-e-server.md](tecnica/10-app-e-server.md) | Android, Electron, pacchetti Linux, modulo del sito, sicurezza |
+| [tecnica/11-prove-e-rilascio.md](tecnica/11-prove-e-rilascio.md) | prove automatiche, fotografie, rilascio, museo |
+| [installare/sviluppo.md](installare/sviluppo.md) | preparare il computer per lavorarci, sistema per sistema |
+| [installare/server.md](installare/server.md) | mettere il gioco su un sito, statico o Node.js |
+| [ARTE.md](ARTE.md) | come si fanno i disegni |
+| [STORIA.md](STORIA.md) | tutto quello che è stato fatto, dal primo giorno |
+| [FUTURO.md](FUTURO.md) | idee approvate e possibili strade |
+
+## Regole di questi documenti
+- Italiano semplice, frasi corte. I nomi delle funzioni restano quelli del codice.
+- Mai chiavi, password o indirizzi privati. La combinazione segreta dell'officina non si scrive.
+- Quando cambia una cosa nel codice si cambia anche la riga che la racconta, nello stesso rilascio.
