@@ -11,7 +11,7 @@ Solo dove non si gioca con le dita. Attorno allo schermo c'è un'illustrazione p
 - Misure in `MISURE`: ottimale (quella di serie), piccola, media, grande, molto grande, tutto lo schermo. Una per la finestra (`save.misura`) e una per lo schermo intero (`save.misuraP`).
 - Tasti in `tastiSala`: F, + e -, F9. L'interruttore è `interruttore9`, il foglio di calcolo è `capo9`.
 - `ORA9` tinge la stanza con l'ora del computer. `scriviLegenda` abbassa i tasti premuti.
-- Una copertina nuova senza il suo `pc-<id>.webp` usa quella della sala giochi.
+- Una copertina nuova senza il suo `pc-<id>.webp` mostra solo il colore di fondo: va disegnata e misurata con `tools/arte/sale.py`.
 
 ## Venti controller (`pad.js`)
 Ogni pad è una riga di `PADS`: nome, materiale (`t`), comando di sinistra (`s`: croce, frecce, leva, disco, pomello, timone…) e posizione dei tasti. I tasti cambiano disegno con chi guida e, nei menu, dicono cosa fanno (`etichette()`). Si cambiano col tondo «Pad» mentre il gioco aspetta.
