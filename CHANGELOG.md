@@ -1,5 +1,37 @@
 # Novità
 
+## 0.1.25
+**Tutto tondo.** Il gioco in 3D è rifatto da capo, partendo da quello che non andava: la partenza a quadretti, i tasti brutti, gli avvisi uno sopra l'altro, il cambio di personaggio e nessuna uscita in vista.
+
+### Si gioca subito in 3D vero
+- **La selva comincia a 360 gradi**: niente più partenza di lato a pixel. In fondo al sentiero c'è un portone, e una leva da non toccare.
+- **Dante, Virgilio e Beatrice veri**, con faccia che parla, palpebre, vestiti che si muovono e la coda di Beatrice che ondeggia. Il peso si vede: si piegano in curva, frenano, si caricano prima di colpire.
+- **Nemici e capi modellati uno per uno**: diavoletti, pipistrelli, tronchi permalosi, turisti, la lupa, Caronte, Minosse, Lucifero e le anime in coda.
+
+### Il mondo
+- **Selva nuova**: querce con la faccia addormentata e funghi che fanno luce, erba, felci, campanule e bacche che si piegano al vento e quando passi, un sentiero di terra battuta.
+- Terreni, muri e assi ridisegnati, acqua che riflette il cielo, ombre sotto gli alberi. La lanterna di Virgilio illumina davvero.
+
+### Mosse e poteri
+- **Il cambio è un salto**: i due si incrociano in aria con le loro scie, e chi arriva fa l'onda. Beatrice fa la capriola, Virgilio gira composto, Dante un po' meno.
+- **Tre colpi di fila**, il terzo più forte: parole d'oro con la scia d'inchiostro, fendenti di luce, onde di chitarra con note e saette. Il tempo si ferma un attimo quando il colpo entra.
+- **Le super** hanno colonne di luce, parole di fuoco che girano e fulmini sui nemici.
+
+### Tasti, avvisi e uscite
+- **Tasti dipinti** per il telefono: la leva nasce sotto il dito, il colpo cambia disegno con il personaggio, sul cambio c'è la faccia di chi entra, attorno alla super c'è quanto manca.
+- **Gli avvisi stanno in una colonna sola**: capo, obiettivo, chi parla. Non si coprono più.
+- **MENU è sempre in alto a destra**: da lì si continua, si ricomincia, si sceglie il livello, si torna al menu o al gioco classico.
+
+### Schermata iniziale
+- **Prologo**: Dante scappa nella selva con la lupa alle calcagna, arriva all'orlo, e cade. Sul titolo. Un tocco lo salta.
+- Logo nuovo, menu più chiaro, anche sul telefono in piedi.
+
+### Niente si butta
+- Nelle opzioni del 3D: eroi di plastilina, piante di prima, partenza piatta a pixel, titolo di prima. E c'è **tutto il 3D della 0.1.24** com'era, da riaprire quando si vuole.
+
+### Sistemato
+- Nella prima schermata la barra spaziatrice non copre più la scritta.
+
 ## 0.1.24
 **Su misura.** «Il tuo eroe» è rifatto da capo, come andava fatto dall'inizio: testa, corpo, capelli, vestiti e cappelli sono disegnati per stare insieme, in 8 bit, 16 bit e 2.5D.
 

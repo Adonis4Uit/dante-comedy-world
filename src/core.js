@@ -1,7 +1,7 @@
 // Nucleo: schermo, colori, comandi, disegno. Risoluzione vera 320x180, 60 passi al secondo.
 import { ATLAS_SRC, FRAMES, HD_SRC, HDF } from './atlas.js';
 
-export const VERSIONE = '0.1.24';
+export const VERSIONE = '0.1.25';
 // Versione dimostrativa: Paradiso e Selva, il resto nel gioco completo. La partita resta la stessa e continua di là.
 export const DEMO = !!window.DCWDemo || /[?&]demo\b/.test(location.search);
 export const W = 320, H = 180, TILE = 16;
