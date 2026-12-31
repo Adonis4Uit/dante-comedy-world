@@ -1,5 +1,5 @@
 // Animazioni e comicità della 0.1.4: entrate in scena, scivolate, combo finale, gallina, litigi, oroscopo, assicurazione, gare di sguardi, titoli di coda.
-import { DEMO, g, W, H, PAL, buf, superG, spr, sprFeet, sprBody, sprPart, rect, text, textC, wrap, panel, fade, pad, hit, save, storeSave, clamp, sign, rnd, overlap, hasFrame, frameSize, clearInput } from './core.js';
+import { codaViva25, DEMO, g, W, H, PAL, buf, superG, spr, sprFeet, sprBody, sprPart, rect, text, textC, wrap, panel, fade, pad, hit, save, storeSave, clamp, sign, rnd, overlap, hasFrame, frameSize, clearInput } from './core.js';
 import { BOSSES } from './bosses.js';
 import { sfx, play, nota } from './audio.js';
 import { Faccia, tasto, tastoW } from './quadri.js';
@@ -7,7 +7,8 @@ import { LEVELS } from './levels.js';
 import { NOMI_NEMICI } from './mostri.js';
 import { Play, app, go, trofeo, bigText, big, Title, MapScene, CREDITO } from './scenes.js';
 import { MODI, abito } from './pacchi.js';
-import { CAPELLI24, suMisura } from './eroe.js';
+import { suMisura } from './eroe.js';
+import { filo25 } from './coda.js';
 
 const scelto = L => L[Math.floor(rnd(L.length))];
 // ---------- 1. entrate in scena: una per livello ----------
@@ -72,12 +73,9 @@ export function posaBuffa(p, gm) {
 }
 export const nasoLungo = gm => gm.p.who === 'dante' && gm.p.partner && gm.win > 84 && gm.win < 330;
 
-// ---------- 7. capelli di Beatrice: una ciocca che segue vento, salti e corsa ----------
+// ---------- 7. capelli di Beatrice: la coda segue vento, salti e corsa (il lavoro lo fa coda.js) ----------
 export function capelli(p, gm, X, Y, flip) {
-  if (p.who !== 'bea' || p.dead || p.trans || p.low || p.spin > 0 || p.tuffo > 0) return; const f = flip ? -1 : 1, ax = p.cx - f * 7, ay = p.feet - 24, C = p.ciocca = p.ciocca && Math.abs(p.ciocca[0].x - ax) < 60 ? p.ciocca : Array.from({ length: 7 }, (_, i) => ({ x: ax, y: ay + i * 3, ox: ax, oy: ay + i * 3 }));
-  if (p.ciT !== p.anim) { p.ciT = p.anim; C[0].x = ax; C[0].y = ay; for (let i = 1; i < C.length; i++) { const q = C[i], vx = (q.x - q.ox) * .86 + gm.wd.vento * .14 - f * .012, vy = (q.y - q.oy) * .86 + .2; q.ox = q.x; q.oy = q.y; q.x += vx; q.y += vy; } for (let k = 0; k < 3; k++) for (let i = 1; i < C.length; i++) { const a = C[i - 1], b = C[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, z = (d - 3.1) / d; if (i > 1) { a.x += dx * z * .4; a.y += dy * z * .4; b.x -= dx * z * .6; b.y -= dy * z * .6; } else { b.x -= dx * z; b.y -= dy * z; } } }
-  const ab = abito('bea') || {}; if (superG() || suMisura('bea') || ab.testa && ab.testa !== 'bea') return; const tinta = ab.capelli ? CAPELLI24[ab.capelli][1] : 'y', ox = X - p.cx, oy = Y - p.feet - 1;
-  for (const [c, k] of [['k', 1], [tinta, 0], ['o', -1]]) for (let i = 1; i < C.length; i++) { const q = C[i], r = Math.max(1, 3.2 - i * .3); if (k === -1) { if (i & 1) rect(q.x + ox + (f > 0 ? -1 : 0), q.y + oy + 1, 1, 1, c); } else rect(q.x + ox - r - k, q.y + oy - r - k, r * 2 + k * 2, r * 2 + k * 2, c); }
+  codaViva25(null); if (p.who !== 'bea' || p.dead || p.trans || p.low || p.spin > 0 || p.tuffo > 0) return; const ab = abito('bea') || {}, filo = filo25(p, gm, flip ? -1 : 1); if (suMisura('bea') || ab.testa && ab.testa !== 'bea' || save.codaferma) return; codaViva25(filo);
 }
 // ---------- 10. nuvoletta da litigio ----------
 export function drawLite(p, X, Y) { const t = p.lite; for (let i = 0; i < 9; i++) { const a = i * .7 + t * .13, r = 12 + Math.sin(t * .4 + i) * 4; rect(X + Math.cos(a) * r - 8, Y - 16 + Math.sin(a) * r * .7 - 7, 16, 14, 'k'); } for (let i = 0; i < 9; i++) { const a = i * .7 + t * .13, r = 12 + Math.sin(t * .4 + i) * 4; rect(X + Math.cos(a) * r - 7, Y - 16 + Math.sin(a) * r * .7 - 6, 14, 12, i & 1 ? 'w' : 'c'); } const V = ['icone/eneide', 'icone/stivali', 'icone/pagina', 'icone/alloro']; V.forEach((n, i) => { const a = t * .2 + i * 1.57, r = 24 + (t * 3 + i * 9) % 12; if ((t >> 2) + i & 1) spr(n, X + Math.cos(a) * r - 7, Y - 22 + Math.sin(a) * r * .8 - 7); }); text('#@&!'[t >> 3 & 3], X - 12, Y - 34, 'r', 'k'); text('*%#?'[t >> 2 & 3], X + 6, Y - 30, 'm', 'k'); }

@@ -194,6 +194,9 @@ function frameSize(name) { const f = FRAMES[AL9[name] || name]; return f ? [f[2]
 
 // Disegna un fotogramma con l'angolo in alto a sinistra in x,y (sempre su pixel interi).
 const mancanti = {};
+// La coda viva di Beatrice: chi la porta mette qui il filo prima di disegnarla (coda.js).
+let filoB = null, codaB = null;
+const mettiCoda25 = f => { codaB = f; }, codaViva25 = f => { filoB = f; };
 function spr(name, x, y, flip = false, tint = null, flipY = false) {
   name = AL9[name] || name;
   const f = FRAMES[name];
@@ -201,6 +204,7 @@ function spr(name, x, y, flip = false, tint = null, flipY = false) {
   x = Math.round(x); y = Math.round(y);
   if (x > W || y > H || x + f[2] < 0 || y + f[3] < 0) return;
   const q = fonte(name); let src = tint ? tinted(name, tint) : q[0], m = q[4];
+  if (filoB && codaB && !flipY && name.startsWith('bea/')) { g.save(); g.translate(x + (flip ? f[2] : 0), y); if (flip) g.scale(-1, 1); const z = m ? 4 : q[3], fatto = m ? (m[7] || 4) === 4 && codaB(name, filoB, src, tint ? 0 : m[1], tint ? 0 : m[2], m[3], m[4], 4, -m[5] / 4, -m[6] / 4, m[3] / 4, m[4] / 4) : codaB(name, filoB, src, tint ? 0 : q[1], tint ? 0 : q[2], f[2] * z, f[3] * z, z, 0, 0, f[2], f[3]); g.restore(); if (fatto) return; }
   if (m) { if ((nitido9 || fine9) && !tint && superG() && src === SUP.img[m[0]]) { const h = otto9(name, m); if (h) { src = SUP.img[h[0]]; m = h; } } const z9 = m[7] || 4, a = m[5] / z9, b = m[6] / z9, w = m[3] / z9, h = m[4] / z9, X = tint ? 0 : m[1], Y = tint ? 0 : m[2]; if (!flip && !flipY) { g.drawImage(src, X, Y, m[3], m[4], x - a, y - b, w, h); return; } g.save(); g.translate(x + (flip ? f[2] : 0), y + (flipY ? f[3] : 0)); g.scale(flip ? -1 : 1, flipY ? -1 : 1); g.drawImage(src, X, Y, m[3], m[4], -a, -b, w, h); g.restore(); return; }
   const sx = tint ? 0 : q[1], sy = tint ? 0 : q[2], sw = f[2] * q[3], sh = f[3] * q[3];
   if (!flip && !flipY) { g.drawImage(src, sx, sy, sw, sh, x, y, f[2], f[3]); return; }

@@ -3,7 +3,7 @@ import { suMisura } from './eroe.js';
 import { viaggio9, drawViaggiatori } from './viaggi.js';
 import { superSalto, salita9, planaLibro, drawAbilita } from './abilita.js';
 import { cosaS, alone, colpoS } from './supera.js';
-import { AL9, g, W, H, PAL, atlas, fonte, svuota, spr, sprBody, sprFeet, rect, text, textC, pad, hit, rel, save, clamp, sign, rnd, overlap, frameSize, superG, tondaS, lustroS } from './core.js';
+import { codaViva25, AL9, g, W, H, PAL, atlas, fonte, svuota, spr, sprBody, sprFeet, rect, text, textC, pad, hit, rel, save, clamp, sign, rnd, overlap, frameSize, superG, tondaS, lustroS } from './core.js';
 import { FRAMES } from './atlas.js';
 import { Orme, Seguace } from './seguito.js';
 import { sfx, play, nota } from './audio.js';
@@ -282,7 +282,7 @@ export class Player {
     sprBody(w + f, x - cx, q.y - cy + 1, q.face < 0);
   }
   draw(cx, cy) {
-    if (drawViaggiatori(this, cx, cy)) return; conEpoca(epocaDi(this.gm, this.partner), () => this.drawPartner(cx, cy)); if (this.swapT <= 12 && drawPixel(this, cx, cy)) return; conEpoca(epocaDi(this.gm, this.who), () => this.drawEroe(cx, cy));
+    if (drawViaggiatori(this, cx, cy)) return; const B9 = this.partner === 'bea' && !this.dead && this.trail.length && !this.resta; if (B9) { const q = this.trail[0], c = this.codaP || (this.codaP = { who: 'bea' }); c.cx = q.x; c.feet = q.y; c.anim = this.anim; capelli(c, this.gm, 0, 0, q.face < 0); } conEpoca(epocaDi(this.gm, this.partner), () => this.drawPartner(cx, cy)); codaViva25(null); if (this.swapT <= 12 && drawPixel(this, cx, cy)) return; conEpoca(epocaDi(this.gm, this.who), () => this.drawEroe(cx, cy));
   }
   drawEroe(cx, cy) {
     if (this.swapT > 12) return; orbite9(this, this.cx - cx, this.feet - cy - 15, this.anim, 0);
@@ -290,7 +290,7 @@ export class Player {
     if (this.lite > 0) { drawLite(this, X - 8, Y); return; } if (this.invis > 0 && !this.dead) { if (this.invis < 90 && (this.invis >> 2) & 1) { /* sta per finire */ } else g.globalAlpha = .38; } if (this.inv > 0 && !this.dead && !this.angel && this.swapT === 0 && !this.hurtT && (this.inv >> 3) & 1) g.globalAlpha = .5; sottoEroe(this, X, Y); capelli(this, this.gm, X, Y, flip);
     const lv = this.charge > 0 ? this.level() : 0, tint = lv && (this.anim >> 2) & 1 ? (B ? [PAL.y, PAL.o, PAL.w][lv - 1] : this.charge >= 30 ? PAL.y : null) : this.hurtT > 16 && !this.dead ? PAL.w : null;
     if (f.endsWith('/gira')) { const k = (this.spin >> 2) & 3; const [a] = frameSize(f); spr(f, X - (a >> 1), Y - 30, k === 1 || k === 2 ? !flip : flip, tint, k >= 2); }
-    else if (this.nudo && this.who === 'dante' && !tint && !suMisura('dante')) spoglio(f, X, Y, flip); else if (tint || !rovinato(this, f, X, Y, flip)) sprBody(f, X, Y, flip, tint);
+    else if (this.nudo && this.who === 'dante' && !tint && !suMisura('dante')) spoglio(f, X, Y, flip); else if (tint || !rovinato(this, f, X, Y, flip)) sprBody(f, X, Y, flip, tint); codaViva25(null);
     if (MODI.testa > 1) testona(f, X, Y, flip, tint); drawBollo(this, X, Y); g.globalAlpha = 1; if (this.gm.cappello && !this.low && !this.dead) spr('icone/giullare', X - 10, Y - (B ? 42 : 38) + ((this.anim >> 3) & 1 && Math.abs(this.vx) > .3 ? 1 : 0), flip); sopraEroe(this, X, Y);
     orbite9(this, X, Y - 16, this.anim, 1);
     segnoCarica(this, X, Y); drawAbilita(this, X, Y); if (this.suT > 0) this.suT--;
