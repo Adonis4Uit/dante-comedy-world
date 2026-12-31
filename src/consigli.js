@@ -36,7 +36,7 @@ const FRASI9c = {
   buio: ['virgilio', [['virgilio', 1, 'È BUIO E HO UNA LANTERNA. DEVO DISEGNARGLIELO?'], ['dante', 5, 'NON VEDO NIENTE! MAESTRO, LA LANTERNA!']]],
   vuoto: ['virgilio', [['virgilio', 0, 'TRE CADUTE NELLO STESSO BUCO. IO TENGO PREMUTO SALTA E PLANO. PROVI ME.'], ['virgilio', 2, 'SALTO, TOGA APERTA, ATTERRAGGIO. LEI INVECE CADE E BASTA.']]],
   alto: [null, [['dante', 2, 'È SOPRA! TIENI SU E COLPISCI: LE PAROLE VOLANO ANCHE IN ALTO.'], ['virgilio', 1, 'GUARDI IN SU MENTRE COLPISCE. NON SERVE UN DOTTORATO.'], ['bea', 1, 'MIRA IN ALTO! SU E COLPO INSIEME. FACILE.']]],
-  carica: [null, [['dante', 6, 'SE TENGO PREMUTO COLPO ESCE UNA PAROLA INTERA!'], ['bea', 1, 'TIENI PREMUTO COLPO: L\'AUREOLA SI CARICA E FA MALE SUL SERIO.'], ['virgilio', 1, 'TENGA PREMUTO COLPO. LA LANTERNA FA IL RESTO.']]],
+  carica: [null, [['dante', 6, 'NON TOCCARE E BASTA: TIENI PREMUTO COLPO! QUANDO BRILLO, LASCIA.'], ['dante', 1, 'SE TIENI PREMUTO COLPO MI ESCE UNA PAROLA INTERA. FA IL TRIPLO!'], ['bea', 1, 'TIENI PREMUTO COLPO: L\'AUREOLA SI CARICA E FA MALE SUL SERIO.'], ['virgilio', 1, 'TENGA PREMUTO COLPO E POI LASCI. LA LANTERNA FA IL RESTO.'], ['virgilio', 0, 'CHI HA PAZIENZA COLPISCE PIÙ FORTE. TENGA PREMUTO, CONTI FINO A UNO, LASCI.']]],
   molla: [null, [['virgilio', 4, 'SU QUELLA SI RIMBALZA. TUTTI E DUE, ANCHE CHI HA UNA DIGNITÀ.'], ['dante', 6, 'SI RIMBALZA! TIENI PREMUTO SALTA E VOLI PIÙ IN ALTO.'], ['bea', 1, 'TRAMPOLINO! TIENI SALTA E SI VA IN CIELO. ANZI, NO.']]],
   tesoro: [null, [['dante', 6, 'LASSÙ C\'È ROBA! GIÙ, ASPETTO CHE IL NASO BRILLI, POI SALTO.'], ['virgilio', 1, 'IN ALTO, FIORINI. TENGA GIÙ, SI CARICHI, SALTI. IO GONFIO LA TOGA.'], ['bea', 1, 'BOTTINO IN ALTO! GIÙ, CARICA, E SI SALTA DAL PALCO.']]],
   grafica: [null, [['dante', 2, 'SAPEVI CHE CI SONO PIÙ GRAFICHE? OPZIONI, SCHERMO. IO A 8 BIT HO MENO NASO.'], ['virgilio', 0, 'SE I PIXEL LE SEMBRANO GROSSI: OPZIONI, SCHERMO, GRAFICA. PREGO.'], ['bea', 1, 'VUOI VEDERMI MEGLIO? OPZIONI, SCHERMO, GRAFICA. ANCHE I CAPELLI.']]],
@@ -107,7 +107,7 @@ export function passoConsigli(gm) {
   if (vicinoA(e => e.k === 'h' || e.k === 'ñ' || e.molla9, 40) && dillo(gm, 'molla')) return;
   if (gm.t % 50 === 0 && gm.t > 320 && p.ground) { if (sa9('supersalto') && !gm.boss) consiglio(gm, 'supersalto'); if (sa9('libroaperto') && p.who === 'dante' && !gm.boss) consiglio(gm, 'libroaperto'); if (sa9('supersalto') && (save.stat.supersalti | 0) < 12 && vedeTesoro(gm)) dillo(gm, 'tesoro'); }
   if (vicinoA(e => e.enemy && !e.ghost && e.y + e.h < p.y - 12 && e.y > p.y - 110, 44)) { gm.sopra9 = (gm.sopra9 | 0) + 1; if (gm.sopra9 > 10 && dillo(gm, 'alto')) gm.sopra9 = 0; } else gm.sopra9 = 0;
-  if (gm.colpi > 24 && !(save.lette || {}).carica && gm.t > 1500 && dillo(gm, 'carica')) return;
+  if (p.colpiC !== gm.colpi) { p.colpiC = gm.colpi; p.tiriC = p.tiriC || {}; p.tiriC[p.who] = (p.tiriC[p.who] | 0) + 1; } if (((p.tiriC || {})[p.who] | 0) > 5 && !(save.lette || {})['carica_' + p.who] && gm.t > 420 && dillo(gm, 'carica', (save.consigli9 || {}).carica < 9 && gm.t - (gm.ultCar | 0) > 1500)) { gm.ultCar = gm.t; return; }
   if (gm.t > 2600 && gm.t % 1200 < 12 && (save.stat.livelli | 0) % 3 === 1 && !gm.graf9) { gm.graf9 = 1; dillo(gm, 'grafica', (save.consigli9 || {}).grafica < 6); }
 }
 // ---------- segni sullo schermo: chi serve qui, dov'è la leva, quanto dura il suono, quando colpire il boss ----------

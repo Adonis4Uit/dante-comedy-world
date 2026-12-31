@@ -1,10 +1,16 @@
 // Officina degli asset: varianti, pacchetti (mod e DLC) e cronologia. Niente si cancella: ogni cosa sostituita resta e si può rimettere.
 // Un pacchetto è solo dati (immagini, colori, testi, valori, livelli, brani): non contiene mai codice.
 import { FRAMES, CASA, TESTE } from './atlas.js';
-import { base, setAtlas, save, storeSave, ganci, clamp, SUP, mettiVestiS } from './core.js';
+import { base, setAtlas, save, storeSave, ganci, clamp, SUP, mettiVestiS, scambiaV, svuota } from './core.js';
 
 const BASE = {}; for (const k in FRAMES) BASE[k] = FRAMES[k];
 export const originali = BASE;
+// Il naso di Virgilio: nuovo, nasone (solo 2.5D) o quello di prima. Dopo si rifà l'aspetto (rifai).
+let nuovoV = null;
+export function naso9() {
+  scambiaV(save.nasov === 'prima', BASE); if (!SUP) return; if (!nuovoV) { nuovoV = {}; for (const k in SUP.f) if (k.startsWith('vprima/')) nuovoV[k.slice(7)] = SUP.f['virgilio/' + k.slice(7)]; }
+  const pre = save.nasov === 'prima' ? 'vprima/' : save.nasov === 'nasone' ? 'vnasone/' : ''; for (const k in nuovoV) SUP.f['virgilio/' + k] = pre && SUP.f[pre + k] || nuovoV[k]; for (const f of svuota) f();
+}
 
 // ---------- valori che trucchi e pacchetti possono cambiare ----------
 const DI_SERIE = { corsa: 1, salto: 1, gravita: 1, velocita: 1, nemici: 1, vite: 0, testa: 1, neve: 0, buio: 0 };
@@ -183,7 +189,7 @@ export function vestitoS(w, k, a) {
   if (agg) {
     const X = dx + T[0], M = dy + T[2]; let cima = dy + T[1];
     if (nt && w === 'bea') { const d = q.getImageData(0, 0, c.width, c.height), z = d.data; for (let i = 0; i < z.length; i += 4) if (((i >> 2) % c.width) < cx - 6 && TINTE4.biondo(z[i], z[i + 1], z[i + 2])) z[i + 3] = 0; q.putImageData(d, 0, 0); }
-    if (nt) { q.clearRect(w === 'bea' ? 0 : cx - 52, 0, w === 'bea' ? cx + 52 : 112, mento + 4); const y = M + 1 - nt[3], x = X - (nt[2] >> 1) + 1; if (foto) { q.imageSmoothingEnabled = false; q.drawImage(foto, x * 4 + ox, y * 4 + oy, nt[2] * 4, nt[3] * 4); q.imageSmoothingEnabled = true; } else posa(tf, nt, x, y); cima = y; }
+    if (nt) { q.clearRect(w === 'bea' ? 0 : cx - 52, 0, w === 'bea' ? cx + 52 : w === 'virgilio' ? 172 : 112, mento + 4); const y = M + 1 - nt[3], x = X - (nt[2] >> 1) + 1; if (foto) { q.imageSmoothingEnabled = false; q.drawImage(foto, x * 4 + ox, y * 4 + oy, nt[2] * 4, nt[3] * 4); q.imageSmoothingEnabled = true; } else posa(tf, nt, x, y); cima = y; }
     if (V) { const n = BASE['abiti/v_' + a.viso], m = VISI.find(z => z[0] === a.viso); posa(V, n, X + m[2] - (n[2] >> 1) + (nt ? 0 : 1), M - m[3]); }
     if (C) { const n = BASE['abiti/c_' + a.cappello], m = CAPPELLI.find(z => z[0] === a.cappello), y = a.cappello === 'astronauta' ? M + 3 - n[3] : a.cappello === 'cuffie' ? M - 1 - n[3] : cima + m[2] - n[3]; posa(C, n, X - (n[2] >> 1) + (m[3] || 0), Math.max(0, y)); }
   }

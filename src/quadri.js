@@ -4,7 +4,7 @@ import { sfx } from './audio.js';
 
 // ---------- tasti ----------
 export const TASTO = { a: ['A', 'g', 'G'], b: ['B', 'r', 'R'], c: ['C', 'u', 'n'], d: ['D', 'y', 'o'], e: ['E', 'p', 'v'], f: ['F', 'o', 'b'], g: ['G', 'l', 'd'] };
-const PADN = { a: 'A', b: 'X', c: 'Y', d: 'B', e: 'R', f: 'L', g: 'Z' }, KBN = { a: 'SPAZIO', b: 'X', c: 'C', d: 'V', e: 'E', f: 'G', g: 'R', start: 'INVIO', borsa: 'Q' };
+const PADN = { a: 'A', b: 'X', c: 'Y', d: 'B', e: 'R', f: 'L', g: 'Z' }, KBN = { a: 'SPAZIO', b: 'X', c: 'C', d: 'V', e: 'E', f: 'G', g: 'R', start: 'INVIO', borsa: 'Q', z9: 'Z' };
 const FRECCIA = { su: [0, -1], giu: [0, 1], sx: [-1, 0], dx: [1, 0] };
 // Il volto di chi parla: il ritratto se c'è, altrimenti il personaggio intero dentro al riquadro.
 const VOLTI9 = { pegni0: [10, -20], pegni1: [12, -22], banditore0: [2, 2], banditore1: [2, 2] };
@@ -20,9 +20,9 @@ function tastoS(k, x, y) {
   else if (tb) text(s, x + 2, y + 2, 'k'); else if (k === 'borsa') { tondaS(x + 2.6, y + 4.4, 5.8, 4.2, 1, '#181028'); g.lineWidth = .9; tondaS(x + 4, y + 2.6, 3, 3, 1.2, null, '#181028'); } else { tondaS(x + 3, y + 2.6, 1.9, 5, .6, '#181028'); tondaS(x + 6.1, y + 2.6, 1.9, 5, .6, '#181028'); }
   g.restore(); return tb ? w + 1 : 12;
 }
-export function tastoW(k) { return FRECCIA[k] ? 12 : dev.k === 'tasti' ? KBN[k].length * 8 + 5 : k === 'start' ? 12 : 12; }
+export function tastoW(k) { if (k === 'salto') return tastoW('a') + (dev.k === 'tasti' ? 9 + tastoW('z9') : 0); return FRECCIA[k] ? 12 : dev.k === 'tasti' ? KBN[k].length * 8 + 5 : k === 'start' ? 12 : 12; }
 export function tasto(k, x, y) {
-  x |= 0; y |= 0;
+  x |= 0; y |= 0; if (k === 'salto') { const w = tasto('a', x, y); if (dev.k !== 'tasti') return w; text('O', x + w, y + 2, 'l'); return w + 9 + tasto('z9', x + w + 9, y); } // al computer si salta con SPAZIO oppure con Z
   if (superG()) return tastoS(k, x, y);
   if (FRECCIA[k]) {
     const [a, b] = FRECCIA[k]; rect(x, y, 11, 11, 'k'); rect(x + 1, y + 1, 9, 8, 'w'); rect(x + 1, y + 9, 9, 1, 'l');
@@ -35,7 +35,7 @@ export function tasto(k, x, y) {
   const [n, c, q] = TASTO[k]; rect(x + 2, y, 8, 12, 'k'); rect(x, y + 2, 12, 8, 'k'); rect(x + 1, y + 1, 10, 10, 'k'); rect(x + 2, y + 1, 8, 10, q); rect(x + 1, y + 2, 10, 8, q); rect(x + 2, y + 1, 8, 8, c); rect(x + 1, y + 2, 10, 7, c);
   text(dev.k === 'pad' ? PADN[k] : n, x + 2.5, y + 2, k === 'd' ? 'k' : 'w'); return 13;
 }
-// Testo che va a capo da solo e può contenere tasti: "PREMI {a} PER SALTARE".
+// Testo che va a capo da solo e può contenere tasti: "PREMI {salto} PER SALTARE".
 export function ricco(s, x, y, w, c = 'w', soloMisura) {
   let X = 0, Y = 0; for (const t of s.split(' ')) {
     const m = /^\{(\w+)\}$/.exec(t), tw = m ? tastoW(m[1]) : t.length * 8; if (X && X + tw > w) { X = 0; Y += 12; }
@@ -43,6 +43,14 @@ export function ricco(s, x, y, w, c = 'w', soloMisura) {
   }
   return Y + 10;
 }
+
+// «ESCI» sempre in vista nei minigiochi (0.1.22): si tocca, oppure ESC / pausa. inUscita dice se il dito è lì.
+const largoU = () => dev.k === 'tasti' ? 63 : 44;
+export function uscita9(x, y) {
+  const w = largoU(), k = dev.k === 'tasti'; if (superG()) { tondaS(x, y, w, 13, 4, 'k'); tondaS(x + .8, y + .8, w - 1.6, 11.4, 3.4, '#a01c10'); } else { rect(x, y, w, 13, 'k'); rect(x + 1, y + 1, w - 2, 11, '#881400'); rect(x + 1, y + 1, w - 2, 1, '#d82800'); }
+  if (k) { rect(x + 2, y + 2, 26, 9, 'l'); rect(x + 2, y + 2, 26, 8, 'w'); text('ESC', x + 3, y + 3, 'k'); text('ESCI', x + 30, y + 3, 'w'); } else { for (let i = 0; i < 5; i++) { rect(x + 3 + i, y + 4 + i, 2, 1, 'w'); rect(x + 7 - i, y + 4 + i, 2, 1, 'w'); } text('ESCI', x + 11, y + 3, 'w'); } return w;
+}
+export const inUscita = (x, y, X, Y) => X > x - 4 && X < x + largoU() + 5 && Y > y - 5 && Y < y + 19;
 
 // ---------- dimostrazioni animate delle guide ----------
 // Una scenetta di 64x50 pixel: si vede la mossa, poi si prova.

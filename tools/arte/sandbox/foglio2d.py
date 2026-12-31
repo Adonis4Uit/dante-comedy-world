@@ -30,7 +30,7 @@ for f in R:
         q=Image.open(B+'out/'+f['px']+'.png').convert('RGBA'); q=np.array(q).astype(int); q[q[...,3]<110]=255; q=q[...,:3]; ch=q.min(-1)>f.get('bianco',222); l2,_=nd.label(ch); est=set(np.unique(np.concatenate([l2[0],l2[-1],l2[:,0],l2[:,-1]])))-{0}; fuori=np.isin(l2,list(est))
         for nome,(sx,sy) in (f.get('buchi') or {}).items(): # dove il bianco chiuso è un buco (specchi, aureole): punto dentro la cella, da 0 a 1
             i=[n for n,_ in f['celle']].index(nome); X=int((i%f['c']+sx)*q.shape[1]/f['c']); Y=int((i//f['c']+sy)*q.shape[0]/f['r']); fuori|=l2==l2[Y,X] if l2[Y,X] else False
-        z=((q[:,:,None]-C[None,None])**2*np.array([1,1.25,.8])).sum(-1).argmin(-1); mp=nd.binary_opening(~fuori,iterations=1); lp,Kp=celle(mp,f['c'],f['r'],900); px=(z,mp,lp,Kp)
+        E9=f.get('EXTRA9',[]); C2=np.concatenate([C,np.array([c for c,_ in E9]).reshape(-1,3)]) if E9 else C; z=((q[:,:,None]-C2[None,None])**2*np.array([1,1.25,.8])).sum(-1).argmin(-1); z=np.array(list(range(len(C)))+[list(PAL).index(k) for _,k in E9])[z]; mp=nd.binary_opening(~fuori,iterations=1); lp,Kp=celle(mp,f['c'],f['r'],900); px=(z,mp,lp,Kp)
     s=1
     for i,(n,mis) in enumerate(f['celle']):
         if not n: continue

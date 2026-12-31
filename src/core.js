@@ -64,6 +64,9 @@ function ombreggia(a, w, h, bordi) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (duro[i]) continue; const su = D(x, y - 1) || D(x - 1, y) ? 2 : D(x, y - 2) || D(x - 1, y - 1) ? 1 : 0, gi = D(x, y + 1) || D(x + 1, y) ? 2 : D(x, y + 2) || D(x + 2, y) || D(x + 1, y + 1) ? 1.4 : D(x, y + 3) || D(x + 2, y + 2) ? .7 : 0; const k = su && gi ? 0 : su ? su * .8 : -gi; if (k) o[i] = luceDi(a[i], k); }
   return o;
 }
+// Virgilio ha due serie di disegni piccoli, col naso nuovo e quelli di prima (vprima/…): qui si scambiano di posto (0.1.22).
+let vScambio = false;
+export function scambiaV(on, BASE) { if (on === vScambio) return; vScambio = on; for (const k in ORIG) if (k.startsWith('vprima/')) { const a = 'virgilio/' + k.slice(7); for (const T of [ORIG, HDF, BASE]) { const q = T[a]; T[a] = T[k]; T[k] = q; } } }
 export function fonte(k) {
   const M9 = epoca ? fontiE[epoca] : fonti; if (M9[k]) return M9[k]; if (superG()) { const s = SUP.f[k]; if (s && uguale0(k)) return (M9[k] = [SUP.img[s[0]], s[1] + s[5], s[2] + s[6], 4, s]); if (vestiS && atlas !== base) { const v = vestiS(k); if (v) return (M9[k] = v); } }
   const f = FRAMES[k], bella = sedici(), faccia = VOLTI_HD.test(k); if (!bella && !faccia) return (M9[k] = [atlas, f[0], f[1], 1]);

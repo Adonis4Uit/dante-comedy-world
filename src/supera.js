@@ -1,4 +1,5 @@
 // Super grafica 2.5D (0.1.16): il pacchetto a parte, il terreno con la faccia di sopra, le ombre morbide, la luce, le cose in primo piano.
+import { naso9 } from './pacchi.js';
 import { g, W, H, TILE, save, storeSave, SUP, mettiSuper, mettiZ, setAtlas, atlas, hasFrame, svuota, frameSize, fonte, text, leggera } from './core.js';
 import { app } from './scenes.js';
 import { avvisi } from './quadri.js';
@@ -12,7 +13,7 @@ export function caricaSuper() {
   attesaS = (async () => {
     if (!window.DCW_SUPER) { try { await scriptS('super-grafica.js'); } catch (e) { await scriptS('museo/super-grafica.js'); } }
     const P = window.DCW_SUPER; statoS.tot = P.img.length; statoS.t = 0; const img = await Promise.all(P.img.map(s => new Promise((ok, no) => { const i = new Image(); i.onload = () => { statoS.t++; (i.decode ? i.decode() : Promise.resolve()).then(() => ok(i), () => ok(i)); }; i.onerror = no; i.src = s; })));
-    mettiSuper({ f: P.f, img }); P.img = null; return true;
+    mettiSuper({ f: P.f, img }); P.img = null; naso9(); return true;
   })().catch(() => { attesaS = null; statoS.err = 'NON TROVO I DISEGNI DELLA SUPER GRAFICA'; return false; });
   return attesaS;
 }

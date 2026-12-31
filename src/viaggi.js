@@ -10,6 +10,7 @@ import { Play, Card, go, trofeo } from './scenes.js';
 import { Faccia, ricco } from './quadri.js';
 import { alone } from './supera.js';
 import { segnoCarica } from './mira.js';
+import { orbite9 } from './orbite.js';
 
 const FR9 = { fogne: ['#0f4a4c', '#1c7a74', '#7ce0c8'], lava: ['#6c1000', '#d84810', '#ffd060'] };
 const eroe9 = (who, k) => who + '/nuota' + k;
@@ -100,7 +101,7 @@ export function drawViaggiatori(p, cx, cy) {
     const chi = (who, x, y, fr) => qui9((a, b) => sprBody(who + '/' + fr, a, b, false, who === p.who ? tinta : null), x, y); chi(p.who, -19, -9 + b - trem, v.basso ? 'abbassa' : p.throwT > 4 ? 'lancia' : !v.seg ? (p.who === 'dante' ? 'cade' : 'salto') : (v.t >> 6) % 6 === 5 && p.who === 'dante' ? 'occhi' : 'fermo0');
     if (p.partner) chi(p.partner, 17, -25 + (v.basso ? 6 : 0) - trem, v.basso ? 'abbassa' : !v.seg ? 'salto' : p.partner === 'virgilio' && (v.t >> 6) % 7 === 6 ? 'clessidra' : 'fermo0'); qui9((a, b) => spr('viaggi/scrittoio', a, b), -(w >> 1), -h - trem); g.restore();
   }
-  g.globalAlpha = 1; if (p.charge > 3) segnoCarica(p, p.cx - cx, p.feet - cy); if (p.shield) { const a = v.t * .08; for (let i = 0; i < 4; i++) spr('foglia', p.cx - cx + Math.cos(a + i * 1.57) * 24 - 2, p.cy - cy + Math.sin(a + i * 1.57) * 18 - 2); }
+  g.globalAlpha = 1; if (p.charge > 3) segnoCarica(p, p.cx - cx, p.feet - cy); orbite9(p, p.cx - cx, p.cy - cy, v.t, 0, 1.3); orbite9(p, p.cx - cx, p.cy - cy, v.t, 1, 1.3);
   return true;
 }
 // Dietro a tutto: i binari coi loro cavalletti. Davanti: il velo dell'acqua e le bolle.
@@ -234,7 +235,7 @@ export function passaViaggio(i, then) {
   const k = DOPO9[i], V = save.visti.viaggi = save.visti.viaggi || {}; if (!k || V[k] || (save.plus || {})[VIAGGI[k].id]) return then(); V[k] = 1; storeSave(); return new Card(VIAGGI[k], () => new Play(VIAGGI[k], { dopo: then }));
 }
 // I comandi di viaggio: una striscia piccola all'inizio.
-const COME9 = { nuoto: ['{a} BRACCIATA {b} VERSI', 'LE FRECCE: NUOTI OVUNQUE'], volo: ['{a} AVVITAMENTO {b} VERSI', 'LE FRECCE: PILOTI GERIONE'], binari: ['{a} SALTI {giu} GIÙ LA TESTA', 'AGLI SCAMBI: SU OPPURE GIÙ'] };
+const COME9 = { nuoto: ['{a} BRACCIATA {b} VERSI', 'LE FRECCE: NUOTI OVUNQUE'], volo: ['{a} AVVITAMENTO {b} VERSI', 'LE FRECCE: PILOTI GERIONE'], binari: ['{salto} SALTI {giu} GIÙ LA TESTA', 'AGLI SCAMBI: SU OPPURE GIÙ'] };
 export function hudViaggio(gm) {
   const d = gm.def, v = gm.v9; if (!d.viaggio || !v || gm.win) return; const y0 = 33;
   if (d.viaggio === 'volo') { const n = gm.anelli9 || 0; rect(W - 78, y0 - 1, 74, 11, 'k'); for (let i = 0; i < 9; i++) { rect(W - 76 + i * 8, y0 + 1, 7, 7, i < n ? 'y' : '#403858'); if (i < n) rect(W - 74 + i * 8, y0 + 3, 3, 3, 'k'); } }

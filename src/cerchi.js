@@ -587,7 +587,7 @@ LEVELS.push({
   id: 'gola', name: 'GOLA', sub: 'LIVELLO 5', hero: 'dante', biome: 'gola', bg: 'sfondi/gola', music: 'gola', plat: 'pass_crosta', spike: 'spine1', map: gola, arena: arena.gola, boss: 'cerbero', balla: ['nemici/cuoco', 'nemici/budino', 'nemici/ciacco', 'nemici/rana'],
   signs: ['DISCARICA DEGLI AVANZI. NON TOCCARE. NON ANNUSARE. NON ASSAGGIARE.', 'DISPENSA BASSA. VIETATO AI CLASSICI IN TOGA.'],
   guidaSpr: 'nemici/budino', guidaChi: 'BUDINO PARLANTE', guide: [
-    ['panino', 'QUELLO È CIACCO. {su} VICINO A LUI: UN PANINO, 5 FIORINI. E POI TI AIUTA.'], ['budino', 'SALTAMI IN TESTA! TIENI PREMUTO {a} E TI MANDO ALTISSIMO.'], ['budino', 'LAGHETTO DI BRODO. PRENDI LA RINCORSA E RIMBALZA SUL BUDINO.'], ['budino', 'MURO DI AVANZI. ALTRO BUDINO, ALTRO VOLO.']],
+    ['panino', 'QUELLO È CIACCO. {su} VICINO A LUI: UN PANINO, 5 FIORINI. E POI TI AIUTA.'], ['budino', 'SALTAMI IN TESTA! TIENI PREMUTO {salto} E TI MANDO ALTISSIMO.'], ['budino', 'LAGHETTO DI BRODO. PRENDI LA RINCORSA E RIMBALZA SUL BUDINO.'], ['budino', 'MURO DI AVANZI. ALTRO BUDINO, ALTRO VOLO.']],
 });
 for (const d of LEVELS) if (NUOVI[d.id]) for (const [k, t] of NUOVI[d.id]) d.map = infila(d.map, k, t);
 export const PLUS = [
