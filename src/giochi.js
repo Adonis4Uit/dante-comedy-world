@@ -7,16 +7,18 @@ import { tasto, tastoW, uscita9, inUscita } from './quadri.js';
 const cella = (x, y, w, h, c, l = 'w', o = 'k') => { rect(x, y, w, h, o); rect(x + 1, y + 1, w - 2, h - 2, c); rect(x + 1, y + 1, w - 2, 1, l); };
 export class Gioco {
   constructor(torna, gm) { this.torna = torna; this.gm = gm; this.t = 0; this.sc = 0; this.vite = 3; this.st = 'inizio'; this.P = []; this.D = GIOCHI.find(q => q.C === this.constructor); app.ui = 'gioco'; play('giochi'); this.fai(); }
-  get tasti() { return this.st === 'gioca' && !this.ferma ? this.D.tasti : { a: this.st === 'fine' ? 'AVANTI' : 'GIOCA', b: 'ESCI' }; }
-  tap(x, y) { if (this.st !== 'fine' && inUscita(2, 1, x, y)) { sfx('menu'); if (this.st === 'gioca' && !this.ferma) this.ferma = true; else this.molla(); return false; } if (this.ferma) { if (y > 94 && y < 116) { this.molla(); return false; } return true; } if (this.st !== 'gioca') return true; return this.tocco ? this.tocco(x, y) : false; }
+  get tasti() { return this.st === 'gioca' && !this.ferma ? { ...this.D.tasti, c: 'ESCI' } : this.ferma ? { a: 'CONTINUA', b: 'ESCI' } : { a: this.st === 'fine' ? 'AVANTI' : 'GIOCA', b: 'ESCI' }; }
+  tap(x, y) { if (this.st !== 'fine' && inUscita(2, 1, x, y)) { sfx('menu'); if (this.st === 'gioca' && !this.ferma) this.ferma = true; else this.molla(); return false; } if (this.ferma) { if (y > 100 && y < 128 && x > 58 && x < 262) { this.molla(); return false; } return true; } if (this.st !== 'gioca') return true; return this.tocco ? this.tocco(x, y) : false; }
   // Si può uscire quando si vuole, tenendosi i fiorini vinti fin lì (0.1.22).
   molla() { if (this.st === 'gioca') this.finisci(false); this.esci(); }
+  // Il tasto «Esci» del telefono (0.1.23): prima chiede, poi esce.
+  esci23() { if (this.st === 'gioca' && !this.ferma) { this.ferma = true; sfx('menu'); clearInput(); } else if (this.st === 'fine') this.esci(); else { sfx('menu'); this.molla(); } }
   esci() { if (this.via) return; this.via = true; storeSave(); go(this.torna, 'pagina'); }
   step() {
     this.t++; for (const q of this.P) { q.x += q.vx; q.y += q.vy; q.vy += .08; q.l--; } this.P = this.P.filter(q => q.l > 0); if (this.via) return;
     if (this.st === 'inizio') { if (this.t > 16 && (hit.a || hit.start)) { this.st = 'gioca'; this.t = 0; sfx('ok'); clearInput(); } else if (this.t > 16 && hit.b) { sfx('menu'); this.esci(); } return; }
     if (this.st === 'fine') { if (this.t > 50 && (hit.a || hit.b || hit.start)) this.esci(); return; }
-    if (this.ferma) { if (hit.a || hit.start) { this.ferma = false; sfx('menu'); clearInput(); } else if (hit.b) this.molla(); return; } if (hit.start) { this.ferma = true; sfx('menu'); return; } this.gioca();
+    if (this.ferma) { if (hit.a || hit.start) { this.ferma = false; sfx('menu'); clearInput(); } else if (hit.b) this.molla(); return; } if (hit.start || hit.c) { this.ferma = true; sfx('menu'); return; } this.gioca();
   }
   scoppio(x, y, c, n = 8) { for (let i = 0; i < n; i++) this.P.push({ x, y, vx: rnd(3) - 1.5, vy: -rnd(2.2), l: 22 + rnd(14), c }); }
   colpito(s) { this.vite--; sfx('ahi'); this.scossa = 12; this.msg = [s || 'AHI!', 60]; if (this.vite <= 0) this.finisci(false); }
@@ -29,7 +31,7 @@ export class Gioco {
     rect(0, 0, W, 17, 'k'); rect(0, 16, W, 1, this.D.c); const u9 = this.st === 'fine' ? 0 : uscita9(2, 1); text(this.D.n.slice(0, Math.floor(((this.vite > 0 ? 168 : 208) - u9) / 8)), 8 + u9, 5, this.D.c); for (let i = 0; i < this.vite; i++) spr('cuore1', 178 + i * 10, 4); const s = String(this.sc); text(s, W - 6 - s.length * 8, 5, 'w'); if (this.info) text(this.info, 218, 5, 'c');
     if (this.msg && this.st === 'gioca') { textC(this.msg[0], 84 - (60 - this.msg[1]) * .3, this.msg[1] & 4 ? 'y' : 'w', 'k'); if (--this.msg[1] <= 0) this.msg = null; }
     if (this.st === 'inizio') { fade(.55); const L = wrap(this.D.d, 33); panel(16, 30, W - 32, 50 + L.length * 11 + 22, 'y', 'n'); textC(this.D.n, 40, 'y'); L.forEach((q, i) => text(q, 28, 58 + i * 11, 'w')); const y = 64 + L.length * 11 + 4, k = tastoW('a'); tasto('a', 118 - k, y); text('SI GIOCA!', 122, y + 2, (this.t >> 4) & 1 ? 'w' : 'y'); }
-    if (this.ferma) { fade(.55); panel(80, 62, 160, 52, 'y', 'n'); textC('PAUSA', 70, 'y'); const k = tasto('a', 92, 84); text('RIPRENDI', 95 + k, 86, 'w'); const w = tasto('b', 92, 98); text('ESCI DAL GIOCO', 95 + w, 100, 'w'); }
+    if (this.ferma) { fade(.55); panel(50, 38, 220, 98, 'y', 'n'); textC('VUOI USCIRE?', 46, 'y'); textC('I FIORINI RESTANO TUOI', 59, 'l'); for (const [y, k, s, c, l] of [[72, 'a', 'CONTINUA A GIOCARE', '#006800', 'g'], [102, 'b', 'ESCI DAL GIOCO', '#881400', 'r']]) { rect(58, y, 204, 25, 'k'); rect(59, y + 1, 202, 23, c); rect(59, y + 1, 202, 1, l); const w = tastoW(k), x = 160 - (w + 5 + s.length * 8 >> 1); tasto(k, x, y + 7); text(s, x + w + 5, y + 9, 'w'); } }
     if (this.st === 'fine') { fade(.55); panel(54, 38, 212, 104, this.v ? 'y' : 'r', 'n'); textC(this.v ? 'HAI VINTO!' : 'PARTITA FINITA', 48, this.v ? 'y' : 'p'); textC('PUNTI ' + this.sc, 66, 'w'); if (this.rec && this.t > 24 && (this.t >> 3) & 1) textC('NUOVO RECORD!', 80, 'g'); if (this.t > 14) { spr('soldo', 118, 97); text('+' + this.vinti + ' FIORINI', 130, 98, 'y'); } if (this.t > 50) { const k = tastoW('a'); tasto('a', 126 - k, 118); text('AVANTI', 130, 120, (this.t >> 4) & 1 ? 'w' : 'l'); } }
   }
 }

@@ -33,6 +33,9 @@ canvas{display:none;image-rendering:crisp-edges;image-rendering:pixelated;pointe
 .pillola i{font-weight:500;font-size:9px;margin-top:2px;color:#cfc4ec}
 .cabinato .pillola{opacity:1}
 .cabinato .pillola canvas{height:calc(100% - 31px);width:100%;object-fit:contain;margin-top:3px}
+.esce9 #tz,.esce9 #tar,.esce9 #tv,.esce9 #tn{display:none!important}
+.esce9 #ts{background:linear-gradient(#e84428,#941808);border-color:#ffb8a0;opacity:1}
+.esce9 #ts canvas,#ts svg{display:none}.esce9 #ts svg{display:block}.esce9.cabinato #ts b{font-size:16px}.esce9.cabinato #ts i{font-size:11px;color:#ffe0d8}.esce9.cabinato #ts svg{height:calc(100% - 40px)!important;height:calc(100% - 31px);width:100%;margin-top:4px}
 .pillola.giu{background:linear-gradient(#f05030,#981808);opacity:1;transform:translateY(2px);box-shadow:0 1px 0 #000}
 .pillola.giu i{color:#fff}
 #tp{border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff6c8,#f0b830 42%,#8c5400);border-color:#3c1c04;color:#2c1404}
@@ -102,7 +105,7 @@ canvas.t{transition:opacity .2s}.cine9:not(.cabinato) canvas.t{opacity:.1!import
 <div class="pillola" id="tar" role="button" aria-label="Armi: cambia arma"><canvas width="96" height="96" data-ic="armi"></canvas><b>Armi</b><i>cambia</i></div>
 <div class="pillola" id="tv" role="button" aria-label="Zaino: tutto quello che hai"><canvas width="96" height="96" data-ic="zaino"></canvas><b>Zaino</b><i>tutto</i></div>
 <div class="pillola" id="tn" role="button" aria-label="Negozio"><canvas width="96" height="96" data-ic="negozio"></canvas><b>Negozio</b><i>compra</i></div>
-<div class="pillola" id="ts" role="button" aria-label="Pausa"><canvas width="96" height="96" data-ic="pausa"></canvas><b>Pausa</b><i>opzioni</i></div>
+<div class="pillola" id="ts" role="button" aria-label="Pausa"><canvas width="96" height="96" data-ic="pausa"></canvas><svg viewBox="0 0 24 20" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h10v16H10"/><path d="M14 10H3M7 5.500 2.500 10 7 14.500"/></svg><b>Pausa</b><i>opzioni</i></div>
 <div id="scelta" role="dialog" aria-label="Scegli il pad e la copertina"></div>
 <div id="legenda" aria-hidden="true"></div>
 <canvas id="fxpad"></canvas>

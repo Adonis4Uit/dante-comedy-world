@@ -45,10 +45,10 @@ export function ricco(s, x, y, w, c = 'w', soloMisura) {
 }
 
 // «ESCI» sempre in vista nei minigiochi (0.1.22): si tocca, oppure ESC / pausa. inUscita dice se il dito è lì.
-const largoU = () => dev.k === 'tasti' ? 63 : 44;
+const largoU = () => dev.k === 'tasti' ? 63 : 46;
 export function uscita9(x, y) {
   const w = largoU(), k = dev.k === 'tasti'; if (superG()) { tondaS(x, y, w, 13, 4, 'k'); tondaS(x + .8, y + .8, w - 1.6, 11.4, 3.4, '#a01c10'); } else { rect(x, y, w, 13, 'k'); rect(x + 1, y + 1, w - 2, 11, '#881400'); rect(x + 1, y + 1, w - 2, 1, '#d82800'); }
-  if (k) { rect(x + 2, y + 2, 26, 9, 'l'); rect(x + 2, y + 2, 26, 8, 'w'); text('ESC', x + 3, y + 3, 'k'); text('ESCI', x + 30, y + 3, 'w'); } else { for (let i = 0; i < 5; i++) { rect(x + 3 + i, y + 4 + i, 2, 1, 'w'); rect(x + 7 - i, y + 4 + i, 2, 1, 'w'); } text('ESCI', x + 11, y + 3, 'w'); } return w;
+  if (k) { rect(x + 2, y + 2, 26, 9, 'l'); rect(x + 2, y + 2, 26, 8, 'w'); text('ESC', x + 3, y + 3, 'k'); text('ESCI', x + 30, y + 3, 'w'); } else { for (let i = 0; i < 4; i++) rect(x + 3 + i, y + 6 - i, 1, 1 + i * 2, 'w'); rect(x + 7, y + 5, 3, 3, 'w'); text('ESCI', x + 12, y + 3, 'w'); } return w;
 }
 export const inUscita = (x, y, X, Y) => X > x - 4 && X < x + largoU() + 5 && Y > y - 5 && Y < y + 19;
 

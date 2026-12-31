@@ -33,9 +33,11 @@ In Opzioni, Schermo, «Colori più chiari»: tre scelte che spostano le differen
 La Gazzetta del Gufo racconta **quello che hai combinato davvero**: furti, statue, sagome, corse, terzine di troppo. Una quarantina di titoli nuovi, mai lo stesso di ieri, e dieci annunci.
 
 ### Sistemato
+- **Uscire dai minigiochi adesso si capisce.** Sul telefono la fila in basso diventa un solo tasto rosso, «Esci dal gioco», e lo stesso fa il tasto blu del pad. Prima di uscire chiede, con due pulsanti grandi: continua o esci. Vale anche per la gabbia e il duello.
 - **In 3D l'inizio della selva sembrava rotto sul telefono in piedi**: righe, retino e colori impazziti. Era l'effetto pixel, pensato solo per schermi larghi. Ora i quadretti sono sempre quadrati, i colori sono i loro e sembra davvero un gioco a 16 bit che poi si gira. «Salta: avanti» non esce più dal bordo.
 - **La nota lunga nei passaggi** (quel «tiiiii» fra copertine e caricamenti): le note in coda restavano accese finché non partiva il brano dopo. Ora la musica si ferma e riparte pulita, e se il telefono si inceppa un attimo non se ne accorge.
 - **Niente più passaggi muti**: brano nuovo per le copertine dei capitoli, valzer per il sipario, attesa prima dei boss. Nella cartolina di ogni tappa la musica del livello comincia già, in piccolo, e poi entra tutta l'orchestra. I tre brani nuovi sono anche nel juke-box.
+- Nella pagina di presentazione le foto non sono più stirate in altezza.
 - Le copertine e gli sfondi si aprono in anticipo: i cambi di scena sono più lisci.
 - **I cartelli sopra le leve** (FIORINI, PUGNO, REGALO) hanno un bastone di legno piantato per terra. Prima il palo finiva a mezz'aria.
 - Nella foto del giornale ci sono anche Virgilio e cinque boss che mancavano.

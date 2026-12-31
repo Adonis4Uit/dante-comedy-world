@@ -192,7 +192,7 @@ export function etichette() {
     return { gioco: 1, a: { icona: w === 'dante' || viag9 ? 'salto' : w === 'bea' ? 'icone/ala' : 'icone/vortice', nome: viag9 || (w === 'bea' ? 'VOLA' : w === 'virgilio' ? 'PLANA' : 'SALTA') }, b: { icona: arma ? 'icone/' + arma[2] : 'icone/penna', nome: 'COLPO' }, c: { icona: 'ritratti/' + (p.partner || (w === 'dante' ? 'virgilio' : 'dante')) + '0', taglio: [3, 2, 26, 26], nome: 'CAMBIO', spento: !p.partner }, d: { icona: w === 'bea' ? 'icone/chitarra' : w === 'dante' ? 'icone/rima' : 'icone/cristallo', nome: 'SUPER', spento: !p.terz }, e: { icona: sp.icona, nome: 'MOSSA', quota: s.energia ? Math.round(s.energia[w] || 0) / 100 : 0, spento: !piena(s) }, f: { icona: og ? 'icone/' + DI(og)[2] : 'icone/sacco', nome: 'USA', spento: !og }, g: { icona: arma ? 'icone/' + arma[2] : 'icone/fioretto', nome: 'ARMA' }, su };
   }
   const R = gioco ? s.domanda ? { a: 'OK' } : s.rapida && s.rapida.tasti ? s.rapida.tasti : s.rapida ? { a: 'OK', b: s.rapida.riga ? 'USA' : 'CHIUDI', c: 'EROE' } : s.pause ? { a: 'OK', b: 'GIOCA' } : { a: 'AVANTI' } : s.tasti || { a: 'OK', b: 'ESCI' }, O = {};
-  for (const k of ['a', 'b', 'c', 'd', 'e', 'f', 'g']) { const n = R[k]; O[k] = n ? { icona: k === 'a' ? 'ok' : k === 'b' && /ESCI|INDIETRO|CHIUDI|GIOCA/.test(n) ? 'via' : null, nome: n } : { nome: '', spento: true }; } return O;
+  for (const k of ['a', 'b', 'c', 'd', 'e', 'f', 'g']) { const n = R[k]; O[k] = n ? { icona: k === 'a' ? 'ok' : k === 'b' && /ESCI|INDIETRO|CHIUDI|GIOCA/.test(n) || n === 'ESCI' ? 'via' : null, nome: n } : { nome: '', spento: true }; } return O;
 }
 
 // ---------- effetti sul controller ----------

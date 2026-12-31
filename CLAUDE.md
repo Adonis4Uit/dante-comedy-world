@@ -82,6 +82,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 - **Immagini grandi** (copertine, sfondi): `scalda([nomi])` le apre prima del cambio di scena, così non c'è lo scatto.
 - **Fogli pigri della super grafica** (dal 12 in su): prima di leggerne i punti (tinte, ricolori) controllare `prontaS(nome)`, altrimenti il disegno non c'è ancora e il gioco si ferma.
 - **Scene a tutto schermo fuori dal livello** (pubblicità, sipario, gara): `app.ui = 'menu'`, così sul telefono i tasti stanno ai lati e non coprono.
+- **Uscita dai minigiochi**: una scena che si gioca fuori dai livelli ha `esci23()`; il telefono trasforma da solo la fila in basso nel tasto rosso «Esci» (`daCuiEsci` in `main.js`). Prova: `node tests/uscite.mjs`.
 - Prima di dare un nome a un disegno, a un trofeo o a un'opzione nuovi, cercare se esiste già: due trofei con lo stesso `id` si accendono insieme.
 - Prove: `apri(misure, extra, prima)` in `tests/comune.mjs`, dove `prima` è codice che gira prima del gioco. Foto: `node tools/prove/nuovi23.mjs`, `tel23.mjs`, `tre23.mjs`.
 - 3D: gli effetti a schermo intero in `resa.js` non devono mai dare per scontato uno schermo largo.

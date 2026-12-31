@@ -33,6 +33,9 @@ canvas{display:none;image-rendering:crisp-edges;image-rendering:pixelated;pointe
 .pillola i{font-weight:500;font-size:9px;margin-top:2px;color:#cfc4ec}
 .cabinato .pillola{opacity:1}
 .cabinato .pillola canvas{height:calc(100% - 31px);width:100%;object-fit:contain;margin-top:3px}
+.esce9 #tz,.esce9 #tar,.esce9 #tv,.esce9 #tn{display:none!important}
+.esce9 #ts{background:linear-gradient(#e84428,#941808);border-color:#ffb8a0;opacity:1}
+.esce9 #ts canvas,#ts svg{display:none}.esce9 #ts svg{display:block}.esce9.cabinato #ts b{font-size:16px}.esce9.cabinato #ts i{font-size:11px;color:#ffe0d8}.esce9.cabinato #ts svg{height:calc(100% - 40px)!important;height:calc(100% - 31px);width:100%;margin-top:4px}
 .pillola.giu{background:linear-gradient(#f05030,#981808);opacity:1;transform:translateY(2px);box-shadow:0 1px 0 #000}
 .pillola.giu i{color:#fff}
 #tp{border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff6c8,#f0b830 42%,#8c5400);border-color:#3c1c04;color:#2c1404}
@@ -102,7 +105,7 @@ canvas.t{transition:opacity .2s}.cine9:not(.cabinato) canvas.t{opacity:.1!import
 <div class="pillola" id="tar" role="button" aria-label="Armi: cambia arma"><canvas width="96" height="96" data-ic="armi"></canvas><b>Armi</b><i>cambia</i></div>
 <div class="pillola" id="tv" role="button" aria-label="Zaino: tutto quello che hai"><canvas width="96" height="96" data-ic="zaino"></canvas><b>Zaino</b><i>tutto</i></div>
 <div class="pillola" id="tn" role="button" aria-label="Negozio"><canvas width="96" height="96" data-ic="negozio"></canvas><b>Negozio</b><i>compra</i></div>
-<div class="pillola" id="ts" role="button" aria-label="Pausa"><canvas width="96" height="96" data-ic="pausa"></canvas><b>Pausa</b><i>opzioni</i></div>
+<div class="pillola" id="ts" role="button" aria-label="Pausa"><canvas width="96" height="96" data-ic="pausa"></canvas><svg viewBox="0 0 24 20" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h10v16H10"/><path d="M14 10H3M7 5.500 2.500 10 7 14.500"/></svg><b>Pausa</b><i>opzioni</i></div>
 <div id="scelta" role="dialog" aria-label="Scegli il pad e la copertina"></div>
 <div id="legenda" aria-hidden="true"></div>
 <canvas id="fxpad"></canvas>
@@ -2969,10 +2972,10 @@ function ricco(s, x, y, w, c = 'w', soloMisura) {
 }
 
 // «ESCI» sempre in vista nei minigiochi (0.1.22): si tocca, oppure ESC / pausa. inUscita dice se il dito è lì.
-const largoU = () => dev.k === 'tasti' ? 63 : 44;
+const largoU = () => dev.k === 'tasti' ? 63 : 46;
 function uscita9(x, y) {
   const w = largoU(), k = dev.k === 'tasti'; if (superG()) { tondaS(x, y, w, 13, 4, 'k'); tondaS(x + .8, y + .8, w - 1.6, 11.4, 3.4, '#a01c10'); } else { rect(x, y, w, 13, 'k'); rect(x + 1, y + 1, w - 2, 11, '#881400'); rect(x + 1, y + 1, w - 2, 1, '#d82800'); }
-  if (k) { rect(x + 2, y + 2, 26, 9, 'l'); rect(x + 2, y + 2, 26, 8, 'w'); text('ESC', x + 3, y + 3, 'k'); text('ESCI', x + 30, y + 3, 'w'); } else { for (let i = 0; i < 5; i++) { rect(x + 3 + i, y + 4 + i, 2, 1, 'w'); rect(x + 7 - i, y + 4 + i, 2, 1, 'w'); } text('ESCI', x + 11, y + 3, 'w'); } return w;
+  if (k) { rect(x + 2, y + 2, 26, 9, 'l'); rect(x + 2, y + 2, 26, 8, 'w'); text('ESC', x + 3, y + 3, 'k'); text('ESCI', x + 30, y + 3, 'w'); } else { for (let i = 0; i < 4; i++) rect(x + 3 + i, y + 6 - i, 1, 1 + i * 2, 'w'); rect(x + 7, y + 5, 3, 3, 'w'); text('ESCI', x + 12, y + 3, 'w'); } return w;
 }
 const inUscita = (x, y, X, Y) => X > x - 4 && X < x + largoU() + 5 && Y > y - 5 && Y < y + 19;
 
@@ -5878,11 +5881,13 @@ const FRASI = { vince: ['QUESTA ERA FACILE.', 'HO LE DITA D\'OSSO. LETTERALMENTE
 class Duello {
   constructor() { this.cinema = false; this.t = 0; this.giro = 0; this.io = 4; this.lui = 5; this.st = 'inizio'; this.seq = []; this.n = 0; this.k = 0; this.say = null; this.sc = 0; app.ui = 'gioco'; this.def = { biome: 'acheronte' }; play('duello'); this.talk = new Talk([['CHITARRISTA DANNATO', 'chitarrista0', 'IO SFIDO TUTTI, DAL 1300. SE PERDI, MI LASCI LA CHITARRA.'], ['BEATRICE', 'bea1', 'E SE VINCO?'], ['CHITARRISTA DANNATO', 'chitarrista0', 'IL PLETTRO D\'ORO. RIPETI QUELLO CHE SUONO, CON LE FRECCE. SE CI RIESCI.']], () => { this.talk = null; this.nuova(); }, true); }
   nuova() { this.giro++; const n = Math.min(3 + this.giro - 1, 8), s = []; for (let i = 0; i < n; i++) { let q = Math.floor(rnd(4)); if (i > 1 && q === s[i - 1] && q === s[i - 2]) q = (q + 1) % 4; s.push(q); } this.seq = s; this.st = 'ascolta'; this.k = -30; this.n = 0; this.passo = Math.max(17, 32 - this.giro * 2); }
+  get tasti() { return this.st === 'fine' || this.talk ? { a: 'AVANTI' } : { c: 'ESCI' }; }
+  esci23() { sfx('menu'); go(() => new Plus()); }
   dice(L) { this.frase = { s: L[Math.floor(rnd(L.length))], t: 100 }; }
   tap(x, y) { if (this.st !== 'fine' && inUscita(129, 4, x, y)) { sfx('menu'); go(() => new Plus()); return false; } return !!this.talk || this.st === 'fine'; }
   step() {
     this.t++; if (this.sc > 0) this.sc--; if (this.frase && --this.frase.t < 0) this.frase = null; if (this.talk) { this.talk.step(); return; } if (this.lampo > 0) this.lampo--;
-    if (hit.start) { sfx('menu'); go(() => new Plus()); return; }
+    if (hit.start || hit.c) { sfx('menu'); go(() => new Plus()); return; }
     if (this.st === 'ascolta') { this.k++; if (this.k >= 0 && this.k % this.passo === 0) { const i = this.k / this.passo; if (i < this.seq.length) { this.v = i; tono(ALT[this.seq[i]] - 12, this.passo - 3, .5); this.lui1 = 12; } else { this.st = 'tocca'; this.k = 0; this.n = 0; this.v = -1; } } }
     else if (this.st === 'tocca') {
       this.k++; const lim = this.passo * 2.6 + (this.n ? 0 : 50); let d = -1; DIR.forEach((q, i) => { if (hit[q]) d = i; });
@@ -8711,16 +8716,18 @@ const gigante = gm => gm.magia && gm.magia.k === 'gigante' ? 1 + Math.min(1, (72
 const cella = (x, y, w, h, c, l = 'w', o = 'k') => { rect(x, y, w, h, o); rect(x + 1, y + 1, w - 2, h - 2, c); rect(x + 1, y + 1, w - 2, 1, l); };
 class Gioco {
   constructor(torna, gm) { this.torna = torna; this.gm = gm; this.t = 0; this.sc = 0; this.vite = 3; this.st = 'inizio'; this.P = []; this.D = GIOCHI.find(q => q.C === this.constructor); app.ui = 'gioco'; play('giochi'); this.fai(); }
-  get tasti() { return this.st === 'gioca' && !this.ferma ? this.D.tasti : { a: this.st === 'fine' ? 'AVANTI' : 'GIOCA', b: 'ESCI' }; }
-  tap(x, y) { if (this.st !== 'fine' && inUscita(2, 1, x, y)) { sfx('menu'); if (this.st === 'gioca' && !this.ferma) this.ferma = true; else this.molla(); return false; } if (this.ferma) { if (y > 94 && y < 116) { this.molla(); return false; } return true; } if (this.st !== 'gioca') return true; return this.tocco ? this.tocco(x, y) : false; }
+  get tasti() { return this.st === 'gioca' && !this.ferma ? { ...this.D.tasti, c: 'ESCI' } : this.ferma ? { a: 'CONTINUA', b: 'ESCI' } : { a: this.st === 'fine' ? 'AVANTI' : 'GIOCA', b: 'ESCI' }; }
+  tap(x, y) { if (this.st !== 'fine' && inUscita(2, 1, x, y)) { sfx('menu'); if (this.st === 'gioca' && !this.ferma) this.ferma = true; else this.molla(); return false; } if (this.ferma) { if (y > 100 && y < 128 && x > 58 && x < 262) { this.molla(); return false; } return true; } if (this.st !== 'gioca') return true; return this.tocco ? this.tocco(x, y) : false; }
   // Si può uscire quando si vuole, tenendosi i fiorini vinti fin lì (0.1.22).
   molla() { if (this.st === 'gioca') this.finisci(false); this.esci(); }
+  // Il tasto «Esci» del telefono (0.1.23): prima chiede, poi esce.
+  esci23() { if (this.st === 'gioca' && !this.ferma) { this.ferma = true; sfx('menu'); clearInput(); } else if (this.st === 'fine') this.esci(); else { sfx('menu'); this.molla(); } }
   esci() { if (this.via) return; this.via = true; storeSave(); go(this.torna, 'pagina'); }
   step() {
     this.t++; for (const q of this.P) { q.x += q.vx; q.y += q.vy; q.vy += .08; q.l--; } this.P = this.P.filter(q => q.l > 0); if (this.via) return;
     if (this.st === 'inizio') { if (this.t > 16 && (hit.a || hit.start)) { this.st = 'gioca'; this.t = 0; sfx('ok'); clearInput(); } else if (this.t > 16 && hit.b) { sfx('menu'); this.esci(); } return; }
     if (this.st === 'fine') { if (this.t > 50 && (hit.a || hit.b || hit.start)) this.esci(); return; }
-    if (this.ferma) { if (hit.a || hit.start) { this.ferma = false; sfx('menu'); clearInput(); } else if (hit.b) this.molla(); return; } if (hit.start) { this.ferma = true; sfx('menu'); return; } this.gioca();
+    if (this.ferma) { if (hit.a || hit.start) { this.ferma = false; sfx('menu'); clearInput(); } else if (hit.b) this.molla(); return; } if (hit.start || hit.c) { this.ferma = true; sfx('menu'); return; } this.gioca();
   }
   scoppio(x, y, c, n = 8) { for (let i = 0; i < n; i++) this.P.push({ x, y, vx: rnd(3) - 1.5, vy: -rnd(2.2), l: 22 + rnd(14), c }); }
   colpito(s) { this.vite--; sfx('ahi'); this.scossa = 12; this.msg = [s || 'AHI!', 60]; if (this.vite <= 0) this.finisci(false); }
@@ -8733,7 +8740,7 @@ class Gioco {
     rect(0, 0, W, 17, 'k'); rect(0, 16, W, 1, this.D.c); const u9 = this.st === 'fine' ? 0 : uscita9(2, 1); text(this.D.n.slice(0, Math.floor(((this.vite > 0 ? 168 : 208) - u9) / 8)), 8 + u9, 5, this.D.c); for (let i = 0; i < this.vite; i++) spr('cuore1', 178 + i * 10, 4); const s = String(this.sc); text(s, W - 6 - s.length * 8, 5, 'w'); if (this.info) text(this.info, 218, 5, 'c');
     if (this.msg && this.st === 'gioca') { textC(this.msg[0], 84 - (60 - this.msg[1]) * .3, this.msg[1] & 4 ? 'y' : 'w', 'k'); if (--this.msg[1] <= 0) this.msg = null; }
     if (this.st === 'inizio') { fade(.55); const L = wrap(this.D.d, 33); panel(16, 30, W - 32, 50 + L.length * 11 + 22, 'y', 'n'); textC(this.D.n, 40, 'y'); L.forEach((q, i) => text(q, 28, 58 + i * 11, 'w')); const y = 64 + L.length * 11 + 4, k = tastoW('a'); tasto('a', 118 - k, y); text('SI GIOCA!', 122, y + 2, (this.t >> 4) & 1 ? 'w' : 'y'); }
-    if (this.ferma) { fade(.55); panel(80, 62, 160, 52, 'y', 'n'); textC('PAUSA', 70, 'y'); const k = tasto('a', 92, 84); text('RIPRENDI', 95 + k, 86, 'w'); const w = tasto('b', 92, 98); text('ESCI DAL GIOCO', 95 + w, 100, 'w'); }
+    if (this.ferma) { fade(.55); panel(50, 38, 220, 98, 'y', 'n'); textC('VUOI USCIRE?', 46, 'y'); textC('I FIORINI RESTANO TUOI', 59, 'l'); for (const [y, k, s, c, l] of [[72, 'a', 'CONTINUA A GIOCARE', '#006800', 'g'], [102, 'b', 'ESCI DAL GIOCO', '#881400', 'r']]) { rect(58, y, 204, 25, 'k'); rect(59, y + 1, 202, 23, c); rect(59, y + 1, 202, 1, l); const w = tastoW(k), x = 160 - (w + 5 + s.length * 8 >> 1); tasto(k, x, y + 7); text(s, x + w + 5, y + 9, 'w'); } }
     if (this.st === 'fine') { fade(.55); panel(54, 38, 212, 104, this.v ? 'y' : 'r', 'n'); textC(this.v ? 'HAI VINTO!' : 'PARTITA FINITA', 48, this.v ? 'y' : 'p'); textC('PUNTI ' + this.sc, 66, 'w'); if (this.rec && this.t > 24 && (this.t >> 3) & 1) textC('NUOVO RECORD!', 80, 'g'); if (this.t > 14) { spr('soldo', 118, 97); text('+' + this.vinti + ' FIORINI', 130, 98, 'y'); } if (this.t > 50) { const k = tastoW('a'); tasto('a', 126 - k, 118); text('AVANTI', 130, 120, (this.t >> 4) & 1 ? 'w' : 'l'); } }
   }
 }
@@ -9392,7 +9399,8 @@ const FRECCE9 = ['left', 'up', 'down', 'right'], KF = { left: 'sx', up: 'su', do
 const chiaveOro = (x, y) => { rect(x - 5, y, 11, 11, 'k'); rect(x - 4, y + 1, 9, 9, 'y'); rect(x - 2, y + 3, 5, 5, 'k'); rect(x - 2, y + 10, 5, 14, 'k'); rect(x - 1, y + 10, 3, 13, 'y'); rect(x + 2, y + 16, 5, 7, 'k'); rect(x + 2, y + 17, 4, 2, 'y'); rect(x + 2, y + 20, 3, 2, 'y'); };
 class Cella {
   constructor(k, poi) { this.k = k; this.poi = poi || (() => new Title()); this.t = 0; this.st = 'apre'; this.q = PROVE[k]; this.L = this.q.apre; this.i = 0; this.n = 0; app.ui = 'gioco'; play('punk'); this.zera(); clearInput(); }
-  get tasti() { return this.st === 'gioca' ? { a: ['SCAVA', 'SUONA', 'PESCA', '', ''][this.k] || 'OK', b: '' } : { a: 'AVANTI', b: 'ESCI' }; }
+  get tasti() { return this.st === 'gioca' ? { a: ['SCAVA', 'SUONA', 'PESCA', '', ''][this.k] || 'OK', b: '', c: 'ESCI' } : { a: 'AVANTI', b: 'ESCI' }; }
+  esci23() { sfx('menu'); go(this.poi); }
   zera() { this.x = 0; this.p = 0; this.err = 0; this.g = { t: 0, st: 'via', v: 150 }; this.no = []; this.presi = 0; this.seq = []; this.pt = 0; this.mos = -1; this.mt = 0; this.ped = 160; this.R = []; this.am = { a: 0, y: 0, st: 'osc' }; this.lam = 0; this.tt = 0; }
   tap(x, y) { if (this.st === 'gioca' && inUscita(2, 1, x, y)) { sfx('menu'); go(this.poi); return false; } if (this.st !== 'gioca') return true; if (this.k === 3) { const i = clamp(Math.floor((x - 60) / 50), 0, 3); hit[FRECCE9[i]] = true; return false; } return true; }
   dice(s) { this.bat = { s, t: 0 }; }
@@ -9402,7 +9410,7 @@ class Cella {
     if (this.st === 'apre' || this.st === 'dopo') { if (hit.b && this.st === 'apre' || hit.start) { sfx('menu'); go(this.poi); return; } this.n += .7; if (hit.a && this.t > 8) { const l = this.L[this.i][2].length; if (this.n < l) this.n = l; else { this.i++; this.n = 0; this.t = 0; sfx('menu'); if (this.i >= this.L.length) { if (this.st === 'apre') { this.st = 'guida'; this.i = 0; } else { this.st = 'bivio'; this.i = this.ok ? 0 : 1; } } } } return; }
     if (this.st === 'guida') { if (hit.start || hit.b) { go(this.poi); return; } if (hit.a && this.t > 14) { this.st = 'gioca'; this.t = 0; clearInput(); sfx('ok'); } return; }
     if (this.st === 'bivio') { if (hit.left || hit.right) { this.i ^= 1; sfx('menu'); } if (hit.a && this.t > 10) { sfx('ok'); if (this.i) { this.zera(); this.st = 'gioca'; this.t = 0; clearInput(); } else go(this.poi); } if (hit.b || hit.start) go(this.poi); return; }
-    if (hit.start) { go(this.poi); return; } [this.g0, this.g1, this.g2, this.g3, this.g4][this.k].call(this);
+    if (hit.start || hit.c) { go(this.poi); return; } [this.g0, this.g1, this.g2, this.g3, this.g4][this.k].call(this);
   }
   // Uno, due, tre, stella: scava solo quando la guardia non guarda.
   g0() { const G = this.g; G.t++; if (G.st === 'via' && G.t > G.v) { G.st = 'avviso'; G.t = 0; sfx('telefono'); } else if (G.st === 'avviso' && G.t > 30) { G.st = 'guarda'; G.t = 0; } else if (G.st === 'guarda' && G.t > 70) { G.st = 'via'; G.t = 0; G.v = 60 + rnd(110); } if (hit.a) { if (G.st === 'guarda') { if (!G.preso) { G.preso = 1; this.err++; this.p = Math.max(0, this.p - 20); this.lam = 20; sfx('ahi'); this.dice(['COSA FA CON QUEL CUCCHIAIO?', 'STAVA SCAVANDO?!', 'LA VEDO, SA?'][this.err - 1] || 'BASTA!'); if (this.err > 3) this.fine(false); } } else { this.p += 3.4; sfx('scatto'); for (let i = 0; i < 3; i++) this.R.push({ x: 96, y: 138, vx: rnd(2) - 1, vy: -1 - rnd(2), l: 24 }); if (this.p >= 100) this.fine(true); } } if (G.st !== 'guarda') G.preso = 0; }
@@ -12909,7 +12917,7 @@ function etichette() {
     return { gioco: 1, a: { icona: w === 'dante' || viag9 ? 'salto' : w === 'bea' ? 'icone/ala' : 'icone/vortice', nome: viag9 || (w === 'bea' ? 'VOLA' : w === 'virgilio' ? 'PLANA' : 'SALTA') }, b: { icona: arma ? 'icone/' + arma[2] : 'icone/penna', nome: 'COLPO' }, c: { icona: 'ritratti/' + (p.partner || (w === 'dante' ? 'virgilio' : 'dante')) + '0', taglio: [3, 2, 26, 26], nome: 'CAMBIO', spento: !p.partner }, d: { icona: w === 'bea' ? 'icone/chitarra' : w === 'dante' ? 'icone/rima' : 'icone/cristallo', nome: 'SUPER', spento: !p.terz }, e: { icona: sp.icona, nome: 'MOSSA', quota: s.energia ? Math.round(s.energia[w] || 0) / 100 : 0, spento: !piena(s) }, f: { icona: og ? 'icone/' + DI(og)[2] : 'icone/sacco', nome: 'USA', spento: !og }, g: { icona: arma ? 'icone/' + arma[2] : 'icone/fioretto', nome: 'ARMA' }, su };
   }
   const R = gioco ? s.domanda ? { a: 'OK' } : s.rapida && s.rapida.tasti ? s.rapida.tasti : s.rapida ? { a: 'OK', b: s.rapida.riga ? 'USA' : 'CHIUDI', c: 'EROE' } : s.pause ? { a: 'OK', b: 'GIOCA' } : { a: 'AVANTI' } : s.tasti || { a: 'OK', b: 'ESCI' }, O = {};
-  for (const k of ['a', 'b', 'c', 'd', 'e', 'f', 'g']) { const n = R[k]; O[k] = n ? { icona: k === 'a' ? 'ok' : k === 'b' && /ESCI|INDIETRO|CHIUDI|GIOCA/.test(n) ? 'via' : null, nome: n } : { nome: '', spento: true }; } return O;
+  for (const k of ['a', 'b', 'c', 'd', 'e', 'f', 'g']) { const n = R[k]; O[k] = n ? { icona: k === 'a' ? 'ok' : k === 'b' && /ESCI|INDIETRO|CHIUDI|GIOCA/.test(n) || n === 'ESCI' ? 'via' : null, nome: n } : { nome: '', spento: true }; } return O;
 }
 
 // ---------- effetti sul controller ----------
@@ -13074,14 +13082,14 @@ function scriviLegenda() { if (isTouch || el('legenda').style.display !== 'block
 function fit() {
   const w = innerWidth, h = innerHeight, d = devicePixelRatio || 1, z = getComputedStyle(el('bordi')), S = k => parseFloat(z['padding' + k]) || 0, st = S('Top'), sb = S('Bottom'), sl = S('Left'), sr = S('Right');
   ritto = h > w * 1.05; const cab = ritto && isTouch; app.tocco = isTouch; app.ritto = ritto; root.classList.toggle('ritto', ritto); root.classList.toggle('cabinato', cab); let gw, gh, gx, gy;
-  const larghi = ['tz', 'tar', 'tv', 'tn', 'ts']; let luce = null;
+  const via23 = !!daCuiEsci(), larghi = via23 ? ['ts'] : ['tz', 'tar', 'tv', 'tn', 'ts']; let luce = null; if (via23) for (const k of ['tz', 'tar', 'tv', 'tn']) metti(k, 0, 0, 0, 0, false);
   if (cab) {
     // In verticale: insegna in alto, barra, schermo al centro con le luci attorno, pannello coi comandi sotto.
     const b = 8; gw = w - b * 2; gh = gw * H / W; let hb = Math.round((w - 4) * BH / BW); const resto = h - st - gh - b * 2 - 3; if (resto - hb < 214 + sb || barraStretta()) hb = 0; const libero = resto - hb, pan0 = Math.max(Math.min(Math.min(w > 600 ? 440 : 326, h * .398) + sb, libero), libero - w * 240 / 360), pan = Math.min(pan0, Math.max(262 + sb, libero - w * .4)), ins = libero - pan; gx = b; gy = st + ins + (hb ? hb + 3 : 0) + b; barraFuori(hb > 0); metti('barra', 2, st + ins + 2, w - 4, hb, hb > 0);
     metti('insegna', 0, st, w, ins, ins > 30); const py = gy + gh + b; metti('pannello', 0, py, w, h - py); metti('latoS', 0, 0, 0, 0, false); metti('latoD', 0, 0, 0, 0, false);
     const ph = h - py - sb, riga = clamp(ph * .2, 54, w > 600 ? 82 : 66), alt = ph - riga; misure = { ins, w, pan: h - py }; luce = [0, st, w, py - st, gx, gy, gw, gh, ins];
     const [y0, y1] = sporge(padOra()), su = Math.min(14, alt * .05), u = Math.min(w * .186, (alt - su - 4) / (y1 - y0), alt * .29, w > 600 ? 128 : 98); disponi({ sx: w * .275, dx: Math.min(w * .73, w - 5 - u * Math.max(...Object.values(padOra().p).map(q => q[0] + q[2] / 2))), cy: py + su + (alt - su - 3 - (y1 - y0) * u) / 2 - y0 * u, cyS: py + alt * .545, u, w, on: true });
-    const pw = Math.min(w > 600 ? 118 : 76, (w - 14) / larghi.length - 5), x0 = (w - larghi.length * (pw + 5) + 5) / 2; metti('pieno', 0, 0, 0, 0, false); larghi.forEach((k, i) => metti(k, x0 + i * (pw + 5), py + ph - riga, pw, riga - 6)); const d = clamp(u * .64, 38, w > 600 ? 64 : 50); metti('tp', w * (padOra().specchio ? .592 : .408) - d / 2, py + Math.max(5, alt * .02), d, d);
+    const pw = via23 ? Math.min(w - 40, 330) : Math.min(w > 600 ? 118 : 76, (w - 14) / larghi.length - 5), x0 = (w - larghi.length * (pw + 5) + 5) / 2; metti('pieno', 0, 0, 0, 0, false); larghi.forEach((k, i) => metti(k, x0 + i * (pw + 5), py + ph - riga, pw, riga - 6)); const d = clamp(u * .64, 38, w > 600 ? 64 : 50); metti('tp', w * (padOra().specchio ? .592 : .408) - d / 2, py + Math.max(5, alt * .02), d, d);
   } else {
     const sal = !isTouch && inSala(w, h), leg = isTouch ? (eraLettura = lettura()) : 0, av9 = w - W * h / H, sedici9 = isTouch && !leg && !save.fill && av9 > -W * h / H * .05 && av9 < 116, m99 = clamp(w * .046, 46, 58), largo = leg === 2 ? w - 2 * clamp(h * .19, 58, 84) : sedici9 ? w - 2 * m99 : w, tutto = save.fill && !leg && !sal, k = sal ? quanto9(w, h, d) : Math.min(largo / W, h / H); gw = tutto ? w : W * k; gh = tutto ? h : H * k; gx = (w - gw) / 2; gy = (h - gh) / 2; const lato = gx, cor = save.frame && lato >= 40 && !sal; if (sal) { gw = Math.round(gw * d) / d; gh = Math.round(gh * d) / d; gx = Math.round((w - gw) / 2 * d) / d; gy = Math.round(clamp(h * centro9() - gh / 2, 30, h - gh - 54) * d) / d; } const m9 = clamp(h * .017, 9, 18); sala9(sal, { w, h, gx, gy, gw, gh, m: m9 });
     // Se avanza spazio sopra e sotto: sul tablet lo schermo sale e i comandi hanno la loro striscia in basso; al computer ci va la copertina, intera.
@@ -13162,7 +13170,7 @@ root.addEventListener('pointerdown', e => {
   if (isTouch && e.pointerType !== 'mouse') {
     if (e.target.closest('#tp')) { apriScelta(true); return; } for (const [i, k] of [['tar', 'armi'], ['tn', 'negozio'], ['tv', 'zaino']]) if (e.target.closest('#' + i)) { dita.set(e.pointerId, { t: 's', k: [k] }); sync(); return; }
     if (e.target.closest('#tz')) { dita.set(e.pointerId, { t: 's', k: ['borsa'] }); sync(); return; }
-    if (e.target.closest('#ts')) { dita.set(e.pointerId, { t: 's', k: ['start'] }); sync(); return; }
+    if (e.target.closest('#ts')) { const v23 = daCuiEsci(); if (v23) { v23(); return; } dita.set(e.pointerId, { t: 's', k: ['start'] }); sync(); return; }
     if (app.fuori && e.target.closest('#barra')) { const r = el('barra').getBoundingClientRect(), k = toccaBarra((x - r.left) / r.width * BW, (y - r.top) / r.height * BH); if (k === 'cambio') { press('c'); setTimeout(() => release('c'), 60); } else if (k === 'borsa') { press('borsa'); setTimeout(() => release('borsa'), 60); } else if (k) apriRapido(k); return; }
     const c = centro('croce'), t = qualeTasto(x, y, root.classList.contains('leggo') ? 6 : 20); if (t && !visNascosti()) { dita.set(e.pointerId, { t: 'b', k: [t] }); sync(); return; }
     if (c && !visNascosti() && Math.hypot(x - c.x, y - c.y) < c.r * (root.classList.contains('leggo') ? 1.1 : 1.45)) { dita.set(e.pointerId, { t: 'c', k: versi(x, y) }); sync(); return; }
@@ -13179,8 +13187,12 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { cle
 window.DCWIndietro = () => { press('start'); setTimeout(() => release('start'), 60); };
 
 // Disegni sui tasti: cambiano con chi guida.
+// Nei minigiochi la fila in basso diventa un solo tasto rosso: «Esci» (0.1.23). Le altre pillole lì non servono.
+function daCuiEsci() { const s = app.scene; if (!isTouch || !s || s instanceof Play) return null; if (s.esci23) return s.st === 'fine' || s.talk ? null : () => s.esci23(); return s.st === 'gioca' && s.tasti && s.tasti.b === 'ESCI' ? () => { press('b'); setTimeout(() => release('b'), 60); } : null; }
+let eraVia = false;
+function pillolaEsci() { const v = !!daCuiEsci(); if (v === eraVia) return; eraVia = v; root.classList.toggle('esce9', v); const q = el('ts'); q.querySelector('b').textContent = v ? 'Esci' : 'Pausa'; q.querySelector('i').textContent = v ? 'dal gioco' : 'opzioni'; q.setAttribute('aria-label', v ? 'Esci dal gioco' : 'Pausa'); fit(); }
 function vesti(subito) {
-  const s = app.scene; if (!s) return; root.classList.toggle('cinema', !!s.cinema); root.classList.toggle('cine9', !!(s.scenaSp || s.finale || s.taglio)); if (!isTouch) { if (misure && misure.ins > 30) insegna(misure.w, misure.ins); vestiPelle(); scriviLegenda(); return; }
+  const s = app.scene; if (!s) return; if (!subito) pillolaEsci(); root.classList.toggle('cinema', !!s.cinema); root.classList.toggle('cine9', !!(s.scenaSp || s.finale || s.taglio)); if (!isTouch) { if (misure && misure.ins > 30) insegna(misure.w, misure.ins); vestiPelle(); scriviLegenda(); return; }
   vestiPelle(); const E = etichette(); for (const k of TASTI) { const q = E[k] || {}; tastoPad(k, { ...q, icona: q.icona === 'icone/libro' ? 'icone/pagina' : q.icona, giu: premuti.has(k) }); }
   direzioni(['left', 'right', 'up', 'down'].filter(k => premuti.has(k)), leva); if (misure) { if (misure.ins > 30) insegna(misure.w, misure.ins); if (misure.pan) pannello(misure.w, misure.pan, padOra().t); }
 }

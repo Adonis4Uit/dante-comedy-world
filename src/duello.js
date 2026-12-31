@@ -10,11 +10,13 @@ const FRASI = { vince: ['QUESTA ERA FACILE.', 'HO LE DITA D\'OSSO. LETTERALMENTE
 export class Duello {
   constructor() { this.cinema = false; this.t = 0; this.giro = 0; this.io = 4; this.lui = 5; this.st = 'inizio'; this.seq = []; this.n = 0; this.k = 0; this.say = null; this.sc = 0; app.ui = 'gioco'; this.def = { biome: 'acheronte' }; play('duello'); this.talk = new Talk([['CHITARRISTA DANNATO', 'chitarrista0', 'IO SFIDO TUTTI, DAL 1300. SE PERDI, MI LASCI LA CHITARRA.'], ['BEATRICE', 'bea1', 'E SE VINCO?'], ['CHITARRISTA DANNATO', 'chitarrista0', 'IL PLETTRO D\'ORO. RIPETI QUELLO CHE SUONO, CON LE FRECCE. SE CI RIESCI.']], () => { this.talk = null; this.nuova(); }, true); }
   nuova() { this.giro++; const n = Math.min(3 + this.giro - 1, 8), s = []; for (let i = 0; i < n; i++) { let q = Math.floor(rnd(4)); if (i > 1 && q === s[i - 1] && q === s[i - 2]) q = (q + 1) % 4; s.push(q); } this.seq = s; this.st = 'ascolta'; this.k = -30; this.n = 0; this.passo = Math.max(17, 32 - this.giro * 2); }
+  get tasti() { return this.st === 'fine' || this.talk ? { a: 'AVANTI' } : { c: 'ESCI' }; }
+  esci23() { sfx('menu'); go(() => new Plus()); }
   dice(L) { this.frase = { s: L[Math.floor(rnd(L.length))], t: 100 }; }
   tap(x, y) { if (this.st !== 'fine' && inUscita(129, 4, x, y)) { sfx('menu'); go(() => new Plus()); return false; } return !!this.talk || this.st === 'fine'; }
   step() {
     this.t++; if (this.sc > 0) this.sc--; if (this.frase && --this.frase.t < 0) this.frase = null; if (this.talk) { this.talk.step(); return; } if (this.lampo > 0) this.lampo--;
-    if (hit.start) { sfx('menu'); go(() => new Plus()); return; }
+    if (hit.start || hit.c) { sfx('menu'); go(() => new Plus()); return; }
     if (this.st === 'ascolta') { this.k++; if (this.k >= 0 && this.k % this.passo === 0) { const i = this.k / this.passo; if (i < this.seq.length) { this.v = i; tono(ALT[this.seq[i]] - 12, this.passo - 3, .5); this.lui1 = 12; } else { this.st = 'tocca'; this.k = 0; this.n = 0; this.v = -1; } } }
     else if (this.st === 'tocca') {
       this.k++; const lim = this.passo * 2.6 + (this.n ? 0 : 50); let d = -1; DIR.forEach((q, i) => { if (hit[q]) d = i; });

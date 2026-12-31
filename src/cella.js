@@ -33,7 +33,8 @@ const FRECCE9 = ['left', 'up', 'down', 'right'], KF = { left: 'sx', up: 'su', do
 const chiaveOro = (x, y) => { rect(x - 5, y, 11, 11, 'k'); rect(x - 4, y + 1, 9, 9, 'y'); rect(x - 2, y + 3, 5, 5, 'k'); rect(x - 2, y + 10, 5, 14, 'k'); rect(x - 1, y + 10, 3, 13, 'y'); rect(x + 2, y + 16, 5, 7, 'k'); rect(x + 2, y + 17, 4, 2, 'y'); rect(x + 2, y + 20, 3, 2, 'y'); };
 export class Cella {
   constructor(k, poi) { this.k = k; this.poi = poi || (() => new Title()); this.t = 0; this.st = 'apre'; this.q = PROVE[k]; this.L = this.q.apre; this.i = 0; this.n = 0; app.ui = 'gioco'; play('punk'); this.zera(); clearInput(); }
-  get tasti() { return this.st === 'gioca' ? { a: ['SCAVA', 'SUONA', 'PESCA', '', ''][this.k] || 'OK', b: '' } : { a: 'AVANTI', b: 'ESCI' }; }
+  get tasti() { return this.st === 'gioca' ? { a: ['SCAVA', 'SUONA', 'PESCA', '', ''][this.k] || 'OK', b: '', c: 'ESCI' } : { a: 'AVANTI', b: 'ESCI' }; }
+  esci23() { sfx('menu'); go(this.poi); }
   zera() { this.x = 0; this.p = 0; this.err = 0; this.g = { t: 0, st: 'via', v: 150 }; this.no = []; this.presi = 0; this.seq = []; this.pt = 0; this.mos = -1; this.mt = 0; this.ped = 160; this.R = []; this.am = { a: 0, y: 0, st: 'osc' }; this.lam = 0; this.tt = 0; }
   tap(x, y) { if (this.st === 'gioca' && inUscita(2, 1, x, y)) { sfx('menu'); go(this.poi); return false; } if (this.st !== 'gioca') return true; if (this.k === 3) { const i = clamp(Math.floor((x - 60) / 50), 0, 3); hit[FRECCE9[i]] = true; return false; } return true; }
   dice(s) { this.bat = { s, t: 0 }; }
@@ -43,7 +44,7 @@ export class Cella {
     if (this.st === 'apre' || this.st === 'dopo') { if (hit.b && this.st === 'apre' || hit.start) { sfx('menu'); go(this.poi); return; } this.n += .7; if (hit.a && this.t > 8) { const l = this.L[this.i][2].length; if (this.n < l) this.n = l; else { this.i++; this.n = 0; this.t = 0; sfx('menu'); if (this.i >= this.L.length) { if (this.st === 'apre') { this.st = 'guida'; this.i = 0; } else { this.st = 'bivio'; this.i = this.ok ? 0 : 1; } } } } return; }
     if (this.st === 'guida') { if (hit.start || hit.b) { go(this.poi); return; } if (hit.a && this.t > 14) { this.st = 'gioca'; this.t = 0; clearInput(); sfx('ok'); } return; }
     if (this.st === 'bivio') { if (hit.left || hit.right) { this.i ^= 1; sfx('menu'); } if (hit.a && this.t > 10) { sfx('ok'); if (this.i) { this.zera(); this.st = 'gioca'; this.t = 0; clearInput(); } else go(this.poi); } if (hit.b || hit.start) go(this.poi); return; }
-    if (hit.start) { go(this.poi); return; } [this.g0, this.g1, this.g2, this.g3, this.g4][this.k].call(this);
+    if (hit.start || hit.c) { go(this.poi); return; } [this.g0, this.g1, this.g2, this.g3, this.g4][this.k].call(this);
   }
   // Uno, due, tre, stella: scava solo quando la guardia non guarda.
   g0() { const G = this.g; G.t++; if (G.st === 'via' && G.t > G.v) { G.st = 'avviso'; G.t = 0; sfx('telefono'); } else if (G.st === 'avviso' && G.t > 30) { G.st = 'guarda'; G.t = 0; } else if (G.st === 'guarda' && G.t > 70) { G.st = 'via'; G.t = 0; G.v = 60 + rnd(110); } if (hit.a) { if (G.st === 'guarda') { if (!G.preso) { G.preso = 1; this.err++; this.p = Math.max(0, this.p - 20); this.lam = 20; sfx('ahi'); this.dice(['COSA FA CON QUEL CUCCHIAIO?', 'STAVA SCAVANDO?!', 'LA VEDO, SA?'][this.err - 1] || 'BASTA!'); if (this.err > 3) this.fine(false); } } else { this.p += 3.4; sfx('scatto'); for (let i = 0; i < 3; i++) this.R.push({ x: 96, y: 138, vx: rnd(2) - 1, vy: -1 - rnd(2), l: 24 }); if (this.p >= 100) this.fine(true); } } if (G.st !== 'guarda') G.preso = 0; }
