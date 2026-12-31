@@ -19,7 +19,7 @@ Si parte da qui. Ogni documento sta in piedi da solo: si può aprire quello che 
 | [tecnica/04-livelli.md](tecnica/04-livelli.md) | mappe di lettere, tappe, viaggi; come si aggiunge un livello, un nemico, un boss |
 | [tecnica/05-interfaccia.md](tecnica/05-interfaccia.md) | cabinato, copertine, luci, pad, barra, messaggi, opzioni |
 | [tecnica/06-motore-3d.md](tecnica/06-motore-3d.md) | il gioco in 3D: scultore, luce, fisica, livelli |
-| [tecnica/07-3d-advance.md](tecnica/07-3d-advance.md) | la versione realistica: modelli, scheletri, materiali, aria |
+| [tecnica/07-3d-advance.md](tecnica/07-3d-advance.md) | i modelli del 3D: come si fanno (anche gratis), scheletri, materiali, facce, aria |
 | [tecnica/08-audio.md](tecnica/08-audio.md) | quattro canali, brani scritti a lettere, effetti |
 | [tecnica/09-dati.md](tecnica/09-dati.md) | salvataggi, partite, codice sul sito, pacchetti, archivio |
 | [tecnica/10-app-e-server.md](tecnica/10-app-e-server.md) | Android, Electron, pacchetti Linux, modulo del sito, sicurezza |

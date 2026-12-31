@@ -43,7 +43,9 @@ Lo schermo sta al centro di un cabinato, uno per ogni copertina, con la luce del
 
 ## In tre dimensioni
 
-Dal menu, «In 3D» apre un gioco a parte in 3D vero (WebGL 2, motore nostro, nessuna libreria): la selva che si gira con una manovella, l'Acheronte, la bufera, Lucifero da scalare, la piazza dei nove cerchi, il Gran Premio dei Gironi, Casa Alighieri da arredare e il fotografo. Si gioca anche in due a schermo diviso e con gli occhialini rossi e blu. Sorgenti in `tre/`, si costruisce con `python3 tools/tre.py`.
+Dal menu, «In 3D» apre un gioco a parte in 3D vero (WebGL 2, motore nostro, nessuna libreria), rifatto da capo nella 0.1.25: personaggi, nemici e capi modellati, piante che si piegano quando passi, acqua che riflette il cielo, tre colpi in fila per ogni eroe, tasti e avvisi nuovi. Ci sono la selva, l'Acheronte, la bufera, Lucifero da scalare, la piazza dei nove cerchi, il Gran Premio dei Gironi, Casa Alighieri da arredare e il fotografo. Si gioca anche in due a schermo diviso e con gli occhialini rossi e blu. MENU, in alto a destra, c'è sempre: da lì si esce, si ricomincia, si cambia livello. Il 3D della 0.1.24 resta com'era: si apre dalle opzioni.
+
+Sorgenti in `tre/`, si costruisce con `python3 tools/tre.py`; come si fanno i modelli: [docs/tecnica/07-3d-advance.md](docs/tecnica/07-3d-advance.md).
 
 | Azione | Tastiera e mouse | Gamepad | Telefono |
 | --- | --- | --- | --- |
