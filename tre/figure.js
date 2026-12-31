@@ -54,7 +54,7 @@ export const chitarra = () => figura('chitarra', () => AV9.chitarra ? AV9.chitar
 // ---------- come si muovono ----------
 // s = stato: { v velocità, t tempo, aria, vy, colpo (0-1), arma, umore, giu, saluto, fermo, ferito }. T0 = dove sta.
 export function posaFigura(F, chi, T0, s) {
-  if (AV9.modelli[chi] && !s.noTesta) return AV9.posa(F, chi, T0, s, lista);
+  if (AV9.modelli[chi] && !s.noTesta && !AV9.plastilina) return AV9.posa(F, chi, T0, s, lista);
   const J = M.per, a = s.passo || 0, v = clamp(s.v || 0, 0, 1.25), S = sin(a), C = cos(a), aria = s.aria ? 1 : 0, vento = s.t || 0, resp = sin(vento * 2.1) * .012, sch = s.sch || 0, su = 1 + sch, la = 1 - sch * .5, O = s.o || undefined, giu = s.giu ? .16 : 0;
   const rimb = aria ? 0 : abs(S) * .055 * v, corpo = J(T0, M.trs(0, F.anca * su + rimb - giu, 0, (aria ? -.1 : .13 * v) + (s.pende || 0) + (s.giu ? .35 : 0), S * .12 * v, (aria ? 0 : C * .05 * v) + (s.storto || 0), la, su, la)); D(F.busto, corpo, O);
   const gx = F.gambaX, alza = aria ? (s.vy > 0 ? .75 : .3) : 0; for (const d of [-1, 1]) { const w = s.arrampica !== undefined ? -.75 + sin(s.arrampica + (d > 0 ? PI : 0)) * .55 : aria ? (d > 0 ? alza : -alza * .7) : S * d * .95 * v; D(F.gamba, J(T0, M.trs(d * gx, F.anca * su + rimb * .6 - giu, (s.siede ? .1 : 0), s.siede ? -1.45 : w, d * .06, 0, 1, s.giu ? .6 : 1, 1)), O); }
