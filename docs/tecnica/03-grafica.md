@@ -31,6 +31,16 @@ Ogni voce di `super.json` è `[foglio, x, y, larghezza, altezza, margine sinistr
 - **Eroi doppi**: le voci `otto/<eroe>/<posa>` hanno il doppio dei punti e ricordano da quale disegno vengono (foglio, x, y). `spr` le usa con `Z` alto o dentro `nitidi(1)`, e solo se l'eroe non ha vestiti addosso.
 - **Scritte**: il carattere e le scritte grandi si preparano già alla misura giusta, senza sfumature.
 
+### Fogli sempre aperti (0.1.24)
+I primi dodici fogli diventano `ImageBitmap` appena caricati. Come immagini normali il browser li chiudeva per risparmiare memoria e li riapriva mentre si correva: uno scatto da 150 millesimi. Sui telefoni con meno di 3 GB si fa come prima.
+
+## Il tuo eroe (`eroe.js`, 0.1.24)
+`new Manichino(corpo, abito)` sa disegnare qualunque posa: `posa(nome)` mette, in quest'ordine, coda, collo, corpo, parti del cappello che stanno dietro, testa, viso, cappello, mani davanti. Costa uno o due millesimi.
+- `fonte(nome)` in `core.js` chiede prima a `mettiEroe(...)`: se l'eroe è su misura risponde il manichino, altrimenti si va avanti come sempre.
+- Le pose si preparano una alla volta fra un fotogramma e l'altro (`preparaPose`).
+- 16 e 8 bit: il disegno si riduce prendendo il colore più presente in ogni quadretto, con quattro toni per zona e il contorno nero.
+- Se `personaggio.js` manca, si torna al modo di prima.
+
 ## Vestiti, varianti, pacchetti (`pacchi.js`)
 Niente si cancella: ogni cosa sostituita resta e si può rimettere. Un vestito può cambiare testa, cappello, viso e colori. Se il cambio di colore è regolare, il motore ricolora anche i disegni grandi.
 

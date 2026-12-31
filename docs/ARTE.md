@@ -67,6 +67,15 @@ Richieste in `tools/arte/sandbox/req23.json` (fogli `a23`, `b23` in 2.5D e i gem
 - **La statua che bara è `nemici/bara0-3`**. `nemici/statua0-1` è l'angelo di pietra di prima e resta com'era: prima di dare un nome a un disegno nuovo, controllare che non esista già in `assets/`.
 - Colonne, sipario, tele della gara e del giornale sono disegnati dal codice.
 
+## Il personaggio su misura (0.1.24)
+Provare tutte le combinazioni disegnate una per una vorrebbe dire milioni di immagini. Invece ci sono **pezzi che combaciano**: corpi senza testa in ogni posa, teste con tre facce, cappelli, cose sul viso, coda di Beatrice.
+- **Colori chiave**: nei fogli generati la pelle è blu, la veste verde, le scarpe magenta, i capelli magenta, e al posto della testa c'è una **palla ciano**. Da lì il programma ricava una base grigia (127 = luce media) e una mappa delle zone; i colori veri li mette il gioco. Per questo cambiare la pelle non tocca la veste.
+- **Misura**: 1 = raggio della palla, origine = centro della palla. Teste, cappelli e visi sono misurati così, quindi seguono da soli grandezza, inclinazione e verso di ogni posa.
+- **Fogli e richieste**: ramo `arte`, cartella `eroe24/` (riferimenti) ed `eroe24/generati/` (fogli). Generazioni illimitate, due alla volta.
+- **Per rifarli**: `git worktree add /tmp/arte arte`, poi con i fogli in una cartella: `corpi24.py`, `teste24.py`, `eroe24.py` (tutti in `tools/arte/`, argomenti: cartella dei fogli, cartella d'uscita), infine `python3 tools/eroe.py`.
+- In `eroe24.py`: `ANC` = dove sono occhi, naso e bocca di ogni testa; `PROF` = quanto scende il cappello su quella testa; `CAP` = i due estremi dell'apertura di ogni cappello e il buio dentro, che si disegna dietro la testa.
+- Le quattro pose di Virgilio che nuota e quella svenuta il generatore le ha rifiutate: sono montate dal codice partendo dai disegni di sempre.
+
 ## Cornice, pad e copertine
 - Fondali dei pad: 4:3, centro liscio e vuoto, decorazioni solo sui bordi → `tools/arte/sandbox/pannelli.py` → `assets/pelle/pan_<tema>.webp`.
 - Copertine: ognuna ha tre tagli. Larga (21:9) e alta (3:2): `copertine2.py` dà le richieste partendo dalla 16:9, i file vanno in `assets/copertine/<id>_w.webp` e `<id>_t.webp`, poi `python3 tools/copertine.py`. Le colonne laterali del computer sono `lato_dante_s` e `lato_virgilio_s`.

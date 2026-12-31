@@ -1,6 +1,6 @@
 # Piano di lavoro
 
-Ultimo aggiornamento: 31 dicembre 2026, notte. Versione: **0.1.23**. Prossima: **0.1.24, il secondo gruppo delle «100 idee nuove»** (approvate tutte), poi manuale e guida strategica in PDF, mini sito e home page. **Il 3D è fermo** finché Adonis non dice di riprenderlo («la parte 3D vediamo dopo»): nella 0.1.23 si è solo corretto l'inizio della selva.
+Ultimo aggiornamento: 31 dicembre 2026, notte. Versione: **0.1.24**. Prossima: **0.1.25, il secondo gruppo delle «100 idee nuove»** (approvate tutte), poi la versione inglese, manuale e guida strategica in PDF, mini sito e home page. **Il 3D è fermo** finché Adonis non dice di riprenderlo.
 
 ## Cosa c'è già
 Dieci cerchi in trenta tappe, tre grafiche (8 bit, 16 bit, super 2.5D), tutti i boss, sala giochi, laboratorio, museo, salvataggi col codice, app per tutto. Elenco completo nel `README.md`, storia in `CHANGELOG.md`.
@@ -21,6 +21,14 @@ Con la 0.1.21: il gioco in 3D vero (cartella `tre/`), con selva, Acheronte, bufe
 Con la 0.1.22 (dopo la prova di Adonis): schermata iniziale «La grande discesa», cabinato sul computer con misura regolabile e diciassette illustrazioni, disegni nitidi (speciali, combo, primi piani, sigla, logo, eroi a 8 punti), naso di Virgilio come nei ritratti, gargoyle, aureole, colpo caricato spiegato, uscita dai minigiochi, compagno che si abbassa, niente cose per aria, schermo bianco corretto. Idee fatte della scheda nuova: 1, 3, 6, 7, 8.
 
 Con la 0.1.23 (Sipario, prego): statua che bara, gabbiano ladro, Gran Mimo, metronomo, virgola gigante, titoli di giornale sui fatti veri, previsioni sbagliate, pubblicità finte, risate registrate, gara di svenimenti, fantasma, impronte che restano, colori più chiari, sipario fra le tappe. Musica rifatta sotto al cofano (niente note tenute, tre brani per i passaggi), cartelli delle leve piantati per terra, inizio della selva 3D sistemato sul telefono. Idee fatte: 16, 21, 29, 59, 66, 71, 72, 73, 74, 78, 84, 94, 98, 100.
+
+Con la 0.1.24 (Su misura, chiesta da Adonis dopo la prova dell'APK): «Il tuo eroe» rifatto da capo in 8 bit, 16 bit e 2.5D, senza più blocchi; pausa con «Torna alla schermata iniziale» ed «Esci dal gioco»; tasto piccolo «Esci, minigioco»; casella 2.5D animata nella scelta della grafica; meno scatti in 2.5D per tutti.
+
+## Da far provare ad Adonis (0.1.24)
+- [ ] «Il tuo eroe» sull'APK: cambiare tutto velocemente, poi giocarci un livello. Si blocca ancora?
+- [ ] La testa da una foto vera: inquadratura giusta?
+- [ ] Pausa e tasto per uscire dai minigiochi: vanno bene grandezza e parole?
+- [ ] 2.5D sul telefono: va più liscio?
 
 ## Da far provare ad Adonis (0.1.23)
 - [ ] Musica: copertine dei capitoli, passaggi fra le tappe, arrivo dei boss. C'è ancora qualche «tiiiii» o qualche silenzio?
@@ -54,10 +62,16 @@ Con la 0.1.23 (Sipario, prego): statua che bara, gabbiano ladro, Gran Mimo, metr
 - [ ] Mini sito `/dantecomedyworld/dcw-manual`, da sfogliare, stampare e scaricare
 - [ ] Home page del gioco «strafiga, piena di animazioni, un po' gioco, un po' fumetto, coi personaggi e le battute». A un indirizzo suo finché Adonis non dice di metterla come pagina principale
 
-## 0.1.24 e seguenti: le 100 idee nuove, tutte approvate
+## Versione inglese (chiesta da Adonis il 31/12)
+- [ ] Tradurre tutto: menu, dialoghi, battute, consigli, giornale, pubblicità, trofei, schede, guida, comandi sul telefono, pagine del sito. Le battute si riscrivono, non si traducono parola per parola
+- [ ] In Opzioni due scelte separate: **lingua dei menu** e **lingua del gioco** (per esempio menu in italiano e gioco in inglese, o tutto in inglese). Di serie resta l'italiano
+- [ ] Più avanti: chiedere la lingua al primo avvio. Per ora solo nelle Opzioni
+- [ ] Prima di cominciare: portare tutti i testi in tabelle, e provare che le frasi inglesi stiano nei riquadri
+
+## 0.1.25 e seguenti: le 100 idee nuove, tutte approvate
 Elenco completo in `docs/IDEE-100.md` (le spunte anche nel piano privato, scheda «100 idee nuove»). Si fanno a gruppi di dieci o quindici per versione, mescolando i tipi (qualche risata, un boss, un livello, un oggetto, una cosa di grafica). Fatte 19 su 100.
 
-Secondo gruppo proposto, per la 0.1.24: 26 due boss in causa, 39 il matrimonio di Paolo e Francesca, 13 scala mobile viva, 17 ciambella di salvataggio, 49 la zia di Dante, 63 ombra staccabile, 64 scarpe scambiate, 76 lettere di scuse, 89 scommessa di Virgilio, 83 tutto con un tasto, 86 maestro zen, 93 ogni cerchio cambia la barra, 95 arrivi da vero attore, 97 riflessi nelle pozzanghere.
+Secondo gruppo proposto, per la 0.1.25: 26 due boss in causa, 39 il matrimonio di Paolo e Francesca, 13 scala mobile viva, 17 ciambella di salvataggio, 49 la zia di Dante, 63 ombra staccabile, 64 scarpe scambiate, 76 lettere di scuse, 89 scommessa di Virgilio, 83 tutto con un tasto, 86 maestro zen, 93 ogni cerchio cambia la barra, 95 arrivi da vero attore, 97 riflessi nelle pozzanghere.
 
 ## Dalle schede di prima: mostri, boss, viaggi, luoghi
 - [ ] Viaggi 24–30, mostri 32, 34–38, boss 39, 41, 43, 44, livelli 45–53, personaggi 54–60, Minosse ti giudica 68 (opzionale, non sempre), livello al contrario 70, palestra su misura 72, la copia firmata da nascondere e collezionare 73, finali diversi 74 (spenti di serie, si accendono dalle opzioni), album delle cartoline 76, Dante sulla schermata del telefono 80

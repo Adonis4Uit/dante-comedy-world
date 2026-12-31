@@ -119,7 +119,7 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - Guida in ventotto pagine e schede che spiegano le cose la prima volta che succedono, compreso come si batte ogni boss
 - Quattro difficoltà, da super facile (ti dicono tutto) a difficile (nessuno dice niente)
 - Cinque partite da scegliere, copiare, ricominciare e cancellare
-- Laboratorio: creatore dell'eroe (anche da una foto), voci registrate, negozio delle mod, museo delle versioni
+- Laboratorio: creatore dell'eroe con ventotto teste, ventiquattro cappelli, dodici maschere e ogni colore per conto suo (anche con la testa da una foto), voci registrate, negozio delle mod, museo delle versioni
 - Otto pacchetti di casa, officina segreta, gestore degli asset, mod e DLC: [docs/MOD.md](docs/MOD.md)
 
 ## Regole della grafica
@@ -177,6 +177,7 @@ Servono Node e Playwright.
 - `node tests/amici.mjs` prova la gabbia, la band, le copertine, i compagni, il duetto e il finale doppio
 - `node tests/laboratorio.mjs` prova creatore, foto, voci (microfono finto), negozio, pacchetti, duello rapido e museo
 - `node tests/trovate.mjs` prova le novità della 0.1.23: statua, gabbiano, metronomo, virgola, meteo, fantasma, colori, Gran Mimo (un pilota lo batte), gara di svenimenti, pubblicità, sipari, giornale, impronte
+- `node tests/eroe.mjs` prova il personaggio su misura: ogni posa, ogni testa con ogni cappello, nessun blocco, e la pausa
 - `node tests/musica.mjs` prova che la musica si fermi e riparta pulita, senza note tenute, anche se il gioco si blocca un attimo
 - `node tests/uscite.mjs` prova col dito che da ogni minigioco si esca, in tutte le misure di telefono
 - `node tests/folla.mjs` prova nemici e personaggi nuovi

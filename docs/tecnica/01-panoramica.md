@@ -50,15 +50,16 @@ Così la fisica è identica su un telefono a 60 Hz e su un monitor a 144.
 Tutto quello che si vede è una **scena**: un oggetto con `step()` e `draw()`. Titolo, mappa, livello, bottega, minigioco. `go(() => new Scena())` cambia scena con il sipario. `app.scene` è quella attiva.
 
 ## I pacchetti accanto
-Tre file pesanti stanno fuori dalla pagina e si caricano solo se servono: `super-grafica.js`, `copertine.js`, `museo-immagini.js`. Il gioco li cerca prima accanto a sé, poi in `museo/`. Se mancano, continua senza.
+Quattro file pesanti stanno fuori dalla pagina e si caricano solo se servono: `super-grafica.js`, `copertine.js`, `museo-immagini.js`, `personaggio.js` (i pezzi del tuo eroe). Il gioco li cerca prima accanto a sé, poi in `museo/`. Se mancano, continua senza.
 
-## Numeri (0.1.23)
+## Numeri (0.1.24)
 | | |
 |---|---|
 | Righe di codice | circa 13.200 in 2D e 1.500 in 3D, quasi tutte lunghe |
 | Disegni a 8 bit | circa 1.270 |
 | Disegni a 16 bit | 995 |
 | Disegni 2.5D | 1.312 |
+| Pezzi del tuo eroe | 299 |
 | Brani originali | 35 |
-| `index.html` | 18 MB, quasi tutti disegni |
+| `index.html` | 19 MB, quasi tutti disegni |
 | Gioco in 3D | 2 MB |

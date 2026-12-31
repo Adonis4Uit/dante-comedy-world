@@ -71,7 +71,7 @@ const CASA = [{"formato":"dcw-pacchetto","v":1,"autore":"AdoniS4U","t":176700000
 
 // Nucleo: schermo, colori, comandi, disegno. Risoluzione vera 320x180, 60 passi al secondo.
 
-const VERSIONE = '0.1.23';
+const VERSIONE = '0.1.24';
 // Versione dimostrativa: Paradiso e Selva, il resto nel gioco completo. La partita resta la stessa e continua di là.
 const DEMO = !!window.DCWDemo || /[?&]demo\b/.test(location.search);
 const W = 320, H = 180, TILE = 16;
@@ -486,12 +486,12 @@ const haPosa = (w, n) => !!(PZ && PZ.pose[w + '/' + n]);
 // Il foglio del nuovo personaggio resta pronto: quando si torna in gioco non si rifà niente.
 const mini24 = {};
 function miniatura(gruppo, id, w, h) {
-  const e = epocaOra(), k = gruppo + id + e; if (mini24[k]) return mini24[k]; if (!PZ || !tele24.teste) return null; const u = e === 32 ? 1 : e === 16 ? 2 : 4, W4 = w * 4, H4 = h * 4, c = document.createElement('canvas'); c.width = W4; c.height = H4; const q = c.getContext('2d', { willReadFrequently: true }), n = u > 1; q.imageSmoothingEnabled = !n; q.imageSmoothingQuality = 'high';
+  const e = epocaOra(), k = gruppo + id + e; if (mini24[k]) return mini24[k]; if (!PZ || !tele24.teste || !tele24.teste_m || !tele24.cose) return null; const u = e === 32 ? 1 : e === 16 ? 2 : 4, W4 = w * 4, H4 = h * 4, c = document.createElement('canvas'); c.width = W4; c.height = H4; const q = c.getContext('2d', { willReadFrequently: true }), n = u > 1; q.imageSmoothingEnabled = !n; q.imageSmoothingQuality = 'high';
   const nome = gruppo === 'testa' ? id + 0 : gruppo === 'cappello' ? 'c_' + id : 'v_' + id, im = gruppo === 'testa' ? new Manichino('dante', { testa: id }).pezzo(nome, n) : colora24(nome, null, n); if (!im) return null; const s = Math.min((W4 - 10) / im.width, (H4 - 10) / im.height); q.drawImage(im, (W4 - im.width * s) / 2, (H4 - im.height * s) / 2, im.width * s, im.height * s); if (u === 1) return (mini24[k] = c); const r = riduci24(c, u); return (mini24[k] = tela24(r.o, r.w, r.h));
 }
 // Il volto preso da una foto: ovale, con il contorno come gli altri. Resta sul dispositivo.
 function volto24(b) {
-  const W1 = 120, H1 = 126, l = Math.min(b.width, b.height * W1 / H1), a = l * H1 / W1, sx = (b.width - l) / 2, sy = b.height > b.width ? (b.height - a) * .2 : 0, c = document.createElement('canvas'); c.width = W1; c.height = H1; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.beginPath(); q.ellipse(60, 63, 57, 60, 0, 0, 7); q.fillStyle = '#1a1014'; q.fill(); q.save(); q.beginPath(); q.ellipse(60, 63, 53, 56, 0, 0, 7); q.clip(); q.filter = 'saturate(1.15) contrast(1.08)'; q.drawImage(b, sx, sy, l, a, 3, 3, W1 - 6, H1 - 6); q.filter = 'none'; const G = q.createRadialGradient(50, 46, 20, 60, 63, 62); G.addColorStop(0, 'rgba(255,255,255,.10)'); G.addColorStop(.7, 'rgba(0,0,0,0)'); G.addColorStop(1, 'rgba(30,8,0,.45)'); q.fillStyle = G; q.fillRect(0, 0, W1, H1); q.restore();
+  const W1 = 120, H1 = 126, l = Math.min(b.width, b.height * W1 / H1) * .84, a = l * H1 / W1, sx = (b.width - l) / 2, sy = (b.height - a) * (b.height > b.width ? .3 : .42), c = document.createElement('canvas'); c.width = W1; c.height = H1; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.beginPath(); q.ellipse(60, 63, 57, 60, 0, 0, 7); q.fillStyle = '#1a1014'; q.fill(); q.save(); q.beginPath(); q.ellipse(60, 63, 53, 56, 0, 0, 7); q.clip(); q.filter = 'saturate(1.15) contrast(1.08)'; q.drawImage(b, sx, sy, l, a, 3, 3, W1 - 6, H1 - 6); q.filter = 'none'; const G = q.createRadialGradient(50, 46, 20, 60, 63, 62); G.addColorStop(0, 'rgba(255,255,255,.10)'); G.addColorStop(.7, 'rgba(0,0,0,0)'); G.addColorStop(1, 'rgba(30,8,0,.45)'); q.fillStyle = G; q.fillRect(0, 0, W1, H1); q.restore();
   const u = c.toDataURL('image/webp', .86); return u.startsWith('data:image/webp') ? u : c.toDataURL('image/png');
 }
 

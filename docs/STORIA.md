@@ -42,7 +42,8 @@ Le scelte fatte allora, che valgono ancora:
 | [0.1.20](#0120) | 30/12/2026 | Faccia intera | `4451c1e` |
 | [0.1.21](#0121) | 30/12/2026 | La terza dimensione | `2f0004c` |
 | [0.1.22](#0122) | 31/12/2026 | La sala giochi in casa | `c0537a3` |
-| [0.1.23](#0123) | 31/12/2026 | Sipario, prego | `144eb1d` |
+| [0.1.23](#0123) | 31/12/2026 | Sipario, prego | `67a24ab` |
+| [0.1.24](#0124) |  | Su misura | `` |
 
 ## Come è cresciuto
 
@@ -649,7 +650,7 @@ WASD o frecce, mouse per la camera, spazio salta, X colpisce, C cambia personagg
 - Le scritte volanti non si accavallano, i trofei aspettano la fine delle scene, i comandi sul telefono si fanno trasparenti durante le mosse speciali, e sugli schermi 16:9 i pulsanti non coprono più la faccia e i punti.
 
 ## 0.1.23
-31/12/2026 · commit `144eb1d`
+31/12/2026 · commit `67a24ab`
 
 *Sipario, prego.* Le prime quattordici delle cento idee. Fra una tappa e l'altra succede di tutto, in giro ci sono un ladro con le piume e una statua che bara, e arriva un boss che non dice una parola.
 
@@ -694,3 +695,26 @@ La Gazzetta del Gufo racconta **quello che hai combinato davvero**: furti, statu
 - La scritta «NOOOO» dello svenimento al rallentatore non esce più dal riquadro.
 - Quattro trofei si accendevano a coppie: ora ognuno va per conto suo. Chi li aveva li tiene.
 - Sette trofei nuovi e due pagine nella guida.
+
+## 0.1.24
+
+
+*Su misura.* «Il tuo eroe» è rifatto da capo, come andava fatto dall'inizio: testa, corpo, capelli, vestiti e cappelli sono disegnati per stare insieme, in 8 bit, 16 bit e 2.5D.
+
+#### Il tuo eroe
+- **Ventotto teste** (umane, bestie, un robot, un fantasma, un burattino…), ognuna con tre facce: tranquilla, che urla, svenuta. Seguono il corpo in ogni posa: corsa, salto, nuoto, svenimento, chitarra.
+- **Ogni colore per conto suo**: pelle, capelli, veste e scarpe. Cambi la pelle e la veste resta com'era.
+- **Ventiquattro cappelli e dodici cose da mettere sul viso** che stanno dove devono stare, qualunque testa ci sia sotto. Le abbiamo provate tutte: 672 combinazioni di cappelli e 336 di maschere, e gli occhi si vedono sempre.
+- **Non si blocca più niente**: cambiare un'opzione prima fermava il gioco uno o due secondi, adesso è immediato. Lo stesso mentre si gioca.
+- **Schermata nuova**: il personaggio sul palchetto prova dodici pose (tasto POSA, o un tocco), e sotto c'è la striscia con le figurine da toccare. Uscendo si salva da solo.
+- **La testa da una tua foto** ha il contorno e la misura giusta, e resta sul tuo telefono.
+- Il personaggio creato si vede anche nella barra in alto, nei dialoghi e nei pacchetti del negozio.
+
+#### Pausa e uscite
+- In pausa ci sono **«Torna alla schermata iniziale»** e, nelle app, **«Esci dal gioco»**. Tutte e due chiedono conferma.
+- Nei minigiochi il tasto per uscire è **piccolo, al posto di «Pausa»**, e dice «Esci, minigioco».
+
+#### Sistemato
+- **«Con che grafica giochi?»**: anche il riquadro 2.5D si muove, coi disegni di adesso.
+- **In 2.5D meno scatti per tutti**: i fogli dei disegni restano aperti, prima il telefono li riapriva nel bel mezzo della corsa.
+- Il televisore delle previsioni si fa da parte quando qualcuno sta parlando.

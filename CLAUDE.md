@@ -39,7 +39,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 - `src/*.js` sono moduli ES **uniti in un file solo** da `tools/build.py` (toglie `import` ed `export`). Quindi: ogni nome a livello alto deve essere **unico in tutto `src/`** (il costruttore avvisa «nome doppio», tranne nelle dichiarazioni con più nomi sulla stessa riga: lì lo dice la sintassi); gli `import` in cima; un solo `export` per riga e a inizio riga. L'ordine dei file è in `tools/build.py` (`order`): un file nuovo va aggiunto lì.
 - Schermo logico **320×180**, mattonelle 16×16, 60 passi al secondo fissi, buffer 640×360 (`Z = 2`; in super grafica 1280×720, `Z = 4`, o `Z = 3` se il telefono fatica). `Z` cambia mentre si gioca: non salvarlo in una costante. Disegni a 8 bit in `assets/`, a 16 bit (doppi) in `assets/hd/` con gli stessi nomi. `sedici()` dice quale si usa. `fonte(nome)` dà immagine, posizione e punti per pixel. Per disegnare un pezzo in un'altra epoca: `conEpoca(8|16|32, () => …)` (dentro non si chiama mai `mettiZ`).
 - **Super grafica 2.5D** (`save.grafica === 32`, `superG()`): fotogrammi in `assets/super/s*.webp` + `super.json` (nome → foglio, x, y, larghezza, altezza, margine sinistro, margine sopra), chiusi da `python3 tools/super.py` in `museo/super-grafica.js`, caricato da `caricaSuper()` solo quando serve. Chi non ha il disegno usa quello a 16 bit ingrandito. Gli oggetti senza sprite (disegnati a rettangoli dal codice) hanno `cosaS(nome, x, y, w, h)` con i disegni `cosa/*`; i colpi dei boss passano da `COLPI` in `supera.js`. `pulviscolo(true)` trasforma i rettangolini in puntini morbidi. Vestiti e varianti: `vestitoS` in `pacchi.js`.
-- **Pacchetti a parte** accanto alla pagina (stessa cartella quando il gioco è installato, `museo/` nella repo): `museo-immagini.js`, `super-grafica.js`, `copertine.js`. Un file nuovo così va aggiunto anche in `MainActivity.java`. I cabinati del computer sono `pc-<id>.webp` (nel web, Windows, Linux e Mac; esclusi dall'APK).
+- **Pacchetti a parte** accanto alla pagina (stessa cartella quando il gioco è installato, `museo/` nella repo): `museo-immagini.js`, `super-grafica.js`, `copertine.js`, `personaggio.js`. Un file nuovo così va aggiunto anche in `MainActivity.java`. I cabinati del computer sono `pc-<id>.webp` (nel web, Windows, Linux e Mac; esclusi dall'APK).
 - **Pagina 3D**: `tre.html` e `tre-dati.js`, stessa cartella quando il gioco è installato.
 - `assets/pelle/` = immagini fuori dal foglio, per la cornice: `pan_*` fondali dei pad, `sk_*` copertine, `ic_*` icone dipinte.
 - Livelli: mappe di caratteri in `src/levels.js`, `cerchi.js`, `basso.js`, `extra.js`; tre tappe per cerchio in `tappe.js`. Cosa crea ogni carattere: `MAKE`, `ITEM`, `DECO` in `actors.js` e nei file che li estendono. `world.js` appoggia a terra gli oggetti da solo.
@@ -55,6 +55,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `partite.js` | cinque partite: scegli, copia, ricomincia, cancella |
 | `sala.js` | cabinato attorno allo schermo del computer: misure, tasti F, + e -, F9, interruttore, ora vera (`MISURE`, `misuraOra`, `sala9`, tabella `PC9` scritta da `tools/arte/sale.py`) |
 | `orbite.js` | aureole e foglie d'alloro che girano attorno (`orbite9`) |
+| `eroe.js` | il tuo eroe (0.1.24): `Manichino` monta corpo, testa, capelli, cappello e viso in ogni posa e in ogni grafica; elenchi `TESTE24`, `CAPPELLI24`, `VISI24` e colori |
 | `scelte.js` | cambio arma veloce, scelta della grafica all'inizio della partita |
 | `prima.js` | scelta della grafica alla prima apertura e dopo un aggiornamento (`save.vers`) |
 | `supera.js` | super grafica: caricamento, terreni, luci, ombre, acqua, primo piano, colpi |
@@ -76,6 +77,16 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `laboratorio.js`, `officina.js`, `blocco.js` | laboratorio, officina segreta, password |
 | `nuvola.js` | salvataggi col codice (sito e app) |
 | `main.js` | impaginazione, tocchi, pulsanti fuori dal gioco. Le misure in `luce` sono sempre in punti della pagina: sui telefoni con la fascia in alto (`#bordi`) ogni sottrazione doppia sposta le luci (`tests/luci.mjs` controlla) |
+
+## Da ricordare (0.1.24)
+- **Il tuo eroe è un manichino a pezzi**, disegnato una volta sola a 4 punti per punto; 16 e 8 bit nascono da lì. I pezzi stanno in `assets/eroe/`, chiusi da `python3 tools/eroe.py` in `museo/personaggio.js`. Come si disegnano e si rifanno: `docs/ARTE.md`, «Il personaggio su misura».
+- Un pezzo nuovo si aggiunge **in fondo** agli elenchi: i salvataggi ricordano il numero dei colori e il nome delle teste.
+- Vestire l'eroe non rifà il foglio dei disegni: `vestiTutti()` cambia solo le sue immagini (`mettiEroe`, `dimentica` in `core.js`). Mai chiamare `rifai()` per un cambio d'abito: era quello il blocco di uno o due secondi.
+- `node tests/eroe.mjs` prova tutte le teste con tutti i cappelli e controlla che gli occhi restino scoperti. Foto: `node tools/prove/eroe24.mjs`, `sarto24.mjs`, `gioco24.mjs`.
+- **I fogli 2.5D restano aperti** (`tieni24` in `supera.js`, `ImageBitmap`): non rimetterli come immagini normali, il browser le richiude e le riapre in mezzo al gioco.
+- La striscia 2.5D di «Con che grafica giochi?» si rifà con `node tools/ante.mjs` quando cambiano i disegni degli eroi.
+- La pausa ha due colonne (`vociPausa`, `casellaP`): nelle prove si cerca la voce per nome, non contando i tasti.
+- Chi disegna qualcosa in alto durante il gioco guardi prima `gm.nuv` e `gm.stri` (qualcuno sta parlando).
 
 ## Da ricordare (0.1.23)
 - **Musica**: le note sono programmate un quarto di secondo prima (`ANTICIPO23` in `audio.js`). Chi ferma o cambia brano passa da `play()` o `silence()`, che svuotano la coda. Ogni schermata di passaggio deve avere la sua musica (`capitolo`, `sipario`, `attesa`, o quella del livello con `orchestra('preludio')`). Prova: `node tests/musica.mjs`.
