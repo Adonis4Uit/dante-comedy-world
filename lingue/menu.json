@@ -1,0 +1,6 @@
+{
+"menu": true, "quadri": true, "rapida": true, "barra": true, "scelte": true, "prima": true, "partite": true, "main": true, "nuvola": true, "officina": true, "laboratorio": true, "pelle": true, "pad": true, "sala": true, "eroe": true, "pacchi": true, "blocco": true, "supera": true, "core": true, "liuteria": true,
+"scenes": ["CREDITO", "Loading", "fine22", "Title", "logo", "MapScene", "PAG_OPZ", "Options", "Trofei", "Gallery", "GAL", "FineDemo", "Fumetto", "Cut", "Card", "SKINS", ".vociPausa", ".drawPause", ".drawConto", ".hud", ".drawTrans"],
+"consigli": ["GRADI", "SceltaGrado"], "premi": ["Jukebox", "Album"], "aiuti": ["Segnala", "Bacheca", "BUG9"], "giochi": ["SalaGiochi"], "trovate": ["COLORI23"], "messaggi": ["SCHEDE", "drawScheda"],
+"SEMPRE_GIOCO": ["DANTE", "BEATRICE", "VIRGILIO"]
+}
