@@ -6,7 +6,8 @@ import { Faccia, tasto, tastoW } from './quadri.js';
 import { LEVELS } from './levels.js';
 import { NOMI_NEMICI } from './mostri.js';
 import { Play, app, go, trofeo, bigText, big, Title, MapScene, CREDITO } from './scenes.js';
-import { MODI, abito, CAPELLI } from './pacchi.js';
+import { MODI, abito } from './pacchi.js';
+import { CAPELLI24, suMisura } from './eroe.js';
 
 const scelto = L => L[Math.floor(rnd(L.length))];
 // ---------- 1. entrate in scena: una per livello ----------
@@ -75,7 +76,7 @@ export const nasoLungo = gm => gm.p.who === 'dante' && gm.p.partner && gm.win > 
 export function capelli(p, gm, X, Y, flip) {
   if (p.who !== 'bea' || p.dead || p.trans || p.low || p.spin > 0 || p.tuffo > 0) return; const f = flip ? -1 : 1, ax = p.cx - f * 7, ay = p.feet - 24, C = p.ciocca = p.ciocca && Math.abs(p.ciocca[0].x - ax) < 60 ? p.ciocca : Array.from({ length: 7 }, (_, i) => ({ x: ax, y: ay + i * 3, ox: ax, oy: ay + i * 3 }));
   if (p.ciT !== p.anim) { p.ciT = p.anim; C[0].x = ax; C[0].y = ay; for (let i = 1; i < C.length; i++) { const q = C[i], vx = (q.x - q.ox) * .86 + gm.wd.vento * .14 - f * .012, vy = (q.y - q.oy) * .86 + .2; q.ox = q.x; q.oy = q.y; q.x += vx; q.y += vy; } for (let k = 0; k < 3; k++) for (let i = 1; i < C.length; i++) { const a = C[i - 1], b = C[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, z = (d - 3.1) / d; if (i > 1) { a.x += dx * z * .4; a.y += dy * z * .4; b.x -= dx * z * .6; b.y -= dy * z * .6; } else { b.x -= dx * z; b.y -= dy * z; } } }
-  const ab = abito('bea') || {}; if (superG() || ab.testa && ab.testa !== 'bea') return; const tinta = ab.capelli ? CAPELLI[ab.capelli][1] : 'y', ox = X - p.cx, oy = Y - p.feet - 1;
+  const ab = abito('bea') || {}; if (superG() || suMisura('bea') || ab.testa && ab.testa !== 'bea') return; const tinta = ab.capelli ? CAPELLI24[ab.capelli][1] : 'y', ox = X - p.cx, oy = Y - p.feet - 1;
   for (const [c, k] of [['k', 1], [tinta, 0], ['o', -1]]) for (let i = 1; i < C.length; i++) { const q = C[i], r = Math.max(1, 3.2 - i * .3); if (k === -1) { if (i & 1) rect(q.x + ox + (f > 0 ? -1 : 0), q.y + oy + 1, 1, 1, c); } else rect(q.x + ox - r - k, q.y + oy - r - k, r * 2 + k * 2, r * 2 + k * 2, c); }
 }
 // ---------- 10. nuvoletta da litigio ----------

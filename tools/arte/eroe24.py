@@ -76,7 +76,8 @@ for f, lista in zip(('c0', 'c1'), CAP):
     for a, (n, e1, e2, buio) in zip(cose(f), lista):
         h, w = a.shape[:2]; die = np.zeros((h, w), bool); K = 150 / w
         if buio == 'cuffie': YY, XX = np.mgrid[0:h, 0:w]; die = (XX > w * .58) & (YY > h * .4)
-        elif buio: m = Image.new('L', (w, h)); ImageDraw.Draw(m).polygon([(x * w, y * h) for x, y in buio], fill=255); die = np.array(m) > 0
+        elif buio: # il bordo di sotto del buio si allarga: il suo contorno non deve restare come una riga sulla faccia
+            jm = max(range(len(buio)), key=lambda j: buio[j][0]); buio = [(x, y if j <= jm else y + .06) for j, (x, y) in enumerate(buio)] + [(buio[0][0] - .02, buio[0][1] + .05)]; m = Image.new('L', (w, h)); ImageDraw.Draw(m).polygon([(x * w, y * h) for x, y in buio], fill=255); die = np.array(m) > 0
         if n == 'secchio': die &= hsv(a)[2] < .34; die = nd.binary_opening(die, iterations=1)
         ava = a.copy(); ava[die] = 0; riponi('c_' + n, ava, K)
         if die.any(): d_ = a.copy(); d_[~nd.binary_dilation(die, iterations=2)] = 0; riponi('d_' + n, d_, K)

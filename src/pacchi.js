@@ -1,6 +1,7 @@
 // Officina degli asset: varianti, pacchetti (mod e DLC) e cronologia. Niente si cancella: ogni cosa sostituita resta e si può rimettere.
 // Un pacchetto è solo dati (immagini, colori, testi, valori, livelli, brani): non contiene mai codice.
 import { FRAMES, CASA, TESTE } from './atlas.js';
+import { TESTE24, CAPPELLI24, VISI24, VESTI24, PELLI24, CAPELLI24, SCARPE24, indossa, suMisura } from './eroe.js';
 import { prontaS, base, setAtlas, save, storeSave, ganci, clamp, SUP, mettiVestiS, scambiaV, svuota } from './core.js';
 
 const BASE = {}; for (const k in FRAMES) BASE[k] = FRAMES[k];
@@ -48,16 +49,12 @@ async function riponi(k, id, v) { mem[k][id] = v; await chiedi(k, 'readwrite', s
 
 // ---------- abiti: testa, cappello, viso e colori sopra al corpo di un eroe ----------
 const EROI3 = ['dante', 'bea', 'virgilio'];
-export const TESTE_N = [['', 'LA SUA'], ['dante', 'DANTE'], ['bea', 'BEATRICE'], ['virgilio', 'VIRGILIO'], ['pecora', 'PECORA'], ['gufo', 'GUFO'], ['pinguino', 'PINGUINO'], ['diavolo', 'DIAVOLETTO'], ['scheletro', 'SCHELETRO'], ['toro', 'MINOTAURO'], ['pulcinella', 'PULCINELLA'], ['volpe', 'VOLPE'], ['gatto', 'GATTO'], ['burattino', 'BURATTINO'], ['robot', 'ROBOT'], ['cavaliere', 'CAVALIERE'], ['mimo', 'MIMO'], ['fantasma', 'FANTASMA'], ['medusa', 'MEDUSA'], ['saggio', 'VECCHIO SAGGIO']];
-// [codice, nome, di quanto entra nella testa, spostamento laterale]
-export const CAPPELLI = [['', 'NIENTE'], ['cowboy', 'DA COWBOY', 4], ['cilindro', 'CILINDRO', 3], ['corona', 'CORONA', 2], ['mago', 'DA MAGO', 4], ['pirata', 'DA PIRATA', 5], ['elica', 'CON L\'ELICA', 4], ['cuffie', 'CUFFIE', 9], ['astronauta', 'ASTRONAUTA', 17], ['cuoco', 'DA CUOCO', 3], ['cresta', 'CRESTA PUNK', 4], ['fiocco', 'FIOCCO', 4, -4]];
-// [codice, nome, x dal centro della testa, y sopra al mento]
-export const VISI = [['', 'NIENTE'], ['sole', 'OCCHIALI SCURI', 1, 9], ['visore', 'VISORE', 3, 9], ['baffi', 'BAFFONI', 4, 4], ['barba', 'BARBONE', 2, 4], ['benda', 'BENDA', 1, 10], ['monocolo', 'MONOCOLO', 4, 10], ['naso', 'NASO ROSSO', 6, 7], ['bandana', 'BANDANA', 1, 2], ['maschera', 'MASCHERA', 3, 9]];
-export const VESTI = [['COME PRIMA'], ['ROSSA', '#d82800', '#881400'], ['BLU', '#0078f8', '#181868'], ['VERDE', '#00a800', '#005800'], ['VIOLA', '#6840ac', '#2c1c50'], ['ROSA', '#f878c8', '#a80070'], ['NERA', '#3c3c50', '#18182c'], ['BIANCA', '#fcfcfc', '#a0a0a8'], ['ORO', '#f8d838', '#e48418'], ['ACQUA', '#009890', '#005850'], ['CUOIO', '#a86030', '#54341c']];
-export const PELLI = [['COME PRIMA'], ['CHIARA', '#fcdcc0', '#e0a070'], ['OLIVA', '#d8a068', '#a06830'], ['BRUNA', '#a86840', '#704020'], ['SCURA', '#6c4024', '#402410'], ['MARZIANA', '#78c858', '#388038'], ['SPETTRALE', '#a4e4fc', '#5898d8'], ['DIABOLICA', '#e04020', '#881400']];
-export const CAPELLI = [['COME PRIMA'], ['NERI', '#2c2c3c'], ['CASTANI', '#7c4000'], ['ROSSI', '#c84810'], ['ROSA', '#f878c8'], ['VERDI', '#30c050'], ['BLU', '#3088f8'], ['BIANCHI', '#f0f0f8']];
+// Dalla 0.1.24 il personaggio si monta coi pezzi di eroe.js. Queste misure servono solo se il pacchetto dei pezzi manca (pagina aperta da sola): allora si fa come prima.
+const CAPPELLI = [['cowboy', 4], ['cilindro', 3], ['corona', 2], ['mago', 4], ['pirata', 5], ['elica', 4], ['cuffie', 9], ['astronauta', 17], ['cuoco', 3], ['cresta', 4], ['fiocco', 4, -4]].map(q => [q[0], '', q[1], q[2]]);
+const VISI = [['sole', 1, 9], ['visore', 3, 9], ['baffi', 4, 4], ['barba', 2, 4], ['benda', 1, 10], ['monocolo', 4, 10], ['naso', 6, 7], ['bandana', 1, 2], ['maschera', 3, 9]].map(q => [q[0], '', q[1], q[2]]);
+const VESTI = VESTI24, PELLI = PELLI24, CAPELLI = CAPELLI24;
 const tra = (L, v) => L.some(q => q[0] === v) ? v : '', num2 = (L, v) => clamp(v | 0, 0, L.length - 1);
-export function pulisciAbito(a) { return { testa: a.testa === 'foto' ? 'foto' : tra(TESTE_N, a.testa || ''), cappello: tra(CAPPELLI, a.cappello || ''), viso: tra(VISI, a.viso || ''), veste: num2(VESTI, a.veste), pelle: num2(PELLI, a.pelle), capelli: num2(CAPELLI, a.capelli), olo: a.olo ? 1 : 0 }; }
+export function pulisciAbito(a) { return { testa: a.testa === 'foto' ? 'foto' : tra(TESTE24, a.testa || ''), cappello: tra(CAPPELLI24, a.cappello || ''), viso: tra(VISI24, a.viso || ''), veste: num2(VESTI, a.veste), scarpe: num2(SCARPE24, a.scarpe), pelle: num2(PELLI, a.pelle), capelli: num2(CAPELLI, a.capelli), olo: a.olo ? 1 : 0 }; }
 // L'abito di adesso: prima i pacchetti accesi, poi il personaggio creato da chi gioca.
 export function abito(w) { let a = null; const somma = b => { a = a || {}; for (const k in b) if (b[k]) a[k] = b[k]; }; for (const p of attivi()) if (p.abiti[w]) somma(p.abiti[w]); const e = save.eroe; if (e && e.on && e.corpo === w) somma(pulisciAbito(e)); return a; }
 const esa = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), chiaveC = c => c[0] << 16 | c[1] << 8 | c[2];
@@ -134,7 +131,7 @@ export const rifai = () => { if (ganci.aspetto) ganci.aspetto(); };
 
 // Costruisce un fotogramma vestito. Serve al gioco e all'anteprima della sartoria.
 // Ha una testa, un cappello o un viso dell'officina?
-export const capoNuovo = w => { const a = abito(w); return !!a && !!(a.testa && a.testa !== w || a.cappello || a.viso); };
+export const capoNuovo = w => { if (suMisura(w)) return false; const a = abito(w); return !!a && !!(a.testa && a.testa !== w || a.cappello || a.viso); };
 export function vestito(w, k, a) {
   const f = BASE[k], T = TESTE[k], gira = k === 'bea/gira'; if (!f) return null; const foto = a.testa === 'foto' && save.eroe && viste[save.eroe.foto], tf = !a.testa || a.testa === w ? null : foto ? [0, 0, foto.width, foto.height] : BASE['abiti/t_' + a.testa], ts = foto && a.testa === 'foto' ? foto : base, C = a.cappello && BASE['abiti/c_' + a.cappello], V = a.viso && BASE['abiti/v_' + a.viso], agg = T && !gira && (tf || C || V), dx = agg ? 10 : 0, dy = agg ? 18 : 0;
   const c = document.createElement('canvas'); c.width = f[2] + dx * 2; c.height = f[3] + dy; const q = c.getContext('2d', { willReadFrequently: true }); q.imageSmoothingEnabled = false; q.drawImage(base, f[0], f[1], f[2], f[3], dx, dy, f[2], f[3]);
@@ -215,6 +212,9 @@ function vestiEroe(extra, w) {
   const v = a.testa && a.testa !== w && vestito(w, w + '/fermo0', a); if (v && v.testa) for (let i = 0; i < 8; i++) { const c = document.createElement('canvas'); c.width = c.height = 32; const q = c.getContext('2d', { willReadFrequently: true }); q.imageSmoothingEnabled = false; q.drawImage(v.c, v.testa[0] - 8, v.testa[1] - 13, 16, 16, 0, i & 1, 32, 32); extra['ritratti/' + w + i] = { src: c, x: 0, y: 0, w: 32, h: 32 }; vestitiS.add('ritratti/' + w + i); }
 }
 
+// Gli eroi vestiti: non toccano il foglio dei disegni, quindi cambiare un cappello non ferma più il gioco (0.1.24).
+let senzaPezzi = false;
+export async function vestiTutti() { if (senzaPezzi) return; const L = {}; for (const w of EROI3) { const a = abito(w); if (a && Object.values(a).some(Boolean)) L[w] = { ...a, foto: a.testa === 'foto' && save.eroe ? save.eroe.foto24 || save.eroe.foto : '' }; } if (!Object.keys(L).length && !EROI3.some(suMisura)) return; if (!await indossa(L)) { senzaPezzi = true; rifai(); } }
 // ---------- composizione del foglio: base + pacchetti + varianti ----------
 const viste = {}; // immagini già decodificate
 const carica = u => viste[u] ? Promise.resolve(viste[u]) : new Promise(r => { const i = new Image(); i.onload = () => r(viste[u] = i.width <= 1024 && i.height <= 1024 ? i : null); i.onerror = () => r(null); i.src = u; });
@@ -231,13 +231,13 @@ export function componi() {
     if (cosa === 'moneta') copia('icone/fiorino', pre + 0);
   };
   const P = attivi(); for (const p of P) { daImg(p.img, p.ancore); for (const k in p.varia) if (!varia(k)) scelta(k, p.varia[k]); } for (const s in save.varia) scelta(s, save.varia[s]);
-  for (const w of EROI3) vestiEroe(extra, w);
+  if (senzaPezzi) for (const w of EROI3) vestiEroe(extra, w);
   // Le aggiunte vanno in fondo al foglio, a scaffali.
   const W = base.width, L = Object.keys(extra).sort((a, b) => extra[b].h - extra[a].h); let x = 0, y = base.height + 1, h = 0; for (const k of L) { const e = extra[k]; if (x + e.w > W) { x = 0; y += h + 1; h = 0; } e.X = x; e.Y = y; x += e.w + 1; h = Math.max(h, e.h); }
   const c = document.createElement('canvas'); c.width = W; c.height = L.length ? y + h : base.height; const q = c.getContext('2d', { willReadFrequently: true }); q.imageSmoothingEnabled = false; q.drawImage(base, 0, 0);
   for (const k of L) { const e = extra[k]; q.save(); q.translate(e.X + (e.flip ? e.w : 0), e.Y); if (e.flip) q.scale(-1, 1); q.drawImage(e.src, e.x, e.y, e.w, e.h, 0, 0, e.w, e.h); q.restore(); FRAMES[k] = e.ax === undefined ? [e.X, e.Y, e.w, e.h] : [e.X, e.Y, e.w, e.h, e.ax]; }
   for (const p of P) { const per = {}; for (const [k, a, b] of p.colori) (per[k] = per[k] || []).push([a, b]); for (const k in per) ricolora(q, k, per[k]); }
-  modi(); return [c, q];
+  modi(); vestiTutti(); return [c, q];
 }
 // Valori del gioco: di serie, poi quelli dei pacchetti accesi, poi i trucchi.
 export function modi() {

@@ -61,7 +61,7 @@ function smussa(a, w, h) {
 }
 // Luce dall'alto a sinistra: chiaro dopo un contorno in alto, ombra prima di un contorno in basso, in due gradini.
 const luceMem = {}, luceDi = (c, k) => { const q = c + '.' + k; if (luceMem[q] !== undefined) return luceMem[q]; let r = c & 255, v = c >> 8 & 255, b = c >> 16 & 255; if (k > 0) { r += (255 - r) * .16 * k; v += (255 - v) * .14 * k; b += (255 - b) * .1 * k; } else { const m = 1 + .15 * k; r *= m * (1 + .02 * k); v *= m * (1 + .015 * k); b = b * m + 9 * -k; } return (luceMem[q] = (c & 0xff000000 | Math.min(255, b) << 16 | v << 8 | r) >>> 0); };
-function ombreggia(a, w, h, bordi) {
+export function ombreggia(a, w, h, bordi) {
   const o = new Uint32Array(a), duro = new Uint8Array(w * h); for (let i = 0; i < a.length; i++) { const c = a[i]; duro[i] = (c >>> 24) < 128 ? 1 : (c & 255) + (c >> 8 & 255) + (c >> 16 & 255) < 70 ? 1 : 0; }
   const D = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? bordi : duro[y * w + x];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (duro[i]) continue; const su = D(x, y - 1) || D(x - 1, y) ? 2 : D(x, y - 2) || D(x - 1, y - 1) ? 1 : 0, gi = D(x, y + 1) || D(x + 1, y) ? 2 : D(x, y + 2) || D(x + 2, y) || D(x + 1, y + 1) ? 1.4 : D(x, y + 3) || D(x + 2, y + 2) ? .7 : 0; const k = su && gi ? 0 : su ? su * .8 : -gi; if (k) o[i] = luceDi(a[i], k); }
@@ -81,8 +81,12 @@ function otto9(k, m) { const h = SUP.f['otto/' + k]; return h && h[8] === m[0] &
 export const apparecchia = L => { if (superG()) for (const k of L) if (SUP.f[k]) prontaS(SUP.f[k]); };
 // Apre in anticipo le immagini grandi (copertine, sfondi), così il cambio di scena non si inceppa (0.1.23).
 export function scalda(L) { for (const k of L) { const hd = HDF[k], im = hd && fogliHD[hd[0]]; if (im && im.decode && !hd[1] && !hd[2]) im.decode().catch(() => 0); } apparecchia(L); }
+// Il personaggio su misura (eroe.js) dà lui i disegni dell'eroe vestito, in ogni grafica (0.1.24).
+let eroeSu = null;
+export function mettiEroe(f) { eroeSu = f; }
+export function dimentica(w) { const mio = k => k.startsWith(w + '/') || k.startsWith('ritratti/' + w); for (const M of [fonti, tintCache, ...Object.values(fontiE)]) for (const k in M) if (mio(k)) delete M[k]; for (const f of svuota) f(); }
 export function fonte(k) {
-  const M9 = epoca ? fontiE[epoca] : fonti; if (M9[k]) return M9[k]; if (superG()) { const s = SUP.f[k]; if (s && uguale0(k) && prontaS(s)) return (M9[k] = [SUP.img[s[0]], s[1] + s[5], s[2] + s[6], s[7] || 4, s]); if (vestiS && atlas !== base) { const v = vestiS(k); if (v) return (M9[k] = v); } }
+  const M9 = epoca ? fontiE[epoca] : fonti; if (M9[k]) return M9[k]; if (eroeSu) { const v = eroeSu(k, superG() ? 32 : sedici() ? 16 : 8); if (v) return (M9[k] = v); } if (superG()) { const s = SUP.f[k]; if (s && uguale0(k) && prontaS(s)) return (M9[k] = [SUP.img[s[0]], s[1] + s[5], s[2] + s[6], s[7] || 4, s]); if (vestiS && atlas !== base) { const v = vestiS(k); if (v) return (M9[k] = v); } }
   const f = FRAMES[k], bella = sedici(), faccia = VOLTI_HD.test(k); if (!bella && !faccia) return (M9[k] = [atlas, f[0], f[1], 1]);
   const hd = HDF[k], o = ORIG[k], w = f[2] * 2, h = f[3] * 2; if (!lett) lett = atlas === base ? orig || (orig = leggi(base, base.width, base.height)) : leggi(atlas, atlas.width, atlas.height); let a = null, z = null;
   if (hd && o && o[0] === f[0] && o[1] === f[1] && fogliHD[hd[0]]) {

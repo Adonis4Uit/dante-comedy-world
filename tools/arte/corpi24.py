@@ -83,6 +83,8 @@ for f, L in POSE.items():
             if ins.sum() > 22 and D[q].min() < c[2] * .86: dav |= q
         dav = nd.binary_dilation(dav, iterations=4) & (a[..., 3] > 30) & ((z == 1) | (z == 0)); 
         if k in ('bea/gira',): dav[:] = False
+        if k in ('bea/basso', 'virgilio/scudo'): # giallo-chiave: il basso torna azzurro, lo scudo celeste
+            q = (z == 0) & (H > 40) & (H < 66) & (sa > .5) & (a[..., 3] > 30) & ((XX < c[0] + c[2] * 1.2) if k == 'bea/basso' else (XX > c[0] + c[2])); lu = a[q][:, :3].max(1).astype(float) / 255; co = np.array([44, 128, 236] if k == 'bea/basso' else [130, 196, 226]); a[q, :3] = np.clip(co * lu[:, None] ** 1.1, 0, 255).astype('uint8')
         grigi(a, z, MED[eroe])
         # si riduce: colore e una mappa per ogni zona
         ux0, uy0 = int(np.floor(qx(0))) - 1, int(np.floor(qy(0))) - 1; w4, h4 = int(np.ceil(a.shape[1] * e)) + 3, int(np.ceil(a.shape[0] * e)) + 3; PW, PH = int(round(w4 / e)), int(round(h4 / e)); fx, fy = int(round((qx(0) - ux0) / e)), int(round((qy(0) - uy0) / e)); hh, ww = min(a.shape[0], PH - fy), min(a.shape[1], PW - fx)
