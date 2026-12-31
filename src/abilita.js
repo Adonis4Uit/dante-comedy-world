@@ -34,7 +34,7 @@ export const DIS9 = {
   libroaperto: (x, y, t) => { rect(x, y, 64, 52, '#402868'); const q = (t % 150) / 150, X = x + 10 + q * 44, Y = y + 26 + q * 18; sprBody('dante/salto', X, Y + 6); g.save(); g.translate(X, Y - 26); g.scale(1.1, 1.1); spr('libro2', -10, -4); g.restore(); },
 };
 export const TESTI9 = {
-  supersalto: ['HAI IMPARATO IL SUPER SALTO!', 'FERMO, TIENI {giu} FINCHÉ BRILLI, POI {a}. DANTE RIMBALZA SUL NASO, VIRGILIO GONFIA LA TOGA, BEATRICE SALTA DAL PALCO.'],
+  supersalto: ['HAI IMPARATO IL SUPER SALTO!', 'FERMO, TIENI {giu} FINCHÉ BRILLI, POI {salto}. DANTE RIMBALZA SUL NASO, VIRGILIO GONFIA LA TOGA, BEATRICE SALTA DAL PALCO.'],
   libroaperto: ['DANTE SA PLANARE!', 'OMERO TI PRESTA UN TRUCCO: IN ARIA TIENI {a} E LA COMMEDIA SI APRE COME UN PARACADUTE. RILEGATA BENE.'],
 };
 // Tesori alti: ci si arriva solo così. Due per tappa, in posti sempre uguali.

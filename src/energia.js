@@ -65,7 +65,7 @@ function disegnaScena(gm) {
     if (this.scenaSp) { const s = this.scenaSp; s.t++; if (s.t === 16) sfx('tuono'); if (s.t >= s.dur || (s.t > 30 && (hit.a || hit.b || hit.start))) { this.scenaSp = null; clearInput(); this.p.inv = Math.max(this.p.inv, 200); s.q.fa(this); if (this.spec) this.spec.q = s.q; } return; }
     if (hit.e && this.control && !this.talk && !this.pause && !this.rapida && !this.scheda && !this.domanda && !this.p.dead && !this.win && !this.taglio && !this.finale && !this.trans && !this.volo && !this.corsa) { hit.e = false; if (this.spec) return passo.call(this); if (piena(this)) { parte(this); return; } sfx('vuoto'); this.pop(this.p.cx, this.p.y - 14, 'ENERGIA ' + Math.floor(E()[this.p.who] || 0) + '%', 'l'); }
     const hp = this.p.hp; passo.call(this); if (this.p.hp < hp) caricaE(this, 10);
-    if (this.spec && !this.pause && !this.talk && !this.rapida && !this.scheda && !this.stop) { this.spec.t++; this.p.inv = Math.max(this.p.inv, 20); if (this.p.dead || this.win || !this.spec.q.passo(this, this.spec)) { this.spec = null; this.p.pose = this.win ? this.p.pose : null; } }
+    if (this.spec && !this.finale && !this.taglio && !this.pause && !this.talk && !this.rapida && !this.scheda && !this.stop) { this.spec.t++; this.p.inv = Math.max(this.p.inv, 20); if (this.p.dead || this.win || !this.spec.q.passo(this, this.spec)) { this.spec = null; this.p.pose = this.win ? this.p.pose : null; } }
   };
   Play.prototype.draw = function () { disegna.call(this); if (this.scenaSp && !this.pause) disegnaScena(this); };
 }

@@ -16,6 +16,7 @@ import { cuori9, passo9N } from './consigli.js';
 import { PESCE9, pelo9, spruzzo9 } from './cura.js';
 import { epocaDi, conEpoca, drawPixel } from './epoche.js';
 import { posaFigo } from './risate.js';
+import { orbite9 } from './orbite.js';
 import { mira, bocca, gira9, carica9, segnoCarica, posaMira } from './mira.js';
 import { ciabatta, passoCiabatta, drawCiabatta } from './segreti.js';
 import { inMano, dopoPasso, primaDiAttacco, amplifica, pesoBorsa, sottoEroe, sopraEroe, regalo, quantaRoba } from './armi.js';
@@ -53,7 +54,7 @@ export class Player {
   step() {
     const gm = this.gm, wd = gm.wd, T = save.trucchi; this.anim++; if (T.terzine) this.terz = 3; if (T.inviolabile) this.inv = Math.max(this.inv, 2);
     for (const k of ['inv', 'throwT', 'riffT', 'pen', 'drop', 'swapT', 'waitB']) if (this[k] > 0) this[k]--;
-    if (this.guardT > 0 && --this.guardT === 0) this.guard = 0;
+    if (this.guardT > 0 && --this.guardT === 0) this.guard = 0; this.giuC = this.low && !this.volo ? Math.min(20, (this.giuC | 0) + 1) : Math.max(0, (this.giuC | 0) - 2);
     if (this.angel > 0) this.stepAngel();
     if (!this.dead && primaDelPasso(this, gm)) { this.vy = Math.min(this.vy + .3, 4.6); wd.move(this, 0, this.vy); if (this.ground) this.vy = 0; dopoPasso(this, gm); return; }
     if (this.dead) { this.dead++; dopoPasso(this, gm); this.vy = Math.min(this.vy + .3, 5); if (this.y < wd.h * 16 + 60) wd.move(this, 0, this.vy); return; }
@@ -271,25 +272,26 @@ export class Player {
     if (this.resta) { const r = this.resta, f = this.partner + '/' + (this.partner === 'virgilio' && this.anim % 400 > 260 ? 'clessidra' : 'fermo0'); sprBody(f, r.x - cx, r.y - cy + 1, r.face < 0); if ((this.anim >> 5) & 1) spr('cursore', r.x - cx - 3, r.y - cy - 44, false); return; }
     if (!this.partner || this.dead || !this.trail.length) return; const q = this.trail[0], w = this.partner + '/', V = this.partner === 'virgilio';
     if (this.swapT > 12) { spr('scena/cinque', this.cx - cx - 22, this.feet - cy - 32); return; }
-    // Nei cunicoli l'ombra passa dentro la pietra, in piedi e con dignità.
-    if (q.low && V) { g.globalAlpha = .42; sprBody(w + (q.vx > .25 ? 'corsa' + (Math.floor(q.x / 11) & 1) : 'fermo0'), q.x - cx, q.y - cy + 1, q.face < 0); g.globalAlpha = 1; return; }
+    // Se chi guida si abbassa all'aperto, si abbassa anche il compagno (0.1.22). Solo nei cunicoli l'ombra passa dentro la pietra, in piedi e con dignità.
+    const stretto = !this.gm.wd.fits(q.x - 5, q.y, 10, 26);
+    if (!stretto && q.g && q.vx < .25 && this.giuC > 7) { sprBody(w + 'abbassa', q.x - cx, q.y - cy + 1, q.face < 0); return; }
+    if (stretto && q.low && V) { g.globalAlpha = .42; sprBody(w + (q.vx > .25 ? 'corsa' + (Math.floor(q.x / 11) & 1) : 'fermo0'), q.x - cx, q.y - cy + 1, q.face < 0); g.globalAlpha = 1; return; }
     let f; const x = q.x, still = q.vx < .25 && q.g;
-    if (q.low) f = 'striscia' + ((this.anim >> 3) & 1); else if (!q.g) f = V ? (q.vy > .6 ? 'plana' : 'salto') : q.vy < .4 || w === 'bea/' ? 'salto' : 'cade'; else if (!still && passoC9(this, this.gm, w, q.x)) f = passoC9(this, this.gm, w, q.x).slice(w.length); else if (!still) f = 'corsa' + (V ? Math.floor(q.x / 11) & 1 : Math.floor(q.x / 9) & 3); else f = V && this.idle > 300 ? 'clessidra' : 'fermo0';
+    if (q.low && !V) f = still ? 'abbassa' : 'striscia' + ((this.anim >> 3) & 1); else if (!q.g) f = V ? (q.vy > .6 ? 'plana' : 'salto') : q.vy < .4 || w === 'bea/' ? 'salto' : 'cade'; else if (!still && passoC9(this, this.gm, w, q.x)) f = passoC9(this, this.gm, w, q.x).slice(w.length); else if (!still) f = 'corsa' + (V ? Math.floor(q.x / 11) & 1 : Math.floor(q.x / 9) & 3); else f = V && this.idle > 300 ? 'clessidra' : 'fermo0';
     sprBody(w + f, x - cx, q.y - cy + 1, q.face < 0);
   }
   draw(cx, cy) {
     if (drawViaggiatori(this, cx, cy)) return; conEpoca(epocaDi(this.gm, this.partner), () => this.drawPartner(cx, cy)); if (this.swapT <= 12 && drawPixel(this, cx, cy)) return; conEpoca(epocaDi(this.gm, this.who), () => this.drawEroe(cx, cy));
   }
   drawEroe(cx, cy) {
-    if (this.swapT > 12) return;
+    if (this.swapT > 12) return; orbite9(this, this.cx - cx, this.feet - cy - 15, this.anim, 0);
     const f = this.frame(), flip = (this.scala ? ((this.appeso >> 3) & 1 ? 1 : -1) : this.frena > 0 && this.ground ? this.frenaF : this.face) < 0, X = this.cx - cx, Y = this.feet - cy + 1, B = this.who === 'bea';
     if (this.lite > 0) { drawLite(this, X - 8, Y); return; } if (this.invis > 0 && !this.dead) { if (this.invis < 90 && (this.invis >> 2) & 1) { /* sta per finire */ } else g.globalAlpha = .38; } if (this.inv > 0 && !this.dead && !this.angel && this.swapT === 0 && !this.hurtT && (this.inv >> 3) & 1) g.globalAlpha = .5; sottoEroe(this, X, Y); capelli(this, this.gm, X, Y, flip);
     const lv = this.charge > 0 ? this.level() : 0, tint = lv && (this.anim >> 2) & 1 ? (B ? [PAL.y, PAL.o, PAL.w][lv - 1] : this.charge >= 30 ? PAL.y : null) : this.hurtT > 16 && !this.dead ? PAL.w : null;
     if (f.endsWith('/gira')) { const k = (this.spin >> 2) & 3; const [a] = frameSize(f); spr(f, X - (a >> 1), Y - 30, k === 1 || k === 2 ? !flip : flip, tint, k >= 2); }
     else if (this.nudo && this.who === 'dante' && !tint) spoglio(f, X, Y, flip); else if (tint || !rovinato(this, f, X, Y, flip)) sprBody(f, X, Y, flip, tint);
     if (MODI.testa > 1) testona(f, X, Y, flip, tint); drawBollo(this, X, Y); g.globalAlpha = 1; if (this.gm.cappello && !this.low && !this.dead) spr('icone/giullare', X - 10, Y - (B ? 42 : 38) + ((this.anim >> 3) & 1 && Math.abs(this.vx) > .3 ? 1 : 0), flip); sopraEroe(this, X, Y);
-    if (this.shield) { const a = this.anim * .08; for (let i = 0; i < 4; i++) spr('foglia', X + Math.cos(a + i * 1.57) * 17 - 2, Y - 15 + Math.sin(a + i * 1.57) * 15 - 2); }
-    if (this.guard > 0 && (this.guardT > 120 || (this.guardT >> 2) & 1)) for (let i = 0; i < 6 * this.guard; i++) { const a = i / (6 * this.guard) * 6.283 + this.anim * .05; rect(X + Math.cos(a) * 21, Y - 15 + Math.sin(a) * 21, 2, 2, 'cw'[i & 1]); }
+    orbite9(this, X, Y - 16, this.anim, 1);
     segnoCarica(this, X, Y); drawAbilita(this, X, Y); if (this.suT > 0) this.suT--;
     if (this.charge > 3) {
       const n = B ? this.terz : 1, wT = n * 16; rect(X - wT / 2 - 1, Y - 48, wT + 1, 5, 'k');
@@ -463,6 +465,8 @@ class Guida {
 class Deco { constructor(s) { this.s = s; this.x = s.x; this.y = s.y; this.w = 1; this.h = 1; this.f = DECO[s.c]; this.deco = true; } step() { } draw(gm, cx, cy) { sprFeet(this.f, this.x - cx, this.y - cy + 1); if (this.s.c === 'R' && !(gm.wd.t % 9)) gm.wd.part(this.x + rnd(8) - 4, this.y - 20, 0, -.6, 20, { c: 'y', s: 1 }); } }
 
 // ---------- nemici ----------
+// Quasi tutti i disegni guardano a sinistra; questi guardano a destra (0.1.22: il meteorologo ti dava sempre le spalle).
+export const DESTRI9 = new Set(['nemici/meteo0', 'nemici/meteo1', 'nemici/meteo']);
 export class Enemy {
   constructor(s, o) { Object.assign(this, { enemy: true, s, vx: 0, vy: 0, t: Math.floor(rnd(60)), face: -1, hp: 1, flash: 0, dmg: 1, stomp: true }, o); this.x = s.x - this.w / 2; this.y = s.y - this.h; this.x0 = this.x; this.y0 = this.y; }
   hurt(n, dir, gm, chi) {
@@ -485,7 +489,7 @@ export class Enemy {
     if (this.segue && this.segue.t > 0) { this.segue.t--; const d = this.segue.x - this.x - this.w / 2; if (Math.abs(d) > 3) { this.face = sign(d); gm.wd.move(this, sign(d) * .9, this.vy ? 1 : 0); } else this.face = -1; return; }
     const vero = gm.p; if (vero.invis > 0) gm.p = Object.create(vero, { x: { value: -9000, writable: true }, y: { value: 0, writable: true } }); this.giri = (this.giri || 0) + MODI.nemici * gm.ritmo * passo9N() * (stelle('lenti') ? .85 : 1); while (this.giri >= 1 && !this.gone) { this.giri--; this.ai(gm); } gm.p = vero; if (!(vero.invis > 0) || (vero.vy > .6 && overlap(this, vero))) this.touch(gm);
   }
-  draw(gm, cx, cy) { if (this.sotto) this.sotto(gm, cx, cy); if (MODI.testa > 1) { const f = this.fr + (this.fi ? this.fi() : (this.t >> 3) & 1); sprFeet(f, this.x + this.w / 2 - cx, this.y + this.h - cy + 1, this.face > 0); testona(f, this.x + this.w / 2 - cx, this.y + this.h - cy + 1, this.face > 0); return; } const X = this.x + this.w / 2 - cx, Y = this.y + this.h - cy + 1 - (this.festaY || 0), f = this.fr + (this.fi ? this.fi() : (this.fermo > 0 ? 0 : this.t >> 3) & 1); if (this.tappo > 0) { const k = 1 + Math.min(.6, this.tappo / 200) + (this.tappo > 90 ? (this.t & 2) * .03 : 0); g.save(); g.translate(Math.round(X), Math.round(Y)); g.scale(k, k); sprFeet(f, 0, 0, this.face > 0, this.t & 4 ? PAL.r : null); g.restore(); spr('icone/tappo', X + this.face * 8 - 5, Y - this.h * .7 - 5); return; } sprFeet(f, X, Y, this.face > 0, this.flash & 2 ? PAL.w : null); if (this.fermo > 0 && (this.t >> 4) & 1) text(this.sbad ? 'Z' : '…', X - 4, Y - this.h - 10, 'w', 'k'); }
+  draw(gm, cx, cy) { if (this.sotto) this.sotto(gm, cx, cy); if (MODI.testa > 1) { const f = this.fr + (this.fi ? this.fi() : (this.t >> 3) & 1); sprFeet(f, this.x + this.w / 2 - cx, this.y + this.h - cy + 1, this.face > 0); testona(f, this.x + this.w / 2 - cx, this.y + this.h - cy + 1, this.face > 0); return; } const X = this.x + this.w / 2 - cx, Y = this.y + this.h - cy + 1 - (this.festaY || 0), f = this.fr + (this.fi ? this.fi() : (this.fermo > 0 ? 0 : this.t >> 3) & 1); if (this.tappo > 0) { const k = 1 + Math.min(.6, this.tappo / 200) + (this.tappo > 90 ? (this.t & 2) * .03 : 0); g.save(); g.translate(Math.round(X), Math.round(Y)); g.scale(k, k); sprFeet(f, 0, 0, this.face > 0, this.t & 4 ? PAL.r : null); g.restore(); spr('icone/tappo', X + this.face * 8 - 5, Y - this.h * .7 - 5); return; } sprFeet(f, X, Y, this.face > 0 !== DESTRI9.has(this.fr + (this.fi ? this.fi() : '')), this.flash & 2 ? PAL.w : null); if (this.fermo > 0 && (this.t >> 4) & 1) text(this.sbad ? 'Z' : '…', X - 4, Y - this.h - 10, 'w', 'k'); }
 }
 // Battuto a colpi di versi, il nemico si scioglie nelle sue lettere, coi suoi colori.
 function sciogli(e, gm, dir) {

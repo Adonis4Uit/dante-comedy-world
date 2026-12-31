@@ -2,7 +2,7 @@
 import { terraS, ombreMuri, alone, volumeS, buioS, cosaS } from './supera.js';
 import { drawAcqua9, drawAcquaS } from './cura.js';
 import { g, W, H, TILE, PAL, spr, sprPart, sprFeet, sprBody, rect, text, hasFrame, frameSize, clamp, rnd, overlap, save, svuota, sedici, superG, pulviscolo } from './core.js';
-import { DECO } from './actors.js';
+import { DECO, MAKE } from './actors.js';
 import { flusso9 } from './viaggi.js';
 import { corrente, drawCorrente, drawVagone, drawPennarello } from './ambienti.js';
 
@@ -18,6 +18,12 @@ function nuvolone(n) {
   const dentro = (x, y) => B.some(([a, b, r]) => (x - a) ** 2 + (y - b) ** 2 < r * r), M = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) M[y * w + x] = dentro((x + .5) / z, (y + .5) / z) ? 1 : 0;
   const m = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : M[y * w + x]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (!m(x, y)) continue; const o = (y * w + x) * 4, orlo = !m(x - 1, y) || !m(x + 1, y) || !m(x, y - 1) || !m(x, y + 1), sotto = !m(x, y + 2 * z) || !m(x + z, y + 2 * z), mezzo = z > 1 && (!m(x, y + 3 * z) || !m(x + z, y + 3 * z)), col = orlo ? [0, 0, 0] : sotto ? [164, 212, 252] : mezzo ? [214, 236, 252] : [252, 252, 252]; I.data[o] = col[0]; I.data[o + 1] = col[1]; I.data[o + 2] = col[2]; I.data[o + 3] = 255; }
   q.putImageData(I, 0, 0); return (NUV9[k] = c);
+}
+// Chi sta coi piedi per terra: si guarda che disegno usa. Restano fuori le cose appese e quelle che volano.
+const APPESI9 = new Set(['5', '▓']), LARGO9 = { 'scena/panni': .47, 'scena/panca': .46, 'scena/panchina': .46, 'scena/letto': .46 }, PONTE9 = new Set(['რ', '4']), PIEDI9 = {};
+export function piede9(c) {
+  if (c in PIEDI9) return PIEDI9[c]; let f = null; if (APPESI9.has(c)) f = null; else if (DECO[c]) f = DECO[c]; else if (c === 'γ') f = 'comparse/gatto0'; else if (MAKE[c]) { const q = String(MAKE[c]), m = /new (?:Tipo|Molla9|Gatto|Fan|Distributore|Campana|Ciacco)\b/.test(q) && q.match(/'((?:scena|comparse|nemici)\/[a-zà-ù0-9]+)'/i); if (m) f = hasFrame(m[1]) ? m[1] : hasFrame(m[1] + '0') ? m[1] + '0' : null; }
+  if (!f && 'iElhG'.includes(c)) f = 'scena/cartello'; return (PIEDI9[c] = f);
 }
 const VOLUME = { '⇒': 16, '⇐': 16, '♪': 7, '[': 8, ']': 8, 'v': 8 };
 export class World {
@@ -44,11 +50,15 @@ export class World {
   }
   // Quello che sta per terra, sta per terra (0.1.15): scende fino al primo appoggio e si sposta se ha mezza base nel vuoto.
   regge(tx, ty) { const c = this.at(tx, ty); return SOLID.has(c) || c === '=' || c === 'Δ'; }
+  // Vale per tutto quello che ha i piedi: arredi, persone ferme, panni stesi, botteghe. Se non trova posto si porta dietro una pedana (0.1.22).
   posa(s) {
-    const deco = DECO[s.c] && !'5▓'.includes(s.c), altro = 'iElhGγლ'.includes(s.c); if (!deco && !altro) return; const giu = tx => { let y = s.ty + 1; if (this.isSolid(tx, s.ty)) return -1; while (y < this.h && !this.regge(tx, y)) y++; return y < this.h ? y : -1; };
-    let y = giu(s.tx), tx = s.tx; if (y < 0) for (let k = 1; k < 9 && y < 0; k++) for (const v of [-k, k]) { const q = giu(s.tx + v); if (q > 0) { y = q; tx = s.tx + v; break; } } if (y < 0) return;
-    s.tx = tx; s.ty = y - 1; s.x = tx * TILE + 8; s.y = y * TILE; const [w] = frameSize(deco ? DECO[s.c] : s.c === 'γ' ? 'comparse/gatto0' : 'scena/cartello'), m = Math.min(w * .36, 22), ok = x => { for (const q of [x - m, x, x + m]) { const t = Math.floor(q / TILE); if (!this.regge(t, y) || this.isSolid(t, y - 1)) return false; } return true; };
-    if (!ok(s.x)) for (let k = 2; k < 40; k += 2) { if (ok(s.x + k)) { s.x += k; break; } if (ok(s.x - k)) { s.x -= k; break; } }
+    const f9 = piede9(s.c); if (!f9) return; const giu = tx => { let y = s.ty + 1; if (this.isSolid(tx, s.ty)) return -1; while (y < this.h && !this.regge(tx, y)) y++; return y < this.h ? y : -1; };
+    const [w] = frameSize(f9), m = Math.min(w * (LARGO9[f9] || .42), 30), ok = (x, y) => { for (let q = x - m; ; q = Math.min(q + 8, x + m)) { const t = Math.floor(q / TILE); if (!this.regge(t, y) || this.isSolid(t, y - 1)) return false; if (q >= x + m) return true; } };
+    // Prima il pavimento più vicino, poi un poco più in là; si preferisce restare alla stessa altezza.
+    let best = null; for (let k = 0; k < 72; k += 2) for (const v of k ? [k, -k] : [0]) { const x = s.x + v, t = Math.floor(x / TILE), y = giu(t); if (y < 0 || !ok(x, y)) continue; const c = k + Math.abs(y - s.ty - 1) * 10; if (!best || c < best[2]) best = [x, y, c]; }
+    if (best && (best[1] - s.ty - 1 < 5 || !PONTE9.has(s.c))) { s.x = best[0]; s.y = best[1] * TILE; s.tx = Math.floor(s.x / TILE); s.ty = best[1] - 1; return; }
+    if (PONTE9.has(s.c) && s.ty + 1 < this.h) { for (let t = Math.floor((s.x - m) / TILE); t <= Math.floor((s.x + m) / TILE); t++) if (this.at(t, s.ty + 1) === '.') this.grid[s.ty + 1][t] = '='; s.y = (s.ty + 1) * TILE; return; }
+    s.storto = true;
   }
   at(tx, ty) { if (tx < 0 || tx >= this.w) return '#'; if (ty < 0 || ty >= this.h) return '.'; return this.grid[ty][tx]; }
   isSolid(tx, ty) { const c = this.at(tx, ty); return SOLID.has(c) || (c === 'Δ' && !this.porta); }

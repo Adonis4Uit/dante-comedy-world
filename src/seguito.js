@@ -35,7 +35,7 @@ export class Seguace {
     if (n) { this.k += n; cur = o.punto(this.k); this.fermo = 0; } else this.fermo++;
     let x = cur.r ? cur.r.x + cur.ox : cur.x; const y = cur.r ? cur.r.y + cur.oy : cur.y;
     // Se è finito addosso a chi guida, si sposta di lato, ma solo dove c'è pavimento.
-    let want = 0; const largo = this.rit > 25 ? 30 : 17; if (!n && cur.g && !cur.low) { const d = x - p.cx; if (Math.abs(p.feet - y) < 6 && Math.abs(d) < largo) { const s = d ? sign(d) : -p.face; for (const v of [s, -s]) { const X = p.cx + v * largo; let ok = true; for (let i = x; Math.abs(i - X) > 1; i += sign(X - i) * Math.min(7, Math.abs(X - i))) if (!this.regge(wd, cur, i, y)) { ok = false; break; } if (ok && this.regge(wd, cur, X, y)) { want = X - x; break; } } } }
+    let want = 0; const largo = this.rit > 25 ? 30 : 17; if (!n && cur.g && (!cur.low || wd.fits(x - 5, y, 10, 26))) { const d = x - p.cx; if (Math.abs(p.feet - y) < 6 && Math.abs(d) < largo) { const s = d ? sign(d) : -p.face; for (const v of [s, -s]) { const X = p.cx + v * largo; let ok = true; for (let i = x; Math.abs(i - X) > 1; i += sign(X - i) * Math.min(7, Math.abs(X - i))) if (!this.regge(wd, cur, i, y)) { ok = false; break; } if (ok && this.regge(wd, cur, X, y)) { want = X - x; break; } } } }
     const v = clamp(want - this.dx, -1.3, 1.3); this.dx += v; x += this.dx; const u = this.q, vx = u && !this.nuovo ? Math.abs(x - u.x) : 0, cammina = Math.abs(v) > .2; this.nuovo = false;
     this.q = { x, y, face: cammina ? sign(v) : n ? cur.face : sign(p.cx - x) || cur.face, g: cur.g, vx: cur.r && !n && !cammina ? 0 : vx, vy: cur.vy, low: cur.low, i: cammina ? 0 : this.fermo };
   }

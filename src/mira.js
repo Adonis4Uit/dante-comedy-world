@@ -19,7 +19,7 @@ export function gira9(p, wd, n0) {
 const PAROLE9 = ['SELVA', 'STELLE', 'FUOCO', 'INFERNO', 'AMOR', 'VIRTUTE', 'BASTA', 'TERZINA'], PIENA = 46;
 // Carica del colpo: comincia tenendo premuto, si sente quando è piena, parte quando si lascia.
 export function carica9(p, gm, arma) {
-  if (arma || p.angel || p.low || p.dead || p.gallina > 0) { p.carB = 0; return; } if (pad.b && !hit.b) { p.carB = Math.min(PIENA + 20, (p.carB | 0) + 1); if (p.carB === 14) sfx('luce'); if (p.carB === PIENA) { sfx('terzina'); save.lette = save.lette || {}; save.lette.carica = 1; } return; }
+  if (arma || p.angel || p.low || p.dead || p.gallina > 0) { p.carB = 0; return; } if (pad.b && !hit.b) { p.carB = Math.min(PIENA + 20, (p.carB | 0) + 1); if (p.carB === 14) sfx('luce'); if (p.carB === PIENA) { sfx('terzina'); save.lette = save.lette || {}; save.lette.carica = 1; save.lette['carica_' + p.who] = 1; } return; }
   const v = p.carB | 0; p.carB = 0; if (v < PIENA || p.who === 'bea' && p.haloOut) return; const m = mira(p), wd = gm.wd; gm.colpi++; p.idle = 0; p.suT = m[1] < 0 ? 16 : 0; wd.shake = Math.max(wd.shake, 6); gm.stat('caricati');
   if (p.who === 'dante') { const s = PAROLE9[Math.floor(rnd(PAROLE9.length))], w = s.length * 8 + 4, q = bocca(p, m, 14, w, 12) || { x: p.cx + p.face * 10 - (p.face > 0 ? 0 : w), y: p.y + 7 }; p.throwT = 18; sfx('aureola'); wd.shots.push({ kind: 'parola', s, x: q.x, y: q.y, w, h: 12, vx: m[0] * 4.4, vy: m[1] * 4.4, life: 54, dmg: 3, pierce: true, from: 'p', hits: new Map(), art: parola }); gm.pop(p.cx, p.y - 14, 'PAROLA INTERA!', 'y'); }
   else if (p.who === 'bea') { p.haloOut = true; p.throwT = 18; notaRiff(p.letter++); nota(4, true); const q = bocca(p, m, 12, 26, 18) || { x: p.cx + p.face * 10 - 13, y: p.y + 4 }; wd.shots.push({ kind: 'aureola', grande: 1, x: q.x, y: q.y, w: 26, h: 18, vx: m[0] * 5.6, vy: m[1] * 5.6, life: 220, back: 0, dmg: 3, pierce: true, from: 'p', hits: new Map() }); }
@@ -31,7 +31,7 @@ function disegnaFascio(s, X, Y) { if (!s.L) return; const ox = s.x - X, oy = s.y
 // Segni attorno a chi carica: puntini che si raccolgono, poi un anello che gira.
 export function segnoCarica(p, X, Y) {
   const v = p.carB | 0; if (v < 14) return; const k = clamp((v - 14) / (PIENA - 14), 0, 1), c = p.who === 'bea' ? ['y', 'p'] : p.who === 'dante' ? ['o', 'y'] : ['c', 'w'], n = 8, y = Y - 16, pieno = v >= PIENA; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + p.anim * (pieno ? .16 : .07), r = pieno ? 19 + Math.sin(p.anim * .4) * 1.5 : 30 - k * 12; rect(X + Math.cos(a) * r - 1, y + Math.sin(a) * r - 1, pieno ? 3 : 2, pieno ? 3 : 2, c[(i + (p.anim >> 2)) & 1]); }
-  rect(X - 11, Y - 46, 22, 4, 'k'); rect(X - 10, Y - 45, 20 * k, 2, pieno && (p.anim >> 2) & 1 ? 'w' : c[0]);
+  if ((save.stat.caricati | 0) < 5) text(pieno ? 'LASCIA!' : 'TIENI…', X - (pieno ? 28 : 24), Y - 57, pieno && (p.anim >> 2) & 1 ? 'y' : 'w', 'k'); rect(X - 11, Y - 46, 22, 4, 'k'); rect(X - 10, Y - 45, 20 * k, 2, pieno && (p.anim >> 2) & 1 ? 'w' : c[0]);
 }
 
 // Chi mira in alto alza la testa e il braccio, di corsa o da fermo; in salto verso il basso si piega e guarda giù (0.1.18). Vale anche mentre si carica. Con una testa o un cappello dell'officina restano le pose di prima, dove il cappello sta al suo posto.

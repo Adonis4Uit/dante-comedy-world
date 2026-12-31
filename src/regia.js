@@ -104,10 +104,11 @@ Object.assign(Play.prototype, {
 });
 const LEZIONI = [
   ['BENVENUTO IN PALESTRA. {sx} {dx} CAMMINI. FAI DUE PASSI.', (gm, p, k) => Math.abs(p.cx - k.x) > 50],
-  ['{a} SALTI. TIENI PREMUTO E SALTI PIÙ IN ALTO. SUPERA I GRADINI.', (gm, p) => p.cx > 47 * 16],
+  ['{salto} SALTI. TIENI PREMUTO E SALTI PIÙ IN ALTO. SUPERA I GRADINI.', (gm, p) => p.cx > 47 * 16],
   ['{giu} TI ABBASSI. TIENI {giu} E CAMMINA: STRISCI SOTTO IL MURO.', (gm, p) => p.cx > 75 * 16],
   ['UN LIBRO VOLANTE! DAGLI UNA TESTATA DA SOTTO: SALTA.', (gm, p, k) => (save.stat.libri | 0) > k.libri],
   ['{b} ATTACCHI. QUEL TRONCO TI GUARDA MALE.', gm => gm.kills > 0 || !gm.wd.spawns.some(s => s.c === 't' && !s.dead)],
+  ['ORA TIENI PREMUTO {b} FINCHÉ BRILLI, POI LASCIA: COLPO CARICATO, FA IL TRIPLO!', (gm, p, k) => (save.stat.caricati | 0) > (k.caricati === undefined ? (k.caricati = save.stat.caricati | 0) : k.caricati)],
   ['TRE RIME FANNO UNA TERZINA. PRENDILE E PREMI {d} DAVANTI AL MURO CREPATO.', gm => gm.poteri > 0],
   ['{c} CAMBI: GUIDA VIRGILIO, DANTE SEGUE. PROVA.', (gm, p, k) => (save.stat.cambi | 0) > k.cambi],
   ['{borsa} APRE LA BORSA VELOCE: IL GIOCO ASPETTA, TU SCEGLI ARMI E OGGETTI. APRILA E RICHIUDILA.', gm => gm.borsaVista && !gm.rapida],

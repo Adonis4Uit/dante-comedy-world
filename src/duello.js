@@ -1,7 +1,7 @@
 // Duello col plettro d'oro: lo scheletro suona una frase, Beatrice la rifà con le frecce. Chi sbaglia perde una corda.
 import { W, H, PAL, spr, sprFeet, sprBody, rect, text, textC, panel, hit, save, storeSave, clamp, rnd } from './core.js';
 import { play, sfx, tono } from './audio.js';
-import { tasto, tastoW } from './quadri.js';
+import { tasto, tastoW, uscita9, inUscita } from './quadri.js';
 import { app, go, bigText, trofeo, Talk } from './scenes.js';
 import { Plus } from './premi.js';
 
@@ -11,7 +11,7 @@ export class Duello {
   constructor() { this.cinema = false; this.t = 0; this.giro = 0; this.io = 4; this.lui = 5; this.st = 'inizio'; this.seq = []; this.n = 0; this.k = 0; this.say = null; this.sc = 0; app.ui = 'gioco'; this.def = { biome: 'acheronte' }; play('duello'); this.talk = new Talk([['CHITARRISTA DANNATO', 'chitarrista0', 'IO SFIDO TUTTI, DAL 1300. SE PERDI, MI LASCI LA CHITARRA.'], ['BEATRICE', 'bea1', 'E SE VINCO?'], ['CHITARRISTA DANNATO', 'chitarrista0', 'IL PLETTRO D\'ORO. RIPETI QUELLO CHE SUONO, CON LE FRECCE. SE CI RIESCI.']], () => { this.talk = null; this.nuova(); }, true); }
   nuova() { this.giro++; const n = Math.min(3 + this.giro - 1, 8), s = []; for (let i = 0; i < n; i++) { let q = Math.floor(rnd(4)); if (i > 1 && q === s[i - 1] && q === s[i - 2]) q = (q + 1) % 4; s.push(q); } this.seq = s; this.st = 'ascolta'; this.k = -30; this.n = 0; this.passo = Math.max(17, 32 - this.giro * 2); }
   dice(L) { this.frase = { s: L[Math.floor(rnd(L.length))], t: 100 }; }
-  tap() { return !!this.talk || this.st === 'fine'; }
+  tap(x, y) { if (this.st !== 'fine' && inUscita(129, 4, x, y)) { sfx('menu'); go(() => new Plus()); return false; } return !!this.talk || this.st === 'fine'; }
   step() {
     this.t++; if (this.sc > 0) this.sc--; if (this.frase && --this.frase.t < 0) this.frase = null; if (this.talk) { this.talk.step(); return; } if (this.lampo > 0) this.lampo--;
     if (hit.start) { sfx('menu'); go(() => new Plus()); return; }
@@ -34,6 +34,6 @@ export class Duello {
     }
     if (this.frase && !this.talk) { const w = this.frase.s.length * 8 + 12, x = clamp((this.ok ? 250 : 250) - w / 2, 4, W - w - 4); rect(x, 34, w, 16, 'k'); rect(x + 1, 35, w - 2, 14, 'w'); text(this.frase.s, x + 6, 38, 'k'); }
     if (this.st === 'fine') { bigText(perso ? 'PLETTRO D\'ORO!' : 'RIVINCITA?', perso ? 48 : 80, 62, 'y'); if (perso) { spr('var/moneta/plettro/' + ((t >> 3) % 6), 152, 90); textC('+30 FIORINI E UN DISCO NUOVO', 112, 'w', 'k'); } else textC('LA CHITARRA TE LA TIENI. PER ORA.', 96, 'w', 'k'); }
-    if (this.talk) this.talk.draw();
+    if (this.talk) this.talk.draw(); else if (this.st !== 'fine') uscita9(129, 4);
   }
 }
