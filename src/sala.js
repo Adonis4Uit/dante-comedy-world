@@ -1,0 +1,65 @@
+// La sala del computer (0.1.22): sugli schermi grandi il gioco sta al centro, nitido, dentro a un cabinato dipinto che segue la copertina scelta.
+// Una illustrazione per copertina (pc-<id>.webp, accanto alla pagina). Con F si gioca a tutto schermo, con + e - si cambia misura. Più qualche scherzo da scrivania.
+import { W, H, save, storeSave, superG, clamp } from './core.js';
+import { app } from './scenes.js';
+import { skinOra, immagini, el } from './pelle.js';
+import { sfx, setMute } from './audio.js';
+
+const NATV9 = () => window.DCWApp && window.DCWApp.schermo;
+// Misure: la frazione dello schermo intero. Vuota = la decide il gioco. Finestra e schermo intero hanno ognuno la sua memoria.
+export const MISURE = [['', 'OTTIMALE'], ['.5', 'PICCOLA'], ['.62', 'MEDIA'], ['.75', 'GRANDE'], ['.88', 'MOLTO GRANDE'], ['tutto', 'TUTTO LO SCHERMO']];
+const chiaveM = () => app.isFull && app.isFull() ? 'misuraP' : 'misura';
+export const misuraOra = () => { const v = save[chiaveM()] || ''; return v || (chiaveM() === 'misuraP' && !NATV9() ? 'tutto' : ''); };
+export const nomeMisura = () => { const v = misuraOra(), q = MISURE.find(z => z[0] === v); return q ? q[1] : Math.round(+v * 100) + '%'; };
+// Punti della pagina per punto del gioco. Ottimale: in 2.5D i suoi 1280x720 punti veri, a 8 e 16 bit un multiplo intero, senza mai diventare un francobollo.
+export function quanto9(w, h, d) {
+  const pieno = Math.min(w / W, h / H), v = misuraOra(); if (v === 'tutto') return pieno; if (v) return pieno * +v; const alto = h * d, max = Math.min(alto * .8, w * d * .66 * H / W); let t;
+  if (superG()) t = Math.min(max, Math.max(alto * .64, Math.min(620, max))); else { t = Math.floor(max / 360) * 360; if (t < alto * .56) t = max * .94; } return Math.min(pieno, t / H / d);
+}
+export const inSala = (w, h) => !app.tocco && w >= 820 && h >= 500 && misuraOra() !== 'tutto';
+export function cambiaMisura(d) { const v = misuraOra(), i = MISURE.findIndex(q => q[0] === v), n = MISURE[((i < 0 ? 0 : i) + d + MISURE.length) % MISURE.length][0]; save[chiaveM()] = n || (chiaveM() === 'misuraP' && !NATV9() ? 'auto' : ''); if (save[chiaveM()] === 'auto') save[chiaveM()] = '.75'; storeSave(); if (app.fit) app.fit(); }
+function ritocca9(d) { const w = innerWidth, h = innerHeight, p = quanto9(w, h, devicePixelRatio || 1) / Math.min(w / W, h / H), v = clamp(Math.round((p + d * .05) * 20) / 20, .4, 1); save[chiaveM()] = v >= 1 ? 'tutto' : String(v); storeSave(); app.fit(); cartelloM('Schermo ' + (v >= 1 ? 'intero' : Math.round(v * 100) + '%')); }
+let ultCa = 0; function cartelloM(s) { const q = el('misuraT'); if (!q) return; q.textContent = s; q.style.opacity = 1; clearTimeout(ultCa); ultCa = setTimeout(() => { q.style.opacity = 0; }, 1100); }
+
+// ---------- l'illustrazione attorno ----------
+const pagine9 = {}; let ultSa = '';
+const carica9s = id => pagine9[id] || (pagine9[id] = new Promise(ok => { const prova = L => { if (!L.length) { ok(null); return; } const i = new Image(); i.onload = () => ok([L[0], i.naturalWidth, i.naturalHeight]); i.onerror = () => prova(L.slice(1)); i.src = L[0]; }; prova(['pc-' + id + '.webp', 'museo/pc-' + id + '.webp']); }));
+// Dove sta il riquadro scuro in ogni illustrazione (sinistra, alto, destra, basso), misurato da tools/arte/sale.py.
+const PC9 = /*PC9*/{"drago":[0.1967,0.2167,0.7583,0.7937],"metallo":[0.2238,0.1798,0.7729,0.7561],"paradiso":[0.2238,0.1746,0.7754,0.787],"cerchi":[0.2275,0.1901,0.7721,0.6957],"cinema":[0.2175,0.1489,0.78,0.6735],"fumetto":[0.2175,0.2307,0.7817,0.832],"ghiaccio":[0.205,0.1444,0.795,0.6242],"libro":[0.2008,0.2056,0.7942,0.7856],"neon":[0.2067,0.2483,0.7921,0.8423],"porta":[0.2367,0.2336,0.7612,0.832],"vetrata":[0.2213,0.3029,0.7767,0.8165],"miniatura":[0.2083,0.2793,0.7913,0.7996],"pirata":[0.1929,0.1761,0.8017,0.7878],"pizzeria":[0.2162,0.2108,0.7837,0.7465],"spazio":[0.2162,0.1857,0.7833,0.7576],"castello":[0.2121,0.227,0.7858,0.8084],"sala":[0.1888,0.1975,0.7708,0.7509]}/*FINE*/;
+export const centro9 = () => { const Q = PC9[skinOra().id || 'sala']; return Q && save.frame ? (Q[1] + Q[3]) / 2 : .53; };
+// La stanza segue l'ora vera: alba, giorno, sera, notte.
+const ORA9 = () => { const h = new Date().getHours() + new Date().getMinutes() / 60; return h < 5.5 || h >= 22 ? 'rgba(8,2,40,.42)' : h < 8 ? 'rgba(255,150,90,.16)' : h < 17 ? 'rgba(255,240,210,.05)' : h < 20 ? 'rgba(255,110,40,.18)' : 'rgba(60,10,70,.26)'; };
+export function sala9(on, q) {
+  const S = el('sala'); if (!S) return; el('gioco').classList.toggle('sala', on); if (!on) { S.style.display = 'none'; el('logoP').style.display = 'none'; return; }
+  const K = skinOra(), id = K.id || 'sala', { w, h, gx, gy, gw, gh, m } = q; S.style.display = 'block'; S.style.backgroundColor = K.fondo; el('ora').style.background = save.frame ? ORA9() : 'none';
+  const C = el('quadro9'), Q = PC9[id] || [.19, .2, .8, .77]; C.style.display = save.frame ? 'block' : 'none';
+  if (save.frame) {
+    // L'illustrazione è divisa in nove pezzi attorno al suo riquadro scuro: così combacia sempre con lo schermo del gioco, di qualunque misura.
+    const x = Math.max(0, (w - h * 2.05) / 2), W9 = w - x * 2; Object.assign(C.style, { left: x + 'px', width: W9 + 'px', borderWidth: `${gy - m}px ${w - x - gx - gw - m}px ${h - gy - gh - m}px ${gx - x - m}px` });
+    if (ultSa !== id) { ultSa = id; C.style.borderImageSource = 'none'; carica9s(id).then(r => { if (ultSa !== id || !r) return; const [u, iw, ih] = r; C.style.borderImage = `url("${u}") ${Math.round(Q[1] * ih)} ${Math.round((1 - Q[2]) * iw)} ${Math.round((1 - Q[3]) * ih)} ${Math.round(Q[0] * iw)} fill stretch`; S.style.backgroundImage = x > 2 ? `linear-gradient(rgba(4,0,14,.62),rgba(4,0,14,.62)),url("${u}")` : 'none'; }); }
+  }
+  const L = el('logoP'), su = gy - m, lh = Math.min(su * .9, h * .2, 230), lw = lh * 680 / 251; if (su > 62 && immagini.logo && !save.frame) { if (!L.src || L.dataset.k !== id) { L.src = immagini.logo.src; L.dataset.k = id; } Object.assign(L.style, { display: 'block', left: (w - lw) / 2 + 'px', top: Math.max(2, (su - lh) / 2) + 'px', width: lw + 'px', height: lh + 'px' }); } else L.style.display = 'none';
+  const I = el('interruttore'); Object.assign(I.style, { left: gx + gw - 40 + 'px', top: gy + gh + m + 7 + 'px' });
+}
+
+// ---------- scherzi da scrivania ----------
+// L'interruttore: si spegne lo schermo come un vecchio televisore. Si riaccende toccandolo di nuovo o con un tasto.
+let spento9 = false;
+export function interruttore9() {
+  spento9 = !spento9; const v = el('nero'), I = el('interruttore'); I.classList.toggle('giu', spento9); I.setAttribute('aria-pressed', spento9); sfx('scatto'); v.className = spento9 ? 'spegne' : 'accende'; app.fermo = spento9 || boss9; setMute(spento9 || boss9 || save.mute); if (!spento9) setTimeout(() => { if (!spento9) v.className = ''; }, 420);
+}
+// Arriva il capo: un foglio di calcolo finto, serissimo a prima vista.
+let boss9 = false; const RIG9 = [['Voce di spesa', 'Gen', 'Feb', 'Mar', 'Totale'], ['Endecasillabi', '1.204', '1.311', '1.422', '3.937'], ['Svenimenti (rimborsi)', '48', '51', '66', '165'], ['Olio per lanterna', '12,40', '12,40', '89,00', '113,80'], ['Schiacciate', '31', '44', '102', '177'], ['Corde di chitarra', '6', '6', '60', '72'], ['Tonache rovinate', '3', '4', '9', '16'], ['Consulenza Caronte', '1 obolo', '1 obolo', '2 oboli', '4 oboli'], ['Danni a terzi (Lucifero)', '-', '-', 'n.d.', '#RIMA!'], ['Totale terzine', '1.301', '1.413', '1.640', '4.354']];
+export function capo9() {
+  boss9 = !boss9; let q = el('foglio'); if (boss9 && !q) { q = document.createElement('div'); q.id = 'foglio'; q.innerHTML = '<header>Bilancio_trimestrale_definitivo_v7 (2).xls</header><nav><span>File</span><span>Modifica</span><span>Inserisci</span><span>Formato</span><span>Dati</span><span>Sospira</span></nav><p><i>fx</i>=SOMMA(NEL.MEZZO; DEL.CAMMIN; DI.NOSTRA.VITA)</p><table><tr><th></th>' + 'ABCDE'.split('').map(c => `<th>${c}</th>`).join('') + '</tr>' + Array.from({ length: 24 }, (_, i) => `<tr><th>${i + 1}</th>${Array.from({ length: 5 }, (_, k) => `<td>${(RIG9[i] || [])[k] || ''}</td>`).join('')}</tr>`).join('') + '</table><footer>Foglio 1 · Foglio 2 · Foglio che nessuno apre <em>Premi F9 quando il capo se n\'è andato</em></footer>'; q.addEventListener('click', capo9); document.body.append(q); }
+  if (q) q.style.display = boss9 ? 'flex' : 'none'; document.title = boss9 ? 'Bilancio trimestrale' : 'Dante Comedy World'; app.fermo = boss9 || spento9; setMute(boss9 || spento9 || save.mute); if (!boss9) sfx('ok');
+}
+export function tastiSala(e) {
+  if (app.tocco || e.repeat && !['+', '-'].includes(e.key)) return false; if (e.code === 'F9') { capo9(); return true; } if (boss9) { if (e.code === 'Escape') capo9(); return true; } if (spento9) { interruttore9(); return true; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return false; if (e.key === '+' || e.code === 'NumpadAdd') { ritocca9(1); return true; } if (e.key === '-' || e.code === 'NumpadSubtract') { ritocca9(-1); return true; }
+  if (e.code === 'KeyF' && NATV9()) { save.misuraP = misuraOra() === 'tutto' ? '' : 'tutto'; storeSave(); app.fit(); cartelloM(misuraOra() === 'tutto' ? 'Tutto schermo' : 'Cabinato'); return true; } return false;
+}
+// Il puntatore del mouse è la lanterna di Virgilio.
+export function puntatore9() {
+  if (app.tocco) return; try { const im = immagini.ic_lanterna; if (!im || !im.width) return; const c = document.createElement('canvas'); c.width = c.height = 40; const q = c.getContext('2d'), z = Math.min(34 / im.width, 34 / im.height); q.imageSmoothingQuality = 'high'; q.drawImage(im, 3, 3, im.width * z, im.height * z); q.fillStyle = '#000'; q.beginPath(); q.moveTo(0, 0); q.lineTo(11, 4); q.lineTo(4, 11); q.fill(); q.fillStyle = '#ffe070'; q.beginPath(); q.moveTo(2, 2); q.lineTo(8, 4.500); q.lineTo(4.500, 8); q.fill(); el('gioco').style.cursor = `url(${c.toDataURL()}) 1 1, auto`; } catch (e) { /* resta la freccia */ }
+}

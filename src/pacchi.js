@@ -23,7 +23,7 @@ export const COSE = [
   { id: 'moneta', n: 'MONETA', di: 'ui', var: [['classico', 'QUELLA DI PRIMA'], ['plettro', 'PLETTRO D\'ORO'], ['cantuccio', 'CANTUCCIO'], ['aureolina', 'AUREOLINA'], ['gettone', 'GETTONE DA BAR'], ['vinile', 'DISCO']] },
   { id: 'colpod', n: 'ARMA DI DANTE', di: 'fx', orig: 'LETTERE', var: [['penne', 'PENNE D\'OCA'], ['libretti', 'LIBRETTI'], ['inchiostro', 'GOCCE D\'INCHIOSTRO']] },
   { id: 'aureola', n: 'ARMA DI BEATRICE', di: 'fx', orig: 'AUREOLA', var: [['vinile', 'DISCO IN VINILE'], ['piatto', 'PIATTO DA BATTERIA'], ['stella', 'STELLA']] },
-  { id: 'titolo', n: 'SFONDO DEL TITOLO', orig: 'I TRE REGNI', var: [['cammino', 'COI PROGRESSI, COME PRIMA'], ['voragine', 'LA VORAGINE DI PRIMA'], ['selva', 'SELVA'], ['acheronte', 'ACHERONTE'], ['limbo', 'LIMBO'], ['lussuria', 'LUSSURIA'], ['gola', 'GOLA'], ['stelle', 'STELLE'], ['palco', 'PALCO DI BEATRICE']], scelta: true },
+  { id: 'titolo', n: 'SFONDO DEL TITOLO', orig: 'LA GRANDE DISCESA', var: [['regni', 'I TRE REGNI'], ['cammino', 'COI PROGRESSI, COME PRIMA'], ['voragine', 'LA VORAGINE DI PRIMA'], ['selva', 'SELVA'], ['acheronte', 'ACHERONTE'], ['limbo', 'LIMBO'], ['lussuria', 'LUSSURIA'], ['gola', 'GOLA'], ['stelle', 'STELLE'], ['palco', 'PALCO DI BEATRICE']], scelta: true },
   { id: 'lume', n: 'LUCE DI VIRGILIO', orig: 'FUOCO', var: [['ghiaccio', 'GHIACCIO'], ['neon', 'NEON'], ['fantasma', 'FANTASMA']], scelta: true },
   ...[['dante', 'DANTE'], ['bea', 'BEATRICE'], ['virgilio', 'VIRGILIO']].map(([id, n]) => ({ id, n, di: id, orig: 'ORIGINALE', masc: true, var: [['pecora', 'PECORA'], ['gufo', 'GUFO'], ['tronco', 'TRONCO'], ['pinguino', 'PINGUINO'], ['diavolo', 'DIAVOLETTO'], ['rana', 'RANA'], ['turista', 'TURISTA'], ['budino', 'BUDINO']] })),
 ];
@@ -175,7 +175,7 @@ function tingi(k, c, l, t) {
   q.putImageData(d, 0, 0); return o;
 }
 export function vestitoS(w, k, a) {
-  const E = SUP && SUP.f[k], f = BASE[k], T = TESTE[k]; if (!E || !f) return null; const foto = a.testa === 'foto' && save.eroe && viste[save.eroe.foto], tf = a.testa && a.testa !== w ? foto ? null : SUP.f['abiti/t_' + a.testa] : null, nt = foto ? [0, 0, foto.width, foto.height] : tf && BASE['abiti/t_' + a.testa], C = a.cappello && SUP.f['abiti/c_' + a.cappello], V = a.viso && SUP.f['abiti/v_' + a.viso], agg = T && k !== 'bea/gira' && (nt || C || V), dx = agg ? 10 : 0, dy = agg ? 18 : 0, l = E[5], t = E[6];
+  const E = SUP && SUP.f[k], f = BASE[k], T = TESTE[k]; if (!E || !f || E[7]) return null; const foto = a.testa === 'foto' && save.eroe && viste[save.eroe.foto], tf = a.testa && a.testa !== w ? foto ? null : SUP.f['abiti/t_' + a.testa] : null, nt = foto ? [0, 0, foto.width, foto.height] : tf && BASE['abiti/t_' + a.testa], C = a.cappello && SUP.f['abiti/c_' + a.cappello], V = a.viso && SUP.f['abiti/v_' + a.viso], agg = T && k !== 'bea/gira' && (nt || C || V), dx = agg ? 10 : 0, dy = agg ? 18 : 0, l = E[5], t = E[6];
   const c = document.createElement('canvas'); c.width = E[3] + dx * 8; c.height = E[4] + dy * 4; const q = c.getContext('2d', { willReadFrequently: true }), ox = l, oy = t; q.imageSmoothingEnabled = true; q.drawImage(SUP.img[E[0]], E[1], E[2], E[3], E[4], dx * 4, dy * 4, E[3], E[4]);
   const mento = T ? (dy + T[2]) * 4 + oy : 0, cx = agg ? (dx + T[0]) * 4 + ox : 0;
   if (a.veste || a.pelle || a.capelli) {

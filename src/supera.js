@@ -12,7 +12,7 @@ export function caricaSuper() {
   if (SUP) return Promise.resolve(true); if (attesaS) return attesaS; statoS.err = '';
   attesaS = (async () => {
     if (!window.DCW_SUPER) { try { await scriptS('super-grafica.js'); } catch (e) { await scriptS('museo/super-grafica.js'); } }
-    const P = window.DCW_SUPER; statoS.tot = P.img.length; statoS.t = 0; const img = await Promise.all(P.img.map(s => new Promise((ok, no) => { const i = new Image(); i.onload = () => { statoS.t++; (i.decode ? i.decode() : Promise.resolve()).then(() => ok(i), () => ok(i)); }; i.onerror = no; i.src = s; })));
+    const P = window.DCW_SUPER; statoS.tot = P.img.length; statoS.t = 0; const img = await Promise.all(P.img.map((s, i9) => i9 >= (P.pigri || 999) ? (statoS.t++, s) : new Promise((ok, no) => { const i = new Image(); i.onload = () => { statoS.t++; (i.decode ? i.decode() : Promise.resolve()).then(() => ok(i), () => ok(i)); }; i.onerror = no; i.src = s; })));
     mettiSuper({ f: P.f, img }); P.img = null; naso9(); return true;
   })().catch(() => { attesaS = null; statoS.err = 'NON TROVO I DISEGNI DELLA SUPER GRAFICA'; return false; });
   return attesaS;
