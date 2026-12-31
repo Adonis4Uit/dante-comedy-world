@@ -1,7 +1,7 @@
 // Nucleo: schermo, colori, comandi, disegno. Risoluzione vera 320x180, 60 passi al secondo.
 import { ATLAS_SRC, FRAMES, HD_SRC, HDF } from './atlas.js';
 
-export const VERSIONE = '0.1.22';
+export const VERSIONE = '0.1.23';
 // Versione dimostrativa: Paradiso e Selva, il resto nel gioco completo. La partita resta la stessa e continua di là.
 export const DEMO = !!window.DCWDemo || /[?&]demo\b/.test(location.search);
 export const W = 320, H = 180, TILE = 16;
@@ -71,7 +71,7 @@ function ombreggia(a, w, h, bordi) {
 let vScambio = false;
 export function scambiaV(on, BASE) { if (on === vScambio) return; vScambio = on; for (const k in ORIG) if (k.startsWith('vprima/')) { const a = 'virgilio/' + k.slice(7); for (const T of [ORIG, HDF, BASE]) { const q = T[a]; T[a] = T[k]; T[k] = q; } } }
 // Le illustrazioni grandi (speciali, introduzione, titolo) si aprono solo quando servono: finché non sono pronte si usa il disegno a 16 bit (0.1.22).
-function prontaS(s) {
+export function prontaS(s) {
   const I = SUP.img, i = s[0], v = I[i]; if (!v || typeof v !== 'string') return !!(v && v.width); if (!SUP.apre) SUP.apre = {}; if (SUP.apre[i]) return false; SUP.apre[i] = 1; const im = new Image(); im.onload = () => { (im.decode ? im.decode().catch(() => 0) : Promise.resolve()).then(() => { I[i] = im; for (const f of [fonti, ...Object.values(fontiE)]) for (const k in f) if (SUP.f[k] && SUP.f[k][0] === i) delete f[k]; }); }; im.src = v; return false;
 }
 // Gli eroi a 8 punti (otto/…): si usano per il gigante e sugli schermi grandi, solo quando il disegno in uso è proprio quello di serie (niente vestiti).
@@ -79,6 +79,8 @@ let nitido9 = 0;
 export function nitidi(si) { nitido9 = si ? 1 : 0; }
 function otto9(k, m) { const h = SUP.f['otto/' + k]; return h && h[8] === m[0] && h[9] === m[1] && h[10] === m[2] && prontaS(h) ? h : null; }
 export const apparecchia = L => { if (superG()) for (const k of L) if (SUP.f[k]) prontaS(SUP.f[k]); };
+// Apre in anticipo le immagini grandi (copertine, sfondi), così il cambio di scena non si inceppa (0.1.23).
+export function scalda(L) { for (const k of L) { const hd = HDF[k], im = hd && fogliHD[hd[0]]; if (im && im.decode && !hd[1] && !hd[2]) im.decode().catch(() => 0); } apparecchia(L); }
 export function fonte(k) {
   const M9 = epoca ? fontiE[epoca] : fonti; if (M9[k]) return M9[k]; if (superG()) { const s = SUP.f[k]; if (s && uguale0(k) && prontaS(s)) return (M9[k] = [SUP.img[s[0]], s[1] + s[5], s[2] + s[6], s[7] || 4, s]); if (vestiS && atlas !== base) { const v = vestiS(k); if (v) return (M9[k] = v); } }
   const f = FRAMES[k], bella = sedici(), faccia = VOLTI_HD.test(k); if (!bella && !faccia) return (M9[k] = [atlas, f[0], f[1], 1]);

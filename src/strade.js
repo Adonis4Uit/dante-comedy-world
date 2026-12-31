@@ -1,7 +1,7 @@
 // Strade diverse (0.1.12): quadri storti, altalene, carriola, leve che mentono, nemici risparmiati, livello a terzine, il patentino del nipote di Caronte, la comitiva di turisti e la guida rivale.
 // Lettere: Թ quadro storto  Ժ altalena  Ի carriola  Լ leva col cartello  Ծ guida rivale
-import { cosaS } from './supera.js';
-import { g, W, H, PAL, spr, sprFeet, sprBody, rect, text, textC, bigText, panel, wrap, fade, save, storeSave, pad, hit, clearInput, clamp, sign, rnd, hasFrame, frameSize, overlap, app } from './core.js';
+import { cosaS, ombraS } from './supera.js';
+import { g, W, H, PAL, spr, sprFeet, sprBody, rect, text, textC, bigText, panel, wrap, fade, save, storeSave, pad, hit, clearInput, clamp, sign, rnd, hasFrame, frameSize, overlap, app, superG, tondaS } from './core.js';
 import { sfx, nota, play } from './audio.js';
 import { MAKE, ENEMY_CHARS } from './actors.js';
 import { Tipo, butta, invito } from './compagni.js';
@@ -28,7 +28,12 @@ export function drawCarriola(gm, cx, cy) { const c = gm.carr9, p = gm.p; if (!c 
 // ---------- 29. tre leve, tre cartelli. Uno mente ----------
 const EFF9 = ['oro', 'pugno', 'dono'], CARTELLI = { oro: 'FIORINI', pugno: 'PUGNO', dono: 'REGALO' };
 function mazzo9(gm, s) { const L = gm.wd.spawns.filter(q => q.c === 'Լ' && Math.abs(q.x - s.x) < 240).sort((a, b) => a.x - b.x); if (!L[0].eff) { const E = EFF9.slice().sort(() => Math.random() - .5), b = Math.floor(Math.random() * 3); L.forEach((q, i) => { q.eff = E[i % 3]; q.dice = CARTELLI[i === b ? E[(i + 1) % 3] : q.eff]; q.bug = i === b; }); } return L; }
-MAKE['Լ'] = s => new Tipo(s, { raggio: 14, alto: 60, guarda: false, fatto: () => !!s.fatto, fr: () => 'scena/leva', sempre(gm) { if (!s.eff) mazzo9(gm, s); }, draw(gm, cx, cy) { const X = this.x - cx, Y = this.y - cy + 1; if (X < -60 || X > W + 60) return; sprFeet('scena/leva', X, Y, !!s.fatto); const d = s.dice || '', w = d.length * 8 + 6; rect(X - 1, Y - 44, 3, 18, 'k'); if (cosaS('cartello', X - w / 2 - 3, Y - 58, w + 6, 18)) text(d, X - w / 2 + 3, Y - 53, s.fatto && s.bug ? 'r' : 'k'); else { rect(X - w / 2, Y - 56, w, 14, 'k'); rect(X - w / 2 + 1, Y - 55, w - 2, 12, s.fatto && s.bug ? 'r' : 'e'); text(d, X - w / 2 + 3, Y - 53, s.fatto && s.bug ? 'w' : 'k'); } if (this.pronto && !gm.guida) invito(this, X, Y - 72); }, usa(gm) {
+// Il bastone che regge un cartello: di legno, piantato per terra, dietro a quello che c'è davanti (prima finiva a mezz'aria, 0.1.23).
+function bastone23(X, alto, Y) {
+  const h = Y - alto; if (superG()) { ombraS(X + .5, Y - .5, 11, .4); tondaS(X - 2.5, alto, 6, h + .8, 1.6, '#2a1408'); const G = g.createLinearGradient(X - 2, 0, X + 3, 0); G.addColorStop(0, '#8a5226'); G.addColorStop(.35, '#d09450'); G.addColorStop(1, '#6a3a18'); g.fillStyle = G; g.fillRect(X - 1.9, alto, 4.8, h + .2); g.fillStyle = 'rgba(60,28,10,.55)'; for (let i = 0; i < 5; i++) g.fillRect(X - 1.4 + (i * 1.7) % 3.6, alto + 3 + i * h / 5.4, .5, h / 8); return; }
+  rect(X - 3, alto, 7, h + 1, 'k'); rect(X - 2, alto, 5, h, 'b'); rect(X - 1, alto, 2, h, 'B'); for (let y = alto + 5; y < Y - 3; y += 9) rect(X + 1, y, 1, 4, 'k'); rect(X - 5, Y - 1, 11, 2, 'k'); rect(X - 4, Y - 1, 9, 1, 'b');
+}
+MAKE['Լ'] = s => new Tipo(s, { raggio: 14, alto: 60, guarda: false, fatto: () => !!s.fatto, fr: () => 'scena/leva', sempre(gm) { if (!s.eff) mazzo9(gm, s); }, draw(gm, cx, cy) { const X = this.x - cx, Y = this.y - cy + 1; if (X < -60 || X > W + 60) return; bastone23(X, Y - 46, Y); sprFeet('scena/leva', X, Y, !!s.fatto); const d = s.dice || '', w = d.length * 8 + 6; if (cosaS('cartello', X - w / 2 - 3, Y - 58, w + 6, 18)) text(d, X - w / 2 + 3, Y - 53, s.fatto && s.bug ? 'r' : 'k'); else { rect(X - w / 2, Y - 56, w, 14, 'k'); rect(X - w / 2 + 1, Y - 55, w - 2, 12, s.fatto && s.bug ? 'r' : 'e'); text(d, X - w / 2 + 3, Y - 53, s.fatto && s.bug ? 'w' : 'k'); } if (this.pronto && !gm.guida) invito(this, X, Y - 72); }, usa(gm) {
   s.fatto = true; sfx('leva'); const p = gm.p; if (s.eff === 'oro') { for (let i = 0; i < 8; i++) butta(gm, '$', this.x, this.y - 40, (i - 3.5) * .5, -3 - (i & 1)); } else if (s.eff === 'dono') { doni9(gm, this.x, this.y, 'ooo+'); } else { sfx('colpaccio'); p.vx = -4.4 * (p.face || 1); p.vy = -3.4; p.inv = 60; gm.wd.shake = 14; gm.pop(p.cx, p.y - 14, 'SBAM!', 'r'); for (let i = 0; i < 8; i++) gm.wd.part(p.cx, p.cy, rnd(4) - 2, -rnd(3), 24, { f: 'scintilla' }); } if (s.bug) { gm.pop(this.x, this.y - 66, 'IL CARTELLO MENTIVA', 'y'); trofeo('bugiardo'); } } });
 const doni9 = (gm, x, y, s) => [...s].forEach((c, i) => butta(gm, c, x, y - 24, (i - s.length / 2) * .6, -3 - (i & 1) * .5));
 // ---------- 68. i nemici risparmiati: qualcuno più avanti si ricorda di te ----------

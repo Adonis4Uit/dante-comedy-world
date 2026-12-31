@@ -1,7 +1,7 @@
 // Scene: titolo, filmati, gioco, mappa, bottega, galleria.
-import { DEMO, VERSIONE, mettiLeggera, g, W, H, PAL, spr, sprFeet, sprBody, sprPart, rect, text, scritta9, textC, wrap, panel, fade, pad, hit, save, storeSave, clamp, sign, rnd, hasFrame, frameSize, clearInput, fontCanvas, FONT_ORDER } from './core.js';
+import { DEMO, VERSIONE, mettiLeggera, g, W, H, PAL, spr, sprFeet, sprBody, sprPart, rect, text, scritta9, textC, wrap, panel, fade, pad, hit, save, storeSave, clamp, sign, rnd, hasFrame, frameSize, clearInput, fontCanvas, FONT_ORDER, scalda } from './core.js';
 import { FRAMES } from './atlas.js';
-import { play, sfx, setMute, initAudio, setVol, stile, nuovoBrano, togliBrani } from './audio.js';
+import { play, sfx, setMute, initAudio, setVol, stile, nuovoBrano, togliBrani, orchestra } from './audio.js';
 import { VOCI, COMBO, TROFEI, DOPPIAGGIO } from './voci.js';
 import { aria, drawPuntini } from './gente.js';
 import { tasto, tastoW, ricco, drawGuida, Faccia, avvisi, stepAvvisi, drawAvvisi, volto } from './quadri.js';
@@ -236,7 +236,7 @@ export const cutGola = then => new Cut({
 });
 
 // ---------- cartello di livello ----------
-export class Card { constructor(d, then) { this.cinema = true; this.d = d; this.then = then; this.t = 0; play(''); } step() { this.t++; if (this.t > 130 || (this.t > 20 && (hit.a || hit.start))) go(this.then); } draw() { textC(this.d.sub, 62, 'y'); textC(this.d.name, 78, 'w'); const w = this.d.hero; sprBody(w + '/corsa' + ((this.t >> 3) & 3), 160, 134, false); textC('SVENIMENTI: ' + save.faints, 146, 'l'); } }
+export class Card { constructor(d, then) { this.cinema = true; this.d = d; this.then = then; this.t = 0; orchestra(d.solaArena ? 0 : 'preludio'); play(d.solaArena ? 'capitolo' : d.music || 'capitolo'); } step() { this.t++; if (this.t > 130 || (this.t > 20 && (hit.a || hit.start))) go(this.then); } draw() { textC(this.d.sub, 62, 'y'); textC(this.d.name, 78, 'w'); const w = this.d.hero; sprBody(w + '/corsa' + ((this.t >> 3) & 3), 160, 134, false); textC('SVENIMENTI: ' + save.faints, 146, 'l'); } }
 
 // ---------- gioco ----------
 const dette = {}; // battute già sentite, per non ripeterle
@@ -308,7 +308,7 @@ export class Play {
   pop(x, y, s, c) { s = String(s); const u = this.pops[this.pops.length - 1]; if (u && u.s === s && u.t < 12 && Math.abs(u.x - x) < 40) return; this.pops.push({ x, y, fy: y, s, c, t: 0 }); if (this.pops.length > 6) this.pops.shift(); }
   stepPops() { const P = this.pops, L = q => { const n = q.s.length * 8, a = clamp(q.x - this.wd.cx - n / 2, 4, Math.max(4, W - n - 4)); return [a - 3, a + n + 3]; }; for (const q of P) { q.t++; q.y -= q.t < 24 ? .5 : 0; } for (let i = P.length - 1; i > 0; i--) { const n = P[i], A = L(n); for (let j = i - 1; j >= 0; j--) { const o = P[j], B = L(o); if (B[0] < A[1] && B[1] > A[0] && o.y > n.y - 11 && o.y < n.y + 11) o.y = n.y - 11; } } if (P.length && P[0].t >= 80) this.pops = P.filter(q => q.t < 80); }
   bossStart() {
-    play(''); if ((this.def.alt && this.i !== 0) || this.rifatto) { this.nextBoss(); return; } this.rifatto = true;
+    if ((this.def.alt && this.i !== 0) || this.rifatto) { play(''); this.nextBoss(); return; } play('attesa'); this.rifatto = true;
     const B = BATTUTE[this.def.boss]; if (B) { this.say(B, () => this.nextBoss()); return; }
     if (this.def.boss === 'fiere') this.say([['DANTE', 'dante3', 'UNA LONZA, UN LEONE E UNA LUPA. IN FILA.'], ['VIRGILIO', 'virgilio0', 'SONO ALLEGORIE. MORDONO LO STESSO.']], () => this.nextBoss());
     else this.say([['CARONTE', 'caronte0', 'SENZA OBOLO NON REMO. E LA DOMENICA È DOPPIO.'], ['DANTE', 'dante1', 'ECCO L\'OBOLO!'], ['CARONTE', 'caronte0', 'E GLI ARRETRATI? SETTECENTO ANNI DI ARRETRATI!'], ['VIRGILIO', 'virgilio2', 'CI RISIAMO.']], () => this.nextBoss());
@@ -634,7 +634,7 @@ export class MapScene {
   get tasti() { return { a: 'GIOCA', b: 'NEGOZIO', c: save.level >= 3 ? 'EROE' : '', d: 'PLUS' }; }
   constructor() { this.t = 0; this.i = Math.min(save.level, LEVELS.length - 1); this.n = tappaMax(this.i) < 3 || this.i < save.level ? tappaMax(this.i) : 3; if (this.i < save.level) this.n = 1; app.ui = 'menu'; play('mappa'); }
   muovi(d) { const j = clamp(this.i + d, 0, 9); if (j === this.i) return; this.i = j; this.n = j < save.level ? 1 : tappaMax(j); sfx('menu'); }
-  parte() { if (DEMO && this.i > 1) { sfx('ok'); go(() => new FineDemo()); } else if (this.i < LEVELS.length && this.i <= save.level && (save.interi || this.n <= tappaMax(this.i))) { sfx('ok'); const i = this.i, n = this.n; const via = () => startLevel(i, n), IN = [cutIntro, cutSelva, cutPorta, cutLimbo, cutLussuria, cutGola, cutAvarizia, cutDite, cutMalebolge, cutCocito][i]; go(() => n === 1 && IN && (i === 0 || !save.nointro9) ? IN(via) : via()); } else sfx('no'); }
+  parte() { if (DEMO && this.i > 1) { sfx('ok'); go(() => new FineDemo()); } else if (this.i < LEVELS.length && this.i <= save.level && (save.interi || this.n <= tappaMax(this.i))) { sfx('ok'); const i = this.i, n = this.n; scalda(['copertine/' + LEVELS[i].id, LEVELS[i].bg]); const via = () => startLevel(i, n), IN = [cutIntro, cutSelva, cutPorta, cutLimbo, cutLussuria, cutGola, cutAvarizia, cutDite, cutMalebolge, cutCocito][i]; go(() => n === 1 && IN && (i === 0 || !save.nointro9) ? IN(via) : via()); } else sfx('no'); }
   swap() { if (save.level < 3) return; save.hero = save.hero === 'bea' ? 'dante' : 'bea'; if (save.hero === 'bea' && !(save.lette || {}).beaMappa) { save.lette = { ...save.lette, beaMappa: 1 }; this.carta = 1; } storeSave(); sfx('ok'); }
   tap(x, y) { if (this.carta) return true; if (x > 214 && y > 18 && y < 38) { go(() => new Plus()); return false; } if (x < 130 && y < 20) { this.swap(); return false; } if (x > 200 && y < 19) { go(() => new Shop()); return false; } if (x < 168 && y > 122) { if (!save.interi && y > 152) { const k = clamp(Math.floor((x - 8) / 52), 0, 2) + 1; if (k !== this.n) { this.n = k; sfx('menu'); return false; } } return true; } let b = 0; STOP.forEach((s, k) => { if (Math.abs(s[1] - y) < Math.abs(STOP[b][1] - y)) b = k; }); if (b === this.i) return true; this.muovi(b - this.i); return false; }
   step() {

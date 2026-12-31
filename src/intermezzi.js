@@ -1,6 +1,6 @@
 // Fra una tappa e l'altra (0.1.23): dieci pubblicità finte su Tele Dite e il sipario che non riesce a chiudersi, perché qualcuno non vuole uscire di scena.
 import { g, W, H, save, storeSave, spr, sprFeet, sprBody, rect, text, textC, bigText, wrap, tondaS, scritta9, fade, hit, clamp, rnd, frameSize, apparecchia, superG } from './core.js';
-import { sfx, play, nota } from './audio.js';
+import { sfx, play, orchestra } from './audio.js';
 import { TROFEI } from './voci.js';
 import { app, go, trofeo } from './scenes.js';
 
@@ -38,13 +38,14 @@ const SPOT23 = [
 TROFEI.push(['spot23', 'CLIENTE MODELLO', 'GUARDA TUTTE LE PUBBLICITÀ', 'icone/fiorino'], ['sipario23', 'BIS! BASTA!', 'GUARDA TUTTI QUELLI CHE NON ESCONO DI SCENA', 'icone/m_guida']);
 const T_PR = 118, T_DO = 232, T_PZ = 356, T_FI = 456;
 class Spot23 {
-  constructor(i, poi) { this.cinema = true; this.i = i % SPOT23.length; this.S = SPOT23[this.i]; this.poi = poi; this.t = 0; this.no = 0; app.ui = 'gioco'; play(''); if (superG()) apparecchia(['spot/' + this.S.id]); save.stat.spot23 = (save.stat.spot23 | 0) | 1 << this.i; if (save.stat.spot23 === (1 << SPOT23.length) - 1) { trofeo('spot23'); save.stat.spot23 = 0; } storeSave(); }
+  constructor(i, poi) { this.cinema = true; this.i = i % SPOT23.length; this.S = SPOT23[this.i]; this.poi = poi; this.t = 0; this.no = 0; app.ui = 'menu'; play(''); if (superG()) apparecchia(['spot/' + this.S.id]); save.stat.spot23 = (save.stat.spot23 | 0) | 1 << this.i; if (save.stat.spot23 === (1 << SPOT23.length) - 1) { trofeo('spot23'); save.stat.spot23 = 0; } storeSave(); }
   get tasti() { return { a: 'SALTA', b: 'COMPRO!' }; }
-  tap() { return true; }
+  tap(x, y) { if (y > 161 && x > 100 && x < 240) { this.compra(); return false; } return true; }
+  compra() { if (this.t > 24 && !this.no) { this.no = 80; sfx('no'); } }
   esci() { if (this.via) return; this.via = 1; play(''); go(this.poi); }
   step() {
     const t = ++this.t, S = this.S; if (this.via) return; if (t === 1) sfx('scatto'); if (t === 18) play('giochi'); if (t === T_PR) sfx('disco'); if (t === T_PZ + 14) sfx('moneta'); if (t === T_FI - 8) { play(''); sfx('scatto2'); } const u = t - T_DO; if (u > 0 && u < T_PZ - T_DO && S.suoni && S.suoni[u]) sfx(S.suoni[u]); const [, q] = this.battuta(); if (q > 0 && q < 46 && q % 7 === 0) sfx('voce3');
-    if (this.no > 0) this.no--; if (t > 24 && hit.b && !this.no) { this.no = 80; sfx('no'); } if (t > 14 && (hit.a || hit.start)) { sfx('scatto2'); this.esci(); return; } if (t >= T_FI) this.esci();
+    if (this.no > 0) this.no--; if (hit.b) this.compra(); if (t > 14 && (hit.a || hit.start)) { sfx('scatto2'); this.esci(); return; } if (t >= T_FI) this.esci();
   }
   battuta() { const t = this.t; return t < 22 ? ['', 0] : t < T_PR ? [this.S.r[0], t - 22] : t < T_DO ? [this.S.r[1], t - T_PR] : t < T_PZ ? [this.S.r[2], t - T_DO] : ['', 0]; }
   // Lo sfondo a raggi dei prodotti.
@@ -67,7 +68,7 @@ class Spot23 {
   tele(t) {
     for (const [x, y, w, h] of [[0, 0, W, 8], [0, 146, W, 34], [0, 0, 10, H], [310, 0, 10, H]]) rect(x, y, w, h, '#5c3414'); for (let i = 0; i < 9; i++) rect(0, 148 + i * 4, W, 1, i & 1 ? '#6c4020' : '#4c2810'); rect(0, 0, W, 1, '#94602c'); rect(8, 6, 304, 2, 'k'); rect(8, 146, 304, 2, 'k'); rect(8, 6, 2, 142, 'k'); rect(310, 6, 2, 142, 'k'); rect(8, 148, 304, 1, 'o');
     tondaS(12, 154, 84, 19, 4, '#000'); tondaS(13, 155, 82, 17, 3, '#e8c060'); text('TELE DITE', 18, 160, 'R'); for (const [x, a] of [[272, t * .02], [298, .8]]) { tondaS(x - 10, 153, 20, 20, 10, '#000'); tondaS(x - 9, 154, 18, 18, 9, '#c89038'); rect(x + Math.cos(a) * 5 - 1, 163 + Math.sin(a) * 5 - 1, 3, 3, 'k'); } rect(246, 160, 6, 6, 'k'); rect(247, 161, 4, 4, (t >> 5) & 1 ? 'r' : 'R');
-    if (t > 40) text(app.tocco ? 'TOCCA: SALTA' : 'A: SALTA', 108, 154, '#e8c060'); if (t > 40) text('B: LO COMPRO!', 108, 165, '#c08040');
+    if (t > 40) text(app.tocco ? 'TOCCA: SALTA' : 'A: SALTA', 108, 154, '#e8c060'); if (t > 40) text(app.tocco ? 'QUI: LO COMPRO!' : 'B: LO COMPRO!', 108, 165, '#c08040');
   }
 }
 
@@ -81,7 +82,7 @@ const RESTA23 = [
   { chi: 'LA MAMMA', f: t => 'comparse/mamma' + ((t >> 4) & 1), testa: 'comparse/mamma0', via: 'comparse/mamma1', d: ['DANTE! LA MAGLIA DI LANA!', 'SIGNORI, L\'AVETE VISTO? È PALLIDO.', 'E TORNA PRIMA DI CENA!'], m: 'popcorn' },
 ];
 class Sipario23 {
-  constructor(i, poi) { this.cinema = true; this.i = i % RESTA23.length; this.S = RESTA23[this.i]; this.poi = poi; this.t = 0; this.P = []; this.x = 160; this.k = 0; app.ui = 'gioco'; play(''); if (superG()) apparecchia(['spot/gancio', 'spot/popcorn']); save.stat.sip23 = (save.stat.sip23 | 0) | 1 << this.i; if (save.stat.sip23 === (1 << RESTA23.length) - 1) { trofeo('sipario23'); save.stat.sip23 = 0; } storeSave(); }
+  constructor(i, poi) { this.cinema = true; this.i = i % RESTA23.length; this.S = RESTA23[this.i]; this.poi = poi; this.t = 0; this.P = []; this.x = 160; this.k = 0; app.ui = 'menu'; orchestra(0); play('sipario'); if (superG()) apparecchia(['spot/gancio', 'spot/popcorn']); save.stat.sip23 = (save.stat.sip23 | 0) | 1 << this.i; if (save.stat.sip23 === (1 << RESTA23.length) - 1) { trofeo('sipario23'); save.stat.sip23 = 0; } storeSave(); }
   get tasti() { return { a: 'SALTA' }; }
   tap() { return true; }
   esci() { if (this.via) return; this.via = 1; go(this.poi); }

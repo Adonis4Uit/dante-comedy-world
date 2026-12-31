@@ -90,14 +90,15 @@ in vec2 u;in vec4 vC;flat in float vK;out vec4 o;void main(){float r=length(u),a
  a*=vC.a;if(a<.004)discard;vec3 c=vC.rgb;if(k==2)c*=.72+.28*(u.y*.5+.5);o=vec4(c*a,k==0||k==3?a*.0:a);}`;
 const FS_GIU = 'in vec2 u;out vec4 o;uniform sampler2D uA;uniform vec4 uK;void main(){vec2 d=uK.xy;vec3 c=texture(uA,u).rgb*4.+texture(uA,u+vec2(-d.x,-d.y)).rgb+texture(uA,u+vec2(d.x,-d.y)).rgb+texture(uA,u+vec2(-d.x,d.y)).rgb+texture(uA,u+d).rgb;c/=8.;if(uK.z>0.){float y=max(c.r,max(c.g,c.b));c*=max(0.,y-uK.z)/max(y,1e-4);}c=min(max(c,vec3(0.)),vec3(12.));if(!(c.r+c.g+c.b<40.))c=vec3(0.);o=vec4(c,1.);}';
 const FS_SU = 'in vec2 u;out vec4 o;uniform sampler2D uA;uniform vec4 uK;void main(){vec2 d=uK.xy;vec3 c=texture(uA,u+vec2(-d.x*2.,0)).rgb+texture(uA,u+vec2(d.x*2.,0)).rgb+texture(uA,u+vec2(0,d.y*2.)).rgb+texture(uA,u+vec2(0,-d.y*2.)).rgb+(texture(uA,u+vec2(-d.x,d.y)).rgb+texture(uA,u+d).rgb+texture(uA,u+vec2(d.x,-d.y)).rgb+texture(uA,u-d).rgb)*2.;o=vec4(c/12.*uK.z,1.);}';
+// L'effetto pixel (inizio della selva): quadretti sempre quadrati, 180 sul lato corto, qualunque forma abbia lo schermo; il retino segue i quadretti e tocca solo la luce, non le tinte (0.1.23: sul telefono in piedi uscivano righe stirate).
 const FS_FINE = `
 in vec2 u;out vec4 o;uniform sampler2D uA,uB;uniform vec4 uK,uG,uE;uniform vec3 uTi;uniform float uT;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){vec2 p=u;vec3 c;
- if(uE.x>.12){vec2 n=vec2(320.,180.)/uE.x;p=(floor(p*n)+.5)/n;}
+ vec2 cel=vec2(0.);if(uE.x>.12){vec2 R=vec2(textureSize(uA,0));vec2 n=floor(R/min(R.x,R.y)*180./uE.x+.5);cel=floor(p*n);p=(cel+.5)/n;}
  c=texture(uA,p).rgb;if(uE.z>0.){vec2 d=(u-.5)*uE.z*.012;c.r=texture(uA,p+d).r;c.b=texture(uA,p-d).b;}
  c+=texture(uB,p).rgb*uK.x;c*=uK.y;c=aces(c);c=pow(c,vec3(1./2.2));float y=dot(c,vec3(.3,.59,.11));c=mix(vec3(y),c,uK.z);c=mix(c,c*c*(3.-2.*c),uG.x);c*=uTi;vec2 q=u-.5;c*=1.-dot(q,q)*uK.w;
- if(uE.x>.12&&uE.y>0.){float L=uE.y;ivec2 z=ivec2(mod(p*vec2(320.,180.),4.));int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);float b=(float(m[z.x+z.y*4])+.5)/16.-.5;c=floor(c*L+.5+b*.7)/L;}
+ if(uE.x>.12&&uE.y>0.){float L=uE.y;ivec2 z=ivec2(mod(cel,2.));float b=(float(z.x^z.y)*2.+float(z.y)+.5)/4.-.5;float l=max(max(c.r,c.g),c.b),k=floor(l*L+.5+b*.42)/L;c=mix(c,floor(c*24.+.5)/24.,.6)*(k/max(l,.004));}
  c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+uT)*43758.5453)-.5)/255.;if(uG.y>.5){float g=dot(c,vec3(.45,.43,.12));if(uG.y<1.5)c=vec3(mix(c.r,g,.7),0.,0.);else c=vec3(0.,mix(c.gb,vec2(g),.25));}
  c=mix(c,vec3(0.),uG.z);o=vec4(c,1.);}`;
 function prog(v, f, def = '') { const S = (t, s) => { const q = gl.createShader(t); gl.shaderSource(q, TESTA + def + s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) throw new Error('shader: ' + gl.getShaderInfoLog(q)); return q; }, p = gl.createProgram(); gl.attachShader(p, S(gl.VERTEX_SHADER, v)); gl.attachShader(p, S(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('link: ' + gl.getProgramInfoLog(p)); const U = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); U[a.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(p, a.name); } return { p, U }; }

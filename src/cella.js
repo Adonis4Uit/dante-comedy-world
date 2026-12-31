@@ -1,6 +1,6 @@
 // Beatrice in gabbia (0.1.11): cinque tentativi di fuga fra un cerchio e l'altro, il muro coi graffiti, le lettere corrette in rosso, le copertine dei capitoli, il libro bianco.
-import { g, W, H, PAL, spr, sprFeet, sprBody, rect, text, textC, bigText, panel, wrap, fade, save, storeSave, pad, hit, clearInput, clamp, sign, rnd, hasFrame, frameSize, app } from './core.js';
-import { sfx, nota, play } from './audio.js';
+import { g, W, H, PAL, spr, sprFeet, sprBody, rect, text, textC, bigText, panel, wrap, fade, save, storeSave, pad, hit, clearInput, clamp, sign, rnd, hasFrame, frameSize, app, scalda } from './core.js';
+import { sfx, nota, play, orchestra } from './audio.js';
 import { tasto, tastoW, uscita9, inUscita } from './quadri.js';
 import { LEVELS } from './levels.js';
 import { PLUS } from './cerchi.js';
@@ -118,7 +118,7 @@ export class Lettere {
 // ---------- copertine dei capitoli, da collezionare ----------
 const DIDASCALIE = ['DISEGNATA DA DANTE. LUI NON C\'ERA.', 'IL LEONE HA CHIESTO UN\'ALTRA POSA.', 'CARONTE NON FA CREDITO. NEMMENO QUI.', 'BEATRICE È UN\'AGGIUNTA. LEI NON LO SA.', 'LE MUTANDE SONO STORICAMENTE ESATTE.', 'IL PANINO È FINITO DURANTE LA POSA.', 'I FIORINI SONO VERI. ERANO.', 'AUTORIZZAZIONE DELLE FURIE: NEGATA.', 'VIRGILIO HA CHIESTO IL FINESTRINO.', 'IL PINGUINO A DESTRA È RACCOMANDATO.'];
 export class Copertina {
-  constructor(i, then) { this.cinema = true; this.i = i; this.then = then; this.t = 0; const id = LEVELS[i].id; this.f = 'copertine/' + id; save.coperte = save.coperte || {}; this.nuova = !save.coperte[id]; save.coperte[id] = 1; if (Object.keys(save.coperte).length >= 10) trofeo('copertine'); storeSave(); play(''); sfx('pagina'); }
+  constructor(i, then) { this.cinema = true; this.i = i; this.then = then; this.t = 0; const id = LEVELS[i].id; this.f = 'copertine/' + id; save.coperte = save.coperte || {}; this.nuova = !save.coperte[id]; save.coperte[id] = 1; if (Object.keys(save.coperte).length >= 10) trofeo('copertine'); storeSave(); orchestra(0); play('capitolo'); sfx('pagina'); scalda([LEVELS[i].bg]); }
   tap() { return true; }
   step() { this.t++; if (this.t === 30) sfx('atterra'); if (this.t > 260 || (this.t > 24 && (hit.a || hit.start))) go(this.then); }
   draw() { const t = this.t, k = Math.min(1, t / 50), z = 1 + (1 - k) * .25 + t * .0002; rect(0, 0, W, H, 'k'); g.save(); g.translate(160, 74); g.scale(z, z); spr(this.f, -160, -74); g.restore(); const s = 'CAPITOLO ' + this.i + '. ' + LEVELS[this.i].name; if (t > 20) textC(s.slice(0, Math.floor((t - 20) * .9)), 158, 'y', 'k'); if (t > 66) textC(DIDASCALIE[this.i], 169, 'w', 'k'); if (this.nuova && t > 60) { const y = 6 - Math.max(0, 72 - t) * 2; rect(196, y, 120, 13, 'k'); rect(197, y + 1, 118, 11, '#a01c08'); text('COPERTINA NUOVA', 197, y + 3, 'y'); } }

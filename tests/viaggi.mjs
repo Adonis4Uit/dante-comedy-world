@@ -1,10 +1,11 @@
+// Il pilota gira al largo dalle correnti contrarie («): con certi numeri casuali ci restava in equilibrio (0.1.23).
 // Prove della 0.1.17: un pilota automatico fa i quattro viaggi (due a nuoto, uno in volo, uno sui binari); poi copertine, pad, vestiti della barra e cartoline.
 import { apri } from './comune.mjs';
 const { b, pg, err } = await apri({ width: 640, height: 360 }), R = {};
 for (const n of ['stige', 'lava', 'volo', 'binari']) {
   await pg.evaluate(n => {
     const D = DCW; D.ferma = true; Object.assign(D.save, { schede: 0, nointro9: true, nopiani: true, level: 10, grado: 1, faints: 0 }); const gm = window.GM = new D.Play(D.VIAGGI[n]); D.app.scene = gm; D.app.next = null; D.app.out = 0; window.L9 = { passi: 0, svieni: 0 }; const wd = gm.wd;
-    if (gm.def.viaggio === 'nuoto') { const E = wd.spawns.find(s => s.c === 'E'), W = wd.w, H = wd.h, lib = (x, y) => y >= 1 && ![0, 1].some(j => wd.isSolid(x, y + j) || wd.at(x, y + j) === '^'), M = new Int32Array(W * H).fill(-1), Q = [[E.tx, E.ty - 1]]; M[(E.ty - 1) * W + E.tx] = 0; for (let i = 0; i < Q.length; i++) { const [x, y] = Q[i]; for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Y = y + c; if (X < 0 || Y < 0 || X >= W || Y >= H || M[Y * W + X] >= 0 || !lib(X, Y) && wd.at(X, Y) !== 'X' && wd.at(X, Y + 1) !== 'X') continue; M[Y * W + X] = M[y * W + x] + 1; Q.push([X, Y]); } } window.MAPPA = M; }
+    if (gm.def.viaggio === 'nuoto') { const E = wd.spawns.find(s => s.c === 'E'), W = wd.w, H = wd.h, lib = (x, y) => y >= 1 && ![0, 1].some(j => wd.isSolid(x, y + j) || wd.at(x, y + j) === '^' || wd.at(x, y + j) === '«'), M = new Int32Array(W * H).fill(-1), Q = [[E.tx, E.ty - 1]]; M[(E.ty - 1) * W + E.tx] = 0; for (let i = 0; i < Q.length; i++) { const [x, y] = Q[i]; for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Y = y + c; if (X < 0 || Y < 0 || X >= W || Y >= H || M[Y * W + X] >= 0 || !lib(X, Y) && wd.at(X, Y) !== 'X' && wd.at(X, Y + 1) !== 'X') continue; M[Y * W + X] = M[y * W + x] + 1; Q.push([X, Y]); } } window.MAPPA = M; }
   }, n);
   let r = null; for (let k = 0; k < 40 && !r; k++) r = await pg.evaluate(() => {
     const D = DCW, gm = window.GM, K = new Set(), L = window.L9; D.app.scene = gm;

@@ -1,7 +1,7 @@
 // Officina degli asset: varianti, pacchetti (mod e DLC) e cronologia. Niente si cancella: ogni cosa sostituita resta e si può rimettere.
 // Un pacchetto è solo dati (immagini, colori, testi, valori, livelli, brani): non contiene mai codice.
 import { FRAMES, CASA, TESTE } from './atlas.js';
-import { base, setAtlas, save, storeSave, ganci, clamp, SUP, mettiVestiS, scambiaV, svuota } from './core.js';
+import { prontaS, base, setAtlas, save, storeSave, ganci, clamp, SUP, mettiVestiS, scambiaV, svuota } from './core.js';
 
 const BASE = {}; for (const k in FRAMES) BASE[k] = FRAMES[k];
 export const originali = BASE;
@@ -197,13 +197,13 @@ export function vestitoS(w, k, a) {
   return { c, m: [0, 0, 0, c.width, c.height, l, t], ax: (f[4] === undefined ? f[2] >> 1 : f[4]) + dx, testa: agg ? [cx, mento] : null };
 }
 const copieS = {}, vestitiS = new Set();
-// Prima i vestiti dell'officina, poi le tinte del guardaroba.
+// Prima i vestiti dell'officina, poi le tinte del guardaroba. I fogli pigri si toccano solo quando sono pronti (prontaS): prima la partita si bloccava (0.1.23).
 mettiVestiS(k => {
-  let v = vestiS0(k); if (!tinteS.length) return v; if (!v && !vestitiS.has(k) && SUP.f[k] && FRAMES[k] && BASE[k] && FRAMES[k][0] === BASE[k][0] && FRAMES[k][1] === BASE[k][1]) { const e = SUP.f[k], c = document.createElement('canvas'); c.width = e[3]; c.height = e[4]; c.getContext('2d').drawImage(SUP.img[e[0]], e[1], e[2], e[3], e[4], 0, 0, e[3], e[4]); v = [c, e[5], e[6], 4, [0, 0, 0, e[3], e[4], e[5], e[6]]]; }
+  let v = vestiS0(k); if (!tinteS.length) return v; if (!v && !vestitiS.has(k) && SUP.f[k] && FRAMES[k] && BASE[k] && FRAMES[k][0] === BASE[k][0] && FRAMES[k][1] === BASE[k][1]) { const e = SUP.f[k]; if (!prontaS(e)) return null; const c = document.createElement('canvas'); c.width = e[3]; c.height = e[4]; c.getContext('2d').drawImage(SUP.img[e[0]], e[1], e[2], e[3], e[4], 0, 0, e[3], e[4]); v = [c, e[5], e[6], 4, [0, 0, 0, e[3], e[4], e[5], e[6]]]; }
   if (!v || !v[4] || v[4][3] !== v[0].width) return v; const c = tingi(k, v[0], v[4][5], v[4][6]); return c === v[0] ? v : [c, ...v.slice(1)];
 });
 const vestiS0 = k => {
-  const d = copieS[k]; if (d) { const e = SUP.f[d[0]]; if (!e) return null; if (!d[1]) return [SUP.img[e[0]], e[1] + e[5], e[2] + e[6], 4, e]; const f = BASE[d[0]], c = document.createElement('canvas'); c.width = e[3]; c.height = e[4]; const q = c.getContext('2d'); q.translate(e[3], 0); q.scale(-1, 1); q.drawImage(SUP.img[e[0]], e[1], e[2], e[3], e[4], 0, 0, e[3], e[4]); const l = e[3] - f[2] * 4 - e[5]; return [c, l, e[6], 4, [0, 0, 0, e[3], e[4], l, e[6]]]; }
+  const d = copieS[k]; if (d) { const e = SUP.f[d[0]]; if (!e || !prontaS(e)) return null; if (!d[1]) return [SUP.img[e[0]], e[1] + e[5], e[2] + e[6], 4, e]; const f = BASE[d[0]], c = document.createElement('canvas'); c.width = e[3]; c.height = e[4]; const q = c.getContext('2d'); q.translate(e[3], 0); q.scale(-1, 1); q.drawImage(SUP.img[e[0]], e[1], e[2], e[3], e[4], 0, 0, e[3], e[4]); const l = e[3] - f[2] * 4 - e[5]; return [c, l, e[6], 4, [0, 0, 0, e[3], e[4], l, e[6]]]; }
   const r = /^ritratti\/(dante|bea|virgilio)(\d)$/.exec(k), w = r ? r[1] : k.split('/')[0]; if (!vestitiS.has(k)) return null; const a = abito(w); if (!a) return null;
   if (r) { const v = vestitoS(w, w + '/fermo0', a); if (!v || !v.testa) return null; const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'); q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.drawImage(v.c, v.testa[0] - 40, v.testa[1] - 66, 80, 80, 0, (r[2] & 1) * 4, 128, 128); return [c, 0, 0, 4]; }
   const v = vestitoS(w, k, a); return v && [v.c, v.m[5], v.m[6], 4, v.m];

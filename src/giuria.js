@@ -1,7 +1,7 @@
 // Gara di svenimenti (0.1.23), undicesimo gioco della sala: cinque cadute, tre mosse a tempo per ognuna, tre giudici con la paletta, il replay e la classifica.
 import { g, W, H, save, spr, sprFeet, sprBody, rect, text, textC, bigText, panel, wrap, fade, tondaS, hit, clamp, rnd } from './core.js';
 import { sfx, nota } from './audio.js';
-import { trofeo } from './scenes.js';
+import { app, trofeo } from './scenes.js';
 import { Gioco, GIOCHI } from './giochi.js';
 import { drawSvieni } from './carattere.js';
 
@@ -17,7 +17,8 @@ const RIVALI23 = [['PAOLO E FRANCESCA', 99, 'CADONO IN COPPIA'], ['CIACCO', 82, 
 const pesca23 = L => L[Math.floor(rnd(L.length))];
 
 class GaraSveni extends Gioco {
-  fai() { this.vite = 0; this.n = 0; this.tot = 0; this.V = []; this.nuova(); }
+  // Basta un tasto: i comandi del telefono restano piccoli ai lati e non coprono la giuria.
+  fai() { app.ui = 'menu'; this.vite = 0; this.n = 0; this.tot = 0; this.V = []; this.nuova(); }
   tocco() { return true; }
   nuova() { this.fase = 'entra'; this.k = 0; this.m = 0; this.P3 = [0, 0, 0]; this.detto = ''; this.info = (this.n + 1) + '/5'; }
   bersaglio() { this.k = 0; this.fase = 'tempo'; this.z = .24 + rnd(.52); this.largo = 15 - this.n * 1.7; this.vel = .0085 + this.n * .0016 + this.m * .001; this.sf = rnd(1); }
@@ -64,7 +65,7 @@ class GaraSveni extends Gioco {
   }
   podio() {
     const k = this.k; bigText('CLASSIFICA', 80, 24, 'y'); this.C.forEach((r, i) => { const u = clamp((k - 24 - (3 - i) * 30) / 12, 0, 1); if (u <= 0) return; const y = 50 + i * 24, io = r[0] === 'DANTE', x = 24 + (1 - u) * W; rect(x, y, 272, 21, 'k'); rect(x + 1, y + 1, 270, 19, io ? '#6c2038' : '#282050'); text((i + 1) + '.', x + 7, y + 3, 'y'); text(r[0], x + 28, y + 3, io ? 'w' : 'c'); text(r[2], x + 28, y + 12, 'l'); const s = String(r[1]); text(s, x + 262 - s.length * 8, y + 7, 'y'); });
-    if (k > 150) { sprBody('dante/' + (this.primo ? 'vittoria' : 'svenuto'), 160, 176); if (this.primo) for (let i = 0; i < 10; i++) rect((i * 37 + k * 2) % W, 40 + (i * 29 + k * 1.4) % 130, 3, 3, 'yrcgpo'[i % 6]); textC(this.primo ? 'SVENUTO D\'ORO!' : 'IL PUBBLICO HA APPLAUDITO IL PAVIMENTO', 150, this.primo ? 'y' : 'w', 'k'); }
+    if (k > 150) { if (this.primo) for (const x of [34, W - 34]) sprBody('dante/vittoria', x, 178, x > 160); else sprBody('dante/svenuto', 160, 176); if (this.primo) for (let i = 0; i < 10; i++) rect((i * 37 + k * 2) % W, 40 + (i * 29 + k * 1.4) % 130, 3, 3, 'yrcgpo'[i % 6]); textC(this.primo ? 'SVENUTO D\'ORO!' : 'IL PUBBLICO HA APPLAUDITO IL PAVIMENTO', this.primo ? 158 : 150, this.primo ? 'y' : 'w', 'k'); }
   }
 }
-GIOCHI.push({ id: 'sveni', n: 'GARA DI SVENUTI', C: GaraSveni, c: 'p', unita: 50, tasti: { a: 'ORA!', b: 'ORA!' }, d: 'SOSPIRO, MANO SULLA FRONTE, CADUTA: PREMI QUANDO LA RIGA È NEL VERDE. TRE GIUDICI, CINQUE PROVE. PAOLO E FRANCESCA NE HANNO 99.' });
+GIOCHI.push({ id: 'sveni', n: 'GARA DI SVENIMENTI', C: GaraSveni, c: 'p', unita: 50, tasti: { a: 'ORA!', b: 'ORA!' }, d: 'SOSPIRO, MANO SULLA FRONTE, CADUTA: PREMI QUANDO LA RIGA È NEL VERDE. TRE GIUDICI, CINQUE PROVE. PAOLO E FRANCESCA NE HANNO 99.' });

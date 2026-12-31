@@ -1,6 +1,6 @@
 // Ogni cerchio è diviso in tre tappe: l'inizio, uno scenario nuovo, la fine col boss. I livelli interi restano (opzione «LIVELLI INTERI»).
 import { g, W, H, PAL, spr, sprBody, sprFeet, sprPart, rect, text, textC, bigText, save, storeSave, hit, clamp, rnd, hasFrame, frameSize, app } from './core.js';
-import { sfx, play } from './audio.js';
+import { sfx, play, orchestra } from './audio.js';
 import { LEVELS } from './levels.js';
 import { infila } from './cerchi.js';
 import { arreda } from './botteghe.js';
@@ -52,9 +52,9 @@ export const tappaMax = i => i < save.level || save.trucchi.salti ? 3 : clamp(((
 export function fattaTappa(i, n) { const id = LEVELS[i].id; save.tappa = save.tappa || {}; save.tappa[id] = Math.max(save.tappa[id] | 0, Math.min(3, n + 1)); storeSave(); }
 export const nomeTappa = (i, n) => n === 2 ? DUE[i].name : NOMI_TAPPA[i][n === 1 ? 0 : 1];
 
-// Cartolina di partenza: il posto, le tre tappe e una battuta.
+// Cartolina di partenza: il posto, le tre tappe e una battuta. La musica della tappa comincia già qui, in piccolo: il resto dell'orchestra entra col livello.
 export class CartaTappa {
-  constructor(i, n, then) { this.cinema = true; this.i = i; this.n = n; this.d = tappa(i, n); this.then = then; this.t = 0; play(''); sfx('pagina'); }
+  constructor(i, n, then) { this.cinema = true; this.i = i; this.n = n; this.d = tappa(i, n); this.then = then; this.t = 0; orchestra('preludio'); play(this.d.music); sfx('pagina'); }
   tap() { return true; }
   step() { this.t++; if (this.t === 26 || this.t === 34) sfx('atterra'); if (this.t > 210 || (this.t > 20 && (hit.a || hit.start))) go(this.then); }
   draw() {

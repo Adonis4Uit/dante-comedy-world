@@ -262,6 +262,10 @@ const S = {};
   pat9('giochi', 5, 'C C F F G G C C Am Am F F Dm G C C', 8, 'C5/1 E5/1 G5/1 C6/1 G5/2 E5/2 | C5/1 E5/1 G5/1 E6/1 C6/4 | F5/1 A5/1 C6/1 F6/1 C6/2 A5/2 | A5/1 G5/1 F5/1 A5/1 C6/4 | G5/1 B5/1 D6/1 G6/1 D6/2 B5/2 | F6/1 D6/1 B5/1 G5/1 F5/4 | E5/1 G5/1 C6/1 E6/1 D6/2 B5/2 | C6/4 ./4 | A5/1 C6/1 E6/1 A6/1 E6/2 C6/2 | A5/1 E5/1 C5/1 E5/1 A5/4 | F5/1 A5/1 C6/1 F6/1 E6/2 D6/2 | C6/1 A5/1 F5/1 A5/1 C6/4 | D5/1 F5/1 A5/1 D6/1 C6/2 A5/2 | B5/1 D6/1 G6/1 F6/1 D6/4 | C6/2 G5/2 E5/2 G5/2 | C6/4 ./4', '0.2.1.2.', 4, '0-0-2-0-', 2, 'k.h.s.hh', { d1: .5, d2: .25 });
   pat9('cinema', 5, 'C C G G C C7 F F# C G C C Am Am D7 D7 G G C G'.replace('F#', 'F').split(' ').slice(0, 16).join(' '), 8, 'E5/1 G5/1 C6/2 G5/1 E5/1 G5/2 | C5/1 E5/1 G5/2 E5/4 | D5/1 F5/1 B5/2 F5/1 D5/1 F5/2 | G5/1 F5/1 D5/2 B4/4 | E5/1 G5/1 C6/2 E6/2 C6/2 | A#5/2 G5/2 E5/4 | F5/1 A5/1 C6/2 A5/1 F5/1 A5/2 | G#5/2 F5/2 D5/4 | G5/2 E5/1 G5/1 C6/2 E6/2 | D6/2 B5/2 G5/2 F5/2 | E5/1 D#5/1 E5/1 G5/1 C6/4 | C6/4 ./4 | E5/1 A5/1 C6/2 A5/1 E5/1 A5/2 | C6/2 B5/2 A5/4 | F#5/1 A5/1 D6/2 A5/1 F#5/1 A5/2 | G5/2 A5/2 B5/2 ./2', '.1.2.1.2', 4, '0---2---', 3, '........', { d1: .5, d2: .25 });
   pat9('epoche', 6, 'Dm C Bb A Dm F Gm A', 16, 'D5/2 A5/2 D6/4 C6/4 A5/4 | G5/2 C6/2 E6/4 D6/4 C6/4 | A#5/2 D6/2 F6/4 D6/4 A#5/4 | A5/4 C#6/4 E6/4 A5/4 | F5/2 A5/2 D6/4 F6/4 D6/4 | C6/2 A5/2 F5/4 A5/4 C6/4 | A#5/2 G5/2 D5/4 G5/4 A#5/4 | A5/8 ./8', '0.2.1.2.0.2.1.2.', 5, '0---0---2---0---', 2, 'h.h.s.h.h.h.s.hh');
+  // I passaggi (0.1.23): le copertine dei capitoli, il sipario fra le tappe, l'attesa prima del boss. Prima erano muti.
+  pat9('capitolo', 7, 'Dm A Dm Gm Dm Bb A Dm', 16, 'D5/6 E5/2 F5/4 A5/4 | G5/6 F5/2 E5/8 | F5/6 G5/2 A5/4 D6/4 | A#5/8 A5/4 G5/4 | A5/4 F5/4 D5/4 F5/4 | A#5/4 A5/4 G5/4 F5/4 | E5/6 F5/2 E5/4 C#5/4 | D5/8 A4/2 D5/2 D5/4', '0...1...2...1...', 4, '0-------2-------', 3, 'k.......h...s...', { d1: .5, d2: .125 });
+  pat9('sipario', 6, 'C G7 C F C G7 C C', 12, 'E5/4 G5/4 C6/4 | B5/4 D6/4 F5/4 | E5/4 G5/4 E5/4 | A5/4 C6/4 F5/4 | G5/4 E5/4 C5/4 | D5/4 F5/4 B4/4 | C5/2 C5/2 E5/4 G5/4 | C5/4 ./8', '....1...2...', 4, '0---........', 3, 'k...h...h...');
+  pat9('attesa', 8, 'Dm Dm Bb A', 16, 'D4/2 ./6 D#4/2 ./6 | D4/2 ./6 F4/2 ./6 | D4/2 ./6 A#4/4 A4/4 | G#4/8 A4/8', '0...............', 3, '0-0-........0-0-', 2, 'k.k.........h...', { d1: .125, soft: 1 });
   S.vittoria = once({ t: 5, d1: .25, d2: .25, p1: line('D5/2 D5/2 D5/2 F#5/4 A5/2 F#5/2 A5/2 D5/1 F#5/1 A5/12 ./4'), p2: line('A4/2 A4/2 A4/2 D5/4 F#5/2 D5/2 F#5/2 A4/1 D5/1 F#5/12 ./4'), tr: line('D3/6 D3/4 A2/6 D3/2 D3/12 ./4'), no: drums('k.k.k.s...k.s.kks...........', 1) });
   S.svenuto = once({ t: 7, d1: .125, d2: .125, p1: line('A4/3 G#4/3 G4/3 F#4/3 F4/2 E4/2 D#4/2 D4/10'), p2: line('F4/3 E4/3 D#4/3 D4/3 C#4/2 C4/2 B3/2 A3/10'), tr: line('D3/6 C#3/6 C3/4 A2/10'), no: drums('............s..k........', 1) });
 }
@@ -276,11 +280,10 @@ let fissata = false;
 export function fissaMusica(n) { fissata = false; if (n) { play(n); fissata = true; } }
 export function play(name) {
   if (fissata || songName === name) return;
-  songName = name; const s = S[name]; song = null; passo = 0;
-  if (!s) { silence(); return; }
+  songName = name; const s = S[name]; song = null; passo = 0; silence();
+  if (!s) return;
   song = { s, st: {} };
   for (const c of ['p1', 'p2', 'tr', 'no']) song.st[c] = { i: -1, left: 0, age: 0, n: null, end: false };
-  if (ac) nextT = Math.max(nextT, ac.currentTime + .03);
 }
 // Versione punk: stessa melodia, più svelta, con chitarra ritmica e batteria. Si accende quando guida Beatrice.
 const PUNK_NO = { 16: drums('k.h.s.h.kkh.s.hh', 1), 12: drums('k.h.s.k.h.s.', 1) }, giaPunk = new Set(['punk', 'angelica', 'boss', 'sigla', 'fumetto', 'titolo']);
@@ -302,18 +305,24 @@ export function nota(k, lunga) {
 }
 // Una nota precisa (per il duello e il coro).
 export function tono(m, n = 14, d = .25) { suona({ d, p: Array.from({ length: n }, (_, i) => [freq(m), Math.max(2, 12 - i * .6)]) }); }
-export const tempo = () => song ? { passo, t: song.s.t } : { passo: 0, t: 6 };
+// «passo» corre avanti con la coda: qui si torna al decimo di secondo di anticipo di sempre.
+export const tempo = () => song ? { passo: ac ? Math.max(0, passo - Math.max(0, Math.round((nextT - ac.currentTime - .1) * 60))) : passo, t: song.s.t } : { passo: 0, t: 6 };
 export function currentSong() { return songName; }
-function silence() { if (!ac) return; for (const c in ch) ch[c].gain.setValueAtTime(0, ac.currentTime); }
+// Le note si mettono in coda un quarto di secondo prima: se il gioco si ferma ad aprire un'immagine, la musica va avanti lo stesso.
+// «coda23» è il punto dove finisce la coda: lì tutto tace da solo. Prima l'ultima nota restava tenuta finché non ripartiva un brano (0.1.23).
+const ANTICIPO23 = .25; let coda23 = 0;
+function silence() { if (!ac) return; const T = ac.currentTime; for (const c in ch) { const v = ch[c]; for (const q of [v.gain, v.src.frequency, v.src.playbackRate, v.src.detune]) if (q) q.cancelScheduledValues(T); v.gain.setValueAtTime(0, T); } coda23 = 0; nextT = T + .03; }
 function pump() {
   if (!ac || ac.state !== 'running') return;
-  if (nextT < ac.currentTime - .2) nextT = ac.currentTime + .03;
-  while (nextT < ac.currentTime + .11) { frame(nextT); nextT += fuori() ? .0143 : 1 / 60; }
+  const T = ac.currentTime; if (nextT < T + .004) nextT = T + .03; if (!song || nextT >= T + ANTICIPO23) return;
+  if (coda23 > T) for (const c in ch) ch[c].gain.cancelScheduledValues(coda23 - .001);
+  while (nextT < T + ANTICIPO23) { frame(nextT); nextT += fuori() ? .0143 : 1 / 60; }
+  coda23 = nextT; for (const c in ch) ch[c].gain.setValueAtTime(0, coda23);
 }
 // Con un cuore solo l'orchestra si spaventa e stona un poco.
 let stonato = 0;
 // Ogni epoca ha la sua orchestra (0.1.19): quali voci suonano, quanto forte e con che onda. Le note sono sempre le nostre.
-const ORCH = { vettori: { p2: 0, tr: 0, no: .7, d: .125 }, lettere: { p1: 1.15, p2: 0, tr: 0, no: 0, d: .5 }, quattro: { p2: .8, tr: 0, no: 0, d: .5 }, verde: { p2: .9, tr: .7, no: .5, d: .25 }, matita: { p1: .5, p2: 0, tr: .5, no: 0, d: .125 }, 16: { p2: 1.5, tr: 1.15 }, 32: { p2: 1.7, tr: 1.3 } }; let orch = null;
+const ORCH = { preludio: { p1: .85, p2: 0, tr: .7, no: 0, d: .125 }, vettori: { p2: 0, tr: 0, no: .7, d: .125 }, lettere: { p1: 1.15, p2: 0, tr: 0, no: 0, d: .5 }, quattro: { p2: .8, tr: 0, no: 0, d: .5 }, verde: { p2: .9, tr: .7, no: .5, d: .25 }, matita: { p1: .5, p2: 0, tr: .5, no: 0, d: .125 }, 16: { p2: 1.5, tr: 1.15 }, 32: { p2: 1.7, tr: 1.3 } }; let orch = null;
 export function orchestra(k) { orch = !k ? null : typeof k === 'object' ? k : ORCH[k] || null; }
 export function stonatura(k) { stonato = k; }
 const stona = (v, T) => { if (v.src.detune) v.src.detune.setValueAtTime(stonato && Math.random() < .45 ? Math.round(Math.random() * 90 - 45) : 0, T); };

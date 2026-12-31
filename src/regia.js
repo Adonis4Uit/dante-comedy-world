@@ -1,5 +1,5 @@
 // Regia del livello: vento, noia di Virgilio, spoiler, doppiaggio sbagliato, ombre delle torce, ballo finale, recensioni, lezione in palestra.
-import { DEMO, g, W, H, PAL, spr, sprFeet, sprBody, rect, text, textC, panel, pad, hit, save, clamp, sign, rnd, hasFrame, frameSize, overlap } from './core.js';
+import { DEMO, g, W, H, PAL, spr, sprFeet, sprBody, rect, text, textC, panel, pad, hit, save, clamp, sign, rnd, hasFrame, frameSize, overlap, scalda } from './core.js';
 import { sfx, tempo } from './audio.js';
 import { Faccia, ricco } from './quadri.js';
 import { ITEM, Item, DECO } from './actors.js';
@@ -16,7 +16,7 @@ import { Play, Card, go, trofeo, startLevel, MapScene, cutGate, cutFall, cutCage
 import { cutAvarizia, cutDite, cutMalebolge, cutCocito, cutStelle, cutSalva } from './basso.js';
 import { Giornale, Plus } from './premi.js';
 import { storeSave } from './core.js';
-import { CartaTappa, fattaTappa } from './tappe.js';
+import { CartaTappa, fattaTappa, tappa } from './tappe.js';
 import { intermezzo23 } from './intermezzi.js';
 import { cronaca23 } from './trovate.js';
 import { SPOILER, DOPPIAGGIO, RECENSIONI } from './voci.js';
@@ -91,7 +91,7 @@ Object.assign(Play.prototype, {
   resoconto() { const p = this.p; return { id: this.def.id, nome: this.def.name, who: p.who, punti: this.score, colpi: this.hits, nemici: this.kills, cadute: this.cadute, poteri: this.poteri, svenuti: save.faints - this.t0, foto: this.foto, boss: this.def.boss, balla: this.def.balla, record: this.record, sfida: this.sfida, i: this.i, voto: this.voto, bara: barando(), chi: this.ultimo, cr: { ...cronaca23 }, tempo: this.tappa || this.arena ? 0 : this.t, pagine: save.pages[this.def.id] | 0 }; },
   finish() {
     const p = this.p, D = this.base, fine = this.arena || !D.arena, gia = save.level > this.i + 1, i = this.i; if (this.finito) return; this.finito = true; save.ultima = Date.now(); if (D.veloce) { fineTappaVeloce(this); return; }
-    if (this.tappa && this.tappa < 3) { const n = this.tappa + 1; fattaTappa(i, this.tappa); trofeo('tappa'); const c = { terz: p.terz, rime: p.rime, maxHp: p.maxHp, partner: p.partner || (D.hero === 'bea' ? null : 'virgilio'), who: p.who, score: this.score, hits: this.hits, ciacco: !!this.ciacco, kills: this.kills, cadute: this.cadute, poteri: this.poteri, foto: this.foto, aiuti: this.aiuti, t0: this.t0, svenuto: 0 }; go(() => intermezzo23(() => new CartaTappa(i, n, () => new Play(i, { tappa: n, carry: c })))); return; }
+    if (this.tappa && this.tappa < 3) { const n = this.tappa + 1; fattaTappa(i, this.tappa); trofeo('tappa'); const c = { terz: p.terz, rime: p.rime, maxHp: p.maxHp, partner: p.partner || (D.hero === 'bea' ? null : 'virgilio'), who: p.who, score: this.score, hits: this.hits, ciacco: !!this.ciacco, kills: this.kills, cadute: this.cadute, poteri: this.poteri, foto: this.foto, aiuti: this.aiuti, t0: this.t0, svenuto: 0 }; scalda([tappa(i, n).bg]); go(() => intermezzo23(() => new CartaTappa(i, n, () => new Play(i, { tappa: n, carry: c })))); return; }
     if (D.palestra) { save.visti.palestra = 1; trofeo('ginnasta'); storeSave(); go(() => cutIntro(() => startLevel(0))); return; }
     if (i === 0 && fine) trofeo('evasa'); if (!this.hits && fine) trofeo('illeso'); if (i >= 0 && fine) { save.level = Math.max(save.level, i + 1); fattaTappa(i, 3); } if (i < 0 && fine) { save.plus = save.plus || {}; save.plus[D.id] = 1; trofeo('plus'); } storeSave();
     if (!fine) { const c = { terz: p.terz, rime: p.rime, maxHp: p.maxHp, partner: p.partner || (D.hero === 'bea' ? null : 'virgilio'), who: p.who, score: this.score, hits: this.hits, ciacco: !!this.ciacco, kills: this.kills, cadute: this.cadute, poteri: this.poteri, foto: this.foto, aiuti: this.aiuti, t0: this.t0, svenuto: 0 }; go(() => new Play(i < 0 ? D : i, { arena: true, carry: c, sfida: this.sfida, dopo: this.dopo9 })); return; }

@@ -96,7 +96,8 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - **Ogni livello è diviso in tre tappe**: l'inizio, uno scenario nuovo, la fine col boss. I livelli interi restano nelle opzioni
 - Dieci tappe di mezzo: il Silenzio, Firenze di notte, Bagno Flegetonte, Poste Infernali, Tunnel dell'Amore (cigno), Cucina gigante, Miniera d'oro (carrello), Mercato di Dite, Luna Park di Malebolge, Pista Nera (slitta)
 - Portali magici che ogni tanto fanno cilecca, 18 celebrità e 6 turisti del tempo da incontrare, 10 copie della Commedia da trovare
-- Sala giochi di Caronte: dieci minigiochi, anche dentro i livelli
+- Sala giochi di Caronte: undici minigiochi, anche dentro i livelli, compresa la gara di svenimenti con la giuria
+- **Fra una tappa e l'altra** (0.1.23): dieci pubblicità finte, sei sipari che non si chiudono, il tuo fantasma da battere
 - Barra di energia e nove mosse speciali, tre a personaggio, con la loro scenetta
 - **Livelli di altro tipo**: l'ascensore delle epoche, la scalata di Lucifero, il cielo da disegnare, il sogno di chi sviene
 - Tre obiettivi e un ricercato per ogni tappa, partita da tre minuti, giro d'onore coi nemici laureati
@@ -106,16 +107,16 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - Dieci copertine dipinte da collezionare, il libro bianco che racconta la tua partita
 - Compagni a scelta (gatto, gufo, Ciacco), affiatamento e mosse in coppia, fantasma maestro, correzioni a penna
 - **Affari**: contrattazione in bottega, tessera a timbri, banco dei pegni, asta infernale, lista della spesa di Virgilio
-- **Boss fuori serie**: Capaneo che si batte ignorandolo, il sumo dei golosi, il boss riciclato
+- **Boss fuori serie**: il Gran Mimo che attacca con cose che non si vedono, Capaneo che si batte ignorandolo, il sumo dei golosi, il boss riciclato
 - **Altre strade**: la barca del nipote di Caronte, la comitiva di turisti, il livello a terzine, carriola, altalene, quadri storti, leve bugiarde, nemici risparmiati che tornano amici
 - **Musica tua**: chitarra da costruire e colorare, registratore di riff, coro dei nemici, remix dei livelli
 - **Fumetto e ricordi**: tavole a fumetti giocabili, diario a vignette, storia a puntate col cinema muto, sei modi di svenire, sfondi per il telefono
 - Torneo di minigiochi in quattro, ruoli scambiati, gioco con una mano sola
 - **Segreti**: tre porte nascoste (sala d'attesa, dietro le quinte, Purgatorio chiuso per ferie) e Gemma Donati giocabile, con la ciabatta
-- Trenta livelli Plus, album di figurine, juke-box, giornale del gufo, più di 180 trofei, 30 pagine perdute
-- Quindici armi e mosse, nove oggetti da tasca: si scelgono con la borsa veloce mentre il gioco aspetta
+- Più di trenta livelli Plus, album di figurine, juke-box, giornale del gufo coi fatti di oggi, più di 230 trofei, 30 pagine perdute
+- Quindici armi e mosse, undici oggetti da tasca: si scelgono con la borsa veloce mentre il gioco aspetta
 - Botteghe in cui entrare, sacchi di fiorini, fontane, panchine e distributori
-- Guida in ventitré pagine e schede che spiegano le cose la prima volta che succedono, compreso come si batte ogni boss
+- Guida in ventotto pagine e schede che spiegano le cose la prima volta che succedono, compreso come si batte ogni boss
 - Quattro difficoltà, da super facile (ti dicono tutto) a difficile (nessuno dice niente)
 - Cinque partite da scegliere, copiare, ricominciare e cancellare
 - Laboratorio: creatore dell'eroe (anche da una foto), voci registrate, negozio delle mod, museo delle versioni
@@ -175,6 +176,7 @@ Servono Node e Playwright.
 - `node tests/nemesi.mjs` prova i boss fuori serie, gli affari e le strade nuove
 - `node tests/amici.mjs` prova la gabbia, la band, le copertine, i compagni, il duetto e il finale doppio
 - `node tests/laboratorio.mjs` prova creatore, foto, voci (microfono finto), negozio, pacchetti, duello rapido e museo
+- `node tests/trovate.mjs` prova le novità della 0.1.23: statua, gabbiano, metronomo, virgola, meteo, fantasma, colori, Gran Mimo (un pilota lo batte), gara di svenimenti, pubblicità, sipari, giornale, impronte
 - `node tests/folla.mjs` prova nemici e personaggi nuovi
 - `node tests/armi.mjs` prova ogni arma, ogni oggetto e le scenette
 - `node tests/meccaniche.mjs` prova portoni a due, vento, inchiostro, libri, officina, pacchetti e sfide
