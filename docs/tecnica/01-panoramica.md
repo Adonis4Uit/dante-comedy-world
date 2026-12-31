@@ -10,7 +10,7 @@
 ## Le cartelle
 | Cartella | Cosa c'è | Si modifica a mano? |
 |---|---|---|
-| `src/` | gioco in 2D, 65 moduli | sì |
+| `src/` | gioco in 2D, 70 moduli | sì |
 | `tre/` | gioco in 3D, con `tre/dati/` (terre, cieli, ritratti) e `tre/avanti/` (modelli di 3D Advance) | sì |
 | `assets/` | disegni: 8 bit, `hd/` 16 bit, `super/` 2.5D, `pelle/` cornice | sì |
 | `tools/` | script che costruiscono e controllano | sì |
@@ -52,13 +52,13 @@ Tutto quello che si vede è una **scena**: un oggetto con `step()` e `draw()`. T
 ## I pacchetti accanto
 Tre file pesanti stanno fuori dalla pagina e si caricano solo se servono: `super-grafica.js`, `copertine.js`, `museo-immagini.js`. Il gioco li cerca prima accanto a sé, poi in `museo/`. Se mancano, continua senza.
 
-## Numeri (0.1.22)
+## Numeri (0.1.23)
 | | |
 |---|---|
-| Righe di codice | circa 12.500 in 2D e 1.450 in 3D, quasi tutte lunghe |
-| Disegni a 8 bit | circa 1.180 |
-| Disegni a 16 bit | 905 |
-| Disegni 2.5D | 1.274 |
-| Brani originali | 32 |
+| Righe di codice | circa 13.200 in 2D e 1.500 in 3D, quasi tutte lunghe |
+| Disegni a 8 bit | circa 1.270 |
+| Disegni a 16 bit | 995 |
+| Disegni 2.5D | 1.312 |
+| Brani originali | 35 |
 | `index.html` | 18 MB, quasi tutti disegni |
 | Gioco in 3D | 2 MB |

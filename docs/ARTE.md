@@ -61,6 +61,12 @@ Ordine per rifare `super.json` partendo da quello di git: `naso16.py`, `virgn.py
 Nel super foglio ogni voce può avere un ottavo numero: i punti per punto logico (4 se manca). I fogli dal 12 in su sono **pigri**: si aprono solo quando servono; `apparecchia([nomi])` li prepara in anticipo, intanto si vede il disegno a 16 bit.
 **Attenzione**: il generatore aggiunge barbe corte, baffi e cicatrici quando «nitido» diventa «realistico». Ingrandire ogni viso prima di accettarlo; per togliere un particolare basta una richiesta di modifica («Keep this picture exactly as it is… change only one thing»). Il filtro di sicurezza blocca i paragoni con i bambini accanto a Beatrice: scrivere «smooth face without beard».
 
+## Disegni della 0.1.23
+Richieste in `tools/arte/sandbox/req23.json` (fogli `a23`, `b23` in 2.5D e i gemelli `_px` in pixel), taglio con `foglio2d.py` e le ricette `ric23.json` e `ric23c.json`, qui `python3 tools/arte/nuovi23.py`. Fogli del gioco: s31 (statua, gabbiano, Mimo, giudici, oggetti di scena) e s32 (prodotti delle pubblicità).
+- Prodotti di Tele Dite: job Higgsfield `59f2c8a0-03e6-4042-b78d-bcf990e0e8ae` (2.5D) e `fd73c1d5-9469-4259-bc87-7d349c9c35f3` (pixel). Nomi `spot/*`.
+- **La statua che bara è `nemici/bara0-3`**. `nemici/statua0-1` è l'angelo di pietra di prima e resta com'era: prima di dare un nome a un disegno nuovo, controllare che non esista già in `assets/`.
+- Colonne, sipario, tele della gara e del giornale sono disegnati dal codice.
+
 ## Cornice, pad e copertine
 - Fondali dei pad: 4:3, centro liscio e vuoto, decorazioni solo sui bordi → `tools/arte/sandbox/pannelli.py` → `assets/pelle/pan_<tema>.webp`.
 - Copertine: ognuna ha tre tagli. Larga (21:9) e alta (3:2): `copertine2.py` dà le richieste partendo dalla 16:9, i file vanno in `assets/copertine/<id>_w.webp` e `<id>_t.webp`, poi `python3 tools/copertine.py`. Le colonne laterali del computer sono `lato_dante_s` e `lato_virgilio_s`.

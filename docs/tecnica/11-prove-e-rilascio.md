@@ -16,6 +16,8 @@ Ogni prova apre il gioco vero in un browser senza finestra e ci gioca. Servono N
 | `tappe`, `luoghi`, `viaggi`, `epoche` | tappe, regole dei luoghi, nuoto, volo, binari, cambi di epoca |
 | `armi`, `folla`, `amici`, `segreti`, `carattere`, `bonus`, `meccaniche`, `consigli` | tutto il resto del contenuto |
 | `telefono`, `luci` | comandi che non coprono, luci al loro posto, in tutte le misure |
+| `trovate` | le novità della 0.1.23: statua, gabbiano, metronomo, virgola, meteo, fantasma, Gran Mimo, gara di svenimenti, pubblicità, sipario |
+| `musica` | la musica si ferma davvero, non lascia note tenute, regge un blocco del gioco |
 | `super`, `pose` | super grafica |
 | `laboratorio` | creatore, voci, negozio, museo |
 | `sito` | server, salvataggi, pubblicazione |

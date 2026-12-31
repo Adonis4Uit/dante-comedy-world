@@ -24,12 +24,12 @@ Le hai approvate tutte il 31 dicembre 2026: arrivano a gruppi nelle prossime ver
 - [x] 13. **Scala mobile viva**: va sempre dalla parte sbagliata, ma se la saluti cambia idea.
 - [x] 14. **Il selfista**: si mette in posa davanti a te; il lampo abbaglia tutti, nemici compresi.
 - [x] 15. **Porta girevole**: entri da una parte ed esci dall'altra, a volte con un mostro in più.
-- [x] 16. **Statua che bara**: si muove solo quando sbatti le palpebre, e giura di no.
+- [x] 16. **Statua che bara**: si muove solo quando sbatti le palpebre, e giura di no. Fatta nella 0.1.23.
 - [x] 17. **Ciambella di salvataggio**: ti salva dal fiume e poi pretende i ringraziamenti.
 - [x] 18. **Diavolo apprendista mago**: sbaglia tutti gli incantesimi: a volte ti aiuta per errore.
 - [x] 19. **Il commentatore**: racconta la partita dal bordo e porta sfortuna a chi loda.
 - [x] 20. **Bruco sfilata**: venti piedi e venti scarpe da togliere una per una.
-- [x] 21. **Gabbiano ladro**: ruba l'arma e la porta al nido: bisogna andarsela a riprendere.
+- [x] 21. **Gabbiano ladro**: ruba l'arma e la porta al nido: bisogna andarsela a riprendere. Fatta nella 0.1.23.
 - [x] 22. **Tenda che respira**: sembra scena, invece ti spinge via con uno sbuffo.
 
 ## Boss
@@ -40,7 +40,7 @@ Le hai approvate tutte il 31 dicembre 2026: arrivano a gruppi nelle prossime ver
 - [x] 26. **Due boss in causa**: litigano fra loro e tu sei il testimone: scegli a chi dare ragione.
 - [x] 27. **Il Direttore d'orchestra**: la bacchetta decide il tempo: si colpisce solo sul battere.
 - [x] 28. **Il Gigante di carte**: un castello di carte che cammina: via quella giusta e crolla.
-- [x] 29. **Il Mimo**: attacca con muri, corde e scale che non si vedono.
+- [x] 29. **Il Mimo**: attacca con muri, corde e scale che non si vedono. Fatta nella 0.1.23.
 - [x] 30. **La Bilancia**: quello che togli a lui lo toglie a te, finché non bari col peso.
 
 ## Livelli
@@ -79,14 +79,14 @@ Le hai approvate tutte il 31 dicembre 2026: arrivano a gruppi nelle prossime ver
 
 ## Oggetti e poteri
 
-- [x] 59. **Metronomo**: per dieci secondi tutti si muovono a tempo.
+- [x] 59. **Metronomo**: per dieci secondi tutti si muovono a tempo. Fatta nella 0.1.23.
 - [x] 60. **Lente d'ingrandimento**: le cose piccole diventano grandi, i problemi anche.
 - [x] 61. **Forbici da vignetta**: si taglia il bordo del fumetto e si passa di là.
 - [x] 62. **Megafono al contrario**: toglie la voce ai boss.
 - [x] 63. **Ombra staccabile**: la mandi avanti ad aprire le porte, poi va richiamata.
 - [x] 64. **Scarpe scambiate**: destra è sinistra, ma si corre il doppio.
 - [x] 65. **Colla di farina**: i nemici si appiccicano fra loro.
-- [x] 66. **Virgola gigante**: un boomerang che dà una pausa a tutti.
+- [x] 66. **Virgola gigante**: un boomerang che dà una pausa a tutti. Fatta nella 0.1.23.
 - [x] 67. **Lista degli scongiuri**: prima del boss scegli tre portafortuna.
 - [x] 68. **Pagina strappata**: copre un buco per pochi secondi.
 - [x] 69. **Scala di aureole**: Beatrice le lancia e ci si sale sopra.
@@ -94,14 +94,14 @@ Le hai approvate tutte il 31 dicembre 2026: arrivano a gruppi nelle prossime ver
 
 ## Risate
 
-- [x] 71. **Titoli di giornale**: alla fine del livello, la prima pagina con quello che hai combinato.
-- [x] 72. **Previsioni sbagliate**: il meteo dell'Inferno non ne indovina una.
-- [x] 73. **Pubblicità finte**: fra una tappa e l'altra, prodotti che non servono a nessuno.
-- [x] 74. **Risate registrate**: come nei vecchi telefilm, al momento sbagliato.
+- [x] 71. **Titoli di giornale**: alla fine del livello, la prima pagina con quello che hai combinato. Fatta nella 0.1.23.
+- [x] 72. **Previsioni sbagliate**: il meteo dell'Inferno non ne indovina una. Fatta nella 0.1.23.
+- [x] 73. **Pubblicità finte**: fra una tappa e l'altra, prodotti che non servono a nessuno. Fatta nella 0.1.23.
+- [x] 74. **Risate registrate**: come nei vecchi telefilm, al momento sbagliato. Fatta nella 0.1.23.
 - [x] 75. **Karaoke con Beatrice**: parole che scorrono e i dannati che votano.
 - [x] 76. **Lettere di scuse**: i boss battuti scrivono, qualcuno chiede la rivincita.
 - [x] 77. **Dante traduce Virgilio**: e la traduzione è molto libera.
-- [x] 78. **Gara di svenimenti**: giuria, voti e replay.
+- [x] 78. **Gara di svenimenti**: giuria, voti e replay. Fatta nella 0.1.23.
 - [x] 79. **Il gatto cammina sulla tastiera**: e fa partire mosse a caso.
 - [x] 80. **Rumori fatti con la bocca**: tutti gli effetti sonori rifatti a voce.
 
@@ -110,7 +110,7 @@ Le hai approvate tutte il 31 dicembre 2026: arrivano a gruppi nelle prossime ver
 - [x] 81. **In due nello stesso livello**: due pad, o tastiera divisa a metà, sullo stesso schermo.
 - [x] 82. **Senza farsi vedere**: si passa dietro alle guardie, con Dante che trattiene lo starnuto.
 - [x] 83. **Tutto con un tasto**: corre da solo e si salta soltanto: per chi ha una mano libera.
-- [x] 84. **Contro il tuo fantasma**: corri contro la tua partita migliore, che ti prende in giro.
+- [x] 84. **Contro il tuo fantasma**: corri contro la tua partita migliore, che ti prende in giro. Fatta nella 0.1.23.
 - [x] 85. **Cronometro serio**: tempi per ogni tappa, senza scherzi. Quasi.
 - [x] 86. **Maestro zen**: nessun nemico, solo passeggiata, musica e fumetti.
 - [x] 87. **Il gioco si rifiuta**: ogni tanto dice di no, e bisogna convincerlo.
@@ -123,10 +123,10 @@ Le hai approvate tutte il 31 dicembre 2026: arrivano a gruppi nelle prossime ver
 - [x] 91. **Facce negli sfondi**: montagne, nuvole e tronchi che ti guardano, ma solo se li fissi.
 - [x] 92. **Mantelli, code e fiamme**: stoffa e capelli che si muovono davvero.
 - [x] 93. **Ogni cerchio cambia la barra**: in alto cambiano cornice, colori e materiali.
-- [x] 94. **Impronte**: neve, sabbia e fango ricordano dove sei passato.
+- [x] 94. **Impronte**: neve, sabbia e fango ricordano dove sei passato. Fatta nella 0.1.23.
 - [x] 95. **Arrivi da vero attore**: ogni personaggio entra in scena a modo suo.
 - [x] 96. **Notte americana**: ogni tappa può capitare di giorno o di notte.
 - [x] 97. **Riflessi nelle pozzanghere**: e il riflesso ogni tanto fa altro.
-- [x] 98. **Colori per chi li vede male**: tre scelte e un aiuto a forme e disegni.
+- [x] 98. **Colori per chi li vede male**: tre scelte e un aiuto a forme e disegni. Fatta nella 0.1.23.
 - [x] 99. **Bordi che si strappano**: lo schermo è di carta: nei momenti forti si rompe.
-- [x] 100. **Sipario fra le tappe**: velluto, polvere e qualcuno che non si toglie dal palco.
+- [x] 100. **Sipario fra le tappe**: velluto, polvere e qualcuno che non si toglie dal palco. Fatta nella 0.1.23.

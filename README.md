@@ -177,6 +177,7 @@ Servono Node e Playwright.
 - `node tests/amici.mjs` prova la gabbia, la band, le copertine, i compagni, il duetto e il finale doppio
 - `node tests/laboratorio.mjs` prova creatore, foto, voci (microfono finto), negozio, pacchetti, duello rapido e museo
 - `node tests/trovate.mjs` prova le novità della 0.1.23: statua, gabbiano, metronomo, virgola, meteo, fantasma, colori, Gran Mimo (un pilota lo batte), gara di svenimenti, pubblicità, sipari, giornale, impronte
+- `node tests/musica.mjs` prova che la musica si fermi e riparta pulita, senza note tenute, anche se il gioco si blocca un attimo
 - `node tests/folla.mjs` prova nemici e personaggi nuovi
 - `node tests/armi.mjs` prova ogni arma, ogni oggetto e le scenette
 - `node tests/meccaniche.mjs` prova portoni a due, vento, inchiostro, libri, officina, pacchetti e sfide

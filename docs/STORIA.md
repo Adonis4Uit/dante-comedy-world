@@ -42,6 +42,7 @@ Le scelte fatte allora, che valgono ancora:
 | [0.1.20](#0120) | 30/12/2026 | Faccia intera | `4451c1e` |
 | [0.1.21](#0121) | 30/12/2026 | La terza dimensione | `2f0004c` |
 | [0.1.22](#0122) | 31/12/2026 | La sala giochi in casa | `c0537a3` |
+| [0.1.23](#0123) | 31/12/2026 | Sipario, prego | `8de0d59` |
 
 ## Come è cresciuto
 
@@ -646,3 +647,48 @@ WASD o frecce, mouse per la camera, spazio salta, X colpisce, C cambia personagg
 - **Dai minigiochi si esce quando si vuole**: tasto in alto, menu di pausa o Esc. I fiorini guadagnati restano.
 - **Il colpo caricato è spiegato**: scheda alla prima occasione, promemoria per ogni eroe, lezione in palestra, e le parole «Tieni…» e «Lascia!» le prime volte.
 - Le scritte volanti non si accavallano, i trofei aspettano la fine delle scene, i comandi sul telefono si fanno trasparenti durante le mosse speciali, e sugli schermi 16:9 i pulsanti non coprono più la faccia e i punti.
+
+## 0.1.23
+31/12/2026 · commit `8de0d59`
+
+*Sipario, prego.* Le prime quattordici delle cento idee. Fra una tappa e l'altra succede di tutto, in giro ci sono un ladro con le piume e una statua che bara, e arriva un boss che non dice una parola.
+
+#### Fra una tappa e l'altra
+- **Pubblicità finte** su Tele Dite: dieci prodotti che non servono a nessuno, dall'aria del Paradiso in barattolo alla scala con un piolo solo. Si può anche provare a comprarli.
+- **Il sipario non si chiude**: Dante, Ciacco, il grillo violinista, Virgilio, il gatto e la mamma non vogliono uscire di scena. Ganci, popcorn e velluto in testa.
+- Si saltano con A, si spengono in Opzioni, Gioco, Risate e sorprese.
+
+#### Nei livelli
+- **La statua che bara**: si muove solo quando chi gioca sbatte le palpebre, e giura di no. Ogni tanto si fa beccare con il piedistallo sottobraccio: è lì che si colpisce.
+- **Il gabbiano ladro**: prende l'arma, o i fiorini, e li porta al nido. Si va a riprendere tutto, più un cucchiaio e un calzino.
+- **Previsioni sbagliate**: il meteo annuncia sole e viene giù il diluvio. Una volta su cinque piovono fiorini.
+- **Il tuo fantasma**: corri contro la tua volta migliore, che ti aspetta e ti prende in giro.
+- **Risate registrate**, come nei vecchi telefilm: quasi sempre al momento sbagliato.
+- **Le impronte restano** su neve, sabbia, fango, cenere e monete: le tue, quelle di chi ti segue, quelle dei mostri. E dove svieni resta la sagoma, naso compreso.
+
+#### Nuovo boss
+**Il Gran Mimo**, nei livelli Plus, dopo il Limbo. Il muro, la corda, la scala e la cassa non si vedono, ma ci sono. Il mondo diventa un film muto, coi cartelli. Alla fine parla. E non smette più.
+
+#### In sala giochi
+**Gara di svenimenti**, undicesimo gioco: sospiro, mano sulla fronte, caduta, tutto a tempo. Tre giudici con la paletta, il replay e una coppia da battere.
+
+#### Nella borsa
+- **Metronomo**: per dieci secondi i nemici si muovono solo a tempo.
+- **Virgola gigante**: la lanci e tutti fanno una pausa. Anche i boss.
+
+#### Per chi vede male i colori
+In Opzioni, Schermo, «Colori più chiari»: tre scelte che spostano le differenze dove l'occhio le vede.
+
+#### Il giornale
+La Gazzetta del Gufo racconta **quello che hai combinato davvero**: furti, statue, sagome, corse, terzine di troppo. Una quarantina di titoli nuovi, mai lo stesso di ieri, e dieci annunci.
+
+#### Sistemato
+- **In 3D l'inizio della selva sembrava rotto sul telefono in piedi**: righe, retino e colori impazziti. Era l'effetto pixel, pensato solo per schermi larghi. Ora i quadretti sono sempre quadrati, i colori sono i loro e sembra davvero un gioco a 16 bit che poi si gira. «Salta: avanti» non esce più dal bordo.
+- **La nota lunga nei passaggi** (quel «tiiiii» fra copertine e caricamenti): le note in coda restavano accese finché non partiva il brano dopo. Ora la musica si ferma e riparte pulita, e se il telefono si inceppa un attimo non se ne accorge.
+- **Niente più passaggi muti**: brano nuovo per le copertine dei capitoli, valzer per il sipario, attesa prima dei boss. Nella cartolina di ogni tappa la musica del livello comincia già, in piccolo, e poi entra tutta l'orchestra. I tre brani nuovi sono anche nel juke-box.
+- Le copertine e gli sfondi si aprono in anticipo: i cambi di scena sono più lisci.
+- **I cartelli sopra le leve** (FIORINI, PUGNO, REGALO) hanno un bastone di legno piantato per terra. Prima il palo finiva a mezz'aria.
+- Nella foto del giornale ci sono anche Virgilio e cinque boss che mancavano.
+- La scritta «NOOOO» dello svenimento al rallentatore non esce più dal riquadro.
+- Quattro trofei si accendevano a coppie: ora ognuno va per conto suo. Chi li aveva li tiene.
+- Sette trofei nuovi e due pagine nella guida.

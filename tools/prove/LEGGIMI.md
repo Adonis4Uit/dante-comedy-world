@@ -11,3 +11,4 @@ Servono Node, Playwright (con Chromium) e Python con Pillow. Le foto finiscono i
 - `python3 tools/prove/ventaglio.py 3 560 0 6`: affianca le foto da 0 a 6 in tre colonne larghe 560 e scrive `/tmp/z.jpg`.
 - `mira18.mjs`: pose di chi mira, nelle tre grafiche. `tinte.mjs`: abiti della bottega in 2.5D. `luci18.mjs`: luci attorno ai riquadri sul telefono con la fascia in alto. `prima18.mjs`: scelta della grafica dopo un aggiornamento.
 - `viaggi.mjs 32 240 stige`: il pilota automatico fa un viaggio (nuoto, volo, binari) e lo fotografa in `/tmp/via32`. `pad17.mjs`, `cop17.mjs`, `cart17.mjs`: pad con la levetta, copertine nuove, cartoline.
+- `nuovi23.mjs [8|16|32] [gruppo…]`: novità della 0.1.23, gruppi `spot sipario gara trovate orme giornale mimo`, foto in `/tmp/n23`. `tel23.mjs`: le stesse sul telefono, in piedi e sdraiato. `tre23.mjs`: l'inizio della selva in 3D su tre forme di schermo.

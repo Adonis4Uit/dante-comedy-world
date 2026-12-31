@@ -1,7 +1,7 @@
 # Novità
 
 ## 0.1.23
-**Sipario, prego.** Il primo gruppo delle cento idee: dodici in un colpo. Fra una tappa e l'altra succede di tutto, in giro ci sono un ladro con le piume e una statua che bara, e arriva un boss che non dice una parola.
+**Sipario, prego.** Le prime quattordici delle cento idee. Fra una tappa e l'altra succede di tutto, in giro ci sono un ladro con le piume e una statua che bara, e arriva un boss che non dice una parola.
 
 ### Fra una tappa e l'altra
 - **Pubblicità finte** su Tele Dite: dieci prodotti che non servono a nessuno, dall'aria del Paradiso in barattolo alla scala con un piolo solo. Si può anche provare a comprarli.

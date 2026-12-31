@@ -63,6 +63,10 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `epoche.js` | la grafica impazzisce (0.1.19): `gm.ep` è lo stato (epoca di tutta la scena, di un personaggio, lama, filtro, blocchi ⑧ ⑯ ㉜ che esistono in una sola epoca); eventi nelle tappe, porte, livelli `secoli` e `storia`, boss `ladro` |
 | `lente.js` | la scena finita ridisegnata dalla scheda grafica (WebGL2): quattro verdi, matita, colori rubati, linee, quadrettoni. `passata({tipo, forza, a})`; senza WebGL ci sono dei veli |
 | `risate.js` | regola del minuto, scontrino, bolletta, reclami, Dante fa il figo, tasti consumati, vibrazione del terreno |
+| `trovate.js` | 0.1.23: statua che bara (`Ⴀ`), gabbiano ladro (`Ⴁ`) col nido (`Ⴂ`), metronomo, virgola gigante, meteo, risate registrate, fantasma, colori più chiari, fatti del giornale (`cronaca23`) |
+| `mimo.js` | il Gran Mimo: muro, corda, scala e cassa invisibili |
+| `giuria.js` | gara di svenimenti (id `sveni`), undicesimo gioco |
+| `intermezzi.js` | fra una tappa e l'altra: pubblicità finte (`Spot23`) e sipario (`Sipario23`); si chiama con `intermezzo23(poi, forza)` |
 | `cartoline.js` | scelta della cartolina a fine livello |
 | `mira.js` | mira, colpo caricato e pose di chi mira (`posaMira`) |
 | `barra.js`, `pad.js`, `pelle.js` | barra in alto coi suoi vestiti (`VESTIB`), venti pad (le levette belle in `levaBella`), copertine e luci del cabinato |
@@ -72,6 +76,15 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `laboratorio.js`, `officina.js`, `blocco.js` | laboratorio, officina segreta, password |
 | `nuvola.js` | salvataggi col codice (sito e app) |
 | `main.js` | impaginazione, tocchi, pulsanti fuori dal gioco. Le misure in `luce` sono sempre in punti della pagina: sui telefoni con la fascia in alto (`#bordi`) ogni sottrazione doppia sposta le luci (`tests/luci.mjs` controlla) |
+
+## Da ricordare (0.1.23)
+- **Musica**: le note sono programmate un quarto di secondo prima (`ANTICIPO23` in `audio.js`). Chi ferma o cambia brano passa da `play()` o `silence()`, che svuotano la coda. Ogni schermata di passaggio deve avere la sua musica (`capitolo`, `sipario`, `attesa`, o quella del livello con `orchestra('preludio')`). Prova: `node tests/musica.mjs`.
+- **Immagini grandi** (copertine, sfondi): `scalda([nomi])` le apre prima del cambio di scena, così non c'è lo scatto.
+- **Fogli pigri della super grafica** (dal 12 in su): prima di leggerne i punti (tinte, ricolori) controllare `prontaS(nome)`, altrimenti il disegno non c'è ancora e il gioco si ferma.
+- **Scene a tutto schermo fuori dal livello** (pubblicità, sipario, gara): `app.ui = 'menu'`, così sul telefono i tasti stanno ai lati e non coprono.
+- Prima di dare un nome a un disegno, a un trofeo o a un'opzione nuovi, cercare se esiste già: due trofei con lo stesso `id` si accendono insieme.
+- Prove: `apri(misure, extra, prima)` in `tests/comune.mjs`, dove `prima` è codice che gira prima del gioco. Foto: `node tools/prove/nuovi23.mjs`, `tel23.mjs`, `tre23.mjs`.
+- 3D: gli effetti a schermo intero in `resa.js` non devono mai dare per scontato uno schermo largo.
 
 ## Da ricordare (0.1.22)
 - **Mai «as» negli import**: i file si uniscono e gli alias spariscono (il costruttore ora si ferma e lo dice). Due funzioni con lo stesso nome in due file si sovrascrivono in silenzio: usare nomi con un suffisso.
@@ -106,7 +119,7 @@ Prove: `node tests/tre.mjs [nome]` (un pilota fa davvero i salti). Foto: `node t
 ## Rilascio
 1. `VERSIONE` in `src/core.js`, `desktop/package.json`, testo in `sito/pagine/presentazione.html`; sezione `## x` in `CHANGELOG.md`; README.
 2. Museo: la versione che si lascia va in `SALE` di `tools/museo.py` (col suo commit), in `SALE` di `src/laboratorio.js` (più uno sfondo e due personaggi), in `PAGINE` di `desktop/main.js` e nell'elenco di `tests/laboratorio.mjs`; poi `python3 tools/museo.py`.
-3. `python3 tools/super.py && python3 tools/copertine.py` se sono cambiati i disegni; `python3 tools/build.py`; `python3 tools/tre.py` se è cambiato il 3D; tutte le prove; foto e pagine del sito: `node tools/foto.mjs /tmp/foto && python3 tools/pagine.py /tmp/foto`; trailer se serve: `node tools/trailer.mjs /tmp/trailer`.
+3. `python3 tools/super.py && python3 tools/copertine.py` se sono cambiati i disegni; `python3 tools/build.py`; `python3 tools/tre.py` **sempre** (usa `audio.js` e il numero di versione); tutte le prove; foto e pagine del sito: `node tools/foto.mjs /tmp/foto && node tools/foto3d.mjs /tmp/foto && python3 tools/pagine.py /tmp/foto`; trailer se serve: `node tools/trailer.mjs /tmp/trailer`.
 4. Commit e `git push origin HEAD:main`. GitHub Actions compila e pubblica la Release (una decina di minuti): è completa con 11 file, compresa `prova-linux.png`. Controllo: `gh api repos/Adonis4Uit/dante-comedy-world/releases/tags/v<x> --jq '.assets[].name'`.
 5. Sito: si scarica lo zip web della Release nella cartella del gioco, dopo aver fatto una copia di quella di prima. Istruzioni e percorsi nel piano privato. **Non toccare nient'altro sul server.**
 6. Versione giocabile dentro Claude: si aggiornano solo i file cambiati (`index.html`, `gestore.html`, `museo-immagini.js`, `super-grafica.js`, `copertine.js`, pagine nuove del museo).

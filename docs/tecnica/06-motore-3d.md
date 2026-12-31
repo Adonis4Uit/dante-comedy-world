@@ -30,7 +30,7 @@ Ogni fotogramma:
 3. **Copie**: erba, funghi e sassi si disegnano a gruppi di centinaia in una volta.
 4. **Cielo dipinto**, acqua o lava, scintille.
 5. **Sviluppo**, come una foto: bagliori, esposizione, curva da cinema (ACES), contrasto, bordo scuro.
-6. In più, quando serve: grandi pixel, colori contati, occhialini rossi e blu.
+6. In più, quando serve: grandi pixel, colori contati, occhialini rossi e blu. I quadretti sono sempre quadrati, 180 sul lato corto, qualunque forma abbia lo schermo (0.1.23: prima erano 320×180 fissi e sul telefono in piedi uscivano righe). Foto di controllo: `node tools/prove/tre23.mjs`.
 
 I colori si dipingono a occhio e poi si convertono in luce vera prima dei conti. I valori dei materiali vanno da 0 a 1: sopra 1 vengono tagliati.
 

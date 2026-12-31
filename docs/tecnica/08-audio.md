@@ -10,7 +10,15 @@ Niente file sonori: tutta la musica e tutti gli effetti nascono dal codice (`aud
 | `tr` | onda triangolare: il basso |
 | `no` | rumore: la batteria |
 
-Altri due canali sono solo per gli effetti. L'orologio scatta 60 volte al secondo, un po' in anticipo sull'audio, così non inciampa.
+Altri due canali sono solo per gli effetti. L'orologio scatta 60 volte al secondo.
+
+## La coda (0.1.23)
+Le note si scrivono in anticipo sull'orologio dell'audio, un quarto di secondo prima (`ANTICIPO23`): se il telefono si inceppa mentre apre una copertina, la musica non se ne accorge. In cambio, chi ferma o cambia brano **deve sempre** svuotare la coda:
+- `silence()` cancella tutto quello che è già programmato (volume, frequenza, velocità) e abbassa i canali. `play()` la chiama da sola;
+- ogni nota si chiude da sé: `coda23` programma la fine insieme all'inizio, quindi un blocco lungo dà silenzio e mai una nota tenuta (era il «tiiiii» della 0.1.22);
+- `tempo()` tiene conto della coda quando rallenta o accelera.
+
+`node tests/musica.mjs` misura il volume vero dopo una fermata e durante un blocco.
 
 ## Come si scrive un brano
 ```js
@@ -31,7 +39,8 @@ Regole: ogni battuta somma 16 (o 12); tutti i canali devono durare uguale.
 - **Remix**: batteria da discoteca su qualunque brano.
 - `nota(k)`: una nota di chitarra sempre intonata con l'accordo che sta suonando.
 - `sfx(nome)`: effetti fatti di scivolate di frequenza e rumore.
-- L'**orchestra** entra strumento per strumento mentre si va avanti nel livello.
+- L'**orchestra** entra strumento per strumento mentre si va avanti nel livello. `orchestra('preludio')` è la versione piccola: suona sulla cartolina della tappa, poi nel livello entra il resto.
+- **Passaggi**: `capitolo` sulle copertine, `sipario` fra le tappe, `attesa` prima dei boss. Nessuna schermata deve restare muta.
 
 Il gioco in 3D usa lo stesso file.
 
