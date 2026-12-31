@@ -55,8 +55,14 @@ if __name__ == '__main__' and sys.argv[1] == 'incolla':
     cv2.imwrite(FOTO, o, [cv2.IMWRITE_JPEG_QUALITY, 88])
     for f, im in fatti.items():  # i gemelli a 8 bit dei capitoli: solo i punti cambiati, coi colori che avevano già
         p8 = f.replace('/hd/', '/').replace('.webp', '.png')
-        if '/hd/' not in f or not os.path.exists(p8): continue
+        if '/hd/' not in f or not os.path.exists(p8) or 'lezione' in f: continue  # la lezione a 8 bit è un altro disegno
         k = PRIMA2 + '/' + os.path.relpath(p8, V.A).replace('/', '_'); os.path.exists(k) or open(k, 'wb').write(open(p8, 'rb').read()); a = np.array(Image.open(k).convert('RGBA')); h, w = a.shape[:2]; d = (np.abs(im.astype(int) - base(f)).max(-1) > 14).astype(np.uint8); d = cv2.resize(cv2.morphologyEx(d, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)).astype(np.float32), (w, h), interpolation=cv2.INTER_AREA) > .5
         n8 = cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA)[..., ::-1].astype(int); o8 = cv2.resize(base(f), (w, h), interpolation=cv2.INTER_AREA)[..., ::-1].astype(int); ys, xs = np.where(d); Y0, Y1, X0, X1 = max(0, ys.min() - 20), ys.max() + 20, max(0, xs.min() - 20), xs.max() + 20; T = o8[Y0:Y1, X0:X1].reshape(-1, 3); C8 = a[Y0:Y1, X0:X1, :3].reshape(-1, 3)
         for y, x in zip(ys, xs): q = np.argsort(np.abs(T - n8[y, x]).sum(1))[:9]; u, c = np.unique(C8[q], axis=0, return_counts=True); a[y, x, :3] = u[c.argmax()]
         Image.fromarray(a).save(p8, optimize=True); print('8 bit', os.path.basename(p8), len(ys))
+if __name__ == '__main__' and sys.argv[1] == 'otto':  # i due quadri a 8 bit che sono disegni a sé: python3 correggi25.py otto CARTELLA (v8_*.png, già un punto per punto)
+    from scipy import ndimage as nd
+    for n, (x, y, L), zona in (('comitiva', (172, 24, 84), (.30, .22, .78, .70)), ('lezione', (48, 4, 64), (.44, .30, .86, .72))):
+        p = f'{V.A}speciale/{n}.png'; a = np.array(Image.open(p).convert('RGBA')); v = a[y:y + L, x:x + L, :3].astype(int); g = np.asarray(Image.open(f'{sys.argv[2]}/v8_{n}.png').convert('RGB')).astype(int); pal = np.unique(a[..., :3].reshape(-1, 3), axis=0).astype(int); q = pal[np.abs(g[:, :, None] - pal[None, None]).sum(-1).argmin(-1)]
+        m = np.abs(q - v).sum(-1) > 60; z = np.zeros((L, L), bool); x0, y0, x1, y1 = (int(t * L) for t in zona); z[y0:y1, x0:x1] = True; m = nd.binary_closing(m & z, np.ones((3, 3)), iterations=2) & z; l, k = nd.label(m); gr = nd.sum(m, l, range(k + 1)); m = np.isin(l, np.where(gr > 25)[0]) & m
+        a[y:y + L, x:x + L, :3][m] = q[m]; Image.fromarray(a).save(p, optimize=True); print(n, int(m.sum()))

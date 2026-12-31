@@ -11,7 +11,8 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | Repo (pubblico) | https://github.com/Adonis4Uit/dante-comedy-world, ramo `main` |
 | App pronte | https://github.com/Adonis4Uit/dante-comedy-world/releases/latest |
 | Gioco sul sito | https://adonisgagliardi.com/dantecomedyworld/ (presentazione: `presentazione.html`) |
-| Piano, idee approvate, note private | documento privato di Adonis su Claude, «Dante Comedy World»: https://claude.ai/artifact/XB39p4bJMwuCf13bhR1JHA |
+| Piano con le caselle, idee 101–200 | documento privato di Adonis su Claude, «Dante Comedy World: piano e idee»: https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6 |
+| Piano di prima e note private | documento sull'altro account: https://claude.ai/artifact/XB39p4bJMwuCf13bhR1JHA |
 | Versione giocabile dentro Claude | artifact privato di Adonis sull'account nuovo (dalla 0.1.24): https://claude.ai/artifact/8JHnFz6BqHPdbv3457E711 |
 | Fogli di riferimento per la super grafica | ramo `arte` di questa repo |
 | Documentazione completa | `docs/README.md` (indice): tecnica, installazione, storia (`python3 tools/storia.py` a ogni rilascio), futuro |
@@ -40,7 +41,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 - Schermo logico **320×180**, mattonelle 16×16, 60 passi al secondo fissi, buffer 640×360 (`Z = 2`; in super grafica 1280×720, `Z = 4`, o `Z = 3` se il telefono fatica). `Z` cambia mentre si gioca: non salvarlo in una costante. Disegni a 8 bit in `assets/`, a 16 bit (doppi) in `assets/hd/` con gli stessi nomi. `sedici()` dice quale si usa. `fonte(nome)` dà immagine, posizione e punti per pixel. Per disegnare un pezzo in un'altra epoca: `conEpoca(8|16|32, () => …)` (dentro non si chiama mai `mettiZ`).
 - **Super grafica 2.5D** (`save.grafica === 32`, `superG()`): fotogrammi in `assets/super/s*.webp` + `super.json` (nome → foglio, x, y, larghezza, altezza, margine sinistro, margine sopra), chiusi da `python3 tools/super.py` in `museo/super-grafica.js`, caricato da `caricaSuper()` solo quando serve. Chi non ha il disegno usa quello a 16 bit ingrandito. Gli oggetti senza sprite (disegnati a rettangoli dal codice) hanno `cosaS(nome, x, y, w, h)` con i disegni `cosa/*`; i colpi dei boss passano da `COLPI` in `supera.js`. `pulviscolo(true)` trasforma i rettangolini in puntini morbidi. Vestiti e varianti: `vestitoS` in `pacchi.js`.
 - **Pacchetti a parte** accanto alla pagina (stessa cartella quando il gioco è installato, `museo/` nella repo): `museo-immagini.js`, `super-grafica.js`, `copertine.js`, `personaggio.js`. Un file nuovo così va aggiunto anche in `MainActivity.java`. I cabinati del computer sono `pc-<id>.webp` (nel web, Windows, Linux e Mac; esclusi dall'APK).
-- **Pagina 3D**: `tre.html` e `tre-dati.js`, stessa cartella quando il gioco è installato.
+- **Pagina 3D**: `tre.html`, `tre-dati.js` e `tre-eroi.js` (i modelli), stessa cartella quando il gioco è installato. `tre-prima.html` e `tre-prima-dati.js` sono tutto il 3D della 0.1.24.
 - `assets/pelle/` = immagini fuori dal foglio, per la cornice: `pan_*` fondali dei pad, `sk_*` copertine, `ic_*` icone dipinte.
 - Livelli: mappe di caratteri in `src/levels.js`, `cerchi.js`, `basso.js`, `extra.js`; tre tappe per cerchio in `tappe.js`. Cosa crea ogni carattere: `MAKE`, `ITEM`, `DECO` in `actors.js` e nei file che li estendono. `world.js` appoggia a terra gli oggetti da solo.
 - `gm` = la partita in corso (classe `Play`, `scenes.js`), `gm.p` = chi guida, `gm.wd` = il mondo, `gm.boss`, `gm.def` = definizione del livello. `save` = tutto quello che si salva.
@@ -77,6 +78,11 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `laboratorio.js`, `officina.js`, `blocco.js` | laboratorio, officina segreta, password |
 | `nuvola.js` | salvataggi col codice (sito e app) |
 | `main.js` | impaginazione, tocchi, pulsanti fuori dal gioco. Le misure in `luce` sono sempre in punti della pagina: sui telefoni con la fascia in alto (`#bordi`) ogni sottrazione doppia sposta le luci (`tests/luci.mjs` controlla) |
+
+## Da ricordare (0.1.25)
+- **Coda di Beatrice** (`src/coda.js`): si muove quella del disegno, riga per riga. La radice sta ferma, il bordo di fuori ondeggia, il biondo in mezzo si allunga (`COLO25`): mai staccare le righe, si vedono i buchi. Se cambiano i disegni di Beatrice: `python3 tools/arte/coda_bea.py`, poi le due tabelle in `coda.js`. Foto: `node tools/prove/coda25.mjs 8,16,32`. Prova: `node tests/coda.mjs`.
+- **Illustrazioni nuove: ingrandire ogni faccia e contare le mani.** Naso lungo per tutti e due, niente barba, due braccia. Si corregge solo il pezzo sbagliato e il resto resta identico: `virgilio25*.py`, `correggi25.py` (`docs/ARTE.md`). Originali nel ramo `arte`.
+- Il piano con le caselle è il documento «Dante Comedy World: piano e idee» (indirizzo in `PIANO_LAVORO.md`).
 
 ## Da ricordare (0.1.24)
 - **Il tuo eroe è un manichino a pezzi**, disegnato una volta sola a 4 punti per punto; 16 e 8 bit nascono da lì. I pezzi stanno in `assets/eroe/`, chiusi da `python3 tools/eroe.py` in `museo/personaggio.js`. Come si disegnano e si rifanno: `docs/ARTE.md`, «Il personaggio su misura».
@@ -119,8 +125,8 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `ui.js`, `stile.css`, `pagina.html` | tutto quello che si legge e si tocca (è HTML, non disegno) |
 | `selva.js`, `acheronte.js`, `vento.js`, `scalata.js`, `corsa.js`, `piazza.js`, `casa.js`, `titolo.js` | i livelli |
 | `foto.js`, `main.js` | fotografo; caricamento, menu, giro del tempo |
-**3D Advance** (in prova, dal 30/12): `tre/avanti.js` + `tre/avanti/` + `tools/avanti.py`, si costruisce con `python3 tools/tre.py CARTELLA --avanti`. Tutto in `docs/tecnica/07-3d-advance.md`. Ogni personaggio nuovo costa 14 crediti Higgsfield: si chiede prima. Fatti: Dante, Virgilio, Beatrice.
-Prove: `node tests/tre.mjs [nome]` (un pilota fa davvero i salti). Foto: `node tools/foto3d.mjs /tmp/foto`. Con `#prova` c'è l'oggetto `T3`.
+**Personaggi modellati** (dalla 0.1.25 è il 3D normale; `--avanti` non esiste più): `tre/avanti.js` + modelli in `tre/avanti/`. Tutto in `docs/tecnica/07-3d-advance.md`. Eroi `AV9.eroe…`, nemici e capi `AV9.bestia(k, T0, {Osso: [rx, ry, rz, scala]}, o)`: se il modello manca torna `null` e si disegna quello scolpito. **I modelli nuovi non costano crediti**: immagini in illimitato e ricostruzione nella sandbox di Higgsfield (`tools/arte/modelli/`, passo passo nel documento). Le figure intere con ali o tre teste escono coi buchi: farle a pezzi.
+Prove: `node tests/tre.mjs [nome]` (un pilota fa davvero i salti), `node tests/telefono3d.mjs museo/tre.html` (telefoni deboli). Costruire in prova: `bash tools/prove/tre_ok.sh /tmp/t25`. Foto: `node tools/foto3d.mjs /tmp/foto`. Con `#prova` c'è l'oggetto `T3`.
 
 ## Costruire e provare
 - `bash tools/prove/controlla.sh`: costruisce e controlla la sintassi. Dopo ogni modifica.

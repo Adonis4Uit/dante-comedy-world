@@ -30,8 +30,9 @@
 - Nelle opzioni del 3D: eroi di plastilina, piante di prima, partenza piatta a pixel, titolo di prima. E c'è **tutto il 3D della 0.1.24** com'era, da riaprire quando si vuole.
 
 ### Sistemato
-- **Virgilio ha un naso solo.** In 58 illustrazioni (copertine del cabinato, capitoli, mosse speciali, insegna, sigla) il naso mancava o era un altro: adesso è sempre quello dei ritratti. Il resto di ogni disegno è rimasto identico.
-- **La coda di Beatrice è una sola.** Prima, correndo, se ne vedevano due: quella del disegno e una ciocca in più. Adesso si muove quella vera, col vento, i salti e le frenate, a 8 bit, 16 bit e in 2.5D. Nelle opzioni si può fermare.
+- **Dante non ha più barba e baffi** in Selva, Limbo, Lussuria, Gola e Cocito. **Virgilio ha due mani**: ne aveva tre nel Castello e nella Selva, un braccio al contrario nei Cerchi, il naso fuso con le dita nel Cinema.
+- **Virgilio ha un naso solo.** In 60 illustrazioni (copertine del cabinato, capitoli, mosse speciali, insegna, sigla) il naso mancava o era un altro: adesso è sempre quello dei ritratti. Il resto di ogni disegno è rimasto identico.
+- **La coda di Beatrice è una sola.** Prima, correndo, se ne vedevano due: quella del disegno e una ciocca in più. Adesso si muove quella vera, col vento, i salti e le frenate, a 8 bit, 16 bit e in 2.5D: resta sempre piena e attaccata alla testa, senza buchi, e quando corre un'onda le scende fino alla punta. Nelle opzioni si può fermare.
 - Scrivanie, porte e casse del 3D non hanno più fessure negli spigoli.
 - Nella prima schermata la barra spaziatrice non copre più la scritta.
 

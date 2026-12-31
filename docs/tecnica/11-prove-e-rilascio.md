@@ -22,7 +22,9 @@ Ogni prova apre il gioco vero in un browser senza finestra e ci gioca. Servono N
 | `super`, `pose` | super grafica |
 | `laboratorio` | creatore, voci, negozio, museo |
 | `sito` | server, salvataggi, pubblicazione |
+| `coda` | la coda di Beatrice: una sola, attaccata, della lunghezza giusta, nelle tre grafiche |
 | `tre` | il gioco in 3D, con un pilota che fa i salti |
+| `telefono3d` | il 3D su telefoni deboli: `node tests/telefono3d.mjs museo/tre.html` (`DURA=1` precisione bassa, `GUASTO=1` scheda che si arrende) |
 
 ```
 node tests/telefono.mjs
