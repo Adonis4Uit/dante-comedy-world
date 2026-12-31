@@ -1,5 +1,5 @@
 // Energia e mosse speciali (0.1.9): ogni eroe ha la sua barra e tre speciali fra cui scegliere. Si carica giocando bene (e anche prendendole).
-import { g, W, H, PAL, spr, sprBody, sprFeet, rect, text, textC, wrap, hit, save, storeSave, clamp, sign, rnd, overlap, hasFrame, frameSize, clearInput, fade } from './core.js';
+import { g, W, H, PAL, spr, sprBody, sprFeet, rect, text, textC, wrap, hit, save, storeSave, clamp, sign, rnd, overlap, hasFrame, frameSize, clearInput, fade, apparecchia } from './core.js';
 import { sfx, nota, play } from './audio.js';
 import { app, Play, bigText, trofeo } from './scenes.js';
 import { Enemy, Item } from './actors.js';
@@ -43,10 +43,10 @@ export function cambiaSpeciale(w, d = 1) { const L = SPECIALI[w].filter(aperto),
 export const aperto = q => save.level >= q.da || !!save.trucchi.salti;
 const E = () => (save.energia = save.energia || { dante: 0, bea: 0, virgilio: 0 });
 export const piena = gm => !!gm && (E()[gm.p.who] || 0) >= 100 && !gm.spec && !gm.scenaSp;
-export function caricaE(gm, n, w) { if (!gm || gm.spec || gm.def.stanza) return; const e = E(), k = w || gm.p.who, prima = e[k] || 0; e[k] = clamp(prima + n, 0, 100); if (prima < 100 && e[k] >= 100) { sfx('luce'); gm.pop(gm.p.cx, gm.p.y - 18, 'ENERGIA PIENA!', 'p'); gm.wd.burst(gm.p.cx, gm.p.cy, 10); } }
+export function caricaE(gm, n, w) { if (!gm || gm.spec || gm.def.stanza) return; const e = E(), k = w || gm.p.who, prima = e[k] || 0; e[k] = clamp(prima + n, 0, 100); if (prima < 100 && e[k] >= 100) { apparecchia([speciale(k).img]); sfx('luce'); gm.pop(gm.p.cx, gm.p.y - 18, 'ENERGIA PIENA!', 'p'); gm.wd.burst(gm.p.cx, gm.p.cy, 10); } }
 
 // ---------- la scenetta a tempo fermo ----------
-function parte(gm) { const w = gm.p.who, q = speciale(w); E()[w] = 0; save.visteSp = save.visteSp || {}; const prima = !save.visteSp[q.id]; save.visteSp[q.id] = (save.visteSp[q.id] | 0) + 1; gm.scenaSp = { q, w, t: 0, dur: prima ? 150 : 74, prima }; clearInput(); sfx('faccia'); gm.wd.shots = gm.wd.shots.filter(s => s.from === 'p'); gm.stat('speciali'); trofeo('speciale'); if (Object.keys(save.visteSp).length >= 9) trofeo('novesp'); storeSave(); }
+function parte(gm) { const w = gm.p.who, q = speciale(w); E()[w] = 0; save.visteSp = save.visteSp || {}; const prima = !save.visteSp[q.id]; save.visteSp[q.id] = (save.visteSp[q.id] | 0) + 1; gm.scenaSp = { q, w, t: 0, dur: prima ? 150 : 74, prima }; apparecchia([q.img]); clearInput(); sfx('faccia'); gm.wd.shots = gm.wd.shots.filter(s => s.from === 'p'); gm.stat('speciali'); trofeo('speciale'); if (Object.keys(save.visteSp).length >= 9) trofeo('novesp'); storeSave(); }
 function disegnaScena(gm) {
   const s = gm.scenaSp, { q, t, dur, w } = s, k = Math.min(1, t / 10), col = q.c, { cx, cy } = gm.wd.view(), X = gm.p.cx - cx, Y = gm.p.feet - cy; fade(.8 * k);
   for (let i = 0; i < 34; i++) { const a = i * .185 + t * .02, r0 = 20 + (i * 29 + t * 5) % 160; rect(X + Math.cos(a) * r0, Y - 16 + Math.sin(a) * r0, 3, 3, i & 1 ? col : 'w'); } if (t < 26) { sprBody(w + '/' + (hasFrame(w + '/vittoria') ? 'vittoria' : 'salto'), X, Y - Math.min(10, t)); }

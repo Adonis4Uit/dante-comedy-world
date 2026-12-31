@@ -97,8 +97,9 @@ export class Faccia {
 
 // ---------- trofeo conquistato ----------
 export const avvisi = [];
-export function stepAvvisi() { const a = avvisi[0]; if (!a) return; if (a.t === 0) sfx('trofeo'); if (++a.t > 190) avvisi.shift(); }
+let ferme9 = false; // durante una mossa speciale o un finale i trofei aspettano: prima coprivano il titolo (0.1.22)
+export function stepAvvisi(aspetta) { const a = avvisi[0]; ferme9 = !!aspetta; if (!a || aspetta) return; if (a.t === 0) sfx('trofeo'); if (++a.t > 190) avvisi.shift(); }
 export function drawAvvisi(su) {
-  const a = avvisi[0]; if (!a) return; const w = Math.max(a.n.length * 8, 72) + 36, x = (W - w) >> 1, y = H - (su ? 50 : 30) + (a.t < 10 ? (10 - a.t) * 4 : a.t > 180 ? (a.t - 180) * 4 : 0);
+  const a = avvisi[0]; if (!a || ferme9) return; const w = Math.max(a.n.length * 8, 72) + 36, x = (W - w) >> 1, y = H - (su ? 50 : 30) + (a.t < 10 ? (10 - a.t) * 4 : a.t > 180 ? (a.t - 180) * 4 : 0);
   panel(x, y, w, 26, 'y', 'n'); spr(a.i, x + 6, y + 5); text(a.sopra || 'TROFEO!', x + 28, y + 5, 'y'); text(a.n, x + 28, y + 15, 'w');
 }

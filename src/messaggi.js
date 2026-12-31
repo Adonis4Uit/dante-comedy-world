@@ -1,7 +1,7 @@
 // Quello che si legge mentre si gioca (0.1.8): barra in alto, striscia dei messaggi che non copre, schede che fermano il gioco,
 // presentazione delle super mosse, combo finale, nomi di chi festeggia.
 import { TESTI9, DIS9 } from './abilita.js';
-import { g, W, H, PAL, spr, sprPart, sprBody, sprFeet, rect, text, scritta9, textC, wrap, panel, hit, pad, dev, save, storeSave, clamp, sign, rnd, hasFrame, frameSize, clearInput, fade, superG, tondaS } from './core.js';
+import { g, W, H, PAL, spr, sprPart, sprBody, sprFeet, rect, text, scritta9, textC, wrap, panel, hit, pad, dev, save, storeSave, clamp, sign, rnd, hasFrame, frameSize, clearInput, fade, superG, tondaS, apparecchia } from './core.js';
 import { sfx, play } from './audio.js';
 import { tasto, tastoW, ricco, scenetta, avvisi } from './quadri.js';
 import { ARMI, OGGETTI, centra, inMano, tasca, DI } from './armi.js';
@@ -108,7 +108,7 @@ Object.assign(Play.prototype, {
   primoPiano(w, lv) { const k = w === 'bea' ? 'bea' + Math.min(2, lv || 1) : w; save.superViste = save.superViste || {}; const nuova = !save.superViste[k]; if (save.nopiani || !hasFrame('tagli/' + w) || (!nuova && this.pianoT && this.t - this.pianoT < 300)) return; save.superViste[k] = (save.superViste[k] | 0) + 1; this.pianoT = this.t; this.taglio = { w, t: 0, m: SUPER[k], dur: nuova ? 132 : 78 }; this.moviola9 = 46; this.buio9 = 100; },
   drawTaglio() {
     const q = this.taglio, t = q.t, D = q.dur || 54, [, h] = frameSize('tagli/' + q.w), inn = t < 8 ? (8 - t) / 8 : t > D - 8 ? (t - D + 8) / 8 : 0, dir = q.w === 'bea' ? 1 : -1, x0 = Math.round(inn * inn * W * dir * (t > D - 8 ? -1 : 1)), Y = 44; fade(.6 * (1 - inn));
-    g.save(); for (let i = 0; i < W; i += 4) { const y = Math.round(Y + (i - 160) * .06 * dir); g.save(); g.beginPath(); g.rect(i, y - 3, 4, h + 6); g.clip(); rect(i, y - 3, 4, h + 6, 'k'); rect(i, y - 2, 4, 1, 'w'); rect(i, y + h + 1, 4, 1, 'w'); spr('tagli/' + q.w, x0 + Math.round(Math.sin(t * .1) * 2), y); g.restore(); } g.restore();
+    if (superG()) { g.save(); g.transform(1, .06 * dir, 0, 1, 0, Y - 9.6 * dir); g.beginPath(); g.rect(-2, -3, W + 4, h + 6); g.clip(); rect(-2, -3, W + 4, h + 6, 'k'); spr('tagli/' + q.w, x0, 0); rect(-2, -2, W + 4, 1, 'w'); rect(-2, h + 1, W + 4, 1, 'w'); g.restore(); } else { g.save(); for (let i = 0; i < W; i += 4) { const y = Math.round(Y + (i - 160) * .06 * dir); g.save(); g.beginPath(); g.rect(i, y - 3, 4, h + 6); g.clip(); rect(i, y - 3, 4, h + 6, 'k'); rect(i, y - 2, 4, 1, 'w'); rect(i, y + h + 1, 4, 1, 'w'); spr('tagli/' + q.w, x0 + Math.round(Math.sin(t * .1) * 2), y); g.restore(); } g.restore(); }
     if (q.m && t > 6) { const [n, d, c] = q.m, k = clamp((t - 6) / 7, 0, 1), sp = Math.round((1 - k) * 60 * -dir); bigText(n, 160 - n.length * 8 - 3 + sp, Y + h + 14, c); rect(160 - d.length * 4 - 6 - sp, Y + h + 40, d.length * 8 + 12, 13, 'k'); textC(d, Y + h + 43, 'w', null, 160 - sp); }
     if (t < 3) { g.globalAlpha = .7; rect(0, 0, W, H, 'w'); g.globalAlpha = 1; }
   },
@@ -118,7 +118,7 @@ Object.assign(Play.prototype, {
     if (t > 20 && t < 100 && (hit.a || hit.start)) f.t = 100; if (t >= 196) { this.finale = null; B.vuln = true; B.finito = true; B.hurt(99, this, { kind: 'finale', from: 'p', x: B.x, y: B.y, w: 1, h: 1, vx: this.p.face }); }
   },
   drawFinale(cx, cy) {
-    const f = this.finale, t = f.t, B = f.B, p = this.p, A = [p.who, f.coppia === p.who ? 'dante' : f.coppia], set = new Set(A), Q = COPPIE[set.has('bea') ? (set.has('dante') ? 'db' : 'b') : 'dv'];
+    const f = this.finale, t = f.t, B = f.B, p = this.p, A = [p.who, f.coppia === p.who ? 'dante' : f.coppia], set = new Set(A), Q = COPPIE[set.has('bea') ? (set.has('dante') ? 'db' : 'b') : 'dv']; if (t < 3) apparecchia([Q[1], ...A.map(w => 'tagli/' + w)]);
     if (t < 46) { // Uno sopra e uno sotto: si capisce subito chi attacca.
       const k = Math.min(1, t / 9), z = 1 - (1 - k) * (1 - k); fade(.75 * k); A.forEach((w, i) => { const [, h] = frameSize('tagli/' + w), d = i ? 1 : -1, y = i ? 104 : 24; rect(0, y - 2, W, h + 4, 'k'); spr('tagli/' + w, Math.round(d * (1 - z) * W), y); rect(0, y - 2, W, 1, 'w'); rect(0, y + h + 1, W, 1, 'w'); }); if (t > 10) { rect(0, 80, W, 23, 'k'); bigText('COMBO FINALE!', 160 - 13 * 8 - 3, 81, t & 8 ? 'y' : 'w'); }
     } else if (t < 100) { // Illustrazione a tutto schermo.
