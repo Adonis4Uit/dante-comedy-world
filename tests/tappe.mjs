@@ -22,7 +22,7 @@ const r = await pg.evaluate(() => {
   gm = metti(new D.Play(1, { tappa: 2 })); va(gm, 'ო'); tocca('up'); R['la celebrità parla'] = !!gm.talk; zitti(gm); R['e finisce negli incontri'] = !!(D.save.incontri || {}).boccaccio;
   va(gm, 'ქ'); P([], 40); tocca('up'); zitti(gm); R['copia della Commedia'] = !!(D.save.copie || {}).selva;
   // Minigiochi: si aprono, si disegnano, finiscono.
-  let ok = 0; for (const q of D.GIOCHI) { const G = metti(D.apriGioco(q.id, () => new D.Title())); P([], 20); tocca('a'); P(['right'], 20); P(['a'], 10); P([], 30); D.disegna(); if (['gioca', 'fine'].includes(G.st)) ok++; } R['dieci minigiochi'] = ok === 10; D.save.florins = 20; D.save.giochi = {}; metti(new D.SalaGiochi()); tocca('a'); R['la sala giochi vende il gettone'] = D.save.giochi.muro === 1 && D.save.florins === 5;
+  let ok = 0; for (const q of D.GIOCHI) { const G = metti(D.apriGioco(q.id, () => new D.Title())); P([], 20); tocca('a'); P(['right'], 20); P(['a'], 10); P([], 30); D.disegna(); if (['gioca', 'fine'].includes(G.st)) ok++; } R['undici minigiochi'] = ok === D.GIOCHI.length && ok === 11; D.save.florins = 20; D.save.giochi = {}; metti(new D.SalaGiochi()); tocca('a'); R['la sala giochi vende il gettone'] = D.save.giochi.muro === 1 && D.save.florins === 5;
   // Menu.
   const T = metti(new D.Title()); P([], 5); tocca('a'); R['menu aperto'] = T.menu; T.i = T.opts().indexOf('RICORDI'); tocca('a'); R['sottomenu dei ricordi'] = T.pag === 'RICORDI'; tocca('b'); R['e si torna indietro'] = T.pag === ''; R['ogni voce sta nel suo riquadro'] = ['', 'RICORDI', 'ALTRO'].every(p => { T.pag = p; return T.opts().every(o => o.length <= 14 || o.startsWith('NOVITÀ')); });
   // Pad, energia, tasti diretti.

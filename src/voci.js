@@ -226,7 +226,7 @@ export const TROFEI = [
   ['attesa', 'NUMERO 743', 'ARRIVA ALLO SPORTELLO', 'icone/m_oroscopo'],
   ['saltafila', 'IO ERO PRIMA', 'NESSUN RICHIAMO IN FILA', 'icone/m_trofei'],
   ['gemmagioca', 'CI PENSO IO', 'MANDA GEMMA AL POSTO DI DANTE', 'icone/m_labora'],
-  ['cabinato', 'RE DELLA SALA GIOCHI', 'VINCI TUTTI E 10 I MINIGIOCHI', 'icone/m_sala'],
+  ['cabinato', 'RE DELLA SALA GIOCHI', 'VINCI DIECI MINIGIOCHI DIVERSI', 'icone/m_sala'],
   ['sogno', 'BEATA INCOSCIENZA', 'SVIENI E FINISCI IN UN SOGNO', 'icone/m_nube'],
   ['ascensore', 'SESTO PIANO, FUTURO', 'ARRIVA IN CIMA ALL\'ASCENSORE', 'icone/m_portale'],
   ['novecerchi', 'BIGLIETTO COMPLETO', 'PASSA IN TUTTI E 9 I CERCHI VOLANDO', 'icone/m_viaggio'],

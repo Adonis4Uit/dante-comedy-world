@@ -9,7 +9,7 @@ import { Faccia } from './quadri.js';
 import { Play, trofeo } from './scenes.js';
 
 ENEMY_CHARS.s += 'ႠႡ'; Object.assign(NOMI_NEMICI, { 'Ⴀ': 'STATUA BARA', 'Ⴁ': 'GABBIANO LADRO' });
-for (const f of ['statua0', 'statua1', 'statua2', 'statua3', 'gabbiano0', 'gabbiano1', 'gabbiano2']) DESTRI9.add('nemici/' + f);
+for (const f of ['bara0', 'bara1', 'bara2', 'bara3', 'gabbiano0', 'gabbiano1', 'gabbiano2']) DESTRI9.add('nemici/' + f);
 const lontano23 = (e, gm) => gm.p.cx - e.x - e.w / 2;
 const dico23 = (gm, w, n, s) => { gm.fac = new Faccia(w, n, s, 1); gm.facT = 240; };
 const uno23 = L => L[Math.floor(rnd(L.length))];
@@ -18,7 +18,7 @@ const tappa23 = gm => gm.i >= 0 && gm.tappa && !gm.arena && !gm.sfida && !gm.def
 
 // ---------- 16. la statua che bara: si muove solo quando sbatti le palpebre. E giura di no ----------
 const GIURA = ['IO? FERMISSIMA', 'È IL VENTO', 'SEI TU CHE TI AVVICINI', 'SONO DI CARRARA', 'CHE SGUARDO!', 'ERO GIÀ QUI. DAL 1300'];
-MAKE['Ⴀ'] = s => new Enemy(s, { fr: 'nemici/statua', w: 20, h: 38, hp: 3, statua23: 1, salta: 0, scoperta: 0, fischia: 0, giri23: 0, parola: 'È DI MARMO', para() { return !this.scoperta && !this.salta; },
+MAKE['Ⴀ'] = s => new Enemy(s, { fr: 'nemici/bara', w: 20, h: 38, hp: 3, statua23: 1, salta: 0, scoperta: 0, fischia: 0, giri23: 0, parola: 'È DI MARMO', para() { return !this.scoperta && !this.salta; },
   ai(gm) {
     this.vy = Math.min((this.vy || 0) + .28, 4.6); gm.wd.move(this, this.salta > 0 ? this.face * 1.9 : 0, this.vy); if (this.ground) this.vy = 0; if (this.y > gm.wd.h * 16 + 30) { this.gone = true; this.s.dead = true; }
     if (this.salta > 0) { if (--this.salta === 0 || this.hitX) { this.salta = 0; this.scoperta = 54; gm.pop(this.x + 10, this.y - 8, 'UFFA', 'l'); } } else if (this.scoperta > 0) { if (--this.scoperta === 0) sfx('atterra'); } else if (this.fischia > 0 && --this.fischia % 16 === 0) gm.wd.part(this.x + 10 + this.face * 12, this.y + 8, this.face * .6, -.4, 34, { f: 'nota' });
@@ -71,7 +71,7 @@ function passoMetro(gm) { if (!(gm.metro23 > 0) || !calmo23(gm)) return; gm.metr
 function disegnaMetro(gm) { if (!(gm.metro23 > 0) || gm.talk || gm.win) return; const X = 30, Y = 58; sprFeet('scena/metronomo', X, Y); const a = Math.sin((gm.metro23 % 88) / 88 * 6.283) * .6; g.save(); g.translate(X, Y - 6); g.rotate(a); rect(-1, -20, 2, 20, 'k'); rect(-2, -17, 4, 4, 'y'); g.restore(); rect(X - 15, Y + 2, 30, 4, 'k'); rect(X - 14, Y + 3, Math.round(28 * gm.metro23 / 600), 2, 'y'); }
 
 // ---------- 72. le previsioni del tempo: non ne indovina una ----------
-const METEO23 = [
+export const METEO23 = [
   { s: 'OGGI SOLE PIENO, SENZA UNA NUVOLA.', i: 'sole', k: 'pioggia', d: 'SOLE PIENO, EH? HO LA TUNICA CHE PESA VENTI CHILI.' }, { s: 'NESSUN OGGETTO IN CADUTA. USCITE TRANQUILLI.', i: 'calma', k: 'fiorini', d: 'PIOVONO SOLDI! ADORO CHI SBAGLIA!' },
   { s: 'PIOGGIA FORTE. PORTATE L\'OMBRELLO.', i: 'pioggia', k: 'sole', d: 'IO L\'OMBRELLO L\'HO PORTATO. MI SENTO UN CRETINO.' }, { s: 'ARIA IMMOBILE. NON SI MUOVE UNA FOGLIA.', i: 'calma', k: 'vento', d: 'MI È APPENA PASSATO DAVANTI UN ALBERO.' }, { s: 'VENTI GRADI SOTTO ZERO. COPRITEVI BENE.', i: 'neve', k: 'sole', d: 'SIAMO ALL\'INFERNO. CHI GLI HA DATO IL LAVORO?' },
 ];
@@ -90,11 +90,11 @@ function disegnaMeteo(gm) {
 }
 
 // ---------- 74. le risate registrate, come nei telefilm: quasi sempre al momento sbagliato ----------
-function passoRisate(gm) {
+function passoNastro23(gm) {
   if (save.norisate) return; if (gm.rid23 > 0) gm.rid23--; gm.ridA = (gm.ridA === undefined ? 1500 : gm.ridA) - 1; if (gm.ridA > 0 || gm.arena || gm.def.muta) return; const p = gm.p, male = p.hurtT === 18 && !p.dead, sviene = p.dead === 40, caso = calmo23(gm) && !gm.fac && Math.abs(p.vx) < .1 && gm.t % 900 === 450;
   if ((male && rnd() < .5) || sviene || caso) { gm.rid23 = 96; gm.ridA = 2600; sfx(sviene && rnd() < .5 ? 'applauso9' : 'risata9'); gm.ridS = caso ? 'RISATE (?)' : 'RISATE'; if (caso) gm.ridD = 60; } if (gm.ridD > 0 && --gm.ridD === 0 && calmo23(gm)) dico23(gm, p.who, 2, uno23(['CHI RIDE? NON HO DETTO NIENTE.', 'SCUSATE, DOV\'ERA LA BATTUTA?', 'MAESTRO, CI SONO DELLE VOCI. E RIDONO.']));
 }
-function disegnaRisate(gm) { if (!(gm.rid23 > 0) || gm.talk) return; const s = gm.ridS || 'RISATE', w = s.length * 8 + 16, x = 160 - w / 2, y = 22, on = (gm.rid23 >> 3) & 1; tondaS(x - 2, y - 2, w + 4, 19, 4, '#000'); tondaS(x, y, w, 15, 3, on ? '#e03018' : '#601008'); textC(s, y + 4, on ? 'w' : 'o'); for (let i = 0; i < 8; i++) rect(x + 4 + i * (w - 10) / 7, y - 1, 2, 1, on ? 'y' : 'b'); }
+function disegnaNastro23(gm) { if (!(gm.rid23 > 0) || gm.talk) return; const s = gm.ridS || 'RISATE', w = s.length * 8 + 16, x = 160 - w / 2, y = 22, on = (gm.rid23 >> 3) & 1; tondaS(x - 2, y - 2, w + 4, 19, 4, '#000'); tondaS(x, y, w, 15, 3, on ? '#e03018' : '#601008'); textC(s, y + 4, on ? 'w' : 'o'); for (let i = 0; i < 8; i++) rect(x + 4 + i * (w - 10) / 7, y - 1, 2, 1, on ? 'y' : 'b'); }
 
 // ---------- 84. contro il tuo fantasma: la tua corsa migliore, che ti prende in giro ----------
 const CHI23 = ['dante', 'bea', 'virgilio', 'gemma'], POSE23 = ['fermo0', 'corsa0', 'corsa1', 'corsa2', 'corsa3', 'salto', 'cade', 'abbassa']; let archivio23 = null;
@@ -128,7 +128,7 @@ export function mettiColori() {
 // ---------- agganci ----------
 {
   const passo = Play.prototype.step, disegna = Play.prototype.draw, monta = Play.prototype.build;
-  Play.prototype.build = function (c) { monta.call(this, c); this.bat23 = 0; this.metro23 = 0; if (save.rubata23) { const R = save.rubata23; save.rubata23 = null; if (R.a) { save.arma = save.arma || {}; save.arma[R.w] = save.arma[R.w] || R.a; } } const C = new Set(this.wd.spawns.map(s => s.c)), L = []; if (C.has('Ⴀ')) L.push('nemici/statua0'); if (C.has('Ⴁ')) L.push('nemici/gabbiano0'); if (L.length) apparecchia(L); };
-  Play.prototype.step = function () { passo.call(this); if (!this.control && !this.win && !this.p.dead) return; palpebre23(this); passoMetro(this); passoMeteo(this); passoRisate(this); passoFantasma(this); if (this.win === 2 && save.rubata23) { rendi23(this, this.p.cx, this.p.y); this.pop(this.p.cx, this.p.y - 30, 'IL GABBIANO TE LA SPEDISCE', 'w'); } };
-  Play.prototype.draw = function () { disegna.call(this); if (this.pause || this.scheda || this.rapida || this.taglio || this.finale || this.scenaSp) return; disegnaMeteo(this); disegnaMetro(this); disegnaRisate(this); disegnaPalpebre(this); };
+  Play.prototype.build = function (c) { monta.call(this, c); this.bat23 = 0; this.metro23 = 0; if (save.rubata23) { const R = save.rubata23; save.rubata23 = null; if (R.a) { save.arma = save.arma || {}; save.arma[R.w] = save.arma[R.w] || R.a; } } const C = new Set(this.wd.spawns.map(s => s.c)), L = []; if (C.has('Ⴀ')) L.push('nemici/bara0'); if (C.has('Ⴁ')) L.push('nemici/gabbiano0'); if (L.length) apparecchia(L); };
+  Play.prototype.step = function () { passo.call(this); if (!this.control && !this.win && !this.p.dead) return; palpebre23(this); passoMetro(this); passoMeteo(this); passoNastro23(this); passoFantasma(this); if (this.win === 2 && save.rubata23) { rendi23(this, this.p.cx, this.p.y); this.pop(this.p.cx, this.p.y - 30, 'IL GABBIANO TE LA SPEDISCE', 'w'); } };
+  Play.prototype.draw = function () { disegna.call(this); if (this.pause || this.scheda || this.rapida || this.taglio || this.finale || this.scenaSp) return; disegnaMeteo(this); disegnaMetro(this); disegnaNastro23(this); disegnaPalpebre(this); };
 }
