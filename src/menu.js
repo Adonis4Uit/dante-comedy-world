@@ -1,9 +1,10 @@
 // La schermata del titolo: i tre regni della Commedia in un solo quadro, e il menu del viaggio.
-import { g, W, H, PAL, spr, sprFeet, sprBody, rect, text, textC, save, hit, clamp, rnd, hasFrame, frameSize, app } from './core.js';
+import { g, W, H, PAL, spr, sprFeet, sprBody, rect, text, textC, wrap, save, hit, clamp, rnd, hasFrame, frameSize, superG, pulviscolo } from './core.js';
+import { alone, ombraS } from './supera.js';
 import { sfx } from './audio.js';
 import { tasto, tastoW } from './quadri.js';
 import { LEVELS } from './levels.js';
-import { go, Title } from './scenes.js';
+import { go, Title, app } from './scenes.js';
 import { CELEBRI, VIAGGIATORI } from './portali.js';
 import { COPIE } from './mondi.js';
 import { tappaMax, nomeTappa } from './tappe.js';
@@ -17,6 +18,26 @@ export function drawRegni(t) {
   if (hasFrame('boss/caronte0')) { const k = (t * .1) % 130, [w, h] = frameSize('boss/caronte0'); mini(.42, 328 - k, 86 + Math.sin(t * .06), () => spr('boss/caronte0', -(w >> 1), -h)); }
   { const k = (t * .16) % 250, x = 78 + k, y = 92 + Math.sin(k * .02) * 2; mini(.6, x, y, () => sprBody('dante/corsa' + ((t >> 3) & 3), 0, 0)); mini(.6, x - 15, y, () => sprBody('virgilio/corsa' + ((t >> 3) & 1), 0, 0)); }
   for (let i = 0; i < 34; i++) { const k = (t * (.4 + (i % 5) * .12) + i * 29) % 100, x = 192 + Math.sin(i * 7 + t * .012) * (30 + k * .75), y = 178 - k; g.globalAlpha = 1 - k / 100; rect(x, y, i % 4 ? 1 : 2, i % 4 ? 1 : 2, i & 1 ? 'o' : 'y'); } g.globalAlpha = 1; if (t % 170 > 8) for (const d of [-7, 4]) { rect(192 + d, 160, 4, 3, 'k'); rect(192 + d + 1, 161, 2, 1, (t >> 4) & 1 ? 'y' : 'r'); }
+}
+// La grande discesa (0.1.22): il Paradiso, il castello e i nove cerchi, Lucifero che si affaccia, i tre eroi in posa. Tutto si muove piano, a strati.
+export const TIT22 = ['sfondi/discesa', 'titolo/luci', 'titolo/eroi0', 'titolo/eroi1', 'titolo/eroi2', 'titolo/eroi3', 'titolo/eroi4', 'titolo/eroi5'];
+const DIC22 = [['dante', 'STAVOLTA NON SVENGO.'], ['virgilio', 'LO DISSE ANCHE IERI.'], ['bea', 'ALZATE IL VOLUME!'], ['lucifero', 'BENVENUTI! SI PAGA ALL\'USCITA.'], ['dante', 'QUANTI SCALINI SONO?'], ['virgilio', 'NOVE CERCHI. ZERO ASCENSORI.'], ['bea', 'CHI ARRIVA ULTIMO PORTA L\'AMPLIFICATORE.'], ['lucifero', 'CHI HA LASCIATO LA PORTA APERTA?']];
+export function drawDiscesa(t, menu) {
+  const L = Math.sin(t * .006) * 7, piano = (n, k, f) => { g.save(); g.translate(L * k, 0); f(n); g.restore(); }, ride = t % 520 > 330 && t % 520 < 450 && t > 200, lampo = t % 640 > 600 && ((t >> 2) & 1) && t % 640 < 616;
+  // Fondo, appena più grande dello schermo, perché può scorrere.
+  g.save(); g.translate(160 + L * -.45, 90 + Math.cos(t * .005) * 1.5); g.scale(1.06, 1.06); g.translate(-160, -90); g.imageSmoothingEnabled = superG(); spr('sfondi/discesa', 0, 0); g.restore();
+  for (let i = 0; i < 26; i++) { const x = 92 + (i * 53) % 160, y = (i * 37) % 44 + 2; if ((t + i * 23) % 110 > 64) rect(x, y, 1, 1, 'wyc'[i % 3]); } { const st = t % 470; if (st < 30) for (let i = 0; i < 8; i++) { g.globalAlpha = 1 - i / 8; rect(96 + st * 5 - i * 4, 6 + st * 1.4 - i * 1.1, 2, 1, i ? 'c' : 'w'); } g.globalAlpha = 1; }
+  if (superG()) { alone(36, 16, 46 + Math.sin(t * .05) * 5, '#ffd070', .32); alone(160, 150, 74 + Math.sin(t * .04) * 8, '#60d0ff', .26); alone(286, 24, lampo ? 60 : 22, '#c0a0ff', lampo ? .8 : .22); } if (lampo) { g.globalAlpha = .22; rect(0, 0, W, H, 'w'); g.globalAlpha = 1; }
+  // Scintille che salgono dalla voragine.
+  pulviscolo(true); for (let i = 0; i < 40; i++) { const k = (t * (.35 + (i % 5) * .11) + i * 31) % 130, x = 160 + Math.sin(i * 7 + t * .01) * (24 + k * 1.05) + L * .2, y = 158 - k * .95; g.globalAlpha = Math.max(0, 1 - k / 130); rect(x, y, i % 4 ? 1 : 2, i % 4 ? 1 : 2, i % 3 ? 'o' : 'y'); } g.globalAlpha = 1; pulviscolo(false);
+  // Lucifero sale dal fondo, si affaccia e ogni tanto ride: trema tutto.
+  if (hasFrame('titolo/luci')) { const [a, b] = frameSize('titolo/luci'), su = Math.min(1, Math.max(0, (t - 70) / 90)), y = 167 + (1 - su) * (1 - su) * 120 + Math.sin(t * .03) * 2 + (ride ? ((t >> 1) & 1) - 2 : 0) + (menu ? 34 : 0), z = .82 + (ride ? .012 : 0); g.save(); g.beginPath(); g.rect(0, 0, W, 170); g.clip(); piano(0, .35, () => { g.translate(160, y); g.scale(z, z); spr('titolo/luci', -(a >> 1), -b); }); g.restore(); if (ride && !menu) for (let i = 0; i < 3; i++) { const k = (t * 1.4 + i * 34) % 90; g.globalAlpha = Math.max(0, 1 - k / 90); text('AH', [104, 152, 200][i] + Math.sin(k * .1) * 5, 78 - k * .4, 'y', 'k'); } g.globalAlpha = 1; }
+  if (menu) return;
+  // Gli eroi, un passo avanti a tutti. Dante cambia faccia quando l'altro ride.
+  const E = [[ride ? 1 : 0, 48, 0], [(t % 96) < 22 || (t % 96 > 30 && t % 96 < 40) ? 3 : 2, 160, 10], [t % 610 > 500 ? 5 : 4, 272, 20]]; E.forEach(([n, x, d], i) => { const f = 'titolo/eroi' + n; if (!hasFrame(f)) return; const [a, b] = frameSize(f), k = Math.min(1, Math.max(0, (t - 8 - d) / 16)), y = 174 - (1 - k) * (1 - k) * 190, s = 1 + Math.sin(t * .06 + i * 2) * .008, z = t - 24 - d; if (superG()) ombraS(x + L * .9, 172, 26, .55); g.save(); g.translate(x + L * .9 + (i === 0 && ride ? (t & 2) - 1 : 0), y); const m = i === 1 ? .8 : .95; g.scale(m * (2 - s + (z > 0 && z < 8 ? .05 : 0)), m * (s - (z > 0 && z < 8 ? .07 : 0))); spr(f, -(a >> 1), -b); g.restore(); });
+  if (t % 96 < 26 && t > 60) { const k = t % 96; g.globalAlpha = 1 - k / 26; for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, r = 22 + k * 2.6; rect(160 + L + Math.cos(a) * r - 1, 128 + Math.sin(a) * r * .62 - 1, 3, 3, 'pyw'[i % 3]); } g.globalAlpha = 1; for (const s of [-1, 1]) spr('nota', 156 + s * (34 + k) + L, 112 - k * .8); }
+  // Una battuta ogni tanto, sopra la testa di chi parla.
+  const q = t % 460, D = DIC22[Math.floor(t / 460) % DIC22.length]; if (t > 150 && q < 150) { const R = wrap(D[1], 15), w = Math.max(...R.map(r => r.length)) * 8 + 10, h = R.length * 9 + 7, x0 = { dante: 48, bea: 160, virgilio: 272, lucifero: 160 }[D[0]], x = clamp(x0 - (w >> 1), 3, W - w - 3), y = D[0] === 'lucifero' ? 74 : D[0] === 'bea' ? 88 - h : 76 - h, a = Math.min(1, q / 8, (150 - q) / 10); g.globalAlpha = a; rect(x, y, w, h, 'k'); rect(x + 1, y + 1, w - 2, h - 2, 'w'); for (let i = 0; i < 4; i++) { rect(x0 - 4 + i, y + h - 1 + i, 8 - i * 2, 1, 'w'); } R.forEach((r, i) => text(r, x + 5, y + 4 + i * 9, 'k')); g.globalAlpha = 1; }
 }
 // ---------- voci del menu ----------
 export const VOCI_MENU = { // icona e tre righe, al massimo 25 lettere l'una

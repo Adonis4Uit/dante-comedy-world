@@ -60,19 +60,32 @@ canvas{display:none;image-rendering:crisp-edges;image-rendering:pixelated;pointe
 #gioco.botta{animation:botta .22s linear}
 @media(prefers-reduced-motion:reduce){#gioco.botta,.t.cambia{animation:none}}
 .cinema:not(.cabinato) .t{visibility:hidden}
+/* la sala del computer */
+#sala{display:none;inset:0;background:#0c0814 center/cover no-repeat;transition:background-image .3s}#ora{position:absolute;inset:0;pointer-events:none}#quadro9{position:absolute;top:0;height:100%;box-sizing:border-box;border:0 solid transparent}
+#logoP{display:none;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.65))}
+.sala #schermo{box-shadow:0 0 0 2px #000,0 18px 70px 12px rgba(0,0,0,.75),0 0 90px 10px rgba(255,190,90,.16)}
+#interruttore,#nero,#misuraT{display:none}
+.sala #interruttore{display:block;width:40px;height:20px;border-radius:5px;background:#1a1420;box-shadow:0 0 0 2px #000,0 0 0 3px rgba(255,255,255,.18);cursor:pointer}
+#interruttore i{position:absolute;left:3px;top:3px;width:16px;height:14px;border-radius:3px;background:#d82800;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.35);transition:left .1s,background .1s}#interruttore.giu i{left:21px;background:#5a5468}
+#nero.spegne,#nero.accende{display:block;background:#000;pointer-events:none;overflow:hidden}#nero::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1px;background:#fff;box-shadow:0 0 24px 8px #bfe8ff}
+#nero.spegne{animation:nero9 .3s}#nero.spegne::after{animation:riga9 .42s forwards}@keyframes nero9{0%{clip-path:inset(0 0 0 0);background:transparent}40%{background:#000}}@keyframes riga9{0%{transform:scale(1,60);opacity:.8}45%{transform:scale(1,1);opacity:1}80%{transform:scale(.01,1);opacity:1}100%{transform:scale(0,0);opacity:0}}
+#nero.accende{animation:via9 .4s forwards}#nero.accende::after{animation:riga9 .4s reverse}@keyframes via9{60%{opacity:1}100%{opacity:0}}
+#misuraT{display:block;left:50%;top:16px;transform:translateX(-50%);background:rgba(10,4,20,.86);color:#f8d838;font:700 15px ui-monospace,Menlo,Consolas,monospace;padding:7px 16px;border-radius:9px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+.sala #legenda{text-align:center;color:#f8ecd0}.sala #legenda>div{background:rgba(10,4,20,.72);border-radius:8px;padding:4px 10px 5px 2px;margin:0 2px}#legenda b{transition:transform .06s,background .06s}#legenda b.giu{transform:translateY(2px);background:#f8d838;box-shadow:0 0 0 #a0a0a8}
+#foglio{position:fixed;inset:0;z-index:99;display:none;flex-direction:column;background:#fff;color:#222;font:13px Arial,sans-serif;cursor:default}#foglio header{background:#1f6b45;color:#fff;padding:9px 14px}#foglio nav{display:flex;gap:18px;padding:7px 14px;background:#f1f3f1;border-bottom:1px solid #ccc}#foglio p{margin:0;padding:6px 14px;border-bottom:1px solid #ccc;font-family:monospace}#foglio p i{color:#888;margin-right:12px}#foglio table{border-collapse:collapse;flex:1;overflow:hidden}#foglio th{background:#eef0ee;color:#666;font-weight:400;border:1px solid #d5d8d5;min-width:34px}#foglio td{border:1px solid #e0e3e0;padding:4px 8px;min-width:120px;text-align:right}#foglio td:nth-child(2){text-align:left;min-width:220px}#foglio footer{padding:7px 14px;background:#f1f3f1;border-top:1px solid #ccc;color:#555}#foglio em{float:right;color:#999}
 </style>
 </head>
 <body>
 <div id="gioco">
 <div id="bordi"></div>
 <div id="attesa">CARICO…</div>
-<div class="lato" id="latoS"></div>
+<div id="sala"><div id="quadro9"></div><div id="ora"></div></div><img id="logoP" alt=""><div class="lato" id="latoS"></div>
 <div class="lato" id="latoD"></div>
 <canvas id="insegna" role="img" aria-label="Insegna: Dante, Beatrice e Virgilio"></canvas>
 <canvas id="pannello"></canvas>
 <canvas id="barra"></canvas>
 <canvas id="schermo" width="320" height="180" role="img" aria-label="Dante Comedy World, gioco a piattaforme"></canvas>
-<div id="vetro"></div>
+<div id="vetro"></div><div id="nero"></div><div id="interruttore" role="button" tabindex="-1" aria-label="Accendi e spegni lo schermo" title="Accendi e spegni"><i></i></div><div id="misuraT" aria-live="polite"></div>
 <canvas id="luci"></canvas>
 <canvas class="t" id="croce"></canvas>
 <canvas class="t" id="ta"></canvas>

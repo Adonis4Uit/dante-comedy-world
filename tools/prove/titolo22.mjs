@@ -1,0 +1,6 @@
+// titolo22.mjs : la schermata iniziale nelle tre grafiche, ferma e col menu, computer e telefono. Foto in /tmp/shots
+import { apri } from '../../tests/comune.mjs'; import fs from 'fs'; fs.rmSync('/tmp/shots', { recursive: true, force: true }); fs.mkdirSync('/tmp/shots');
+const { b, pg, err } = await apri({ width: 1920, height: 1080 }, { deviceScaleFactor: 1 }); let i = 0;
+const scatta = async (gr, t, menu) => { await pg.evaluate(async ([gr, t, menu]) => { const D = DCW; D.ferma = true; D.save.grafica = gr; if (gr === 32) await D.accendiSuper(); D.rifai(); D.fit(); const s = D.app.scene = new D.Title(); D.app.next = null; s.t = t; D.disegna(); }, [gr, t, menu]); await pg.waitForTimeout(500); await pg.evaluate(([t, menu]) => { const s = DCW.app.scene; for (let k = 0; k < 30; k++) { DCW.stepInput(); s.step(); } if (menu) { s.menu = true; for (let k = 0; k < 40; k++) s.step(); } s.t = t; DCW.disegna(); }, [t, menu]); await pg.waitForTimeout(150); await pg.locator('#schermo').screenshot({ path: `/tmp/shots/${i++}_${gr}_${t}${menu ? 'm' : ''}.png` }); };
+await scatta(32, 230); await scatta(32, 400); await scatta(32, 300, 1); await scatta(16, 230); await scatta(8, 230); await scatta(8, 300, 1);
+console.log(err.slice(0, 4)); await b.close(); process.exit(0);

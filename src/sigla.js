@@ -1,6 +1,6 @@
 // Sigla d'apertura: chi presenta, i personaggi uno per uno, la gran corsa e il titolo. Si salta con qualsiasi tasto.
 import { conScelta } from './prima.js';
-import { g, W, H, PAL, spr, sprBody, sprFeet, sprPart, rect, text, textC, wrap, fade, hit, rnd, frameSize, clamp } from './core.js';
+import { g, W, H, PAL, spr, sprBody, sprFeet, sprPart, rect, text, textC, wrap, fade, hit, rnd, frameSize, clamp, apparecchia, superG } from './core.js';
 import { play, sfx, initAudio } from './audio.js';
 import { drawBolt } from './world.js';
 import { tasto, tastoW } from './quadri.js';
@@ -28,7 +28,7 @@ const CARTE = [
 ];
 const BAR = 80, T1 = BAR * 2, T2 = T1 + BAR * CARTE.length, T3 = T2 + BAR * 3, FINE = T3 + 290;
 export class Sigla {
-  constructor(then) { this.cinema = true; this.then = then; this.t = 0; this.shake = 0; app.ui = 'menu'; play('sigla'); }
+  constructor(then) { this.cinema = true; this.then = then; this.t = 0; this.shake = 0; app.ui = 'menu'; play('sigla'); apparecchia([...CARTE.map(c => 'sigla/' + c[0]), 'sfondi/carica', 'sfondi/discesa', 'titolo/luci', 'titolo/logo']); }
   tap() { return true; }
   step() {
     const t = ++this.t; if (this.shake) this.shake--;
@@ -51,7 +51,7 @@ export class Sigla {
   carta([id, nome, dice, c1, c2], k, i) {
     const f = 'sigla/' + id, [a, b] = frameSize(f), dx = i & 1 ? 1 : -1, q = k < 10 ? (10 - k) ** 2 * 2.2 : 0; rect(0, -4, W, H + 8, c2);
     // Raggi veloci in diagonale dietro al personaggio.
-    for (let y = -4; y < H + 4; y += 4) { const o = ((y * 3 + this.t * 7 * -dx) % 96 + 96) % 96; for (let x = -96; x < W; x += 96) rect(x + o + (y & 4 ? 9 : 0), y, 46, 4, c1); }
+    if (superG()) { g.fillStyle = PAL[c1] || c1; for (let j = -3; j < 8; j++) { const x = j * 62 + (this.t * 3.2 * -dx % 62 + 62) % 62; g.beginPath(); g.moveTo(x, -4); g.lineTo(x + 30, -4); g.lineTo(x + 30 + 64, H + 4); g.lineTo(x + 64, H + 4); g.fill(); } const G = g.createRadialGradient(i & 1 ? W - 60 : 60, 100, 10, i & 1 ? W - 60 : 60, 100, 230); G.addColorStop(0, 'rgba(255,255,255,.35)'); G.addColorStop(.35, 'rgba(255,255,255,0)'); G.addColorStop(1, 'rgba(0,0,30,.5)'); g.fillStyle = G; g.fillRect(0, -4, W, H + 8); } else for (let y = -4; y < H + 4; y += 4) { const o = ((y * 3 + this.t * 7 * -dx) % 96 + 96) % 96; for (let x = -96; x < W; x += 96) rect(x + o + (y & 4 ? 9 : 0), y, 46, 4, c1); }
     rect(0, -4, W, 22, 'k'); rect(0, H - 18, W, 24, 'k');
     const px = (i & 1 ? W - a - 14 : 14) + dx * q, py = H - 18 - b + (k > 20 && (k >> 3) & 1 ? 1 : 0); if (k < 16) spr(f, px + 4, py, false, PAL.k); spr(f, px, py);
     const x0 = i & 1 ? 12 : W - 12, w = nome.length * 16, nx = i & 1 ? x0 : x0 - w, z = k < 14 ? (14 - k) ** 2 * 1.6 : 0; if (k > 4) bigText(nome, clamp(nx, 4, W - w - 4) - dx * z, 40, 'w');

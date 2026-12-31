@@ -46,7 +46,10 @@ export function mettiVestiS(f) { vestiS = f; }
 // Se il telefono fatica, la super grafica si alleggerisce da sola: tre punti per punto, senza primo piano né veli.
 export let leggera = 0;
 export function mettiLeggera(v) { leggera = v; }
-export function mettiZ(forza) { const z = forza || (superG() ? leggera ? 3 : 4 : 2); if (z === Z && buf.width === W * z) return false; Z = z; buf.width = W * Z; buf.height = H * Z; g.setTransform(Z, 0, 0, Z, 0, 0); g.imageSmoothingEnabled = z > 2; return true; }
+// Sui monitor grandi la super grafica si disegna più fitta: testi, luci e forme restano nitidi (0.1.22).
+export let fine9 = 0;
+export function mettiFine(v) { fine9 = v; }
+export function mettiZ(forza) { const z = forza || (superG() ? leggera ? 3 : fine9 || 4 : 2); if (z === Z && buf.width === W * z) return false; Z = z; buf.width = W * Z; buf.height = H * Z; g.setTransform(Z, 0, 0, Z, 0, 0); g.imageSmoothingEnabled = z > 2; return true; }
 const uguale0 = k => { if (atlas === base) return true; const f = FRAMES[k], o = ORIG[k]; if (!o || o[0] !== f[0] || o[1] !== f[1]) return false; if (!orig) orig = leggi(base, base.width, base.height); if (!lett) lett = leggi(atlas, atlas.width, atlas.height); const a = punti(lett, f[0], f[1], f[2], f[3]), b = punti(orig, f[0], f[1], f[2], f[3]); for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
 const leggi = (im, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(im, 0, 0); return q; };
 const punti = (q, x, y, w, h) => new Uint32Array(q.getImageData(x, y, w, h).data.buffer);
@@ -67,8 +70,13 @@ function ombreggia(a, w, h, bordi) {
 // Virgilio ha due serie di disegni piccoli, col naso nuovo e quelli di prima (vprima/…): qui si scambiano di posto (0.1.22).
 let vScambio = false;
 export function scambiaV(on, BASE) { if (on === vScambio) return; vScambio = on; for (const k in ORIG) if (k.startsWith('vprima/')) { const a = 'virgilio/' + k.slice(7); for (const T of [ORIG, HDF, BASE]) { const q = T[a]; T[a] = T[k]; T[k] = q; } } }
+// Le illustrazioni grandi (speciali, introduzione, titolo) si aprono solo quando servono: finché non sono pronte si usa il disegno a 16 bit (0.1.22).
+function prontaS(s) {
+  const I = SUP.img, i = s[0], v = I[i]; if (!v || typeof v !== 'string') return !!(v && v.width); if (!SUP.apre) SUP.apre = {}; if (SUP.apre[i]) return false; SUP.apre[i] = 1; const im = new Image(); im.onload = () => { (im.decode ? im.decode().catch(() => 0) : Promise.resolve()).then(() => { I[i] = im; for (const f of [fonti, ...Object.values(fontiE)]) for (const k in f) if (SUP.f[k] && SUP.f[k][0] === i) delete f[k]; }); }; im.src = v; return false;
+}
+export const apparecchia = L => { if (superG()) for (const k of L) if (SUP.f[k]) prontaS(SUP.f[k]); };
 export function fonte(k) {
-  const M9 = epoca ? fontiE[epoca] : fonti; if (M9[k]) return M9[k]; if (superG()) { const s = SUP.f[k]; if (s && uguale0(k)) return (M9[k] = [SUP.img[s[0]], s[1] + s[5], s[2] + s[6], 4, s]); if (vestiS && atlas !== base) { const v = vestiS(k); if (v) return (M9[k] = v); } }
+  const M9 = epoca ? fontiE[epoca] : fonti; if (M9[k]) return M9[k]; if (superG()) { const s = SUP.f[k]; if (s && uguale0(k) && prontaS(s)) return (M9[k] = [SUP.img[s[0]], s[1] + s[5], s[2] + s[6], s[7] || 4, s]); if (vestiS && atlas !== base) { const v = vestiS(k); if (v) return (M9[k] = v); } }
   const f = FRAMES[k], bella = sedici(), faccia = VOLTI_HD.test(k); if (!bella && !faccia) return (M9[k] = [atlas, f[0], f[1], 1]);
   const hd = HDF[k], o = ORIG[k], w = f[2] * 2, h = f[3] * 2; if (!lett) lett = atlas === base ? orig || (orig = leggi(base, base.width, base.height)) : leggi(atlas, atlas.width, atlas.height); let a = null, z = null;
   if (hd && o && o[0] === f[0] && o[1] === f[1] && fogliHD[hd[0]]) {
@@ -113,7 +121,7 @@ export function spr(name, x, y, flip = false, tint = null, flipY = false) {
   x = Math.round(x); y = Math.round(y);
   if (x > W || y > H || x + f[2] < 0 || y + f[3] < 0) return;
   const q = fonte(name), src = tint ? tinted(name, tint) : q[0], m = q[4];
-  if (m) { const a = m[5] / 4, b = m[6] / 4, w = m[3] / 4, h = m[4] / 4, X = tint ? 0 : m[1], Y = tint ? 0 : m[2]; if (!flip && !flipY) { g.drawImage(src, X, Y, m[3], m[4], x - a, y - b, w, h); return; } g.save(); g.translate(x + (flip ? f[2] : 0), y + (flipY ? f[3] : 0)); g.scale(flip ? -1 : 1, flipY ? -1 : 1); g.drawImage(src, X, Y, m[3], m[4], -a, -b, w, h); g.restore(); return; }
+  if (m) { const z9 = m[7] || 4, a = m[5] / z9, b = m[6] / z9, w = m[3] / z9, h = m[4] / z9, X = tint ? 0 : m[1], Y = tint ? 0 : m[2]; if (!flip && !flipY) { g.drawImage(src, X, Y, m[3], m[4], x - a, y - b, w, h); return; } g.save(); g.translate(x + (flip ? f[2] : 0), y + (flipY ? f[3] : 0)); g.scale(flip ? -1 : 1, flipY ? -1 : 1); g.drawImage(src, X, Y, m[3], m[4], -a, -b, w, h); g.restore(); return; }
   const sx = tint ? 0 : q[1], sy = tint ? 0 : q[2], sw = f[2] * q[3], sh = f[3] * q[3];
   if (!flip && !flipY) { g.drawImage(src, sx, sy, sw, sh, x, y, f[2], f[3]); return; }
   g.save();
