@@ -7045,5 +7045,24 @@
   "alta": {
    "titolo/luci": 142
   }
+ },
+ "fie": {
+  "col": 1,
+  "righe": 1,
+  "z": 6,
+  "scala": 0.4,
+  "nomi": [
+   "sigla/fiere"
+  ],
+  "misure": {
+   "sigla/fiere": [
+    150,
+    110,
+    67
+   ]
+  },
+  "alta": {
+   "sigla/fiere": 110
+  }
  }
 }
