@@ -8,9 +8,9 @@ from scipy import ndimage as nd
 U, NF, CA = sys.argv[1:4]; TUTTI = json.load(open(NF)); P = []
 for f in sys.argv[4:]:
     N = TUTTI[f]; Z9 = int(os.environ.get('Z', N['z'])); N['scala'] *= Z9 / N['z']; N['z'] = Z9; im = Image.open(f'{CA}/{f}.png').convert('RGBA'); A = np.asarray(im).copy(); a = A[..., 3].astype(int); a = np.clip((a - 88) * 1.75, 0, 255).astype(int) if not N.get('alone') else np.where(a > 238, 255, np.where(a < 16, 0, a)); A[..., 3] = a;   # via gli aloni grigi attorno ai contorni
-     H, W = a.shape; col, rig = N['col'], N['righe']; z = N['z']
+    H, W = a.shape; col, rig = N['col'], N['righe']; z = N['z']
     lab, k = nd.label(nd.binary_dilation(a > 70, iterations=2)); ob = nd.find_objects(lab); area = nd.sum(a > 70, lab, range(1, k + 1)); ix = [i for i in range(k) if area[i] > 60]; RGB = A[..., :3].astype(float); lum = RGB.mean(-1); sat = RGB.max(-1) - RGB.min(-1); ml, ms = nd.mean(lum, lab, range(1, k + 1)), nd.mean(sat, lab, range(1, k + 1)); ix = [i for i in ix if not (area[i] < 5000 and 42 < ml[i] < 135 and ms[i] < 60)];   # e le macchioline di sporco
-     ix.sort(key=lambda i: -area[i])
+    ix.sort(key=lambda i: -area[i])
     cen = lambda i: ((ob[i][1].start + ob[i][1].stop) / 2, (ob[i][0].start + ob[i][0].stop) / 2)
     # Un disegno per casella: il pezzo più grande col centro in quella casella.
     G = []
