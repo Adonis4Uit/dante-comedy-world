@@ -5,7 +5,7 @@ Chiesto da Adonis il 1 gennaio 2027: una modalità in più accanto a 8 bit, 16 b
 ## Scelte già fatte
 - **Personaggi**: quelli della prova 6, inchiostrati e cattivelli. Sempre senza barba, baffi e pizzetto Dante e Virgilio; Beatrice con una coda sola, lentiggini, chitarra elettrica.
 - **Mondo**: quello della prova 15. Tutto è vivo e balla a tempo: alberi, lapidi, luna, monete, piattaforme, terreno.
-- **Colori**: Alba rosa (H), più fumettosa e più scura. Due varianti: `alba-H1` (alba) e `alba-H2` (un attimo prima dell'alba). **Da scegliere.**
+- **Colori**: Alba rosa, versione **H1** (`alba-H1` nel ramo `arte`), scelta da Adonis: rosa e malva, sole corallo, tronchi prugna, erba verde petrolio, contorni d'inchiostro grossi, ombre nere piene, colori piatti.
 
 ## Cosa c'è dentro
 - Boss diversi dalle altre grafiche: inventati da noi, a più fasi, e a ogni fase si trasformano. Cartello prima dello scontro, pagella alla fine.
