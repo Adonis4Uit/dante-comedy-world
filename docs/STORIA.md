@@ -47,7 +47,8 @@ Le scelte fatte allora, che valgono ancora:
 | [0.1.25](#0125) |  | Tutto tondo | `` |
 | [0.1.26](#0126) |  | Di corsa | `` |
 | [0.1.27](#0127) |  | Made in Hell | `` |
-| [0.1.28](#0128) |  | Forma fisica | `` |
+| [0.1.28](#0128) | 01/01/2027 | Forma fisica | `028e9a6` |
+| [0.1.29](#0129) | 01/01/2027 | Signori, si va in scena | `598f533` |
 
 ## Come è cresciuto
 
@@ -836,7 +837,7 @@ La Gazzetta del Gufo racconta **quello che hai combinato davvero**: furti, statu
 - adonisgagliardi.com/dantecomedyworld/**game** si gioca, /**manual** il manuale, /**en** la home in inglese. La home a fumetti adesso è la prima pagina; quella di prima è a /**oldhome1**.
 
 ## 0.1.28
-
+01/01/2027 · commit `028e9a6`
 
 *Forma fisica.* Al computer nessuno è più schiacciato, e la home finisce sopra Firenze.
 
@@ -850,3 +851,35 @@ La Gazzetta del Gufo racconta **quello che hai combinato davvero**: furti, statu
 - **La fine della home** è un cielo solo: la costellazione di Dante (la stella più grande è la punta del naso) e sotto loro tre, seduti davanti a Firenze. Beatrice ha la chitarra intera.
 - **Dante, Beatrice e Virgilio in posa**: tre locandine nuove nella home, nel manuale e nella presentazione.
 - Gli indirizzi scritti nel manuale erano sbagliati: il gioco sta in adonisgagliardi.com/dantecomedyworld/game.
+
+## 0.1.29
+01/01/2027 · commit `598f533`
+
+*Signori, si va in scena.* Ognuno entra a modo suo, la zia pizzica le guance e la scala mobile vuole essere salutata.
+
+#### Sorprese nuove
+- **La scala mobile viva**: va sempre dalla parte sbagliata. Se la salutate (Su) cambia idea, e vi porta di corsa.
+- **La ciambella di salvataggio**: vi ripesca dal fiume senza togliervi un cuore, poi vi segue finché non dite grazie. Chi fa il maleducato paga.
+- **La zia di Dante**: lo vede, gli corre incontro, gli pizzica le guance davanti a tutti e gli regala un maglione di lana di Cerbero. Il maglione si vede addosso e para tre colpi.
+- **L'ombra staccabile** (oggetto): si manda avanti da sola, apre porte e libri, raccoglie, spaventa i nemici. Poi si richiama.
+- **Le scarpe scambiate** (oggetto): per dieci secondi destra è sinistra, ma si corre il doppio.
+- **Arrivi da vero attore**: otto entrate nuove. L'occhio di bue che illumina il posto sbagliato, la capriola «tutta calcolata», il sipario, la scivolata in ginocchio con le fiamme, l'amplificatore che cade dal cielo, Beatrice portata a mano dal pubblico, Virgilio in pausa da tredici secoli. Le entrate di prima restano.
+- **Tutto con un tasto solo** (Opzioni, Gioco, Altri aiuti): l'eroe cammina e attacca da solo, voi decidete quando saltare e quando fermarvi. Nei menu la scelta scorre da sola. Va bene qualunque tasto, o toccare dove capita.
+- Ognuna si spegne dalle opzioni, ed è anche in inglese.
+
+#### I tasti del telefono
+- **Distanze rifatte su tutti e venti i pad**: disegni dentro ai tasti, lettere che si leggono, e niente più super o mossa per sbaglio. Chi vuole stare ancora più sicuro sceglie il tocco lungo o il doppio tocco.
+- **Croce o levetta a scelta**, anche presa da un altro pad. E tre posti diversi per i tasti.
+- **Borsa, Armi, Zaino, Negozio e Pausa funzionano dappertutto**: anche dentro la bottega, sulla mappa e negli altri posti. Uscendo si torna dove si era.
+- **Barra stretta**: punti e fiorini piccoli, della stessa misura.
+
+#### Da vedere
+- **L'apertura del gioco**: sei scene dipinte a tutta pagina con la barra di carico (il tuffo, la barca, il concerto, la porta, il libro, le stelle). A caso ogni volta, oppure quella preferita. C'è ancora quella di prima.
+- **Il foglio fra una schermata e l'altra** è dipinto, e non ha più il bordo viola.
+- **Fine livello**: un palchetto vero al posto delle strisce colorate.
+- **Copertine del drago** rifatte: una con la coda sola, una coi due codini, e lo scudo con lo stemma degli Alighieri. Pizzeria col titolo più basso.
+
+#### Il tuo eroe
+- **In 8 e in 16 bit resta la figura di quella grafica**: i colori di pelle, capelli, veste e scarpe si mettono sul disegno vero, non più su un manichino rimpicciolito.
+- **L'Armadio** (schermata iniziale e Opzioni): si vede che cosa hanno addosso tutti e tre e si toglie con un tocco, senza passare dalla bottega.
+- **Mazzo di San Pietro**: in cima a «Filmati e scenette» ci sono i due film veri, «La fuga (video)» e «Il finale (video)».

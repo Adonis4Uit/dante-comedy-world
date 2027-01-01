@@ -100,6 +100,11 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - Livello 9, Cocito: ghiaccio, pinguini, Anteo da grattare e Lucifero
 - **Ogni livello è diviso in tre tappe**: l'inizio, uno scenario nuovo, la fine col boss. I livelli interi restano nelle opzioni
 - **In italiano e in inglese** (0.1.27): menu e gioco si scelgono separati, dalle opzioni; home, manuale, guida e film compresi
+- **Arrivi da vero attore** (0.1.29): otto entrate in scena, diverse per Dante, Virgilio e Beatrice
+- **Gente che si offende** (0.1.29): la scala mobile da salutare, la ciambella da ringraziare, la zia che pizzica le guance e regala maglioni
+- **Ombra staccabile** e **scarpe scambiate** (0.1.29), da usare come oggetti
+- **Tutto con un tasto solo** (0.1.29): Opzioni, Gioco, Altri aiuti. Va bene qualunque tasto, o toccare dove capita
+- **Sei aperture dipinte** con la barra di carico, a caso o scelte dalle opzioni
 - **Assemblea dei nemici** che può finire in sciopero, scommesse e barzellette di Virgilio, compleanni, traduttore dei mostri, posta dei boss, pozzanghere, passeggiata zen
 - **Scatto e super velocità** (0.1.26): ognuno corre e frena a modo suo, con muri, taxi, autovelox e ombre rimaste indietro
 - **Due film animati** coi sottotitoli, da rivedere al Cinema Inferno nei Ricordi
@@ -187,6 +192,7 @@ Servono Node e Playwright.
 - `node tests/amici.mjs` prova la gabbia, la band, le copertine, i compagni, il duetto e il finale doppio
 - `node tests/laboratorio.mjs` prova creatore, foto, voci (microfono finto), negozio, pacchetti, duello rapido e museo
 - `node tests/trovate.mjs` prova le novità della 0.1.23: statua, gabbiano, metronomo, virgola, meteo, fantasma, colori, Gran Mimo (un pilota lo batte), gara di svenimenti, pubblicità, sipari, giornale, impronte
+- `node tests/nuove29.mjs [cartella] [8|16|32]` prova le sorprese della 0.1.29, gli arrivi e il gioco con un tasto solo; `pad29.mjs` i venti pad su sette schermi; `pillole.mjs` i pulsanti in basso in ogni schermata; `apertura.mjs` le aperture
 - `node tests/eroe.mjs` prova il personaggio su misura: ogni posa, ogni testa con ogni cappello, nessun blocco, e la pausa
 - `node tests/musica.mjs` prova che la musica si fermi e riparta pulita, senza note tenute, anche se il gioco si blocca un attimo
 - `node tests/uscite.mjs` prova col dito che da ogni minigioco si esca, in tutte le misure di telefono
