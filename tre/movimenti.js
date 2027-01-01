@@ -52,7 +52,7 @@ function voglia26(chi, s, m, t) {
     P.Ldi = P.Rdi = bea ? .7 : .1; P.La = P.Ra = 0;
   }
   if (s.plana) { const o = sin(t * 5) * .05; braccio('L', -.25, 1.42 + sin(t * 9) * .05, .12); braccio('R', -.25, 1.42 - sin(t * 9) * .05, .12); P.Ldi = P.Rdi = .9; P.hrx = .16; P.tx = -.3; daAnca('L', .07, -.53, -.07 + o, .9); daAnca('R', -.07, -.54, -.12 - o, 1); }
-  if (s.vola) { P.hrx = .5; P.s1x = -.12; P.s3x = -.15; P.nx = -.15; P.tx = -.3; daAnca('L', .08, -.5 + sin(t * 7) * .02, -.24, 1.2); daAnca('R', -.08, -.56 - sin(t * 7) * .02, -.16, 1.25); }
+  if (s.vola) { P.hrx = .85; P.s1x = -.16; P.s2x = -.1; P.s3x = -.18; P.nx = -.22; P.tx = -.36; daAnca('L', .08, -.3 + sin(t * 7) * .03, -.46, 1.35); daAnca('R', -.08, -.42 - sin(t * 7) * .03, -.36, 1.4); }
   // --- capriola: ginocchia al petto ---
   if (s.palla > 0) { const w = sin(clamp(s.palla, 0, 1) * PI); P.hrx = .3 * w; P.s1x = .34 * w; P.s2x = .3 * w; P.s3x = .25 * w; P.nx = .25 * w; P.tx = .25 * w; daAnca('L', .09, lerp(-.5, -.27, w), lerp(.04, .17, w), .7); daAnca('R', -.09, lerp(-.5, -.25, w), lerp(-.02, .14, w), .7); braccio('L', -1.15 * w - .3, .1, 1.25 * w + .2); braccio('R', -1.15 * w - .3, .1, 1.25 * w + .2); P.Ldi = P.Rdi = 1; }
   // --- accovacciato, seduto, al volante, in parete ---
