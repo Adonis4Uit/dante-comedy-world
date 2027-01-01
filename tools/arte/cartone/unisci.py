@@ -8,4 +8,8 @@ for src, nome in (('c0', 'eroi'), ('c1', 'selva'), ('c2', 'volti'), ('c3', 'luna
 i = metti('s0', 'sfondo_selva'); J['sfondi/selva'] = J['sfondi/selva3'] = [i, 0, 0, 1600, 900, 0, 0, 5]
 i = metti('t0', 'terra_selva'); J['_terra30_selva'] = [i, 0, 0, 800, 350, 0, 0, 5]
 F.append('font30'); J['_font30'] = [len(F) - 1, 0, 0, 1024, 320, 0, 0, 8]
-json.dump({'fogli': F, 'f': J}, open(D + 'cartone.json', 'w'), separators=(',', ':')); print(len(J), F)
+PIGRI = len(F)   # da qui in poi i fogli si aprono solo quando servono
+for src, nome in (('c4', 'nemici'), ('c5', 'boss'), ('c6', 'gente'), ('c7', 'celebri'), ('c8', 'oggetti'), ('c9', 'oggetti2')):
+    if not os.path.exists(f'{A}/{src}.webp'): continue
+    i = metti(src, nome); J.update({k: [i, *v] for k, v in json.load(open(f'{A}/{src}.json')).items()})
+json.dump({'fogli': F, 'pigri': PIGRI, 'f': J}, open(D + 'cartone.json', 'w'), separators=(',', ':')); print(len(J), F)

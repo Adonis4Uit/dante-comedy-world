@@ -7,6 +7,21 @@ Chiesto da Adonis il 1 gennaio 2027: una modalità in più accanto a 8 bit, 16 b
 - **Mondo**: quello della prova 15. Tutto è vivo e balla a tempo: alberi, lapidi, luna, monete, piattaforme, terreno.
 - **Colori**: Alba rosa, versione **H1** (`alba-H1` nel ramo `arte`), scelta da Adonis: rosa e malva, sole corallo, tronchi prugna, erba verde petrolio, contorni d'inchiostro grossi, ombre nere piene, colori piatti.
 
+- **Occhi a spicchio**: la regola numero uno (Adonis, 1 gennaio 2027). Ovale bianco, pupilla nera e alta con una fetta tagliata, come una torta. Ce l'hanno **tutti**: eroi, nemici, comparse, alberi, lapidi, luna, monete, libri, porte, panchine. Mai occhi con l'iride, mai il puntino bianco tondo. Il foglio di riferimento è `cartone30/occhi.png` nel ramo `arte`.
+
+## Com'è fatto nel codice (dalla 0.1.30)
+- Il motore è quello della 2.5D: `save.grafica = 32` più `save.cart30 = 1`. Nei menu è la grafica 30: `graficaOra()`, `segnaGrafica(v)`, `accendi30(si)`. `cartone()` dice se è accesa.
+- `src/cartone.js`: caricamento del pacchetto `museo/cartone.js`, **inchiostratore** (chi non ha il disegno nuovo viene ripassato a china partendo dal 2.5D, con `china30`), ballo a tempo (`battito30`, tabella `BALLO`, secondo fotogramma `nome#2`), terreno (`terra30`), passerelle (`asse30`), pellicola (`pellicola30`), occhi a spicchio messi da soli sugli oggetti (`occhi30`, `apreOcchi30`, chi non li vuole sta in `CIECHI30`), iride e cartelli del cinema muto.
+- `src/luna30.js`: i boss del cartone. `DOVE30` dice quale boss sta in quale cerchio; dove non c'è restano quelli di sempre, inchiostrati. Il primo è la **Luna** (piena con la tromba, spicchio bumerang, luna nuova che si porta via la luce).
+- `audio.js`, `grammofono30`: la stessa melodia suonata dall'orchestrina, con gli ottavi zoppicanti e il fruscio.
+- I disegni stanno in `assets/cartone/` (fogli `.webp` e `cartone.json`), si chiudono con `python3 tools/cartone.py`. Prova: `node tests/cartone.mjs [cartella]`.
+
+## Come si fanno i disegni
+1. `python3 tools/arte/cartone/griglia.py CARTELLA`: mette in griglia i disegni 2.5D che mancano.
+2. Ogni griglia si ridisegna nello stile giusto, con accanto un foglio già fatto e il foglio degli occhi. Si guarda ogni foglio: occhi, mani, barbe, code.
+3. `cart30.py` taglia e impacca (`Z=5`), `unisci.py` mette tutto in `assets/cartone/`, `terra30.py` fa il terreno, `font30.py` le lettere.
+Fogli originali e griglie: ramo `arte`, cartella `cartone30/`.
+
 ## Cosa c'è dentro
 - Boss diversi dalle altre grafiche: inventati da noi, a più fasi, e a ogni fase si trasformano. Cartello prima dello scontro, pagella alla fine.
 - Pellicole da scegliere nelle opzioni, con gli stessi disegni: a colori, noir (bianco e nero, pioggia), inchiostro (macchie che diventano nemici, piattaforme disegnate).

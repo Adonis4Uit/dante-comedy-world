@@ -336,7 +336,8 @@ function dimentica(w) { const mio = k => k.startsWith(w + '/') || k.startsWith('
 let vera29 = false;
 function fonteVera(k) { const M9 = epoca ? fontiE[epoca] : fonti, v = M9[k]; delete M9[k]; vera29 = true; let r; try { r = fonte(k); } finally { vera29 = false; } if (v) M9[k] = v; else delete M9[k]; return r; }
 function fonte(k) {
-  const M9 = epoca ? fontiE[epoca] : fonti; if (M9[k]) return M9[k]; const v = fonteNuda(k, M9); return cart30 && inch30 && superG() && !(v[4] && v[4].c30) ? (M9[k] = inch30(k, v)) : v;
+  const M9 = epoca ? fontiE[epoca] : fonti; if (M9[k]) return M9[k]; if (cart30 && superG()) { const s = SUP.f[k], b = SUP.base && SUP.base.f[k]; if (s && s.c30 && b && !prontaS(s) && SUP.img[b[0]] && typeof SUP.img[b[0]] !== 'string' && !/^(dante|bea|virgilio)\//.test(k)) return [SUP.img[b[0]], b[1] + b[5], b[2] + b[6], b[7] || 4, b]; }
+  const v = fonteNuda(k, M9); return cart30 && inch30 && superG() && !(v[4] && v[4].c30) ? (M9[k] = inch30(k, v)) : v;
 }
 function fonteNuda(k, M9) {
   if (eroeSu && !vera29) { const v = eroeSu(k, superG() ? 32 : sedici() ? 16 : 8); if (v) return (M9[k] = v); } if (superG()) { const s = SUP.f[k]; if (s && (s.c30 || uguale0(k)) && prontaS(s)) return (M9[k] = [SUP.img[s[0]], s[1] + s[5], s[2] + s[6], s[7] || 4, s]); if (vestiS && atlas !== base) { const v = vestiS(k); if (v) return (M9[k] = v); } }
@@ -11279,7 +11280,7 @@ function caricaCartone() {
   if (SUP30) return Promise.resolve(true); if (attesa30) return attesa30;
   attesa30 = (async () => {
     if (!await caricaSuper()) throw 0; if (!window.DCW_CARTONE) { try { await script30('cartone.js'); } catch (e) { await script30('museo/cartone.js'); } }
-    const P = window.DCW_CARTONE, img = await Promise.all(P.img.map(s => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode() : Promise.resolve()).then(() => apre30(i), () => i).then(ok); i.onerror = no; i.src = s; })));
+    const P = window.DCW_CARTONE, img = await Promise.all(P.img.map((s, i9) => i9 >= (P.pigri || 999) ? s : new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode() : Promise.resolve()).then(() => apre30(i), () => i).then(ok); i.onerror = no; i.src = s; })));
     SUP00 = SUP; if (!SUP00.apre) SUP00.apre = {}; const n0 = SUP00.img.length; SUP00.img.push(...img); const f = Object.create(SUP00.f); for (const k in P.f) { const v = P.f[k].slice(); v[0] += n0; v.c30 = 1; f[k] = v; }
     SUP30 = { f, img: SUP00.img, apre: SUP00.apre, base: SUP00 }; P.img = null; return true;
   })().catch(() => { attesa30 = null; return false; });
