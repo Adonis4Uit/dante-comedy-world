@@ -39,7 +39,7 @@ void main(){if(uAl<.99){vec2 q=gl_FragCoord.xy;if(fract(sin(dot(floor(q),vec2(12
  vec3 amb=mix(uGiu,uSu,n.y*.5+.5)*.8+cielo(normalize(n+vec3(0.,.15,0.)),5.5)*.55;c+=di*amb*oc*mix(vec3(1.),vec3(1.12,.98,.94),pe);
  vec3 r=reflect(-v,n);vec3 F=f0+(max(vec3(1.-ru),f0)-f0)*pow(1.-nv,5.);c+=cielo(r,ru*6.5)*F*oc*mix(.5,1.,clamp(r.y+.6,0.,1.));
  c+=uBordo*pow(1.-nv,3.4)*(.3+.7*s)*oc*.55;
- for(int i=0;i<8;i++){if(i>=uNL)break;vec3 l=uLP[i].xyz-vP;float d=length(l);float k=clamp(1.-d/uLP[i].w,0.,1.);k*=k;l/=d+.001;float q=dot(n,l);vec3 ql=mix(vec3(max(0.,q)),vec3(clamp((q+.4)/1.4,0.,1.),clamp((q+.15)/1.15,0.,1.),clamp((q+.1)/1.1,0.,1.)),pe);c+=(di*ql+ggx(n,v,l,ru,f0))*uLC[i]*k*mix(.6,1.,oc);}
+ for(int i=0;i<8;i++){if(i>=uNL)break;vec3 l=uLP[i].xyz-vP;float d=length(l);float k=clamp(1.-d/uLP[i].w,0.,1.);k*=k;k*=mix(.34,1.,smoothstep(.3,2.4,d));l/=d+.001;float q=dot(n,l);vec3 ql=mix(vec3(max(0.,q)),vec3(clamp((q+.4)/1.4,0.,1.),clamp((q+.15)/1.15,0.,1.),clamp((q+.1)/1.1,0.,1.)),pe);c+=(di*ql+ggx(n,v,l,ru,f0))*uLC[i]*k*mix(.6,1.,oc);}
  if(uCg.w>90.)c+=a*smoothstep(.12,.32,min(a.g,a.b)-a.r)*2.2;c+=uEmC*uEm;c=nebbia(c,vP);if(!(c.r+c.g+c.b<3e3))c=a;o=vec4(max(c,vec3(0.)),1.);}`;
 const VS_PO = `layout(location=0) in vec3 aP;layout(location=4) in uvec4 aJ;layout(location=5) in vec4 aW;uniform mat4 uB[40],uL;uniform vec3 uLo,uDi;void main(){gl_Position=uL*(uB[aJ.x]*aW.x+uB[aJ.y]*aW.y+uB[aJ.z]*aW.z+uB[aJ.w]*aW.w)*vec4(uLo+uDi*aP,1.);}`;
 // L'aria: quanta luce arriva in ogni punto fra l'occhio e le cose (i raggi fra gli alberi), e l'ombra morbida negli angoli.

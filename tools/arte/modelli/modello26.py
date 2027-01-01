@@ -55,6 +55,10 @@ def pezzo(Z):
             for i in range(nY): u = i / (nY - 1) * 2; k = min(int(u), 1); ce = pu[k] * (1 - u + k) + pu[k + 1] * (u - k); gr = 1 + .12 * u / 2; X.append(np.stack([ce[0] + ra[0] * gr * np.sin(t), np.full(nT, ce[1]), ce[2] + ra[1] * gr * np.cos(t)], -1))
             i, j = np.meshgrid(np.arange(nY - 1), np.arange(nT), indexing='ij'); a, c = (i * nT + j).ravel(), (i * nT + (j + 1) % nT).ravel(); Fz.append(np.concatenate([np.stack([a, c, c + nT], 1), np.stack([a, c + nT, a + nT], 1)]) + b9); b9 += nT * nY
         vx, fx = np.concatenate(X), np.concatenate(Fz); mx = np.full(len(fx), 2); Z['cupola'] = {'colore': Q['colore']}
+    elif 'collo' in Z:  # un collo pulito fra la testa e il busto
+        Q = Z['collo']; nT, nY = 20, 5; t = np.linspace(0, 2 * np.pi, nT, endpoint=False); X = []
+        for u in np.linspace(0, 1, nY): c = np.array(Q['da']) * (1 - u) + np.array(Q['a']) * u - np.array(Z.get('sposta', [0, 0, 0])); ra = np.array(Q['r0']) * (1 - u) + np.array(Q['r1']) * u; X.append(np.stack([c[0] + ra[0] * np.sin(t), np.full(nT, c[1]), c[2] + ra[1] * np.cos(t)], -1))
+        i, j = np.meshgrid(np.arange(nY - 1), np.arange(nT), indexing='ij'); a, c = (i * nT + j).ravel(), (i * nT + (j + 1) % nT).ravel(); vx = np.concatenate(X); fx = np.concatenate([np.stack([a, c, c + nT], 1), np.stack([a, c + nT, a + nT], 1)]); mx = np.full(len(fx), 2); Z['cupola'] = {'colore': Q['colore']}
     elif 'cupola' in Z: c, ra = np.array(Z['cupola']['c'], float), np.array(Z['cupola']['r'], float); u = trimesh.creation.icosphere(subdivisions=2); k = u.vertices[:, 1] > -.3; cv, cf = taglia(np.asarray(u.vertices), np.asarray(u.faces), k); vx = cv * ra + c; fx = cf; mx = np.full(len(cf), 2)
     vt0, ft0 = v, f
     if fx is not None: f = np.concatenate([f, fx + len(v)]); v = np.concatenate([v, vx]); H = trimesh.Trimesh(v, f, process=False)
