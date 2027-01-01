@@ -66,6 +66,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `abilita.js` | super salto, Dante che plana, tesori alti |
 | `viaggi.js` | livelli con `viaggio: 'nuoto'\|'volo'\|'binari'` nella definizione: come ci si muove, nemici, mappe, quando partono (`DOPO9`) |
 | `epoche.js` | la grafica impazzisce (0.1.19): `gm.ep` è lo stato (epoca di tutta la scena, di un personaggio, lama, filtro, blocchi ⑧ ⑯ ㉜ che esistono in una sola epoca); eventi nelle tappe, porte, livelli `secoli` e `storia`, boss `ladro` |
+| `cartone.js`, `luna30.js` | la quarta grafica, «Cartone» (0.1.30): inchiostro, ballo a tempo, pellicola, occhi a spicchio; la Luna, primo boss del cartone |
 | `lente.js` | la scena finita ridisegnata dalla scheda grafica (WebGL2): quattro verdi, matita, colori rubati, linee, quadrettoni. `passata({tipo, forza, a})`; senza WebGL ci sono dei veli |
 | `risate.js` | regola del minuto, scontrino, bolletta, reclami, Dante fa il figo, tasti consumati, vibrazione del terreno |
 | `trovate.js` | 0.1.23: statua che bara (`Ⴀ`), gabbiano ladro (`Ⴁ`) col nido (`Ⴂ`), metronomo, virgola gigante, meteo, risate registrate, fantasma, colori più chiari, fatti del giornale (`cronaca23`) |
@@ -89,6 +90,15 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `laboratorio.js`, `officina.js`, `blocco.js` | laboratorio, officina segreta, password |
 | `nuvola.js` | salvataggi col codice (sito e app) |
 | `main.js` | impaginazione, tocchi, pulsanti fuori dal gioco. Le misure in `luce` sono sempre in punti della pagina: sui telefoni con la fascia in alto (`#bordi`) ogni sottrazione doppia sposta le luci (`tests/luci.mjs` controlla) |
+
+## Da ricordare (0.1.30, ramo `cartone`)
+- **Quarta grafica, «Cartone»**: `save.grafica = 32` più `save.cart30 = 1`, nei menu è la grafica 30. Codice in `src/cartone.js` e `src/luna30.js`, disegni in `assets/cartone/` chiusi da `python3 tools/cartone.py` in `museo/cartone.js`. Tutto quello che serve sapere: `docs/CARTONE.md`.
+- **Regola numero uno: occhi a spicchio per tutti**, personaggi e cose: bianco attorno, **una** pupilla nera, una fetta pulita, due occhi interi e uguali dentro alla faccia. Mai ritoccare sopra al foglio finito: si rifà da capo, dando accanto la faccia grande giusta (`docs/CARTONE.md`, «Come si fanno i disegni»).
+- **Ingrandire ogni faccia prima di tenerla** (`occhioni.py`, `righello.py`): nei fogli piccoli i difetti non si vedono, ad Adonis sì.
+- I fogli dal settimo in poi sono **pigri**: finché non sono aperti `fonte()` dà per un attimo il disegno 2.5D. Nelle foto e nelle prove aspettare mezzo secondo e ridisegnare.
+- Nessun foglio più alto di **4096 punti**.
+- Il carattere del cartone nasce da Luckiest Guy (licenza Apache 2.0, libero anche nei giochi a pagamento): va citato solo nei documenti tecnici.
+- Foto: `node tests/cartone.mjs CARTELLA`.
 
 ## Da ricordare (0.1.29)
 - **Sorprese** (`src/nuove29.js`): scala mobile, ciambella, zia, ombra, scarpe. Lo stato sta in `gm.scala29`, `gm.ciamb29`, `gm.zia29`, `gm.ombra29`, `p.scarpe29`; si disegnano con `sottoSorprese29` (prima delle persone) e `sopraSorprese29` (subito dopo l'eroe). `piano29(gm, x0, x1, n)` trova un tratto piatto dove non c'è nessuno: usarlo per tutto quello che si mette nei livelli senza toccare le mappe. Il maglione è una tela che segue il disegno vero (`tesse29`), agganciata a `sprBody` con `ganci.maglia29`.

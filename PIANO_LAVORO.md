@@ -45,6 +45,17 @@ Una modalità in più accanto a 8 bit, 16 bit e 2.5D, nello stile dei cartoni an
 - Musica ragtime originale, cartelli da cinema muto, cerchio nero che si chiude fra le scene, copertine e apertura nello stesso stile.
 - **Come si fa**: pacchetto a parte come la super grafica (`museo/`), caricato solo quando serve. Chi non ha ancora il disegno nuovo usa quello 2.5D passato in automatico all'inchiostro: così si gioca tutto dal primo giorno, e si ridisegna a gruppi (eroi, primi livelli, boss, poi il resto).
 
+### A che punto è (1 gennaio 2027, sera) → ramo `cartone`
+**Fatto**: motore, pellicole, orchestrina, iride, carattere, la Luna (boss a tre fasi). Ridisegnati da capo con gli occhi a spicchio: i tre eroi in tutte le pose, ritratti, Gemma, nemici, boss, comparse, celebrità, oggetti, icone, titolo, sigla, tagli d'occhi delle super mosse. Sessantuno sfondi vivi, compresi quelli dei menu. In tutto 996 disegni. Adonis ha guardato i fogli uno per uno e quelli segnati sono stati rifatti.
+**Manca**:
+- [ ] Prova di Adonis nel gioco (versione privata, «prova del cartone anni '30»)
+- [ ] Cherubini, sumo, timido, cavernicolo, statua degli amanti: da rifare vestiti
+- [ ] Terreni degli altri cerchi (adesso solo la selva ha il suo)
+- [ ] Copertine, aperture e scene a tutto schermo nello stesso stile
+- [ ] Altri boss a più fasi; macchie d'inchiostro che diventano nemici
+- [ ] Gente dell'epoca e divi inventati (`docs/CARTONE.md`)
+- [ ] Vestiti e cappelli dell'editor nel cartone
+
 ## Da far provare ad Adonis (0.1.29)
 - [ ] Pad del telefono: distanze, croce o levetta, lettere. Super e mossa partono ancora per sbaglio?
 - [ ] Sorprese: scala mobile, ciambella e zia capitano troppo spesso o troppo poco?
