@@ -131,6 +131,10 @@ public class MainActivity extends Activity {
                 if (CASA.equals(u.getHost()) && ("/museo-immagini.js".equals(u.getPath()) || "/super-grafica.js".equals(u.getPath()) || "/copertine.js".equals(u.getPath()) || "/personaggio.js".equals(u.getPath()) || "/tre-dati.js".equals(u.getPath()) || "/tre-eroi.js".equals(u.getPath()) || "/tre-prima-dati.js".equals(u.getPath()))) {
                     try { return new WebResourceResponse("text/javascript", "utf-8", getAssets().open(u.getPath().substring(1))); } catch (IOException e) { return vuoto(); }
                 }
+                // I film (0.1.26): film-fuga.mp4, film-finale.mp4. La pagina li legge interi e poi li guarda.
+                if (CASA.equals(u.getHost()) && u.getPath() != null && u.getPath().matches("/film-[a-z]+\\.mp4")) {
+                    try { return new WebResourceResponse("video/mp4", null, getAssets().open(u.getPath().substring(1))); } catch (IOException e) { return vuoto(); }
+                }
                 // Unica porta aperta: l'indirizzo dei salvataggi e dei pacchetti.
                 if ("https".equals(u.getScheme()) && u.toString().startsWith(SITO + "api/")) return null;
                 return vuoto();
