@@ -2,12 +2,12 @@
 # uso: python3 cart30.py USCITA nomi30.json CARTELLA d1 b1 v1 …   (CARTELLA contiene d1.png, b1.png…)
 # In nomi30.json, per ogni foglio: col, righe, z (punti per punto), scala, nomi ("a+b" = stesso disegno a due nomi, "" = si salta, "nome#2" = secondo fotogramma che balla a tempo),
 # misure {nome: [larghezza, altezza, ancora]}, alta {nome: altezza voluta}, larga {nome: larghezza voluta}, soli [nomi senza le lineette attorno].
-import sys, json, numpy as np
+import sys, json, os, numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 U, NF, CA = sys.argv[1:4]; TUTTI = json.load(open(NF)); P = []
 for f in sys.argv[4:]:
-    N = TUTTI[f]; im = Image.open(f'{CA}/{f}.png').convert('RGBA'); A = np.asarray(im).copy(); a = A[..., 3].astype(int); a = np.where(a > 238, 255, np.where(a < 16, 0, a)); A[..., 3] = a; H, W = a.shape; col, rig = N['col'], N['righe']; z = N['z']
+    N = TUTTI[f]; Z9 = int(os.environ.get('Z', N['z'])); N['scala'] *= Z9 / N['z']; N['z'] = Z9; im = Image.open(f'{CA}/{f}.png').convert('RGBA'); A = np.asarray(im).copy(); a = A[..., 3].astype(int); a = np.where(a > 238, 255, np.where(a < 16, 0, a)); A[..., 3] = a; H, W = a.shape; col, rig = N['col'], N['righe']; z = N['z']
     lab, k = nd.label(nd.binary_dilation(a > 70, iterations=2)); ob = nd.find_objects(lab); area = nd.sum(a > 70, lab, range(1, k + 1)); ix = [i for i in range(k) if area[i] > 60]; ix.sort(key=lambda i: -area[i])
     cen = lambda i: ((ob[i][1].start + ob[i][1].stop) / 2, (ob[i][0].start + ob[i][0].stop) / 2)
     # Un disegno per casella: il pezzo più grande col centro in quella casella.
@@ -18,7 +18,7 @@ for f in sys.argv[4:]:
     V = [i for i in G if i is not None]; gr = {i: [i] for i in V}
     for i in ix:
         if i in gr: continue
-        x, y = cen(i); d = lambda g: max(ob[g][1].start - x, 0, x - ob[g][1].stop) ** 2 + max(ob[g][0].start - y, 0, y - ob[g][0].stop) ** 2; g = min(V, key=d)
+        x, y = cen(i); d = lambda g: max(ob[g][1].start - x, 0, x - ob[g][1].stop) ** 2 + max(ob[g][0].start - y, 0, y - ob[g][0].stop) ** 2; c9 = G[int(y // (H / rig)) * col + int(x // (W / col))]; g = c9 if c9 is not None and d(c9) < (W / col * .3) ** 2 else min(V, key=d)
         if d(g) < (W / col * .45) ** 2: gr[g].append(i)
     for nome, g in zip(N['nomi'], G):
         if not nome: continue
@@ -41,4 +41,4 @@ for (nome, r, ax, pi, z, M), (X, Y) in zip(P, pos):
     S.paste(r, (X, Y))
     for n in nome.split('+'):
         w, hh, an = M[n]; J[n] = [X, Y, r.width, r.height, round(ax - (an + .5) * z), round(pi - hh * z), z]
-S.save(U + '.webp', quality=86, method=6, alpha_quality=92); json.dump(J, open(U + '.json', 'w'), separators=(',', ':')); print(U, S.size, len(J))
+S.save(U + '.webp', quality=int(os.environ.get('Q', 84)), method=6, alpha_quality=92); json.dump(J, open(U + '.json', 'w'), separators=(',', ':')); print(U, S.size, len(J))
