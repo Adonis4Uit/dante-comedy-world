@@ -1,5 +1,5 @@
 // Scene: titolo, filmati, gioco, mappa, bottega, galleria.
-import { DEMO, VERSIONE, mettiLeggera, g, W, H, PAL, spr, sprFeet, sprBody, sprPart, rect, text, scritta9, textC, wrap, panel, fade, pad, hit, save, storeSave, clamp, sign, rnd, hasFrame, frameSize, clearInput, fontCanvas, FONT_ORDER, scalda } from './core.js';
+import { DEMO, VERSIONE, mettiLeggera, g, W, H, PAL, spr, sprFeet, sprBody, sprPart, rect, text, scritta9, textC, wrap, panel, fade, pad, hit, save, storeSave, clamp, sign, rnd, hasFrame, frameSize, clearInput, fontCanvas, FONT_ORDER, scalda, ganci } from './core.js';
 import { FRAMES } from './atlas.js';
 import { play, sfx, setMute, initAudio, setVol, stile, nuovoBrano, togliBrani, orchestra } from './audio.js';
 import { VOCI, COMBO, TROFEI, DOPPIAGGIO } from './voci.js';
@@ -60,6 +60,7 @@ import { montaSuoni } from './audio.js';
 import { Laboratorio } from './laboratorio.js';
 import { Album, Plus, Jukebox, leggiSfida, Sfidante } from './premi.js';
 import { Officina, riquadri, entraOfficina } from './officina.js';
+import { Chiavi26 } from './chiavi.js';
 import { FAINT_LINES } from './levels.js';
 import { nube, scaricaNuova } from './nuvola.js';
 import { stepCorsa, drawCorsa, narratore, drawNarratore } from './folla.js';
@@ -91,7 +92,7 @@ export function drawApp() {
 
 // Trofei: valgono per sempre e si vedono nella loro pagina.
 export const barando = () => Object.keys(save.trucchi).some(k => save.trucchi[k] && k !== 'effetto' && k !== 'fps') || attivi().some(p => Object.keys(p.valori).some(k => !['neve', 'buio', 'testa'].includes(k) && !(k === 'velocita' && p.valori[k] >= 1)));
-export function trofeo(id) { if (save.trofei[id] || barando()) return; const q = TROFEI.find(z => z[0] === id); if (!q) return; save.trofei[id] = 1; storeSave(); avvisi.push({ n: q[1], i: q[3], t: 0 }); }
+export function trofeo(id) { if (ganci.muto) return; if (save.trofei[id] || barando()) return; const q = TROFEI.find(z => z[0] === id); if (!q) return; save.trofei[id] = 1; storeSave(); avvisi.push({ n: q[1], i: q[3], t: 0 }); }
 const nPagine = k => { const v = save.pages[k] || 0; return (v & 1) + (v >> 1 & 1) + (v >> 2 & 1); };
 export function sbloccato(id) { const L = LEVELS.slice(0, 3); return id === 'edizione' ? L.every(l => nPagine(l.id) === 3) : id === 'toppe' ? L.every(l => save.patches[l.id]) : id === 'edizione2' ? LEVELS.slice(0, 6).every(l => nPagine(l.id) === 3) : id === 'toppe6' ? LEVELS.slice(0, 6).every(l => save.patches[l.id]) : id === 'duello' ? !!save.trofei.duello : !!(save.plus && save.plus[id]); }
 
@@ -561,7 +562,7 @@ export class Title {
     if (this.pag === 'RICORDI') return ['TROFEI', 'ALBUM', 'INCONTRI', 'ENCICLOPEDIA', 'OROSCOPO', 'MUSICA', 'MUSEO', 'BACHECA', 'LETTERE', 'COPERTINE', 'DIARIO', 'CINEMA', 'SVENIMENTI', 'SFONDI']; if (this.pag === 'GIOCHI') return ['SALA GIOCHI', 'TRE MINUTI', 'LIVELLI PLUS', 'GIRO D\'ONORE', 'COMPAGNI', 'TORNEO']; if (this.pag === 'ALTRO') return this.altro();
     const o = save.level > 0 || tappaMax(0) > 1 ? ['CONTINUA', 'NUOVA PARTITA', 'PARTITE', 'GIOCHI', ...(DEMO ? [] : ['IN 3D']), 'BOTTEGA'] : ['GIOCA', 'GUIDA', 'GIOCHI', ...(DEMO ? [] : ['IN 3D'])]; o.push('RICORDI', 'LABORATORIO'); if (o[0] === 'CONTINUA') o.push('GUIDA'); o.push('OPZIONI'); if (this.altro().length) o.push(this.altro().length === 1 ? this.altro()[0] : 'ALTRO'); return o;
   }
-  altro() { const o = []; if (save.officina) o.push('OFFICINA'); if (app.nube) o.push('SALVATAGGIO'); if (nube.nuova) o.push('NOVITÀ ' + nube.nuova); if (app.esci) o.push('ESCI'); return o; }
+  altro() { const o = []; if (save.chiavi26) o.push('CHIAVI'); if (save.officina) o.push('OFFICINA'); if (app.nube) o.push('SALVATAGGIO'); if (nube.nuova) o.push('NOVITÀ ' + nube.nuova); if (app.esci) o.push('ESCI'); return o; }
   step() {
     this.t++; this.zl += ((this.menu ? .42 : .72) - this.zl) * .18; if (!this.menu && this.t > 1300) { this.t = 0; go(() => app.sigla ? app.sigla() : new Fumetto()); return; }
     if (!this.menu) { if (hit.a || hit.start || hit.b) { initAudio(); this.menu = true; sfx('riff'); } return; }
@@ -572,7 +573,7 @@ export class Title {
   apre(s) {
     const T = () => new Title(this.pag || 'RICORDI');
     if ((s === 'CONTINUA' && !save.graficaScelta) || s === 'GIOCA' || s === 'DAVVERO?') { const via = () => { save.graficaScelta = 1; this.graf9 = 1; this.apre(s); }; if (!this.graf9) { go(() => new SceltaGrafica(s === 'CONTINUA' ? via : () => go(() => new SceltaGrado(via, () => new Title())), () => new Title())); return; } } if (s === 'CONTINUA') go(() => manca9() ? new Riassunto(() => new MapScene()) : new MapScene()); else if (s === 'TRE MINUTI') go(() => partiVeloce()); else if (s === 'LIVELLI PLUS') go(() => new app.Plus()); else if (s === 'GIRO D\'ONORE') go(() => new Giro(T)); else if (s === 'ENCICLOPEDIA') go(() => new Enciclopedia(T)); else if (s === 'BACHECA') go(() => new Bacheca(T)); else if (s === 'LETTERE') go(() => new Lettere(T)); else if (s === 'COPERTINE') go(() => new Copertine(T)); else if (s === 'COMPAGNI') go(() => new Compagni(T)); else if (s === 'DIARIO') go(() => new Diario(T)); else if (s === 'CINEMA') go(() => new Cinema9(T)); else if (s === 'SVENIMENTI') go(() => new Svenimenti(T)); else if (s === 'SFONDI') go(() => new Sfondi9(T)); else if (s === 'TORNEO') go(() => new Torneo(T)); else if (s === 'RICORDI' || s === 'ALTRO' || s === 'GIOCHI') { this.pag = s; this.i = 0; } else if (s === 'SALA GIOCHI') go(() => new SalaGiochi()); else if (s === 'BOTTEGA') go(() => new Shop(() => new Title())); else if (s === 'INCONTRI') go(() => new Incontri(T)); else if (s === 'MUSICA') go(() => new Jukebox(T)); else if (s === 'MUSEO') go(() => new Museo(T));
-    else if (s === 'IN 3D') { storeSave(); try { location.href = 'tre.html'; } catch (e) { sfx('no'); } } else if (s === 'LABORATORIO') go(() => new Laboratorio()); else if (s === 'OPZIONI') go(() => new Options()); else if (s === 'GUIDA') go(() => new app.Guida()); else if (s === 'TROFEI') go(() => new Trofei()); else if (s === 'ALBUM') go(() => new Album()); else if (s === 'OROSCOPO') go(() => new Oroscopo()); else if (s === 'OFFICINA') entraOfficina(() => new Title()); else if (s === 'SALVATAGGIO') go(() => app.nube()); else if (s === 'ESCI') app.esci(); else if (s.startsWith('NOVITÀ')) scaricaNuova(); else if (s === 'NUOVA PARTITA') go(() => new app.Partite('nuova')); else if (s === 'PARTITE') go(() => new app.Partite());
+    else if (s === 'IN 3D') { storeSave(); try { location.href = 'tre.html'; } catch (e) { sfx('no'); } } else if (s === 'CHIAVI') go(() => new Chiavi26()); else if (s === 'LABORATORIO') go(() => new Laboratorio()); else if (s === 'OPZIONI') go(() => new Options()); else if (s === 'GUIDA') go(() => new app.Guida()); else if (s === 'TROFEI') go(() => new Trofei()); else if (s === 'ALBUM') go(() => new Album()); else if (s === 'OROSCOPO') go(() => new Oroscopo()); else if (s === 'OFFICINA') entraOfficina(() => new Title()); else if (s === 'SALVATAGGIO') go(() => app.nube()); else if (s === 'ESCI') app.esci(); else if (s.startsWith('NOVITÀ')) scaricaNuova(); else if (s === 'NUOVA PARTITA') go(() => new app.Partite('nuova')); else if (s === 'PARTITE') go(() => new app.Partite());
     else { Object.assign(save, { level: 0, faints: 0, florins: 0, pages: {}, patches: {}, score: {}, dischi: {}, gatti: {}, pezzi: 0, plus: {}, battuti: {}, tappa: {}, copie: {}, ob: {}, giro: 0, banca: null, fughe: 0, band: 0, coperte: {}, liuto: 0, puntata: 0, tavole: {}, segreti: {}, gemma: 0, diario: [], pegno: null, sconto: 0, hero: 'dante' }); storeSave(); go(() => new Scelta()); }
   }
   // Lo sfondo: il quadro dei tre regni. Nel Laboratorio si rimettono quelli di prima, anche quello che segue i progressi.

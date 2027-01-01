@@ -268,8 +268,8 @@ export const save = { v: 2, trofei: {}, score: {}, stat: {}, mus: 4, fx: 4, fill
 export const SALVA0 = JSON.stringify(save); // la partita appena nata: serve ai posti di salvataggio
 export function loadSave() { try { Object.assign(save, JSON.parse(localStorage.getItem('dcw1') || '{}')); } catch (e) { /* senza memoria */ } }
 // Chi vuole sapere quando la partita è stata salvata (la versione web coi salvataggi sul sito).
-export const ganci = { salvato: null, aspetto: null };
-export function storeSave() { try { localStorage.setItem('dcw1', JSON.stringify(save)); } catch (e) { /* senza memoria */ } if (ganci.salvato) ganci.salvato(); }
+export const ganci = { salvato: null, aspetto: null, muto: false };
+export function storeSave() { if (ganci.muto) return; try { localStorage.setItem('dcw1', JSON.stringify(save)); } catch (e) { /* senza memoria */ } if (ganci.salvato) ganci.salvato(); }
 // Disegna solo un pezzo di un fotogramma (per le mattonelle).
 export function sprPart(name, sx, sy, w, h, x, y) {
   name = AL9[name] || name;
