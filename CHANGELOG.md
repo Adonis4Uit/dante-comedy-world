@@ -16,6 +16,7 @@
 - **La posta dei boss** (nei Ricordi): nove lettere di scuse, pentimenti e qualche rivincita.
 - **Le pozzanghere**: il riflesso ogni tanto fa di testa sua.
 - **Passeggiata zen** (nei Giochi): nessun nemico, nessuna fretta, un maestro su un sasso.
+- **Una battuta fra una schermata e l'altra**: sessanta frasi di Dante, Virgilio e Beatrice sul foglio che si gira, sulle fiamme, sulle piume. Il foglio aspetta un soffio per farsi leggere; chi va di fretta non aspetta, e dalle opzioni torna veloce.
 - Ognuna si spegne dalle opzioni.
 
 ### I tasti

@@ -38,6 +38,9 @@ Con la 0.1.27 (Made in Hell): tutto in inglese (gioco, menu, pacchetti, home, ma
 - [ ] Lingua: scelta all'inizio, menu in una lingua e gioco nell'altra
 - [ ] Film dentro il quadrato del gioco, col cartello
 - [ ] Assemblea, scommesse, barzellette, compleanni: capitano troppo spesso o troppo poco?
+- [ ] Su + Arma: il riquadro degli oggetti è comodo? E tenendo premuto Arma?
+- [ ] Tasti nuovi: disegni, skin, lettere, animazioni. Quale pacchetto piace di più? Il telefono resta fresco?
+- [ ] Battute fra le schermate: si fa in tempo a leggerle? Stancano?
 - [ ] Posta dei boss (Ricordi) e Passeggiata zen (Giochi)
 - [ ] Barra in alto che cambia col cerchio: meglio così o la viola di prima? (Opzioni, vestito della barra, «Notte viola»)
 
