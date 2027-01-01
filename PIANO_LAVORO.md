@@ -1,6 +1,6 @@
 # Piano di lavoro
 
-Ultimo aggiornamento: 1 gennaio 2027. Versione: **0.1.25**. Adesso: manuale e guida strategica in PDF, mini sito e home page del gioco; poi la **0.1.26** (altri modelli 3D e il secondo gruppo delle idee) e la versione inglese.
+Ultimo aggiornamento: 1 gennaio 2027. Versione: **0.1.26**. Adesso: quello che Adonis segnala dopo la prova; poi la **0.1.27** (secondo gruppo delle idee, scatto nel 3D, cerchi sbarrati della piazza) e la versione inglese.
 
 **Piano con le caselle da spuntare** (quello che resta, 100 idee nuove 101–200, idee già approvate, idee da rivedere): https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6. Le idee nuove stanno anche in `docs/IDEE-101-200.md`.
 
@@ -28,12 +28,27 @@ Con la 0.1.24 (Su misura, chiesta da Adonis dopo la prova dell'APK): «Il tuo er
 
 Con la 0.1.25 (Tutto tondo): 3D rifatto da capo (selva a 360 gradi, eroi, nemici e capi modellati, mosse, cambio in volo, tasti dipinti, avvisi in colonna, menu sempre in vista, prologo), con tutto il 3D di prima nelle opzioni. Un naso solo per Virgilio, Dante senza barba, mani e braccia corrette in tutte le illustrazioni. Coda di Beatrice viva, piena e attaccata, nelle tre grafiche.
 
+Con la 0.1.26 (Di corsa): scatto e super velocità coi loro incidenti, bordi gentili, sogno delle monete più lungo, due film animati coi sottotitoli, diciannove icone, Beatrice, Dante e Virgilio nuovi nel 3D con movimenti nuovi e mani vere sulla chitarra, Gran Premio e compagno corretti, manuale, guida strategica, pagina `dcw-manual.html` e home page a fumetti. Nei crediti c'è solo AdoniS4U.
+
+## Da far provare ad Adonis (0.1.26)
+- [ ] Scatto: due colpetti nella stessa direzione. Parte quando serve, o anche per sbaglio?
+- [ ] Frenate e incidenti: fanno ridere o capitano troppo spesso?
+- [ ] Salti in alto con Dante e sogno delle monete: adesso ci si arriva?
+- [ ] I due film: immagini, sottotitoli, suoni
+- [ ] Icona nuova sul telefono e scelta delle altre
+- [ ] 3D: i tre eroi nuovi, movimenti, compagno che segue, Gran Premio che non si blocca
+- [ ] Home page, manuale e guida: sul telefono, al computer, stampati
+
+## Decisioni che spettano ad Adonis
+- [ ] La home a fumetti diventa la pagina principale del gioco? Oggi è `home.html`
+- [ ] Indirizzi senza `.html` (`/dantecomedyworld/dcw-manual`): va toccato il server, quindi solo col suo sì
+- [ ] Copertina «Drago»: Beatrice ha due code. Lasciarla così o farne una sola?
+
 ## Da far provare ad Adonis (0.1.25)
 - [ ] 3D sul telefono: si vede bene, va liscio, i tasti sono comodi?
 - [ ] 3D: mosse, cambio in volo, super, capi (Caronte, Minosse, Lucifero)
 - [ ] Capelli di Beatrice a 8 bit, 16 bit e 2.5D: correre, saltare, girarsi
 - [ ] Copertine del cabinato e quadri dei capitoli: c'è ancora un Virgilio o un Dante sbagliato?
-- [ ] Copertina «Drago»: Beatrice ha due code. Lasciarla così o farne una sola?
 
 ## Da far provare ad Adonis (0.1.24)
 - [ ] «Il tuo eroe» sull'APK: cambiare tutto velocemente, poi giocarci un livello. Si blocca ancora?
@@ -55,15 +70,18 @@ Con la 0.1.25 (Tutto tondo): 3D rifatto da capo (selva a 360 gradi, eroi, nemici
 
 ## Il 3D che manca
 - [ ] Modelli che restano: Lucifero (rifarlo in due pezzi, testa e corpo: intero esce coi buchi), gufo e mamma di Dante (forme già pronte nella sandbox di Higgsfield, `~/m3/out`), gatto, Pietro, comparse della piazza
+- [ ] Scatto e super velocità anche nel 3D
 - [ ] I cinque cerchi sbarrati in piazza: Gola, Avarizia, Ira, Eresia, Malebolge. I cieli ci sono già in `tre/dati/` (gola, avarizia, stige, dite, malebolge)
 - [ ] Altre piste e altri mezzi per il Gran Premio, altri mobili, nemici e boss degli altri cerchi
 
 ## Richieste di Adonis del 30/12, ore 21:38
 - [x] Documentazione tecnica completa di tutto (motore, 3D, livelli, storia dal giorno 1, idee future), guide di installazione per ogni sistema con i comandi
-- [ ] Manuale del gioco «stupendo», stampabile, in PDF; poi in inglese. Pronto: `tools/guida/mappe.mjs` fotografa tutte le mappe in super grafica (`node tools/guida/mappe.mjs /tmp/guida`); due copertine generate, job Higgsfield `443d7364-538b-45ec-8532-7fa945c0122a` (manuale) e `2c9519e4-ffdb-4c08-ad0f-5edd84ca2032` (guida)
-- [ ] Guida strategica in PDF, come quelle ufficiali: mappe, segreti, boss
-- [ ] Mini sito `/dantecomedyworld/dcw-manual`, da sfogliare, stampare e scaricare
-- [ ] Home page del gioco «strafiga, piena di animazioni, un po' gioco, un po' fumetto, coi personaggi e le battute». A un indirizzo suo finché Adonis non dice di metterla come pagina principale
+- [x] Manuale del gioco «stupendo», stampabile, in PDF: 36 pagine. Resta da fare in inglese
+- [x] Guida strategica in PDF, come quelle ufficiali: 69 pagine con mappe, segreti, boss
+- [x] Mini sito `dcw-manual.html`, da sfogliare, stampare e scaricare
+- [x] Home page del gioco a fumetti, a un indirizzo suo (`home.html`) finché Adonis non dice di metterla come pagina principale
+
+Si rifanno a ogni versione: `tools/guida/libri.sh` e `tools/guida/casa.py`, poi rami `libri` e `casa` e sul sito.
 
 ## Versione inglese (chiesta da Adonis il 31/12)
 - [ ] Tradurre tutto: menu, dialoghi, battute, consigli, giornale, pubblicità, trofei, schede, guida, comandi sul telefono, pagine del sito. Le battute si riscrivono, non si traducono parola per parola
@@ -71,10 +89,10 @@ Con la 0.1.25 (Tutto tondo): 3D rifatto da capo (selva a 360 gradi, eroi, nemici
 - [ ] Più avanti: chiedere la lingua al primo avvio. Per ora solo nelle Opzioni
 - [ ] Prima di cominciare: portare tutti i testi in tabelle, e provare che le frasi inglesi stiano nei riquadri
 
-## 0.1.26 e seguenti: le 100 idee nuove, tutte approvate
+## 0.1.27 e seguenti: le 100 idee nuove, tutte approvate
 Elenco completo in `docs/IDEE-100.md` (le spunte anche nel piano privato, scheda «100 idee nuove»). Si fanno a gruppi di dieci o quindici per versione, mescolando i tipi (qualche risata, un boss, un livello, un oggetto, una cosa di grafica). Fatte 19 su 100.
 
-Secondo gruppo proposto, per la 0.1.26: 26 due boss in causa, 39 il matrimonio di Paolo e Francesca, 13 scala mobile viva, 17 ciambella di salvataggio, 49 la zia di Dante, 63 ombra staccabile, 64 scarpe scambiate, 76 lettere di scuse, 89 scommessa di Virgilio, 83 tutto con un tasto, 86 maestro zen, 93 ogni cerchio cambia la barra, 95 arrivi da vero attore, 97 riflessi nelle pozzanghere.
+Secondo gruppo proposto, per la 0.1.27: 26 due boss in causa, 39 il matrimonio di Paolo e Francesca, 13 scala mobile viva, 17 ciambella di salvataggio, 49 la zia di Dante, 63 ombra staccabile, 64 scarpe scambiate, 76 lettere di scuse, 89 scommessa di Virgilio, 83 tutto con un tasto, 86 maestro zen, 93 ogni cerchio cambia la barra, 95 arrivi da vero attore, 97 riflessi nelle pozzanghere.
 
 ## Dalle schede di prima: mostri, boss, viaggi, luoghi
 - [ ] Viaggi 24–30, mostri 32, 34–38, boss 39, 41, 43, 44, livelli 45–53, personaggi 54–60, Minosse ti giudica 68 (opzionale, non sempre), livello al contrario 70, palestra su misura 72, la copia firmata da nascondere e collezionare 73, finali diversi 74 (spenti di serie, si accendono dalle opzioni), album delle cartoline 76, Dante sulla schermata del telefono 80
@@ -100,9 +118,9 @@ Telefono Android vero con ogni pad, app per Windows e Mac, gamepad. Super grafic
 ## Messaggio di ripartenza
 Da incollare in una chat nuova di Claude, su qualsiasi account:
 
-> Continuiamo **Dante Comedy World**, il mio platform comico. Repo pubblica: `https://github.com/Adonis4Uit/dante-comedy-world`. Clona la repo, passa al ramo `lavoro` (lì c'è la versione più nuova) e leggi prima `CLAUDE.md`, poi `PIANO_LAVORO.md`, `docs/ARTE.md`, `docs/IDEE-100.md` e `docs/IDEE-101-200.md`: lì ci sono regole, struttura, come si costruisce, si prova e si pubblica, come si fanno i disegni e cosa manca. L'ultima versione uscita è la **0.1.25**. Riparti senza farmi domande inutili: prima le cose che ti segnalo io dopo aver provato, poi manuale PDF, guida strategica PDF, pagina `dcw-manual` e home page del gioco, poi la **0.1.26** (altri modelli 3D e il secondo gruppo delle 100 idee), poi la versione inglese.
+> Continuiamo **Dante Comedy World**, il mio platform comico. Repo pubblica: `https://github.com/Adonis4Uit/dante-comedy-world`. Clona la repo, passa al ramo `lavoro` (lì c'è la versione più nuova) e leggi prima `CLAUDE.md`, poi `PIANO_LAVORO.md`, `docs/ARTE.md`, `docs/IDEE-100.md` e `docs/IDEE-101-200.md`: lì ci sono regole, struttura, come si costruisce, si prova e si pubblica, come si fanno i disegni e cosa manca. L'ultima versione uscita è la **0.1.26**. Riparti senza farmi domande inutili: prima le cose che ti segnalo io dopo aver provato, poi la **0.1.27** (secondo gruppo delle 100 idee, scatto nel 3D, cerchi sbarrati della piazza), poi la versione inglese. A ogni versione si aggiornano anche manuale, guida strategica e home page (`tools/guida/`).
 >
-> Regole che valgono sempre: rispondimi in italiano, breve e diretto. Non togliere mai niente di quello che c'è. Dante e Virgilio non hanno barba né baffi, hanno il naso lungo e due mani: ogni disegno si ingrandisce e si controlla. Mai spendere crediti senza il mio sì: immagini solo in illimitato (`generate_image_batch`, `use_unlim: true`), due alla volta. La repo è pubblica: mai password, chiavi o note del server. Su `main` si spinge solo al rilascio.
+> Regole che valgono sempre: rispondimi in italiano, breve e diretto. Nei crediti compare solo «AdoniS4U». Sopra i film niente fumetti né scritte: solo sottotitoli. Non togliere mai niente di quello che c'è. Dante e Virgilio non hanno barba né baffi, hanno il naso lungo e due mani: ogni disegno si ingrandisce e si controlla. Mai spendere crediti senza il mio sì: immagini solo in illimitato (`generate_image_batch`, `use_unlim: true`), due alla volta. La repo è pubblica: mai password, chiavi o note del server. Su `main` si spinge solo al rilascio.
 >
 > Mi servono collegati: GitHub (accesso in scrittura alla repo), Higgsfield e Hostinger (solo per la cartella del gioco sul sito, senza toccare altro). Se qualcosa non è collegato, dimmelo e vai avanti col resto.
 >
