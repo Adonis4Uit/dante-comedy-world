@@ -11326,8 +11326,8 @@ function pezzo30(k) { if (SCIOLTI[k]) return SCIOLTI[k]; const m = SUP.f[k]; if 
 
 // ---------- tutto balla a tempo ----------
 // Il battito: q conta i quarti, u va da 0 a 1 dentro al quarto. Se la musica tace si balla lo stesso, a memoria.
-let finto30 = 0;
-function battito30() { const k = tempo(), t = (k.t || 6) * 4, n = k.passo > 0 ? k.passo : finto30; return { q: Math.floor(n / t), u: n % t / t }; }
+// Senza musica si conta coi passi del gioco.
+function battito30() { const k = tempo(), t = (k.t || 6) * 4, n = k.passo > 0 ? k.passo : app.t; return { q: Math.floor(n / t), u: n % t / t }; }
 const BALLO = [[/^scena\/(luna|albero|alberofinto|cespuglio|funghi|lapide|lampione|cartello|tronco|ragnatela|rose9|palloncini|pupazzo|arpa|busto)/, .05, .05], [/^scena\/(portale|porta|negozio|ponte|scala|binari|parete|finestra)/, 0, 0], [/^scena\/(colonna|panchina|libreria)/, .012, 0], [/^scena\//, .03, .02], [/^nemici\//, .05, 0], [/^(comparse|celebri|gente|ospiti|cart)\//, .035, .015], [/^(dante|bea|virgilio)\/(fermo|aspetta)/, .022, 0], [/^icone\/(rima|pagina|schiacciata|alloro|cuore)$/, 0, 0]], memoB = {};
 mettiVivo30(name => {
   let b = memoB[name]; if (b === undefined) { b = BALLO.find(q => q[0].test(name)); b = memoB[name] = b && (b[1] || b[2]) ? b : /^(scena|nemici|comparse|celebri|cart)\//.test(name) ? [0, 0, 0] : 0; } if (!b || save.fermo30) return null;
@@ -11361,9 +11361,9 @@ const PEL = {}; svuota.push(() => { for (const k in PEL) delete PEL[k]; });
 function grana30() { const c = document.createElement('canvas'); c.width = 960; c.height = 540; const q = c.getContext('2d'), I = q.createImageData(960, 540), d = I.data; for (let i = 0; i < d.length; i += 4) { const v = Math.random(); d[i] = d[i + 1] = d[i + 2] = v < .5 ? 0 : 255; d[i + 3] = Math.random() * Math.random() * 46; } q.putImageData(I, 0, 0); return c; }
 function cornice30() { const c = document.createElement('canvas'); c.width = 640; c.height = 360; const q = c.getContext('2d'), G = q.createRadialGradient(320, 180, 190, 320, 180, 400); G.addColorStop(0, 'rgba(26,14,22,0)'); G.addColorStop(.6, 'rgba(26,14,22,.14)'); G.addColorStop(1, 'rgba(20,8,16,.66)'); q.fillStyle = G; q.fillRect(0, 0, 640, 360); return c; }
 function pellicola30() {
-  finto30++; if (!cartone()) return; const t = app.t, F = Math.floor(t / 5), f = save.film30 || ''; g.save(); g.setTransform(g.getTransform());
+  if (!cartone()) return; const t = app.t, F = Math.floor(t / 5), f = save.film30 || ''; g.save(); g.setTransform(g.getTransform());
   if (f) { g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H); if (f === 'seppia') { g.globalCompositeOperation = 'color'; g.globalAlpha = .62; g.fillStyle = '#a8743c'; g.fillRect(0, 0, W, H); } else { g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .5; g.fillStyle = '#20141c'; g.fillRect(0, 0, W, H); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
-  if (!save.nograffi30) {
+  if (!save.nograffi30 && !leggera) {
     const V = n => { const s = Math.sin(F * 12.9898 + n * 78.233) * 43758.5453; return s - Math.floor(s); }, A = PEL.grana || (PEL.grana = grana30()), ox = V(1) * 160, oy = V(2) * 90; g.globalAlpha = leggera ? .5 : .8; g.drawImage(A, ox, oy, 800, 450, 0, 0, W, H); g.globalAlpha = 1;
     // Graffi dritti, peli e macchioline: pochi, e mai fermi nello stesso posto.
     for (let i = 0; i < 2; i++) if (V(10 + i) > .62) { g.fillStyle = V(20 + i) > .5 ? 'rgba(255,246,224,.3)' : 'rgba(20,8,14,.34)'; g.fillRect(V(30 + i) * W, 0, .45, H); } for (let i = 0; i < 4; i++) if (V(40 + i) > .55) { g.fillStyle = V(50 + i) > .4 ? 'rgba(24,10,18,.55)' : 'rgba(255,248,230,.5)'; g.beginPath(); g.arc(V(60 + i) * W, V(70 + i) * H, .4 + V(80 + i) * .9, 0, 7); g.fill(); }
