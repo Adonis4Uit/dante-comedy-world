@@ -1,9 +1,10 @@
+import { TESTE } from './atlas.js';
 // Protagonisti, nemici, oggetti e proiettili.
 import { suMisura } from './eroe.js';
 import { viaggio9, drawViaggiatori } from './viaggi.js';
 import { superSalto, salita9, planaLibro, drawAbilita } from './abilita.js';
 import { cosaS, alone, colpoS } from './supera.js';
-import { codaViva25, AL9, g, W, H, PAL, atlas, fonte, svuota, spr, sprBody, sprFeet, rect, text, textC, pad, hit, rel, save, clamp, sign, rnd, overlap, frameSize, superG, tondaS, lustroS, colpettoSu } from './core.js';
+import { codaViva25, AL9, g, W, H, PAL, atlas, fonte, svuota, spr, sprBody, sprFeet, rect, text, textC, pad, hit, rel, save, clamp, sign, rnd, overlap, frameSize, superG, tondaS, lustroS, colpettoSu, ganci } from './core.js';
 import { FRAMES } from './atlas.js';
 import { Orme, Seguace } from './seguito.js';
 import { sfx, play, nota } from './audio.js';
@@ -287,7 +288,7 @@ export class Player {
     sprBody(w + f, x - cx, q.y - cy + 1, q.face < 0);
   }
   draw(cx, cy) {
-    if (drawViaggiatori(this, cx, cy)) return; const B9 = this.partner === 'bea' && !this.dead && this.trail.length && !this.resta; if (B9) { const q = this.trail[0], c = this.codaP || (this.codaP = { who: 'bea' }); c.cx = q.x; c.feet = q.y; c.anim = this.anim; capelli(c, this.gm, 0, 0, q.face < 0); } conEpoca(epocaDi(this.gm, this.partner), () => this.drawPartner(cx, cy)); codaViva25(null); if (this.swapT <= 12 && drawPixel(this, cx, cy)) return; conEpoca(epocaDi(this.gm, this.who), () => this.drawEroe(cx, cy));
+    if (drawViaggiatori(this, cx, cy)) return; const B9 = this.partner === 'bea' && !this.dead && this.trail.length && !this.resta; if (B9) { const q = this.trail[0], c = this.codaP || (this.codaP = { who: 'bea' }); c.cx = q.x; c.feet = q.y; c.anim = this.anim; capelli(c, this.gm, 0, 0, q.face < 0); } if (MODI.testa > 1) ganci.testona = testona; conEpoca(epocaDi(this.gm, this.partner), () => this.drawPartner(cx, cy)); ganci.testona = null; codaViva25(null); if (this.swapT <= 12 && drawPixel(this, cx, cy)) return; conEpoca(epocaDi(this.gm, this.who), () => this.drawEroe(cx, cy));
   }
   drawEroe(cx, cy) {
     if (this.swapT > 12) return; orbite9(this, this.cx - cx, this.feet - cy - 15, this.anim, 0);
@@ -366,8 +367,12 @@ function spoglio(f, X, Y, flip) {
   let c = nudi[f]; const q = FRAMES[f]; if (!q) return; if (!c) { const z = fonte(f); c = nudi[f] = document.createElement('canvas'); c.width = q[2] * z[3]; c.height = q[3] * z[3]; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(z[0], z[1], z[2], c.width, c.height, 0, 0, c.width, c.height); const h = Math.min(12, q[3]) * z[3], d = x.getImageData(0, 0, c.width, h), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3]) { const r = a[i], v = a[i + 1], b = a[i + 2]; if ((r === 216 && v === 40) || (r === 136 && v === 20)) { a[i] = 84; a[i + 1] = 52; a[i + 2] = 28; } else if (r === 0 && v > 80 && b === 0) { a[i] = 124; a[i + 1] = 64; a[i + 2] = 0; } } x.putImageData(d, 0, 0); }
   const ax = q[4] === undefined ? q[2] >> 1 : q[4]; X = Math.round(X); Y = Math.round(Y) - q[3]; if (!flip) g.drawImage(c, X - ax, Y, q[2], q[3]); else { g.save(); g.translate(X - (q[2] - 1 - ax) + q[2], Y); g.scale(-1, 1); g.drawImage(c, 0, 0, q[2], q[3]); g.restore(); }
 }
-// Modalità testona: la testa si ridisegna più grande sopra a quella vera.
-export function testona(f, X, Y, flip) { f = AL9[f] || f; const q = FRAMES[f]; if (!q) return; const z = fonte(f), h = Math.min(14, q[3] >> 1), k = MODI.testa, ax = q[4] === undefined ? q[2] >> 1 : q[4]; g.save(); g.translate(Math.round(X), Math.round(Y) - q[3] + h); g.scale(flip ? -k : k, k); g.drawImage(z[0], z[1], z[2], q[2] * z[3], h * z[3], -ax, -h, q[2], h); g.restore(); }
+// Modalità testona: la testa si ridisegna più grande sopra a quella vera. Di ogni posa degli eroi si sa dove sta la testa (TESTE), così non si taglia mai a metà; quando si striscia cresce poco, se no non passa sotto ai muri.
+export function testona(f, X, Y, flip) {
+  f = AL9[f] || f; const q = FRAMES[f]; if (!q) return; const z = fonte(f), T = TESTE[f], ax = q[4] === undefined ? q[2] >> 1 : q[4], basso = /\/(striscia|abbassa|svenuto)/.test(f), k = basso ? 1 + (MODI.testa - 1) * .4 : MODI.testa; let x0 = 0, x1 = q[2], y0 = 0, y1 = Math.min(14, q[3] >> 1), cx = ax;
+  if (T) { cx = T[0]; x0 = Math.max(0, cx - (basso ? 9 : 12)); x1 = Math.min(q[2], cx + 16); y0 = Math.max(0, T[1] - 2); y1 = Math.min(q[3], T[2]); }
+  g.save(); g.translate(Math.round(X) - (flip ? q[2] - 1 - ax : ax) + (flip ? q[2] - cx : cx), Math.round(Y) - q[3] + y1); g.scale(flip ? -k : k, k); g.drawImage(z[0], z[1] + x0 * z[3], z[2] + y0 * z[3], (x1 - x0) * z[3], (y1 - y0) * z[3], x0 - cx, y0 - y1, x1 - x0, y1 - y0); g.restore();
+}
 
 // ---------- oggetti ----------
 export const ITEM = { o: 'icone/rima', $: 'moneta', P: 'icone/pagina', T: 'icone/toppa', '+': 'icone/schiacciata', L: 'icone/alloro', N: 'icone/penna', H: 'icone/cuore', O: 'icone/fiorino' };

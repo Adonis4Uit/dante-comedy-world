@@ -3,7 +3,7 @@
 import { g, W, H, Z, buf } from './core.js';
 import { app } from './scenes.js';
 
-export const TIPI9 = { verde: 1, matita: 2, colori: 3, vettori: 4, lettere: 5, quattro: 6, quadri: 7, tubo: 8, inchiostro: 9 };
+export const TIPI9 = { verde: 1, matita: 2, colori: 3, vettori: 4, lettere: 5, quattro: 6, quadri: 7, tubo: 8, inchiostro: 9, fumetto: 10 };
 const VS = '#version 300 es\nin vec2 p;out vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
 const FS = `#version 300 es
 precision highp float;in vec2 u;out vec4 o;uniform sampler2D s;uniform vec2 R;uniform float T,F,t;uniform vec4 A;uniform vec4 L;
@@ -27,6 +27,7 @@ void main(){
  else if(k==7){vec2 n=V/max(1.,A.x);r=C((floor(p*n)+.5)/n);}
  else if(k==8){vec2 v=p*2.-1.;v*=1.+dot(v.yx*v.yx,vec2(.055,.075))*A.x;vec2 w=v*.5+.5;float d=.0016*A.y;r=vec3(C(w+vec2(d,0)).r,C(w).g,C(w-vec2(d,0)).b);r*=.84+.16*sin(w.y*V.y*6.2831853);r*=step(0.,w.x)*step(w.x,1.)*step(0.,w.y)*step(w.y,1.);r*=1.12-.35*dot(v,v)*.5;}
  else if(k==9){float y=Y(c)+(B(floor(p*V*2.))-.5)*.5;r=y>.5?vec3(.96,.93,.84):vec3(.07,.05,.08);}
+ else if(k==10){vec2 v=p*V;float y0=Y(c),sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)),y=clamp(pow(y0,.52)*1.06+sat*.05,0.,1.);float e=E(p,.45),nero=smoothstep(.34,.6,e)*(1.-step(.8,y0));mat2 M=mat2(.7071,-.7071,.7071,.7071);vec2 a=fract(M*v/1.75)-.5;float n=1.-y,R0=sqrt(n)*.66,pt=smoothstep(R0+.13,R0-.13,length(a));if(y>.84)pt=0.;if(y<.2)pt=1.;r=mix(vec3(.985,.975,.945),vec3(.06,.05,.08),max(pt,nero*.95));}
  float f=F;if(L.z>0.){float x=p.x*320.-L.x-(p.y-.5)*L.y;f*=L.z>1.5?step(0.,x):step(x,0.);}
  o=vec4(mix(c,r,f),1.);}`;
 let cv9 = null, gl = null, pr = null, tx = null, U = {}, rotta = false;
@@ -41,7 +42,7 @@ function prepara9() {
   } catch (e) { if (e && e.message) console.warn(e.message); gl = null; rotta = true; return false; }
 }
 const velo9 = (op, c, f) => { g.save(); g.globalAlpha = f; g.globalCompositeOperation = op; g.fillStyle = c; g.fillRect(0, 0, W, H); g.restore(); };
-const RISERVA = { verde: [['saturation', '#808080'], ['multiply', '#a8c830'], ['lighten', '#183818']], matita: [['saturation', '#808080'], ['screen', '#a09888']], colori: [['saturation', '#808080']], vettori: [['saturation', '#808080'], ['multiply', '#30ff70']], lettere: [['saturation', '#808080'], ['multiply', '#ffa020']], quattro: [['hue', '#e040c0']], inchiostro: [['saturation', '#808080']] };
+const RISERVA = { verde: [['saturation', '#808080'], ['multiply', '#a8c830'], ['lighten', '#183818']], matita: [['saturation', '#808080'], ['screen', '#a09888']], colori: [['saturation', '#808080']], vettori: [['saturation', '#808080'], ['multiply', '#30ff70']], lettere: [['saturation', '#808080'], ['multiply', '#ffa020']], quattro: [['hue', '#e040c0']], inchiostro: [['saturation', '#808080']], fumetto: [['saturation', '#808080'], ['color-dodge', '#484848']] };
 // Una passata: legge il disegno, lo cambia, lo rimette al suo posto.
 export function passata(l) {
   if (!l || !TIPI9[l.tipo]) return; const f = l.forza === undefined ? 1 : l.forza; if (f <= 0) return; if (!prepara9()) { for (const [op, c] of RISERVA[l.tipo] || []) velo9(op, c, f); return; }

@@ -11,6 +11,7 @@ import { app, go, Title, Play, Card } from './scenes.js';
 import { apri } from './premi.js';
 import { chiediPassword, chiaveOk } from './blocco.js';
 import { porta27 } from './serrature.js';
+import { passata } from './lente.js';
 
 // ---------- combinazione segreta: l'impronta sta in serrature.js. Nove mosse, come i cerchi ----------
 export function segreto() { const s = app.scene; if (!(s instanceof Title || (s instanceof Play && s.pause))) { porta27.da_capo(); return; } if (!porta27.passo()) return; hit.d = false; entraOfficina(s instanceof Play ? () => s : () => new Title()); }
@@ -21,11 +22,13 @@ export const EFFETTI = [['', 'NESSUNO'], ['bn', 'BIANCO E NERO'], ['seppia', 'SE
 const tmp = document.createElement('canvas'); tmp.width = W * Z; tmp.height = H * Z; const tq = tmp.getContext('2d'); tq.imageSmoothingEnabled = false;
 const misuraT = () => { if (tmp.width !== W * Z) { tmp.width = W * Z; tmp.height = H * Z; tq.imageSmoothingEnabled = false; } };
 const velo = (op, c) => { g.globalCompositeOperation = op; g.fillStyle = c; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; };
-// Stile fumetto: bianco, nero e due retini di puntini. I retini stanno fermi sul foglio, come nella carta stampata.
-function fumetto() { const L = W * Z, d = g.getImageData(0, 0, L, H * Z), a = new Uint32Array(d.data.buffer), n = a.length; for (let i = 0; i < n; i++) { const p = a[i], l = (p & 255) * 77 + (p >> 8 & 255) * 151 + (p >> 16 & 255) * 28 >> 8, x = i % L, y = i / L | 0; a[i] = (l > 188 ? 1 : l > 118 ? !((x + (y & 2)) % 4 === 0 && (y & 1) === 0) : l > 52 ? ((x + y) & 1) === 0 : l > 26 ? (x + (y & 2)) % 4 === 0 && (y & 1) === 0 : 0) ? 0xffffffff : 0xff000000; } g.putImageData(d, 0, 0); }
+// Stile fumetto: bianco, nero, contorni a china e retino di puntini, fatto dalla scheda grafica (lente.js). Fino alla 0.1.26 si rileggeva tutta l'immagine a ogni fotogramma: dopo un po' il telefono passava al disegno lento e andava piano tutto il gioco. Mai più getImageData nel giro del gioco.
+// E se un effetto affatica comunque il telefono, si spegne da solo e lo dice.
+let lentoT = 0, lentoN = 0, stanco27 = '';
+function troppoLento27(e) { const t = performance.now(), d = t - lentoT; lentoT = t; if (!e || d > 1500) { lentoN = Math.max(0, lentoN - 2); return; } lentoN = d > 66 ? lentoN + 1 : Math.max(0, lentoN - 3); if (lentoN > 75) { stanco27 = e; lentoN = 0; avvisi.push({ sopra: 'EFFETTO SPENTO', n: 'IL TELEFONO FATICAVA', i: 'icone/pagina' }); } }
 let ultT = 0, fps = 0, nf = 0;
 export function effetti() {
-  const e = effettoMagia() || effettoPiano() || save.trucchi.effetto || MODI.effetto; if (e === 'bn') velo('saturation', '#808080'); else if (e === 'seppia') { velo('saturation', '#808080'); velo('multiply', '#f0d0a0'); } else if (e === 'tascabile') { velo('saturation', '#808080'); velo('multiply', '#a8c830'); velo('lighten', '#183818'); } else if (e === 'notte') velo('multiply', '#6878d8'); else if (e === 'viola') velo('hue', '#a030f0'); else if (e === 'negativo') velo('difference', '#ffffff'); else if (e === 'tramonto') velo('multiply', '#f8c088'); else if (e === 'neon') { velo('multiply', '#b8a0ff'); g.fillStyle = 'rgba(8,8,32,.28)'; for (let y = 0; y < H; y += 2) g.fillRect(0, y, W, 1); } else if (e === 'fumetto') fumetto();
+  const fisso = save.trucchi.effetto || MODI.effetto, e = effettoMagia() || effettoPiano() || (stanco27 === fisso ? '' : fisso); if (!fisso) stanco27 = ''; troppoLento27(stanco27 === fisso ? '' : fisso); if (e === 'bn') velo('saturation', '#808080'); else if (e === 'seppia') { velo('saturation', '#808080'); velo('multiply', '#f0d0a0'); } else if (e === 'tascabile') { velo('saturation', '#808080'); velo('multiply', '#a8c830'); velo('lighten', '#183818'); } else if (e === 'notte') velo('multiply', '#6878d8'); else if (e === 'viola') velo('hue', '#a030f0'); else if (e === 'negativo') velo('difference', '#ffffff'); else if (e === 'tramonto') velo('multiply', '#f8c088'); else if (e === 'neon') { velo('multiply', '#b8a0ff'); g.fillStyle = 'rgba(8,8,32,.28)'; for (let y = 0; y < H; y += 2) g.fillRect(0, y, W, 1); } else if (e === 'fumetto') passata({ tipo: 'fumetto' });
   else if (e === 'mosaico') { tq.clearRect(0, 0, W * Z, H * Z); tq.drawImage(buf, 0, 0, W >> 2, H >> 2); g.drawImage(tmp, 0, 0, W >> 2, H >> 2, 0, 0, W, H); } else if (e === 'specchio' || e === 'capovolto') { tq.clearRect(0, 0, W * Z, H * Z); tq.drawImage(buf, 0, 0); g.save(); if (e === 'specchio') { g.translate(W, 0); g.scale(-1, 1); } else { g.translate(0, H); g.scale(1, -1); } g.drawImage(tmp, 0, 0, W, H); g.restore(); }
   if (save.trucchi.fps) { const t = performance.now(); nf++; if (t - ultT > 500) { fps = Math.round(nf * 1000 / (t - ultT)); nf = 0; ultT = t; } rect(W - 27, H - 10, 27, 10, 'k'); text(String(fps), W - 25, H - 9, fps > 50 ? 'g' : 'r'); }
 }

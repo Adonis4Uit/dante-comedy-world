@@ -23,8 +23,8 @@ const SCOMMESSE = [
   ['SCOMMETTO CINQUE FIORINI CHE NON BATTI NEMMENO CINQUE NEMICI.', gm => (gm.kills | 0) >= 5],
 ];
 function passoScommessa(gm) {
-  if (gm.scom27 === undefined) gm.scom27 = !save.noscom27 && vera27(gm) && conVirgilio27(gm) && (save.florins | 0) >= 5 && !gm.carry27 && rnd() < .22 ? { st: 'chiede', k: 0 } : null; const S = gm.scom27; if (!S) return;
-  if (S.st === 'chiede') { if (!quieto27(gm) || !gm.p.ground) return; if (++S.k < 70) return; S.Q = uno27(SCOMMESSE); S.st = 'aspetta'; gm.p.vx = 0; gm.chiedi(new Domanda({ chi: 'VIRGILIO', f: 'virgilio6', q: S.Q[0], opz: ['CI STO.', 'NO, GRAZIE. TI CONOSCO.'], fine: k => { gm.chiedi(null); if (k) { gm.scom27 = null; parla27(gm, 'virgilio', 1, 'FIFONE. ANZI: FIFONE PRUDENTE.'); } else { S.st = 'gioca'; sfx('fiorino'); parla27(gm, 'virgilio', 6, 'I FIORINI LI TENGO IO. PER SICUREZZA.'); } } })); return; }
+  if (gm.scom27 === undefined) { if (!conVirgilio27(gm) || !gm.control) return; gm.scom27 = !save.noscom27 && vera27(gm) && (save.florins | 0) >= 5 && rnd() < .22 ? { st: 'chiede', k: 0 } : null; } const S = gm.scom27; if (!S) return;
+  if (S.st === 'chiede') { if (!quieto27(gm) || !gm.p.ground) return; if (++S.k < 70) return; S.Q = uno27(SCOMMESSE); S.st = 'aspetta'; gm.p.vx = 0; gm.chiedi(new Domanda({ chi: 'VIRGILIO', f: 'ritratti/virgilio6', q: S.Q[0], opz: ['CI STO.', 'NO, GRAZIE. TI CONOSCO.'], fine: k => { gm.chiedi(null); if (k) { gm.scom27 = null; parla27(gm, 'virgilio', 1, 'FIFONE. ANZI: FIFONE PRUDENTE.'); } else { S.st = 'gioca'; sfx('fiorino'); parla27(gm, 'virgilio', 6, 'I FIORINI LI TENGO IO. PER SICUREZZA.'); } } })); return; }
   if (S.st === 'gioca' && gm.win === 20) { S.st = 'fine'; const ok = S.Q[1](gm); save.florins = Math.max(0, (save.florins | 0) + (ok ? 5 : -5)); if (ok) { save.stat.scom27 = (save.stat.scom27 | 0) + 1; if (save.stat.scom27 >= 3) trofeo('scom27'); } storeSave(); sfx(ok ? 'moneta' : 'no'); gm.pop(gm.p.cx, gm.p.y - 32, ok ? 'SCOMMESSA VINTA: +5 FIORINI' : 'SCOMMESSA PERSA: -5 FIORINI', ok ? 'y' : 'r'); parla27(gm, 'virgilio', ok ? 2 : 6, ok ? 'PAGO. MA SENZA SORRIDERE.' : 'GRAZIE. MI MANCAVA GIUSTO LA MERENDA.'); }
 }
 
@@ -64,7 +64,7 @@ export function drawFesta27(gm, cx, cy) {
 
 // ---------- 173. l'assemblea dei nemici, fra due tappe ----------
 const PARLANO27 = ['IO HO GIÀ DATO. GUARDI CHE BERNOCCOLO.', 'MIA MOGLIE NON MI RICONOSCE PIÙ.', 'SE PAGANO GLI STRAORDINARI, CI STO.', 'PROPONGO DI FARE UNA COMMISSIONE.', 'IO SONO UN TRONCO. MI ASTENGO.', 'POSSIAMO VOTARE DOPO PRANZO?', 'QUELLO COL NASO MI HA CALPESTATO.', 'IO NEMMENO SAPEVO CHE C\'ERA UNA RIUNIONE.'];
-const RISPOSTE27 = ['SIAMO SOLO TURISTI. CON LA GUIDA.', 'HO PORTATO I PASTICCINI. (3 FIORINI)', 'VENITE, SE AVETE CORAGGIO!'];
+const RISPOSTE27 = ['SIAMO SOLO TURISTI. CON LA GUIDA.', 'ECCO I PASTICCINI. (3 FIORINI)', 'VENITE, SE AVETE CORAGGIO!'];
 export class Assemblea27 {
   constructor(poi) { this.poi = poi; this.t = 0; this.st = 'parla'; this.k = 0; this.i = 0; app.ui = 'menu'; orchestra(0); play('mappa'); sfx('campana'); this.L = ['tronco', 'valigia', 'burocrate', 'cuoco', 'medusina', 'scagnozzo', 'pinguino', 'rana', 'talpa', 'ladro', 'clown'].sort(() => rnd() - .5).slice(0, 7).map(n => 'nemici/' + n + '0').filter(hasFrame); const a = Math.floor(rnd(PARLANO27.length)); this.D = ['SILENZIO! ORDINE DEL GIORNO: LI ATTACCHIAMO ANCORA?', PARLANO27[a], PARLANO27[(a + 3) % PARLANO27.length], 'LA PAROLA ALL\'ACCUSATO. SIA BREVE.']; this.j = 0; }
   get tasti() { return { a: this.st === 'scegli' ? 'SCEGLI' : 'AVANTI', b: dueM('SALTA', 'SKIP') }; }
@@ -122,6 +122,8 @@ const POSTA27 = [
   { b: 'gerione', i: 8, f: 'GERIONE', d: 'CI SCUSIAMO PER LE TURBOLENZE: ERO IO. IL SUO BAGAGLIO È ARRIVATO A MALEBOLGE. FORSE. IN PARTE.' },
   { b: 'lucifero', i: 9, f: 'LUCIFERO', r: 1, d: 'SCUSA. SCUSA. SCUSA. (UNA PER TESTA.) HO TENUTO IL PLETTRO DI BEATRICE. SE LO RIVUOLE, VENITE A PRENDERLO. IL MICROFONO LO PORTO IO.' },
 ];
+// La prima riga gira attorno al francobollo.
+const aCapo27 = d => { const a = wrap(d, 24)[0]; return [a, ...wrap(d.slice(a.length).trim(), 29)]; };
 export class Posta27 {
   constructor(back) { this.back = back || (() => new Title()); this.t = 0; app.ui = 'menu'; play('dolce'); this.i = Math.max(0, POSTA27.findIndex(q => this.c9(q) && !((save.stat.posta27 | 0) >> q.i & 1))); this.leggi(); }
   c9(q) { return (save.battuti || {})[q.b] || save.level > q.i; }
@@ -136,7 +138,7 @@ export class Posta27 {
   draw() {
     const t = this.t, q = this.q, ok = this.c9(q); rect(0, 0, W, H, '#203040'); for (let i = 0; i < 40; i++) rect((i * 53) % W, (i * 31) % H, 40, 1, '#283c50'); rect(0, 0, W, 15, 'k'); text('LA POSTA DEI BOSS', 6, 4, 'y'); text((this.i + 1) + '/' + POSTA27.length, 176, 4, 'c'); { const w = tasto('b', W - 48, 2); text('ESCI', W - 45 + w, 4, 'l'); }
     const e = Math.max(0, 14 - t); g.save(); g.translate(160, 92 + e * 9); g.rotate(.015); g.translate(-160, -92); rect(30, 24, 260, 124, 'k'); rect(32, 26, 256, 120, 'e'); rect(32, 26, 256, 3, 'r'); rect(32, 143, 256, 3, 'r'); rect(250, 32, 32, 26, 'k'); rect(251, 33, 30, 24, ok ? '#c03020' : 'd'); textC('1300', 41, 'w', null, 266);
-    if (!ok) { textC('NESSUNA LETTERA, PER ORA.', 80, 'b'); textC('PRIMA BATTI IL BOSS DEL LIVELLO ' + q.i + '.', 94, 'b'); g.restore(); return; } let n = Math.floor(t * 1.1); text('CARO DANTE,', 42, 36, 'k'); let y = 50; for (const s of wrap(q.d, 29)) { if (n > 0) text(s.slice(0, n), 42, y, 'k'); n -= s.length; y += 10; } if (n > 6) { text(q.f, 278 - q.f.length * 8, 130, 'R'); rect(278 - q.f.length * 8, 139, q.f.length * 8, 1, 'R'); } g.restore();
+    if (!ok) { textC('NESSUNA LETTERA, PER ORA.', 80, 'b'); textC('PRIMA BATTI IL BOSS DEL LIVELLO ' + q.i + '.', 94, 'b'); g.restore(); return; } let n = Math.floor(t * 1.1); text('CARO DANTE,', 42, 36, 'k'); let y = 50; for (const s of aCapo27(q.d)) { if (n > 0) text(s.slice(0, n), 42, y, 'k'); n -= s.length; y += 10; } if (n > 6) { text(q.f, 278 - q.f.length * 8, 130, 'R'); rect(278 - q.f.length * 8, 139, q.f.length * 8, 1, 'R'); } g.restore();
     if (this.puo) { rect(92, 154, 136, 18, 'k'); rect(93, 155, 134, 16, (t >> 4) & 1 ? 'R' : '#801008'); const w = tastoW('c'); tasto('c', 100, 158); text('RIVINCITA!', 106 + w, 160, 'y'); }
   }
 }
@@ -146,14 +148,14 @@ const ZEN27 = ['IL SENTIERO NON HA FRETTA. INFATTI È ANCORA LÌ.', 'IL SASSO È
 export class Zen27 {
   constructor(back, fatta) { this.back = back || (() => new Title('GIOCHI')); this.t = 0; this.fatta = fatta; this.i = clamp(save.stat.zenI27 | 0, 0, this.max); this.f = uno27(ZEN27); app.ui = 'menu'; play('dolce'); if (fatta) trofeo('zen27'); }
   get max() { return clamp(save.level | 0, 0, 9); }
-  get tasti() { return { a: 'CAMMINA', b: 'ESCI' }; }
+  get tasti() { return { a: dueM('CAMMINA', 'WALK'), b: 'ESCI' }; }
   tap(x, y) { if (y < 18) { if (x > 240) go(this.back); return false; } if (y > 60 && y < 130 && (x < 70 || x > 250)) { this.gira(x < 70 ? -1 : 1); return false; } return true; }
   gira(d) { this.i = (this.i + d + this.max + 1) % (this.max + 1); sfx('pagina2'); this.f = uno27(ZEN27); }
   step() { this.t++; if (hit.left || hit.up) this.gira(-1); if (hit.right || hit.down) this.gira(1); if (hit.b || hit.start) { sfx('menu'); go(this.back); return; } if (hit.a && this.t > 14) { sfx('campana'); save.stat.zenI27 = this.i; const i = this.i, n = i ? 1 + (this.t & 1) : 1; go(() => new CartaTappa(i, n, () => { const gm = new Play(i, { tappa: n }); gm.zen27 = 1; gm.build(); play(''); play('dolce'); return gm; })); } }
   draw() {
     const t = this.t, d = LEVELS[this.i]; rect(0, 0, W, H, '#e8e0c8'); g.save(); g.globalAlpha = .3; spr(d.bg, 0, 0); g.restore(); rect(0, 0, W, 16, 'k'); text('PASSEGGIATA ZEN', 6, 4, 'y'); { const w = tasto('b', W - 48, 2); text('ESCI', W - 45 + w, 4, 'l'); }
     for (let i = 0; i < 3; i++) { g.strokeStyle = 'rgba(80,60,40,.35)'; g.lineWidth = 2; g.beginPath(); g.ellipse(160, 120, 46 + i * 18, 14 + i * 6, 0, 0, 6.3); g.stroke(); } tondaS(138, 100, 44, 24, 11, '#000'); tondaS(139, 101, 42, 22, 10, '#8c8478'); tondaS(144, 103, 20, 6, 3, '#b0a89c'); sprBody('virgilio/' + (t % 300 > 250 ? 'sbadiglia' : 'fermo0'), 160, 102);
-    const n = d.name; bigText(n.length > 17 ? n.slice(0, 17) : n, 160 - Math.min(17, n.length) * 8, 26, 'w', 'k'); if ((t >> 4) & 1) { scritta9('<', 20, 92, 'y'); scritta9('>', 292, 92, 'y'); } rect(0, 142, W, 38, 'k'); if (this.fatta && t < 220) textC('IL MAESTRO ANNUISCE. O DORME.', 148, 'g'); else wrap(this.f, 38).forEach((s, i) => textC(s, 148 + i * 11, 'w')); { const w = tastoW('a'); tasto('a', 108, 168); text('CAMMINA', 112 + w, 170, 'y'); }
+    const n = d.name; bigText(n.length > 17 ? n.slice(0, 17) : n, 160 - Math.min(17, n.length) * 8, 26, 'w', 'k'); if ((t >> 4) & 1) { scritta9('<', 20, 92, 'y'); scritta9('>', 292, 92, 'y'); } rect(0, 142, W, 38, 'k'); if (this.fatta && t < 220) textC('IL MAESTRO ANNUISCE. O DORME.', 148, 'g'); else wrap(this.f, 38).forEach((s, i) => textC(s, 148 + i * 11, 'w')); { const w = tastoW('a'); tasto('a', 108, 168); text(dueM('CAMMINA', 'WALK'), 112 + w, 170, 'y'); }
   }
 }
 function passoZen(gm) { const Z = gm.zen27; if (!Z) return; gm.p.inv = Math.max(gm.p.inv | 0, 3); gm.minT = -1; if (gm.win === 2) { gm.zenF = 1; save.stat.zenN27 = (save.stat.zenN27 | 0) + 1; storeSave(); go(() => new Zen27(null, 1)); } if (gm.t % 720 === 160) { gm.fraseZ = { s: wrap(uno27(ZEN27), 34), t: 0 }; sfx('campana'); } if (gm.fraseZ && ++gm.fraseZ.t > 420) gm.fraseZ = null; }
