@@ -102,8 +102,12 @@ def pezzo(Z):
     for i, o in enumerate(OS): a, b, ra = np.array(o[1], float), np.array(o[2], float), o[3]; ab = b - a; h = np.clip(((P - a) @ ab) / max(ab @ ab, 1e-9), 0, 1); D[:, i] = np.linalg.norm(P - a - h[:, None] * ab, axis=1) / ra
     W = np.exp(-Z.get('duro', 5) * (D - D.min(1, keepdims=True))); W[W < .02] = 0; W /= W.sum(1, keepdims=True); _, uni = np.unique(np.round(P, 5), axis=0, return_inverse=True); uni = uni.ravel(); nu = uni.max() + 1; WU = np.zeros((nu, len(OS))); np.add.at(WU, uni, W); WU /= WU.sum(1, keepdims=True); E = np.unique(np.sort(np.concatenate([uni[I[:, [0, 1]]], uni[I[:, [1, 2]]], uni[I[:, [2, 0]]]]), 1), axis=0); gr = np.zeros(nu); np.add.at(gr, E.ravel(), 1)
     for _ in range(Z.get('morbido', 3)): X = np.zeros_like(WU); np.add.at(X, E[:, 0], WU[E[:, 1]]); np.add.at(X, E[:, 1], WU[E[:, 0]]); WU = WU * .5 + X / np.maximum(gr, 1)[:, None] * .5
+    if fx is not None and 'gonna' in Z:  # la gonna segue le cosce (più in basso, più le segue), le cosce sono tutte del femore
+        Q = Z['gonna']; nf = np.asarray(m).astype(int) - (len(p) - len(vx)); ng = int(fx[mx == 0].max()) + 1; yy = P[:, 1]; i9 = [[o[0] for o in OS].index(n) for n in ('Hips', 'LeftUpLeg', 'RightUpLeg')]; sg = (nf >= 0) & (nf < ng); sc = nf >= ng; WV = WU[uni]
+        k = np.clip((Q['vita'] - yy) / (Q['vita'] - Q['orlo']), 0, 1) ** .7 * .92; t = np.clip(P[:, 0] / .15 + .5, 0, 1); t = t * t * (3 - 2 * t); WV[sg] = 0; WV[sg, i9[0]] = 1 - k[sg]; WV[sg, i9[1]] = (k * t)[sg]; WV[sg, i9[2]] = (k * (1 - t))[sg]; WV[sc] = 0; WV[sc, i9[1]] = P[sc, 0] > 0; WV[sc, i9[2]] = P[sc, 0] <= 0
+    else: WV = WU[uni]
     W9 = np.zeros((len(P), len(NOMI)))
-    for i, o in enumerate(OS): W9[:, NOMI.index(o[0])] += WU[uni][:, i]
+    for i, o in enumerate(OS): W9[:, NOMI.index(o[0])] += WV[:, i]
     return dict(P=P, N=N, Tg=Tg, seg=seg, uv=uv, I=I, W=W9, col=col, nor=nor, orm=orm)
 K = [pezzo(z) for z in S['pezzi']]; n = len(K); b = 0
 for i, k in enumerate(K): k['uv'] = k['uv'] * [1 / n, 1] + [i / n, 0]; k['I'] = k['I'] + b; b += len(k['P'])
