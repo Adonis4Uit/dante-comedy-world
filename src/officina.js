@@ -10,13 +10,10 @@ import { cose, varianti, varia, scegli, indietro, avanti, originale, nomeCosa, q
 import { app, go, Title, Play, Card } from './scenes.js';
 import { apri } from './premi.js';
 import { chiediPassword, chiaveOk } from './blocco.js';
+import { porta27 } from './serrature.js';
 
-// ---------- combinazione segreta: tre su, tre giù, sinistra, destra e D. Nove mosse, come i cerchi ----------
-const COMBI = ['up', 'up', 'up', 'down', 'down', 'down', 'left', 'right', 'd']; let combi = 0;
-export function segreto() {
-  const s = app.scene; if (!(s instanceof Title || (s instanceof Play && s.pause))) { combi = 0; return; } let k = null; for (const q of ['left', 'right', 'up', 'down', 'a', 'b', 'c', 'd', 'start']) if (hit[q]) k = q; if (!k) return;
-  combi = k === COMBI[combi] ? combi + 1 : k === COMBI[0] ? (combi >= 3 && COMBI[combi - 1] === 'up' ? 3 : 1) : 0; if (combi < COMBI.length) return; combi = 0; hit.d = false; const torna = s; entraOfficina(s instanceof Play ? () => torna : () => new Title());
-}
+// ---------- combinazione segreta: l'impronta sta in serrature.js. Nove mosse, come i cerchi ----------
+export function segreto() { const s = app.scene; if (!(s instanceof Title || (s instanceof Play && s.pause))) { porta27.da_capo(); return; } if (!porta27.passo()) return; hit.d = false; entraOfficina(s instanceof Play ? () => s : () => new Title()); }
 // La combinazione porta alla porta. Per aprirla serve la password dello sviluppatore.
 export function entraOfficina(torna) { clearInput(); chiediPassword(() => { clearInput(); save.officina = 1; storeSave(); sfx('tuono'); go(() => new Officina(torna)); }, () => clearInput()); }
 // ---------- effetti sull'immagine intera ----------

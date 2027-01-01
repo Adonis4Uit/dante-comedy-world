@@ -31,9 +31,9 @@ const R = await pg.evaluate(() => {
   return R;
 });
 // Password: quella sbagliata non apre, quella giusta sì (si passa da fuori: DCW_CHIAVE=… node tests/novita018.mjs).
-await pg.evaluate(() => { const D = DCW; D.save.chiave = ''; const t = D.app.scene = new D.Title(); t.menu = true; D.app.out = 0; D.app.next = null; for (const k of ['up', 'up', 'up', 'down', 'down', 'down', 'left', 'right', 'd']) { D.press(k); D.stepInput(); D.segreto(); D.release(k); D.stepInput(); D.segreto(); } });
+await pg.evaluate(() => { const D = DCW; D.save.chiave = ''; const t = D.app.scene = new D.Title(); t.menu = true; D.app.out = 0; D.app.next = null; for (const k of window.PORTA) { D.press(k); D.stepInput(); D.segreto(); D.release(k); D.stepInput(); D.segreto(); } });
 const prova = async s => { await pg.fill('#dcwpw', s); await pg.click('[role=dialog] button[type=submit]'); await pg.waitForTimeout(1500); return pg.evaluate(() => { const D = DCW; for (let i = 0; i < 60; i++) { D.stepInput(); D.stepApp(); } return D.app.scene instanceof D.Officina; }); };
-R['password sbagliata: chiuso'] = !(await prova('sbagliata-di-proposito')); if (process.env.DCW_CHIAVE) { await pg.waitForTimeout(600); R['password giusta: aperto'] = await prova(process.env.DCW_CHIAVE); }
+if (process.env.DCW_PORTA) { R['password sbagliata: chiuso'] = !(await prova('sbagliata-di-proposito')); if (process.env.DCW_CHIAVE) { await pg.waitForTimeout(600); R['password giusta: aperto'] = await prova(process.env.DCW_CHIAVE); } } else console.log('(senza DCW_PORTA la porta dell\'Officina non si prova)');
 // Nei menu, sul telefono in orizzontale, i comandi non coprono lo schermo di gioco.
 R['comandi ai lati nei menu'] = await pg.evaluate(async () => { const D = DCW; document.querySelectorAll('[role=dialog]:not(#scelta)').forEach(e => e.remove()); D.app.scene = new D.Options(); D.fit(); const s = document.getElementById('schermo').getBoundingClientRect(); return ['croce', 'ta', 'tb', 'tc', 'td'].every(i => { const r = document.getElementById(i).getBoundingClientRect(); return r.right <= s.left + 3 || r.left >= s.right - 3; }); });
 const no = Object.keys(R).filter(k => !R[k]); console.log(no.length ? 'NON VA: ' + no.join(' · ') : 'novità 0.1.8 a posto (' + Object.keys(R).length + ')', err.slice(0, 4)); await b.close(); process.exit(no.length || err.length ? 1 : 0);

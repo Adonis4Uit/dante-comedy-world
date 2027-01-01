@@ -2,6 +2,7 @@
 // mentre si prova la partita vera è messa da parte e i salvataggi sono fermi; quando si esce torna tutto com'era.
 import { g, W, H, rect, text, textC, wrap, panel, spr, sprBody, hit, save, storeSave, ganci, clamp, clearInput, hasFrame } from './core.js';
 import { play, sfx, SONGS } from './audio.js';
+import { mazzo27 } from './serrature.js';
 import { tasto, tastoW } from './quadri.js';
 import { LEVELS } from './levels.js';
 import { PLUS, STANZE, PALESTRA } from './cerchi.js';
@@ -27,11 +28,8 @@ import { Compagni } from './amici.js';
 import { Giro } from './finezze.js';
 import { Museo, Sartoria } from './laboratorio.js';
 
-// La serratura: sei mosse nel titolo. Qui c'è solo l'impronta, chi la cerca nel codice non la legge.
-const DENTI = 0xcda13ff2; let giro26 = [];
-const impronta26 = L => { let h = 2166136261; for (const c of L.join('.')) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
-export const chiave26 = L => impronta26(L) === DENTI;
-export function serratura26() { if (!(app.scene instanceof Title)) { giro26 = []; return; } for (const k of ['up', 'down', 'left', 'right', 'a', 'b', 'c', 'd', 'start']) if (hit[k]) giro26.push(k); if (giro26.length > 6) giro26 = giro26.slice(-6); if (giro26.length === 6 && chiave26(giro26)) { giro26 = []; clearInput(); save.chiavi26 = 1; storeSave(); sfx('tuono'); go(() => new Chiavi26()); } }
+// Le serrature stanno in serrature.js: qui si dice solo che cosa succede quando scatta quella del mazzo.
+export function serratura26() { if (!(app.scene instanceof Title)) { mazzo27.da_capo(); return; } if (!mazzo27.passo()) return; clearInput(); save.chiavi26 = 1; storeSave(); sfx('tuono'); go(() => new Chiavi26()); }
 
 // ---------- provare senza toccare niente ----------
 let copia26 = null, qui26 = null;

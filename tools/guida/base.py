@@ -5,10 +5,14 @@ from PIL import Image
 QUI = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(QUI, '../..'); DATI = os.environ.get('DATI', '/tmp/guida'); OUT = os.environ.get('LIBRI', '/tmp/libri'); os.makedirs(OUT + '/i', exist_ok=True)
 S = json.load(open(R + '/assets/super/super.json')); S = S.get('f') or S; D = json.load(open(DATI + '/dati.json')); M = json.load(open(DATI + '/mappe.json')); FO = {}
 E = lambda s: html.escape(str(s), quote=False)
-NOMI = ['Dante', 'Virgilio', 'Beatrice', 'Lucifero', 'Caronte', 'Minosse', 'Cerbero', 'Pluto', 'Gerione', 'Anteo', 'San Pietro', 'Paradiso', 'Purgatorio', 'Inferno', 'Firenze', 'Ciacco', 'Matelda', 'Omero', 'Ovidio', 'Ugolino', 'Ulisse', 'Gemma', 'Paolo', 'Francesca', 'Acheronte', 'Stige', 'Flegetonte', 'Cocito', 'Dite', 'Malebolge', 'Limbo', 'Eneide', 'Commedia', 'Troia', 'Capaneo', 'Halloween', 'Natale', 'Farinata', 'Brunetto', 'Carrara', 'Vanni Fucci', 'Filippo Argenti', 'Medusa']
+GIOCO = json.load(open(R + '/lingue/en.json')) if os.environ.get('DCW_LINGUA') == 'en' else {}  # parole italiane scritte nei libri come chiavi: in inglese si passa da qui
+for k in ('COME', 'SPIEGA'):
+    for it, en in GIOCO.items():
+        if isinstance(D.get(k), dict) and en in D[k] and it not in D[k]: D[k][it] = D[k][en]
+NOMI = ['Dante', 'Virgilio', 'Beatrice', 'Lucifero', 'Caronte', 'Minosse', 'Cerbero', 'Pluto', 'Gerione', 'Anteo', 'San Pietro', 'Paradiso', 'Purgatorio', 'Inferno', 'Firenze', 'Ciacco', 'Matelda', 'Omero', 'Ovidio', 'Ugolino', 'Ulisse', 'Gemma', 'Paolo', 'Francesca', 'Acheronte', 'Stige', 'Flegetonte', 'Cocito', 'Dite', 'Malebolge', 'Limbo', 'Eneide', 'Commedia', 'Troia', 'Capaneo', 'Halloween', 'Natale', 'Farinata', 'Brunetto', 'Carrara', 'Vanni Fucci', 'Filippo Argenti', 'Medusa'] + (['Virgil', 'Lucifer', 'Charon', 'Minos', 'Cerberus', 'Plutus', 'Geryon', 'Antaeus', 'St. Peter', 'Saint Peter', 'Heaven', 'Hell', 'Purgatory', 'Florence', 'Homer', 'Ovid', 'Ulysses', 'Acheron', 'Styx', 'Phlegethon', 'Cocytus', 'Dis', 'Aeneid', 'Comedy', 'Troy', 'Capaneus', 'Christmas', 'Italian', 'Latin', 'Sunday', 'Sundays', 'I', 'I’m', 'I’ll', 'I’ve', 'I’d'] if GIOCO else [])
 def frase(s):  # dal maiuscolo del gioco al testo normale, coi nomi propri a posto
     import re
-    s = str(s).lower(); s = re.sub(r'\{(\w+)\}', lambda m: {'a': 'SALTA', 'b': 'COLPO', 'c': 'CAMBIO', 'd': 'SUPER', 'e': 'SPECIALE', 'su': 'SU', 'giu': 'GIÙ', 'salto': 'SALTA', 'borsa': 'BORSA'}.get(m[1], m[1]), s)
+    s = GIOCO.get(str(s), str(s)).lower(); s = re.sub(r'\{(\w+)\}', lambda m: ({'a': 'JUMP', 'b': 'ATTACK', 'c': 'SWAP', 'd': 'SUPER', 'e': 'SPECIAL', 'su': 'UP', 'giu': 'DOWN', 'salto': 'JUMP', 'borsa': 'BAG'} if GIOCO else {'a': 'SALTA', 'b': 'COLPO', 'c': 'CAMBIO', 'd': 'SUPER', 'e': 'SPECIALE', 'su': 'SU', 'giu': 'GIÙ', 'salto': 'SALTA', 'borsa': 'BORSA'}).get(m[1], m[1]), s)
     s = re.sub(r'(^|[.!?…] |« ?)([a-zà-ú])', lambda m: m[1] + m[2].upper(), s)
     for n in NOMI: s = re.sub(r'(?<![\wà-ú])' + n.lower() + r'(?![\wà-ú])', n, s, flags=re.I)
     return s.replace(' :', ':').replace(' .', '.').replace(' ,', ',').replace("'", '’')
@@ -41,6 +45,17 @@ CSS = FONT + """*{box-sizing:border-box;margin:0;padding:0}html{-webkit-print-co
 def parla(chi, testo, h=16, lato='sx', faccia=0):  # vignetta: ritratto e fumetto
     r = fig(f'ritratti/{chi}{faccia}', h, specchio=lato == 'dx'); f = f'<div class="nuv {lato}">{testo}</div>'; return f'<div class="parla">{r + f if lato == "sx" else f + r}</div>'
 def pagina(corpo, cls='', stile=''): return f'<section class="pg {cls}" style="{stile}">{corpo}</section>'
-def scrivi(nome, titolo, css, pagine): open(f'{OUT}/{nome}.html', 'w').write(f'<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>{titolo}</title><style>{CSS}{css}</style></head><body>{"".join(pagine)}</body></html>'); print(nome, len(pagine), 'pagine')
+EN = os.environ.get('DCW_LINGUA') == 'en'  # i libri in inglese: i testi del gioco arrivano già tradotti da dati.json, quelli scritti qui si traducono pezzo per pezzo con lingue/libri-en.json
+LEN = json.load(open(R + '/lingue/libri-en.json')) if os.path.exists(R + '/lingue/libri-en.json') else {}
+NODO = re.compile(r'(<style.*?</style>)|>([^<>]+)<', re.S); pulito = lambda t: re.sub(r'\s+', ' ', t).strip()
+def nodi(h): return [pulito(m[2]) for m in NODO.finditer(h) if m[2] and re.search('[A-Za-zÀ-ú]{2}', m[2])]
+def in_inglese(h):
+    def uno(m):
+        if m[1] or not m[2]: return m[0]
+        t = pulito(m[2]); v = LEN.get(t); return m[0] if v is None else '>' + re.match(r'\s*', m[2])[0] + v + re.search(r'\s*$', m[2])[0] + '<'
+    return re.sub(NODO, uno, h).replace('<html lang="it">', '<html lang="en">')
+def scrivi(nome, titolo, css, pagine):
+    h = f'<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>{titolo}</title><style>{CSS}{css}</style></head><body>{"".join(pagine)}</body></html>'; open(f'{OUT}/{nome}.nodi.json', 'w').write(json.dumps(nodi(h), ensure_ascii=False))
+    open(f'{OUT}/{nome}.html', 'w').write(in_inglese(h) if EN else h); print(nome, len(pagine), 'pagine')
 
 VERS = re.search(r"VERSIONE = '([0-9.]+)'", open(R + '/src/core.js').read()).group(1)
