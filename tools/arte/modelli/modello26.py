@@ -99,6 +99,15 @@ def pezzo(Z):
         a = nm(np.cross(d, [0, 1, .01])); b = np.cross(a, d); U, Vv, Q = s2 @ a, s2 @ b, s2 @ d; u0, v0 = U.min(), Vv.min(); zb = np.full((int((Vv.max() - v0) * R2) + 3, int((U.max() - u0) * R2) + 3), -99.); np.maximum.at(zb, (((Vv - v0) * R2).astype(int), ((U - u0) * R2).astype(int)), Q); c = np.clip(HN @ d, 0, 1); xi = ((X3 @ a - u0) * R2).astype(int).clip(0, zb.shape[1] - 1); yi = ((X3 @ b - v0) * R2).astype(int).clip(0, zb.shape[0] - 1); vis = (X3 + HN * .012 * alto) @ d > zb[yi, xi] - .02 * alto; ao += vis * c; aw += c
     ao = np.clip(ao / np.maximum(aw, 1e-3), 0, 1) ** .9; dice('buio')
     if 'cupola' in Z: C[mk[mp[su]] == 2] = Z['cupola']['colore']
+    sale = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); base = lambda HH: np.concatenate([np.ones((len(HH), 1)), HH, HH ** 2], 1)
+    def tinta9(ok):  # il colore medio di una cosa a seconda di come è girata (due passate, buttando via chi non c'entra)
+        A = base(HN[ok]); c = C[ok]; w = np.ones(len(c), bool)
+        for _ in range(3): M = np.linalg.lstsq(A[w], c[w], rcond=None)[0]; d = np.abs(A @ M - c).max(1); w = d < np.quantile(d, .75)
+        lo, hi = np.quantile(c[w], .05, 0), np.quantile(c[w], .95, 0); return lambda q: np.clip(base(HN[q]) @ M, lo, hi)
+    for T9 in Z.get('ritocchi', []):  # zone in cui un colore è arrivato per sbaglio da un altro disegno: {zona: [x0, x1, y0, y1, z0, z1], fianchi: 1 se vale per |x|, dietro: [[y, z], …] solo dietro questa linea, via: 'verde'|'bianco'|'rosso'|'pelle', metti: 'rosso'|'bianco'|'pelle'}
+        XX = X3 + sp; x0, x1, y0, y1, z0, z1 = T9['zona']; xx = abs(XX[:, 0]) if T9.get('fianchi') else XX[:, 0]; zo = (xx > x0) & (xx < x1) & (XX[:, 1] > y0) & (XX[:, 1] < y1) & (XX[:, 2] > z0) & (XX[:, 2] < z1); g, b9 = C[:, 1] / np.maximum(C[:, 0], 1), C[:, 2] / np.maximum(C[:, 0], 1)
+        if 'dietro' in T9: L9 = np.array(T9['dietro'], float); L9 = L9[np.argsort(L9[:, 0])]; zo &= XX[:, 2] < np.interp(XX[:, 1], L9[:, 0], L9[:, 1])
+        q = {'verde': sale(g, .34, .5) * (b9 < .62), 'bianco': sale(b9, .5, .68), 'rosso': 1 - sale(g, .42, .58), 'pelle': sale(g, .42, .55) * (b9 < .7)}[T9['via']]; ok = {'rosso': (g < .3) & (C[:, 0] > 110), 'bianco': (b9 > .8) & (C[:, 0] > 170), 'pelle': (g > .52) & (g < .76) & (b9 > .34) & (b9 < .62) & (C[:, 0] > 165)}[T9['metti']]; w = (q * zo)[:, None]; u9 = w[:, 0] > 0; C[u9] = C[u9] * (1 - w[u9]) + tinta9(ok)(u9) * w[u9]; dice('ritocco', T9['via'], T9['metti'], int(u9.sum()), int(ok.sum()))
     if 'capelli' in Z:  # le ciocche davanti prendono solo il colore dei capelli, la fronte solo quello della pelle (x, y visti da davanti)
         XX = X3 + sp; xi = ((X3[:, 0] - v[:, 0].min()) * R / (alto * 1.02)).astype(int); yi = ((alto - X3[:, 1]) * R / (alto * 1.02)).astype(int); zf = Zf[yi.clip(0, Zf.shape[0] - 1), xi.clip(0, Zf.shape[1] - 1)]; dav = (X3[:, 2] > zf - Z.get('spessore', .035)) & (HN[:, 2] > -.55); cap = np.zeros(len(X3), bool)
         for g in Z['capelli']: cap |= dentro_a(g, XX[:, :2])
@@ -107,11 +116,7 @@ def pezzo(Z):
         gi = (C[:, 1] - C[:, 2]) / np.maximum(C[:, 0], 1); bio = (gi > .3) & (C[:, 0] > 150); x0, x1, y0, y1 = Z['fronte']; fr = dav & ~cap & (XX[:, 0] > x0) & (XX[:, 0] < x1) & (XX[:, 1] > y0) & (XX[:, 1] < y1) & (HN[:, 2] > .1); gu = np.zeros(len(X3), bool)
         for x0, x1, y0, y1, z0, z1 in Z.get('guance', []): gu |= ~cap & (XX[:, 0] > x0) & (XX[:, 0] < x1) & (XX[:, 1] > y0) & (XX[:, 1] < y1) & (XX[:, 2] > z0) & (XX[:, 2] < z1)
         fe = np.concatenate([X3, HN * .02 * alto], 1)
-        puro = (gi > .33) & (C[:, 0] > 175); sale = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); base = lambda HH: np.concatenate([np.ones((len(HH), 1)), HH, HH ** 2], 1)
-        def tinta9(ok):  # il colore medio di una cosa a seconda di come è girata (due passate, buttando via chi non c'entra)
-            A = base(HN[ok]); c = C[ok]; w = np.ones(len(c), bool)
-            for _ in range(3): M = np.linalg.lstsq(A[w], c[w], rcond=None)[0]; d = np.abs(A @ M - c).max(1); w = d < np.quantile(d, .75)
-            lo, hi = np.quantile(c[w], .05, 0), np.quantile(c[w], .95, 0); return lambda q: np.clip(base(HN[q]) @ M, lo, hi)
+        puro = (gi > .33) & (C[:, 0] > 175); 
         male, bene = cap & ~bio, cap & puro; kk = cKDTree(fe[bene]); dd, j = kk.query(fe[male], k=12); w = 1 / (dd + .003) ** 2; C[male] = (C[bene][j] * w[..., None]).sum(1) / w.sum(1, keepdims=True); oro = np.median(C[puro & (XX[:, 1] > 1.42)], 0) * np.array([1.02, 1, .92]); gi = (C[:, 1] - C[:, 2]) / np.maximum(C[:, 0], 1); w = np.maximum(1 - sale(gi[te], .27, .32), 1 - sale(C[te, 0], 150, 190))[:, None]; C[te] = C[te] * (1 - w) + oro * (.9 + .12 * HN[te][:, 1:2] + .05 * np.sin(210 * XX[te][:, 1:2] + 90 * XX[te][:, 2:])) * w
         viso = dav & ~cap & ~te & (XX[:, 1] > Z['fronte'][2] - .165) & (XX[:, 1] < Z['fronte'][2] - .065) & (abs(XX[:, 0]) < .075) & (gi < .27) & (gi > .12) & (C[:, 0] > 185); rosa = tinta9(viso); male = fr & (gi > .3) & (C[:, 0] > 140); C[male] = rosa(male); f9 = rosa(gu); d = np.abs(C[gu] - f9).max(1); gri = (np.ptp(C[gu], axis=1) < 34) & (abs(XX[gu][:, 0]) > .04); w = (sale(d, 16, 40) * ~gri)[:, None]; C[gu] = C[gu] * (1 - w) + f9 * w; dice('ciocche', cap.sum(), te.sum(), viso.sum(), gu.sum())
     if 'lentiggini' in Z:
