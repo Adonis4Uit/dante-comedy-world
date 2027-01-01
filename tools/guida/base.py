@@ -1,4 +1,5 @@
 """Pezzi in comune di manuale e guida strategica: disegni presi dai fogli 2.5D, stile delle pagine, vignette. I libri si fanno con tools/guida/libri.sh."""
+import re
 import json, os, html
 from PIL import Image
 QUI = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(QUI, '../..'); DATI = os.environ.get('DATI', '/tmp/guida'); OUT = os.environ.get('LIBRI', '/tmp/libri'); os.makedirs(OUT + '/i', exist_ok=True)
@@ -41,3 +42,5 @@ def parla(chi, testo, h=16, lato='sx', faccia=0):  # vignetta: ritratto e fumett
     r = fig(f'ritratti/{chi}{faccia}', h, specchio=lato == 'dx'); f = f'<div class="nuv {lato}">{testo}</div>'; return f'<div class="parla">{r + f if lato == "sx" else f + r}</div>'
 def pagina(corpo, cls='', stile=''): return f'<section class="pg {cls}" style="{stile}">{corpo}</section>'
 def scrivi(nome, titolo, css, pagine): open(f'{OUT}/{nome}.html', 'w').write(f'<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>{titolo}</title><style>{CSS}{css}</style></head><body>{"".join(pagine)}</body></html>'); print(nome, len(pagine), 'pagine')
+
+VERS = re.search(r"VERSIONE = '([0-9.]+)'", open(R + '/src/core.js').read()).group(1)
