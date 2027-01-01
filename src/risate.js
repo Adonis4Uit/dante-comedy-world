@@ -1,5 +1,6 @@
 // Risate e opzioni nuove della 0.1.19: la regola del minuto, lo scontrino dei danni, la bolletta della lanterna, l'ufficio reclami, Dante che fa il figo, i tasti che si consumano, la vibrazione del terreno.
 import { g, W, H, save, storeSave, rect, spr, sprFeet, sprBody, text, textC, wrap, fade, tondaS, clamp, rnd, pad, hit, hasFrame, superG } from './core.js';
+import { multa26 } from './scatto_gag.js';
 import { sfx, play, nota } from './audio.js';
 import { app, go, trofeo } from './scenes.js';
 import { Faccia, tasto, tastoW } from './quadri.js';
@@ -60,7 +61,7 @@ const pausa9 = (gm, C) => { const torna = () => { app.ui = 'gioco'; gm.sospeso =
 // ---------- 62. lo scontrino dei danni ----------
 const VARIE9 = [['STATUA SPETTINATA', 12], ['MURO PRESO DI NASO', 4], ['ENDECASILLABO ROTTO', 11], ['VASO, GIÀ ROTTO', 6], ['GATTO SVEGLIATO', 9], ['ERBA CALPESTATA', 2], ['SILENZIO INTERROTTO', 5], ['ECO CONSUMATA', 3]];
 export class Scontrino {
-  constructor(r, poi) { this.poi = poi; this.t = 0; app.ui = 'menu'; const n = save.stat.scontrini = (save.stat.scontrini | 0) + 1, L = []; if (r.nemici) L.push(['MOSTRI AMMACCATI ' + r.nemici, r.nemici * 2]); L.push(VARIE9[(n * 3) % 8], VARIE9[(n * 5 + 1) % 8]); if (r.colpi) L.push(['CEROTTI ' + r.colpi, r.colpi * 3]); if (r.svenuti) L.push(['TERRA BACIATA', r.svenuti * 7]); L.push(['DIGNITÀ (USATA)', 0]); this.L = L; this.tot = L.reduce((a, q) => a + q[1], 0); this.pago = Math.min(1 + (n % 3), save.florins | 0); this.sconto = this.tot - this.pago; save.florins = (save.florins | 0) - this.pago; this.n = n; trofeo('scontrino'); storeSave(); play('fumetto'); }
+  constructor(r, poi) { this.poi = poi; this.t = 0; app.ui = 'menu'; const n = save.stat.scontrini = (save.stat.scontrini | 0) + 1, L = []; if (r.nemici) L.push(['MOSTRI AMMACCATI ' + r.nemici, r.nemici * 2]); L.push(VARIE9[(n * 3) % 8], VARIE9[(n * 5 + 1) % 8]); if (r.colpi) L.push(['CEROTTI ' + r.colpi, r.colpi * 3]); if (r.svenuti) L.push(['TERRA BACIATA', r.svenuti * 7]); L.push(...multa26(r.multe26 | 0)); L.push(['DIGNITÀ (USATA)', 0]); this.L = L; this.tot = L.reduce((a, q) => a + q[1], 0); this.pago = Math.min(1 + (n % 3), save.florins | 0); this.sconto = this.tot - this.pago; save.florins = (save.florins | 0) - this.pago; this.n = n; trofeo('scontrino'); storeSave(); play('fumetto'); }
   get tasti() { return { a: 'PAGA' }; }
   tap() { return true; }
   step() { this.t++; if (this.t < 100 && this.t % 11 === 5 && this.t / 11 < this.L.length + 2) sfx('plin'); if (this.t === 104) sfx('timbro'); if (this.t > 26 && (hit.a || hit.start || hit.b)) { if (this.t < 110) this.t = 110; else { sfx('fiorino'); go(this.poi, 'strappo'); } } }

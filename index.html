@@ -1206,7 +1206,7 @@ const FX = {
   ruggito: { d: .5, p: sweep(120, 60, 34, 13, 4), n: sweep(.14, .05, 34, 13, 4) }, ululato: { d: .5, p: [...sweep(300, 700, 20, 6, 10), ...sweep(700, 420, 26, 10, 2)] },
   splash: { n: sweep(.9, .2, 18, 11, 1) }, remo: { d: .125, p: sweep(500, 140, 9, 9, 2), n: sweep(.8, .3, 9, 8, 2) },
   boom: { n: sweep(.35, .03, 30, 15, 1), d: .5, p: sweep(140, 40, 20, 13, 2) }, luce: { d: .25, p: seq('E5 G#5 B5 E6 G#6', 3) },
-  foglio: { d: .12, n: [...sweep(.5, 1.4, 4, 9, 4), ...sweep(1.2, .5, 5, 8, 1)] }, segreto: { d: .125, p: seq('G4 B4 D5 G5 B5', 4, 11) }, sparo: { d: .2, p: sweep(700, 180, 8, 9, 3) }, scatto26: { d: .25, p: sweep(260, 1100, 9, 9, 2), n: sweep(1.7, .5, 13, 10, 2) }, corsa26: { d: .25, p: [...sweep(200, 700, 8, 11, 8), ...sweep(300, 1400, 16, 10, 2)], n: sweep(.6, 1.9, 24, 12, 3) }, passo26: { d: .125, n: sweep(1.3, .7, 3, 4, 2) }, fischio: { d: .5, p: sweep(2400, 500, 24, 7, 1) }, starnuto: { d: .4, p: sweep(300, 90, 8, 9, 5), n: sweep(1.4, .4, 14, 13, 2) }, tappo: { d: .12, p: sweep(300, 1200, 5, 12, 3) }, gloglo: { d: .5, p: [...sweep(220, 420, 5, 11, 2), ...sweep(200, 460, 5, 11, 2), ...sweep(180, 520, 6, 11, 2)] }, risucchio: { d: .5, p: sweep(180, 900, 20, 9, 5), n: sweep(.3, 1.3, 22, 11, 9) },
+  foglio: { d: .12, n: [...sweep(.5, 1.4, 4, 9, 4), ...sweep(1.2, .5, 5, 8, 1)] }, segreto: { d: .125, p: seq('G4 B4 D5 G5 B5', 4, 11) }, sparo: { d: .2, p: sweep(700, 180, 8, 9, 3) }, scatto26: { d: .25, p: sweep(260, 1100, 9, 9, 2), n: sweep(1.7, .5, 13, 10, 2) }, corsa26: { d: .25, p: [...sweep(200, 700, 8, 11, 8), ...sweep(300, 1400, 16, 10, 2)], n: sweep(.6, 1.9, 24, 12, 3) }, frena26: { d: .125, p: sweep(900, 420, 16, 5, 2), n: sweep(.5, .9, 22, 11, 2) }, tonfo26: { d: .5, p: sweep(190, 50, 10, 14, 2), n: sweep(1.5, .3, 12, 15, 3) }, splat26: { d: .25, p: sweep(420, 70, 9, 13, 3), n: [...sweep(1.8, .9, 5, 15, 12), ...sweep(.8, .2, 14, 10, 2)] }, foto26: { d: .125, p: [[2400, 10], [1800, 6], [0, 0], [0, 0], [2600, 9], [1500, 5]], n: sweep(1.8, 1.2, 8, 10, 4) }, passo26: { d: .125, n: sweep(1.3, .7, 3, 4, 2) }, fischio: { d: .5, p: sweep(2400, 500, 24, 7, 1) }, starnuto: { d: .4, p: sweep(300, 90, 8, 9, 5), n: sweep(1.4, .4, 14, 13, 2) }, tappo: { d: .12, p: sweep(300, 1200, 5, 12, 3) }, gloglo: { d: .5, p: [...sweep(220, 420, 5, 11, 2), ...sweep(200, 460, 5, 11, 2), ...sweep(180, 520, 6, 11, 2)] }, risucchio: { d: .5, p: sweep(180, 900, 20, 9, 5), n: sweep(.3, 1.3, 22, 11, 9) },
   classica: { d: .125, p: seq('E4 A4 C5 E5 A5 C6 E6', 4, 12) }, tuono: { d: .5, p: sweep(1400, 40, 26, 15, 3), n: [...sweep(1.6, .5, 8, 15, 14), ...sweep(.4, .04, 46, 14, 1)] },
   eroe: { d: .25, p: seq('A4 A4 D5 F#5 A5 D6 F#6 A6', 6, 14) }, corda: { d: .25, p: sweep(1300, 1700, 6, 9, 2) }, bla: { d: .125, p: [[240, 8], [310, 8], [210, 6]] }, bla2: { d: .5, p: [[150, 10], [120, 10], [170, 7]] }, plin: { d: .5, p: seq('E6 G6', 4, 8) }, tonfo: { d: .5, p: sweep(130, 50, 10, 13, 2), n: sweep(.2, .05, 10, 12, 1) },
   moneta: { d: .5, p: seq('B5 E6 E6 E6', 4, 12) }, colpaccio: { d: .5, p: sweep(260, 70, 12, 14, 2), n: sweep(.7, .1, 14, 14, 1) }, libro: { d: .125, p: seq('C5 E5 G5 E5 C6', 3, 11), n: sweep(1.2, .8, 6, 6, 1) }, vuoto: { n: sweep(.12, .08, 6, 9, 1) },
@@ -3240,21 +3240,98 @@ class Seguace {
   regge(wd, c, x, y) { if (c.r) return x > c.r.x + 3 && x < c.r.x + c.r.w - 3; return appoggio(wd, x, y) && wd.fits(x - 5, y, 10, 26); }
 }
 
+// ==== scatto_gag.js ====
+// Le altre trovate della corsa (0.1.26), scelte da Adonis: svenimento in corsa, faccia nel muro, compagno a bandiera, ombra rimasta indietro, strisce di fuoco, taxi di Virgilio, autovelox dell'Inferno.
+
+
+
+// ---------- 6. le strisce di fuoco di Beatrice: bruciano per un attimo, anche i nemici ----------
+function fuoco26(p, gm) { const L = gm.fuochi26 || (gm.fuochi26 = []), u = L[L.length - 1]; if (!p.ground || u && Math.abs(u.x - p.cx) < 7) return; L.push({ x: p.cx - p.face * 8, y: p.feet, t: 64, f: (rnd(6) | 0) }); if (L.length > 30) L.shift(); }
+function passoFuochi(gm) { const L = gm.fuochi26; if (!L || !L.length) return; for (const q of L) q.t--; gm.fuochi26 = L.filter(q => q.t > 0); if (gm.t % 6) return; for (const e of gm.wd.ents) { if (!e.enemy || e.gone || e.boss || (e.ult26 | 0) > gm.t || !e.hurt) continue; for (const q of gm.fuochi26) if (q.x > e.x - 4 && q.x < e.x + e.w + 4 && q.y > e.y && q.y - 12 < e.y + e.h) { e.ult26 = gm.t + 40; e.hurt(1, Math.sign(e.x - q.x) || 1, gm, 'corsa'); break; } } }
+// ---------- 7. l'ombra di Beatrice che resta indietro ----------
+function ombraPersa26(p, gm) { const H = gm.storia26 || (gm.storia26 = []); H.push([p.cx, p.feet, p.face, p.frame()]); if (H.length > 46) H.shift(); if (!gm.persa26 && p.corre26 > 130) { gm.persa26 = { t: 0, r: 46 }; gm.pop(H[0][0], H[0][1] - 44, 'EHI! ASPETTA!', 'd'); } }
+function passoOmbra(gm) { const o = gm.persa26, H = gm.storia26; if (!o || !H || !H.length) return; o.t++; const p = gm.p; if (!(p.corre26 > 1)) { H.push([p.cx, p.feet, p.face, p.frame()]); o.r = Math.max(0, o.r - .7); if (H.length > 46) H.shift(); if (o.r <= 0 || p.who !== 'bea' || p.dead) { gm.persa26 = null; H.length = 0; if (p.who === 'bea') { sfx('plin'); gm.pop(p.cx, p.y - 14, 'UFF. ECCOMI.', 'd'); } } } }
+// ---------- 12. faccia spiaccicata: la sagoma resta stampata nel muro ----------
+function muro26(p, gm, d) { p.corre26 = 0; p.sca26 = 0; p.fren26 = { t: 0, tipo: 'muro', d, v: 0 }; p.vx = 0; gm.wd.shake = Math.max(gm.wd.shake, 12); sfx('splat26'); gm.pop(p.cx, p.y - 12, p.who === 'virgilio' ? 'MURO. NOTEVOLE.' : 'SPLAT!', 'w'); gm.stat('splat'); gm.comment('splat26', 1); const L = gm.sagome26 || (gm.sagome26 = []); L.push({ x: d > 0 ? p.x + p.w : p.x, y: p.feet, d, w: p.who, t: 900 }); if (L.length > 5) L.shift(); for (let i = 0; i < 8; i++) gm.wd.part(d > 0 ? p.x + p.w : p.x, p.cy + rnd(20) - 10, -d * (.5 + rnd(1.5)), -rnd(1.5), 24, { c: i & 1 ? 'l' : 'o', s: 3, g: .1 }); }
+function disegnaMuro26(p, X, Y, flip) { const F = p.fren26, t = F.t, d = F.d, giu = clamp((t - 22) / 26, 0, 1), sx = t < 22 ? .34 + Math.sin(t * .9) * Math.exp(-t * .2) * .1 : .34 + giu * .66; g.save(); g.translate(X + d * 5 * (1 - giu), Y); g.transform(sx, 0, 0, 1 + (1 - sx) * .18, 0, 0); sprBody(p.who + '/' + (t < 50 ? 'colpito' : 'fermo0'), 0, 0, flip); g.restore(); }
+// ---------- 13. chi sta dietro viene trascinato come una bandiera ----------
+function bandiera26(p, cx, cy) {
+  if (!p.partner || p.resta || p.dead || !(p.corre26 > 4) || p.prova26 > 0 || p.taxi26 > 0) return false; const t = p.corre26, k = Math.min(1, t / 14), d = p.face, X = p.cx - cx - d * (10 + 12 * k), Y = p.feet - cy - 9 - 7 * k + Math.sin(t * .5) * 2; g.save(); g.translate(X, Y); g.rotate(-d * (1.32 * k + Math.sin(t * .62) * .13)); g.transform(1, 0, Math.sin(t * .62) * .16, 1, 0, 0); sprBody(p.partner + '/' + (p.partner === 'bea' ? 'salto' : 'colpito'), 0, 10, d < 0); g.restore(); if (t === 24) p.gm.pop(p.cx - d * 26, p.y - 8, { virgilio: 'LA TOGA!', dante: 'PIANOOO!', bea: 'CHE PASSAGGIO!' }[p.partner], 'w'); return true;
+}
+// ---------- 11. il taxi di Virgilio: una volta su dieci non ne vuole sapere ----------
+function taxi26(p, gm) { p.taxi26 = 210; sfx('fischio'); gm.pop(p.cx, p.y - 20, 'TAXI!', 'y'); gm.comment('taxi26', 1); gm.stat('taxi'); if ((save.florins | 0) > 0) save.florins--; }
+function disegnaTaxi26(p, X, Y, flip) { const t = p.anim; sprBody('virgilio/clessidra', X - 2 * p.face, Y - 9 + ((t >> 2) & 1), flip); spr('comparse/taxi0', X - 24, Y - 25 + ((t >> 2) & 1), p.face < 0); }
+// ---------- 14. l'autovelox: un diavoletto in divisa fa la foto, la multa arriva alla fine ----------
+function passoVelox(gm) {
+  const p = gm.p; if (gm.velox26 === undefined && p.corre26 === 66 && p.ground && !gm.boss && !gm.chase && rnd() < .5) { const d = p.face, x = p.cx + d * 190, wd = gm.wd, tx = Math.floor(x / 16), ty = Math.floor((p.feet + 2) / 16); gm.velox26 = wd.isSolid(tx, ty) && !wd.isSolid(tx, ty - 1) && !wd.isSolid(tx, ty - 2) ? { x, y: ty * 16, d, t: 0, st: 0 } : null; if (!gm.velox26) gm.velox26 = undefined; }
+  const v = gm.velox26; if (!v) return; v.t++; if (!v.st && Math.abs(p.cx - v.x) < 16 && (p.corre26 > 1 || p.sca26 > 0)) { v.st = 1; v.t = 0; gm.flash = Math.max(gm.flash | 0, 7); sfx('foto26'); gm.multe26 = (gm.multe26 | 0) + 1; save.stat.multe = (save.stat.multe | 0) + 1; gm.pop(v.x, v.y - 40, Math.round(90 + rnd(80)) + ' IN ZONA 30!', 'r'); if (save.stat.multe >= 5) gm.trofeo('multe26'); }
+  if (v.t > (v.st ? 200 : 900)) gm.velox26 = null;
+}
+const multa26 = n => n ? [['ECCESSO DI VELOCITÀ' + (n > 1 ? ' X' + n : ''), n * 30]] : [];
+
+// ---------- a ogni passo, e dietro agli eroi ----------
+function passoGag26(gm) { passoFuochi(gm); passoOmbra(gm); passoVelox(gm); if (gm.sagome26) { for (const s of gm.sagome26) s.t--; if (gm.sagome26.length && gm.sagome26[0].t <= 0) gm.sagome26.shift(); } }
+function disegnaGag26(gm, cx, cy) {
+  for (const s of gm.sagome26 || []) { g.save(); g.globalAlpha = Math.min(.55, s.t / 200); g.translate(s.x - cx + s.d * 3, s.y - cy + 1); g.scale(.5, 1); sprBody(s.w + '/colpito', 0, 0, s.d < 0, 'k'); g.restore(); }
+  for (const q of gm.fuochi26 || []) { const X = q.x - cx, Y = q.y - cy, k = Math.min(1, q.t / 30), h = (5 + ((q.t + q.f * 3 >> 2) & 3) * 2) * k; if (X < -8 || X > W + 8) continue; if (superG()) alone(X, Y - 4, 12 * k, '#ff50b0', .4 * k); rect(X - 3, Y - h * .6, 7, h * .6, 'p'); rect(X - 2, Y - h, 5, h, '#ff70c8'); rect(X - 1, Y - h * .7, 3, h * .7, 'y'); rect(X, Y - h * .4, 1, h * .4, 'w'); }
+  const o = gm.persa26, H = gm.storia26; if (o && H && H.length) { const q = H[Math.max(0, H.length - 1 - Math.round(o.r))]; g.globalAlpha = .55; sprBody(q[3].startsWith('bea/') ? q[3] : 'bea/corsa0', q[0] - cx, q[1] - cy + 1, q[2] < 0, 'k'); g.globalAlpha = 1; }
+  const v = gm.velox26; if (v) { const X = v.x - cx, Y = v.y - cy + 1, su = v.st ? 1 : Math.min(1, v.t / 20); if (X > -40 && X < W + 40) { sprFeet('nemici/vigile' + ((v.t >> 4) & 1), X + v.d * 8, Y, v.d < 0); rect(X - 6, Y - 20 * su, 12, 9, 'k'); rect(X - 5, Y - 19 * su, 10, 7, 'l'); rect(X - 3, Y - 18 * su, 5, 5, 'k'); rect(X - 2, Y - 17 * su, 3, 3, v.st && v.t < 10 ? 'w' : 'c'); rect(X - 1, Y - 11 * su, 2, 11 * su, 'k'); if (v.st && v.t < 12) alone(X, Y - 16, 46 - v.t * 3, '#ffffff', .9 - v.t * .07); if (!v.st && (v.t >> 4) & 1) text('30', X - 8, Y - 48, 'r', 'w'); } }
+}
+// ---------- 4. il cappuccio che arriva dopo e gli ricade sugli occhi ----------
+function cappuccio26(t, d, X, Y, flip) { const k = t < 20 ? -1 : clamp((t - 20) / 12, 0, 1); if (k < 0) return; const ox = -d * 30 * (1 - k), oy = -12 * Math.sin(k * Math.PI) + 5 * k; g.save(); g.beginPath(); g.rect(X + ox - 16, Y + oy - 34, 32, 13); g.clip(); sprBody('dante/fermo0', X + ox, Y + oy, flip); g.restore(); }
+
 // ==== scatto_fx.js ====
 // Quello che ci si lascia dietro correndo a super velocità (0.1.26): parole per Dante, fiamme e note per Beatrice, dignità per Virgilio.
+
 
 
 const LETTERE26 = 'AAAAHPERMESSO', rosa = ['p', 'y', 'w'];
 function spruzzi26(p, gm, t) {
   const wd = gm.wd, d = p.face, X = p.cx - d * 8; if (p.ground && t % 5 === 0) wd.part(X, p.feet, -d * .6, -.3 - rnd(.3), 16, { f: 'fumo' }); if (p.ground && t % 11 === 0) sfx('passo26');
   if (p.who === 'dante') { if (t % 9 === 0) wd.part(X, p.y + 4 + rnd(8), -d * (1 + rnd(.6)), -.5 - rnd(.5), 30, { ch: LETTERE26[(t / 9 | 0) % LETTERE26.length], c: 'y' }); }
-  else if (p.who === 'bea') { if (t % 2 === 0) wd.part(X, p.feet - 2 - rnd(4), -d * (.4 + rnd(.8)), -.5 - rnd(.7), 18, { c: rosa[(t >> 1) % 3], s: 3 }); if (t % 14 === 0) wd.part(X, p.y + 6, -d * .9, -.9, 32, { f: 'nota' }); }
+  else if (p.who === 'bea') { if (t % 2 === 0) wd.part(X, p.feet - 2 - rnd(4), -d * (.4 + rnd(.8)), -.5 - rnd(.7), 18, { c: rosa[(t >> 1) % 3], s: 3 }); if (t % 14 === 0) wd.part(X, p.y + 6, -d * .9, -.9, 32, { f: 'nota' }); fuoco26(p, gm); ombraPersa26(p, gm); }
   else if (t % 20 === 0) wd.part(X, p.y + 2, -d * .8, -.5, 30, { ch: (t / 20 | 0) % 2 ? '…' : '!', c: 'w' });
 }
+
+// ---------- le frenate: ognuno a modo suo ----------
+// Dante: punta i piedi, non basta, e qualche volta finisce col naso piantato per terra. Beatrice: scivola di lato, accordo, l'aureola la supera e torna a posto.
+// Virgilio: non frena. Smette di muovere le gambe e continua, con dignità. Un salto interrompe sempre tutto.
+const DUR26 = { muro: 64, sviene: 86, scivola: 46, naso: 92, aura: 44, dignita: 62 };
+function iniziaFrenata26(p, gm) {
+  const n = gm.nfren26 = (gm.nfren26 | 0) + 1, tipo = p.who === 'bea' ? 'aura' : p.who === 'virgilio' ? 'dignita' : n % 2 ? 'naso' : 'scivola'; p.fren26 = { t: 0, tipo, d: p.face, x0: p.cx, v: Math.abs(p.vx) }; sfx(tipo === 'aura' ? 'riff' : 'frena26'); gm.comment(tipo === 'naso' ? 'naso26' : 'frena26');
+}
+function passoFrenata26(p, gm) {
+  const F = p.fren26, wd = gm.wd, t = ++F.t, d = F.d; if (hit.a || !p.ground && t > 2 || p.dead || p.hurtT > 0 || t > DUR26[F.tipo] || p.low || (F.tipo === 'scivola' || F.tipo === 'aura' || F.tipo === 'dignita') && t > 12 && (d > 0 ? pad.left : pad.right)) { finisci26(p, gm); return null; }
+  if (F.tipo === 'sviene' && t < 50) F.urta = 1; const k = t / ({ dignita: 58, sviene: 54 }[F.tipo] || 26); p.face = d; p.vx = d * F.v * Math.max(0, 1 - k) * (F.tipo === 'naso' && t > 30 ? 0 : 1); p.idle = 0; const corre = Math.abs(p.vx) > .5;
+  if (corre && t % 2 === 0) wd.part(p.cx + d * 9, p.feet - 1, d * (.3 + rnd(.8)), -.5 - rnd(.9), 16, { c: F.tipo === 'aura' ? (t & 2 ? 'p' : 'y') : (t & 2 ? 'l' : 'o'), s: 2, g: .08 }); if (corre && t % 6 === 0) wd.part(p.cx + d * 10, p.feet, d * .5, -.3, 18, { f: 'fumo' });
+  if (F.tipo === 'sviene' && t % 24 === 0) wd.part(p.cx - d * 14, p.feet - 12, 0, -.5, 40, { ch: 'Z', c: 'c' }); if (F.tipo !== 'aura' && corre) { const L = gm.solchi26 || (gm.solchi26 = []); let q = F.solco; if (!q) { q = F.solco = { a: p.cx, b: p.cx, y: p.feet, t: 420, c: F.tipo === 'dignita' ? 'l' : 'k' }; L.push(q); if (L.length > 6) L.shift(); } q.a = Math.min(q.a, p.cx + d * 6); q.b = Math.max(q.b, p.cx + d * 6); }
+  if (F.tipo === 'naso') { if (t === 24) sfx('verso'); if (t === 34) { wd.shake = Math.max(wd.shake, 9); sfx('tonfo26'); gm.pop(p.cx, p.y - 2, 'TOC!', 'o'); for (let i = 0; i < 9; i++) wd.part(p.cx, p.feet - 2, rnd(3) - 1.5, -1 - rnd(1.5), 26, { c: i & 1 ? 'o' : 'l', s: 3, g: .12 }); } if (t > 40 && t % 12 === 0) wd.part(p.cx + Math.sin(t) * 12, p.feet - 30, 0, -.3, 20, { f: 'scintilla' }); if (t === DUR26.naso - 10) { sfx('molla'); for (let i = 0; i < 6; i++) wd.part(p.cx, p.feet - 2, rnd(2.4) - 1.2, -1.4 - rnd(1), 22, { c: 'o', s: 3, g: .12 }); } }
+  else if (F.tipo === 'aura') { if (t === 18) { wd.shake = Math.max(wd.shake, 5); sfx('aureola'); for (const q of [-1, 1]) wd.shots.push({ kind: 'onda', x: p.cx + q * 8 - 5, y: p.feet - 14, w: 10, h: 10, vx: q * 2.8, vy: 0, life: 18, dmg: 1, pierce: true, from: 'p', hits: new Map() }); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; wd.part(p.cx, p.cy, Math.cos(a) * 1.8, Math.sin(a) * 1.3, 22, { f: i & 1 ? 'nota' : 'scintilla' }); } } if (t === 38) { sfx('plin'); gm.pop(p.cx, p.y - 20, 'DING!', 'y'); } }
+  else { if (t === 40) gm.pop(p.cx, p.y - 16, '…', 'w'); }
+  return Math.max(.1, Math.abs(p.vx));
+}
+function finisci26(p, gm) { const F = p.fren26; p.fren26 = null; if (F.tipo === 'naso' && F.t > DUR26.naso) { p.vy = -1.9; p.ground = false; p.bounced = true; } }
+// Disegna chi frena al posto della posa normale. Dà true se ci ha pensato lui.
+function disegnaFrenata26(p, X, Y, flip) {
+  const F = p.fren26; if (!F) return false; const t = F.t, d = F.d; if (F.tipo === 'naso') {
+    if (t < 20) { g.save(); g.transform(1, 0, d * .28, 1, -d * .28 * Y, 0); sprBody('dante/colpito', X, Y, flip); g.restore(); }
+    else if (t < 34) { const k = (t - 20) / 14, h = Math.sin(k * Math.PI) * 14; g.save(); g.translate(X + d * 4 * k, Y - 15 - h); g.rotate(d * k * 2.9); sprBody('dante/cade', 0, 15, flip); g.restore(); }
+    else if (t < DUR26.naso - 10) { const v = Math.exp(-(t - 34) * .07) * Math.sin(t * 1.9); g.save(); g.translate(X, Y); g.transform(1, 0, v * .5, 1, 0, 0); sprBody('dante/piantato', 0, 1, flip); g.restore(); }
+    else { const k = (t - DUR26.naso + 10) / 10; g.save(); g.translate(X, Y - 15 - Math.sin(k * Math.PI) * 16); g.rotate(-d * (1 - k) * 2.9); sprBody('dante/colpito', 0, 15, flip); g.restore(); } return true; }
+  if (F.tipo === 'muro') { disegnaMuro26(p, X, Y, flip); return true; }
+  if (F.tipo === 'sviene') { const q = t < 8 ? t / 8 : 1; if (t < 8) { g.save(); g.translate(X, Y - 10 * q); g.rotate(d * q * 1.5); sprBody('dante/colpito', 0, 10 * q, flip); g.restore(); } else if (t < 74) sprBody('dante/svenuto', X, Y, !flip); else sprBody('dante/abbassa', X, Y, flip); return true; }
+  if (F.tipo === 'scivola') { const q = d * .3 * Math.max(0, 1 - t / 26); g.save(); g.transform(1, 0, q, 1, -q * Y, 0); sprBody('dante/' + (t < 22 ? 'colpito' : 'fermo1'), X, Y, flip); g.restore(); cappuccio26(t, d, X, Y, flip); return true; }
+  if (F.tipo === 'dignita') { sprBody('virgilio/' + (t > 40 ? 'clessidra' : 'fermo0'), X, Y, flip); return true; }
+  // Beatrice, di traverso, con l'aureola che le passa davanti e torna.
+  const q = d * .26 * Math.max(0, 1 - t / 26); g.save(); g.transform(1, 0, q, 1, -q * Y, 0); sprBody('bea/' + (t < 26 ? 'piega' : t < 40 ? 'vittoria' : 'fermo0'), X, Y, flip); g.restore(); const r = clamp((t - 6) / 32, 0, 1), ox = d * Math.sin(r * Math.PI) * 54, oy = -Math.sin(r * Math.PI * 2) * 8; if (t < 38) { const ax = X + ox, ay = Y - 36 + oy; g.globalAlpha = .9; if (superG()) { g.strokeStyle = '#ffd84a'; g.lineWidth = 2.2; g.beginPath(); g.ellipse(ax, ay, 8, 2.6, 0, 0, 7); g.stroke(); } else { rect(ax - 6, ay - 2, 12, 1, 'y'); rect(ax - 6, ay + 2, 12, 1, 'y'); rect(ax - 8, ay - 1, 2, 3, 'y'); rect(ax + 6, ay - 1, 2, 3, 'y'); } g.globalAlpha = 1; }
+  if (t > 16 && t < 34) { const R = (t - 16) * 4; g.save(); g.globalAlpha = 1 - (t - 16) / 18; g.strokeStyle = '#ff62c4'; g.lineWidth = 3; g.beginPath(); g.ellipse(X, Y - 2, R, R * .22, 0, 0, 7); g.stroke(); g.strokeStyle = '#ffe070'; g.lineWidth = 1; g.beginPath(); g.ellipse(X, Y - 2, R * .82, R * .18, 0, 0, 7); g.stroke(); g.restore(); } return true;
+}
+function solchi26(gm, cx, cy) { disegnaGag26(gm, cx, cy); const L = gm.solchi26; if (!L || !L.length) return; for (const q of L) { q.t--; g.globalAlpha = Math.min(.6, q.t / 90); rect(q.a - cx, q.y - cy + 1, q.b - q.a + 1, 1, q.c); rect(q.a - cx + 2, q.y - cy + 3, Math.max(0, q.b - q.a - 4), 1, q.c); } g.globalAlpha = 1; if (L[0].t <= 0) L.shift(); }
 
 // ==== scatto.js ====
 // Scatto e super velocità (0.1.26). Due colpetti nella stessa direzione (o il tasto F, o RB): si scatta. Se si tiene premuto, e c'è fiato, si corre a super velocità.
 // Virgilio è pigro: prima protesta, poi corre impettito, meno degli altri, e alla fine ha il fiatone.
+
 
 
 
@@ -3275,8 +3352,13 @@ function scatto26(p, gm, dir, m, free) {
     p.sca26 = S.d; p.scaD26 = parte; p.face = parte; p.ripo26 = 24; p.idle = 0; if (!p.ground) p.usato26 = true; p.corre26 = 0; p.prova26 = 0; sfx('scatto26'); gm.wd.part(p.cx - parte * 6, p.feet, -parte * .8, -.2, 16, { f: 'fumo' }); gm.stat('scatti'); gm.comment('scatto');
   }
   if (p.ground) p.usato26 = false; const tiene = dir && dir === p.scaD26 && (pad.scatto || pad.left || pad.right);
-  if (p.sca26 > 0) { if (!libero26(p)) { p.sca26 = 0; return m; } p.sca26--; p.vx = p.scaD26 * S.v; if (p.vy > -1) p.vy = Math.min(p.vy, .1); ombra26(p, gm, 1); if (!p.sca26) { p.vx = p.scaD26 * m * 1.1; if (tiene && p.fiato26 > .25) { p.corre26 = 1; p.prova26 = S.aspetta; if (S.aspetta) dillo26(p, gm, 'prima'); else parteCorsa(p, gm); } } return Math.max(m, S.v); }
+  if (p.sca26 > 0) { if (!libero26(p)) { p.sca26 = 0; return m; } p.sca26--; p.vx = p.scaD26 * S.v; if (p.vy > -1) p.vy = Math.min(p.vy, .1); ombra26(p, gm, 1); if (!p.sca26) { p.vx = p.scaD26 * m * 1.1; if (tiene && p.fiato26 > .25) { p.corre26 = 1; p.prova26 = S.aspetta; if (S.aspetta && (gm.ntaxi26 = (gm.ntaxi26 | 0) + 1) > 1 && rnd() < .12) { p.corre26 = 0; p.prova26 = 0; taxi26(p, gm); } else if (S.aspetta) dillo26(p, gm, 'prima'); else parteCorsa(p, gm); } } return Math.max(m, S.v); }
+  if (p.taxi26 > 0) { p.taxi26--; p.fiato26 = 1; if (!p.taxi26 || p.hitX || p.low) { p.taxi26 = 0; gm.pop(p.cx, p.y - 16, 'QUANT\'È? TROPPO.', 'c'); sfx('fiorino'); } else { p.vx = p.scaD26 * 3.3; p.face = p.scaD26; travolge(p, gm, p.scaD26); if (p.taxi26 % 4 === 0 && p.ground) gm.wd.part(p.cx - p.face * 20, p.feet, -p.face, -.3, 16, { f: 'fumo' }); return 3.3; } }
+  if (p.fren26) { const v = passoFrenata26(p, gm); if (p.fren26 && p.fren26.tipo === 'sviene' && p.fren26.t < 50) travolge(p, gm, p.fren26.d); if (v !== null) return v; }
   if (p.corre26) {
+    if (!tiene && p.corre26 > 40 && p.ground && !p.hitX && libero26(p) && p.fiato26 > 0) { iniziaFrenata26(p, gm); p.corre26 = 0; return S.corsa; }
+    if (p.hitX && p.corre26 > 12 && !(p.prova26 > 0)) { muro26(p, gm, p.scaD26); return m; }
+    if (p.fiato26 <= 0 && p.who === 'dante' && p.ground && tiene && libero26(p)) { p.corre26 = 0; p.affanno26 = 40; sfx('svanisce'); gm.comment('sviene26', 1); p.fren26 = { t: 0, tipo: 'sviene', d: p.face, v: Math.abs(p.vx) }; return S.corsa; }
     if (!tiene || !libero26(p) || p.hitX || p.fiato26 <= 0) { const finito = p.fiato26 <= 0; p.corre26 = 0; if (finito) { p.fiato26 = 0; p.affanno26 = p.who === 'virgilio' ? 110 : 56; dillo26(p, gm, 'no'); sfx('svanisce'); } return m; }
     if (p.prova26 > 0) { p.prova26--; if (!p.prova26) parteCorsa(p, gm); return m * .5; }
     p.corre26++; p.fiato26 = Math.max(0, p.fiato26 - 1 / S.fiato); p.idle = 0; if (Math.abs(p.vx) < S.corsa) p.vx += dir * .16; if (p.corre26 % 3 === 0) ombra26(p, gm, 0); spruzzi26(p, gm, p.corre26); travolge(p, gm, dir);
@@ -3288,24 +3370,27 @@ function parteCorsa(p, gm) { sfx('corsa26'); dillo26(p, gm, 'via'); gm.comment('
 // Chi sta davanti vola via. I boss no: quelli fanno male lo stesso.
 function travolge(p, gm, dir) { for (const e of gm.wd.ents) { if (!e.enemy || e.gone || e.boss || e.morto || e.innocuo || (e.ult26 | 0) > gm.t) continue; if (p.x + p.w + 5 > e.x && p.x - 5 < e.x + e.w && p.y + p.h > e.y && p.y < e.y + e.h) { e.ult26 = gm.t + 26; if (e.dolce || !e.hurt) continue; e.hurt(1, dir, gm, 'corsa'); gm.wd.burst(e.x + e.w / 2, e.y + e.h / 2, 5); gm.wd.shake = Math.max(gm.wd.shake, 5); p.fiato26 = Math.min(1, p.fiato26 + .05); } } }
 // Mentre scatta passa attraverso, mentre corre travolge: in tutti e due i casi non si fa male (spine a parte).
-const intoccabile26 = (p, spina) => !spina && (p.sca26 > 0 || p.corre26 > 1 && !(p.prova26 > 0));
+const intoccabile26 = (p, spina) => !spina && (p.sca26 > 0 || !!p.fren26 || p.taxi26 > 0 || p.corre26 > 1 && !(p.prova26 > 0));
 
 // ---------- si vede ----------
 function ombra26(p, gm, forte) { const L = gm.ombre26 || (gm.ombre26 = []); L.push({ f: p.frame(), x: p.cx, y: p.feet + 1, d: p.face < 0, t: forte ? 13 : 9, k: forte ? .5 : .32 }); if (L.length > 9) L.shift(); }
-function dietro26(gm, cx, cy) { const L = gm.ombre26; if (!L || !L.length) return; const a0 = g.globalAlpha; for (const o of L) { o.t--; if (o.t <= 0) continue; g.globalAlpha = o.k * Math.min(1, o.t / 9); sprBody(o.f, o.x - cx, o.y - cy, o.d); } g.globalAlpha = a0; gm.ombre26 = L.filter(o => o.t > 0); }
+function dietro26(gm, cx, cy) { solchi26(gm, cx, cy); const L = gm.ombre26; if (!L || !L.length) return; const a0 = g.globalAlpha; for (const o of L) { o.t--; if (o.t <= 0) continue; g.globalAlpha = o.k * Math.min(1, o.t / 9); sprBody(o.f, o.x - cx, o.y - cy, o.d); } g.globalAlpha = a0; gm.ombre26 = L.filter(o => o.t > 0); }
 // Quanto si piega in avanti: di più nello scatto. Virgilio resta dritto come una colonna.
 const inclina26 = p => p.dead ? 0 : p.sca26 > 0 ? (p.who === 'virgilio' ? .1 : .3) * p.scaD26 : p.corre26 > 1 && !(p.prova26 > 0) ? (p.who === 'virgilio' ? -.07 : .2) * p.face : 0;
 function fiato26(p, X, Y) {
   const f = p.fiato26; if (f === undefined || f >= 1 || p.dead) return; const w = 22, c = f < .25 ? ((p.anim >> 2) & 1 ? 'r' : 'o') : p.who === 'bea' ? 'p' : p.who === 'dante' ? 'o' : 'c'; rect(X - w / 2 - 1, Y + 3, w + 2, 4, 'k'); rect(X - w / 2, Y + 4, Math.max(0, w * f), 2, c); if (p.affanno26 > 0 && (p.anim >> 3) & 1) text('PUFF', X + 9, Y - 40, 'w', 'k');
 }
 
-Object.assign(VOCI.dante, { scatto: [[1, 'HO IMPARATO A SCATTARE. DA CHI SCAPPA SEMPRE, DICONO.'], [7, 'ERA UNO SCATTO. SEMBRAVA UNO SPAVENTO.']], corsa: [[5, 'NON SO FRENARE! NON SO FRENAAARE!'], [1, 'IL NASO ARRIVA PRIMA. POI ARRIVO IO.'], [7, 'SE SVENGO ADESSO, ARRIVO LO STESSO!']] });
-Object.assign(VOCI.bea, { scatto: [[1, 'TROPPO LENTI. TUTTI.'], [5, 'SI CHIAMA ENTRATA DI SCENA.']], corsa: [[5, 'QUESTA È VELOCITÀ DA METALLO!'], [1, 'IN PARADISO ERA VIETATO CORRERE. APPUNTO.'], [2, 'L\'AUREOLA STIA DIETRO, SE RIESCE.']] });
-Object.assign(VOCI.virgilio, { scatto: [[2, 'UN PASSO SVELTO. NON ESAGERIAMO.'], [6, 'IL REGOLAMENTO PARLAVA DI PASSEGGIATA.']], corsa: [[2, 'IO CORRO. SCRIVETELO. È LA PRIMA VOLTA DAL 19 AVANTI CRISTO.'], [6, 'LA TOGA NON È OMOLOGATA PER QUESTO.'], [4, 'SE MI VEDE OMERO SONO FINITO.']] });
+Object.assign(VOCI.dante, { splat26: [[5, 'IL MURO. ERA LÌ DA PRIMA, DICONO.'], [4, 'HO LA FACCIA PIÙ LARGA DEL NASO.']], sviene26: [[6, 'ZZZ… SONO ARRIVATO?… ZZZ…']], frena26: [[5, 'I FRENI! DOVE SONO I FRENI?!'], [7, 'MI SONO FERMATO. I PIEDI UN PO\' DOPO.']], naso26: [[5, 'AHIA. FRENATA D\'EMERGENZA.'], [3, 'IL NASO HA TOCCATO PRIMA. COME SEMPRE.'], [7, 'QUI SOTTO È BUIO.']], scatto: [[1, 'HO IMPARATO A SCATTARE. DA CHI SCAPPA SEMPRE, DICONO.'], [7, 'ERA UNO SCATTO. SEMBRAVA UNO SPAVENTO.']], corsa: [[5, 'NON SO FRENARE! NON SO FRENAAARE!'], [1, 'IL NASO ARRIVA PRIMA. POI ARRIVO IO.'], [7, 'SE SVENGO ADESSO, ARRIVO LO STESSO!']] });
+Object.assign(VOCI.bea, { splat26: [[3, 'CHI HA MESSO UN MURO SUL PALCO?'], [2, 'IL TRUCCO. ERA APPENA FATTO.']], frena26: [[1, 'FRENATA DI AURA. NON PROVATECI A CASA.'], [5, 'L\'AUREOLA ARRIVA DOPO. È IN TOURNÉE.']], scatto: [[1, 'TROPPO LENTI. TUTTI.'], [5, 'SI CHIAMA ENTRATA DI SCENA.']], corsa: [[5, 'QUESTA È VELOCITÀ DA METALLO!'], [1, 'IN PARADISO ERA VIETATO CORRERE. APPUNTO.'], [2, 'L\'AUREOLA STIA DIETRO, SE RIESCE.']] });
+Object.assign(VOCI.virgilio, { splat26: [[2, 'UN MURO. ALMENO LUI STA FERMO.'], [4, 'DEVO AGGIORNARE LA PIANTINA.']], taxi26: [[0, 'IO NON CORRO. IO PRENOTO.'], [1, 'ALLE PORTE DI DITE, GRAZIE. E SENZA PARLARE.']], frena26: [[2, 'IO NON FRENO. IO SMETTO.'], [0, 'L\'INERZIA. NE HA SCRITTO LUCREZIO.'], [6, 'MI FERMERÒ. È UNA PROMESSA.']], scatto: [[2, 'UN PASSO SVELTO. NON ESAGERIAMO.'], [6, 'IL REGOLAMENTO PARLAVA DI PASSEGGIATA.']], corsa: [[2, 'IO CORRO. SCRIVETELO. È LA PRIMA VOLTA DAL 19 AVANTI CRISTO.'], [6, 'LA TOGA NON È OMOLOGATA PER QUESTO.'], [4, 'SE MI VEDE OMERO SONO FINITO.']] });
+TROFEI.push(['multe26', 'PATENTE RITIRATA', 'PRENDI CINQUE MULTE DALL\'AUTOVELOX', 'icone/m_trofei']);
 TROFEI.push(['razzo26', 'FUORI ORARIO', 'CORRI A SUPER VELOCITÀ PER UN MINUTO IN TUTTO', 'icone/stivali']);
 
 // ==== actors.js ====
 // Protagonisti, nemici, oggetti e proiettili.
+
+
 
 
 
@@ -3573,7 +3658,7 @@ class Player {
   }
   // Compagno di squadra che segue.
   drawPartner(cx, cy) {
-    if (this.gm.carr9) return;
+    if (this.gm.carr9 || bandiera26(this, cx, cy)) return;
     if (this.partner && this.gm.win > 14 && this.ground) { const b = (this.gm.win >> 4) & 1; sprBody(this.partner + '/balla' + b, this.cx - cx - 24, this.feet - cy + 1 - b, false); return; }
     if (this.lite > 0) return; if (this.partner && this.piantato > 0) { const k = this.piantato; sprBody(this.partner + '/' + (this.partner === 'virgilio' ? (k < 50 ? 'tira' : 'vergogna') : 'spinge'), this.cx - cx - 22 - (k < 50 ? (k >> 2 & 1) : 0), this.feet - cy + 1); return; } if (this.partner && this.occhi > 0 && this.trail.length) { sprBody(this.partner + '/occhi', this.trail[0].x - cx, this.trail[0].y - cy + 1, this.face < 0); return; } if (this.partner === 'virgilio' && this.aglio > 0 && this.trail.length && !this.resta) { const q = this.trail[0]; sprBody('virgilio/' + (q.vx > .25 || !q.g ? 'corsa' + (Math.floor(q.x / 11) & 1) : 'schifo'), q.x - cx, q.y - cy + 1, q.face < 0); return; }
     if (this.partner && this.gm.scenaV && this.partner === 'virgilio' && !this.resta && this.trail.length) { sprBody(this.gm.scenaV.f, this.trail[0].x - cx - 16, this.trail[0].y - cy + 1, this.face < 0); return; }
@@ -3596,7 +3681,7 @@ class Player {
     const f = this.frame(), flip = (this.scala ? ((this.appeso >> 3) & 1 ? 1 : -1) : this.frena > 0 && this.ground ? this.frenaF : this.face) < 0, X = this.cx - cx, Y = this.feet - cy + 1, B = this.who === 'bea';
     if (this.lite > 0) { drawLite(this, X - 8, Y); return; } if (this.invis > 0 && !this.dead) { if (this.invis < 90 && (this.invis >> 2) & 1) { /* sta per finire */ } else g.globalAlpha = .38; } if (this.inv > 0 && !this.dead && !this.angel && this.swapT === 0 && !this.hurtT && (this.inv >> 3) & 1) g.globalAlpha = .5; sottoEroe(this, X, Y); capelli(this, this.gm, X, Y, flip);
     const lv = this.charge > 0 ? this.level() : 0, tint = lv && (this.anim >> 2) & 1 ? (B ? [PAL.y, PAL.o, PAL.w][lv - 1] : this.charge >= 30 ? PAL.y : null) : this.hurtT > 16 && !this.dead ? PAL.w : null;
-    if (f.endsWith('/gira')) { const k = (this.spin >> 2) & 3; const [a] = frameSize(f); spr(f, X - (a >> 1), Y - 30, k === 1 || k === 2 ? !flip : flip, tint, k >= 2); }
+    if (this.taxi26 > 0) disegnaTaxi26(this, X, Y, flip); else if (disegnaFrenata26(this, X, Y, flip)) codaViva25(null); else if (f.endsWith('/gira')) { const k = (this.spin >> 2) & 3; const [a] = frameSize(f); spr(f, X - (a >> 1), Y - 30, k === 1 || k === 2 ? !flip : flip, tint, k >= 2); }
     else if (this.nudo && this.who === 'dante' && !tint && !suMisura('dante')) spoglio(f, X, Y, flip); else { const in26 = inclina26(this); if (in26) { g.save(); g.transform(1, 0, -in26, 1, in26 * Y, 0); } if (tint || !rovinato(this, f, X, Y, flip)) sprBody(f, X, Y, flip, tint); if (in26) g.restore(); } codaViva25(null);
     if (MODI.testa > 1) testona(f, X, Y, flip, tint); drawBollo(this, X, Y); g.globalAlpha = 1; if (this.gm.cappello && !this.low && !this.dead) spr('icone/giullare', X - 10, Y - (B ? 42 : 38) + ((this.anim >> 3) & 1 && Math.abs(this.vx) > .3 ? 1 : 0), flip); sopraEroe(this, X, Y);
     orbite9(this, X, Y - 16, this.anim, 1);
@@ -4688,6 +4773,7 @@ const ariaS = (id, t, cx, cy) => { pulviscolo(true); aria(id, t, cx, cy, true); 
 
 
 
+
 const app = { scene: null, next: null, t: 0, out: 0, ui: 'menu' };
 // Ogni passaggio ha il suo sipario: piume in Paradiso, fiamme all'Inferno, pagina che si gira fuori dai livelli.
 function sipario() { const s = app.scene, d = s && s.def; if (!d) return s && s.cinema ? 'buio' : 'pagina'; return d.biome === 'paradiso' ? 'piume' : d.penna || d.biome === 'limbo' ? 'pagina' : d.biome === 'lussuria' ? 'cuori' : 'fiamme'; }
@@ -4995,7 +5081,7 @@ class Play {
       if (wd.at(tx, ty) === 'D') { if (this.obol) { wd.openDoor(); wd.shake = 10; sfx('leva'); this.pop(p.cx, p.y - 12, 'OBOLO ACCETTATO', 'y'); } else if (!this.nag || this.t - this.nag > 240) { this.nag = this.t; p.vx = 0; this.say([['CARONTE', 'caronte0', 'CANCELLO A PEDAGGIO. SERVE L\'OBOLO: È IN ALTO, POCO DOPO LE PRIME ZATTERE.']]); } }
     }
     for (const e of wd.ents) if (e.plat) e.step(this);
-    primaMezzo(this); p.step(); passoEpoche(this); passoRisate(this); passoMondo(this); stepMagia(this); passoSogno(this); stepAscensore(this); stepScalata(this); passoIncontri(this); passoFinezze(this); stepMaestro(this); stepPenna(this); stepAmico(this); stepAffi(this); stepLista(this); stepStrade(this); stepCarattere(this); stepNatura(this); stepPuntata(this); stepTavola(this); stepRuoli(this); stepSegreti(this); if (this.t % 30 === 1) scegliRemix(this); stepVolo(p, this);
+    primaMezzo(this); p.step(); passoEpoche(this); passoRisate(this); passoMondo(this); stepMagia(this); passoSogno(this); passoGag26(this); stepAscensore(this); stepScalata(this); passoIncontri(this); passoFinezze(this); stepMaestro(this); stepPenna(this); stepAmico(this); stepAffi(this); stepLista(this); stepStrade(this); stepCarattere(this); stepNatura(this); stepPuntata(this); stepTavola(this); stepRuoli(this); stepSegreti(this); if (this.t % 30 === 1) scegliRemix(this); stepVolo(p, this);
     for (const e of wd.ents) if (!e.plat && !e.trig && !e.gone) e.step(this);
     for (const e of wd.ents) if (e.trig && !e.gone2 && Math.abs(p.cx - e.sx) < 10 && Math.abs(p.feet - e.sy) < (this.def.viaggio ? 400 : 70)) this.trigger(e); if (this.attV && p.ground && !p.ride && this.control && !this.talk && !p.dead) { const e = this.attV; this.attV = null; if (!e.gone2) this.trigger(e); }
     if (this.boss && !p.dead && !(this.sonno > 0)) this.boss.step(); if (this.chase) this.chase.step();
@@ -6445,7 +6531,7 @@ Object.assign(Play.prototype, {
   },
   posaFesta() { const b = Math.floor((this.win - 14) / 13) % 8; return b < 2 ? 'vittoria' : b & 1 ? 'balla0' : 'balla1'; },
   // ---------- quello che finisce sul giornale ----------
-  resoconto() { const p = this.p; return { id: this.def.id, nome: this.def.name, who: p.who, punti: this.score, colpi: this.hits, nemici: this.kills, cadute: this.cadute, poteri: this.poteri, svenuti: save.faints - this.t0, foto: this.foto, boss: this.def.boss, balla: this.def.balla, record: this.record, sfida: this.sfida, i: this.i, voto: this.voto, bara: barando(), chi: this.ultimo, cr: { ...cronaca23 }, tempo: this.tappa || this.arena ? 0 : this.t, pagine: save.pages[this.def.id] | 0 }; },
+  resoconto() { const p = this.p; return { id: this.def.id, nome: this.def.name, who: p.who, punti: this.score, colpi: this.hits, nemici: this.kills, cadute: this.cadute, poteri: this.poteri, svenuti: save.faints - this.t0, multe26: this.multe26 | 0, foto: this.foto, boss: this.def.boss, balla: this.def.balla, record: this.record, sfida: this.sfida, i: this.i, voto: this.voto, bara: barando(), chi: this.ultimo, cr: { ...cronaca23 }, tempo: this.tappa || this.arena ? 0 : this.t, pagine: save.pages[this.def.id] | 0 }; },
   finish() {
     const p = this.p, D = this.base, fine = this.arena || !D.arena, gia = save.level > this.i + 1, i = this.i; if (this.finito) return; this.finito = true; save.ultima = Date.now(); if (D.veloce) { fineTappaVeloce(this); return; }
     if (this.tappa && this.tappa < 3) { const n = this.tappa + 1; fattaTappa(i, this.tappa); trofeo('tappa'); const c = { terz: p.terz, rime: p.rime, maxHp: p.maxHp, partner: p.partner || (D.hero === 'bea' ? null : 'virgilio'), who: p.who, score: this.score, hits: this.hits, ciacco: !!this.ciacco, kills: this.kills, cadute: this.cadute, poteri: this.poteri, foto: this.foto, aiuti: this.aiuti, t0: this.t0, svenuto: 0 }; scalda([tappa(i, n).bg]); go(() => intermezzo23(() => new CartaTappa(i, n, () => new Play(i, { tappa: n, carry: c })))); return; }
@@ -11570,6 +11656,7 @@ BATTUTE.ladro = [['RESTAURATORE', 'pittore1', 'È LUI! IL LADRO DEI COLORI! MI H
 
 
 
+
 const libero9 = gm => !gm.talk && !gm.win && !gm.p.dead && !gm.taglio && !gm.finale && !gm.domanda && !gm.boss && gm.control;
 const dico9 = (gm, w, n, s) => { gm.fac = new Faccia(w, n, s, 1); gm.facT = 240; };
 const normale = gm => gm.i > 0 && gm.tappa && !gm.arena && !gm.sfida && !gm.def.viaggio && !gm.def.stanza && !gm.def.veloce;
@@ -11625,7 +11712,7 @@ const pausa9 = (gm, C) => { const torna = () => { app.ui = 'gioco'; gm.sospeso =
 // ---------- 62. lo scontrino dei danni ----------
 const VARIE9 = [['STATUA SPETTINATA', 12], ['MURO PRESO DI NASO', 4], ['ENDECASILLABO ROTTO', 11], ['VASO, GIÀ ROTTO', 6], ['GATTO SVEGLIATO', 9], ['ERBA CALPESTATA', 2], ['SILENZIO INTERROTTO', 5], ['ECO CONSUMATA', 3]];
 class Scontrino {
-  constructor(r, poi) { this.poi = poi; this.t = 0; app.ui = 'menu'; const n = save.stat.scontrini = (save.stat.scontrini | 0) + 1, L = []; if (r.nemici) L.push(['MOSTRI AMMACCATI ' + r.nemici, r.nemici * 2]); L.push(VARIE9[(n * 3) % 8], VARIE9[(n * 5 + 1) % 8]); if (r.colpi) L.push(['CEROTTI ' + r.colpi, r.colpi * 3]); if (r.svenuti) L.push(['TERRA BACIATA', r.svenuti * 7]); L.push(['DIGNITÀ (USATA)', 0]); this.L = L; this.tot = L.reduce((a, q) => a + q[1], 0); this.pago = Math.min(1 + (n % 3), save.florins | 0); this.sconto = this.tot - this.pago; save.florins = (save.florins | 0) - this.pago; this.n = n; trofeo('scontrino'); storeSave(); play('fumetto'); }
+  constructor(r, poi) { this.poi = poi; this.t = 0; app.ui = 'menu'; const n = save.stat.scontrini = (save.stat.scontrini | 0) + 1, L = []; if (r.nemici) L.push(['MOSTRI AMMACCATI ' + r.nemici, r.nemici * 2]); L.push(VARIE9[(n * 3) % 8], VARIE9[(n * 5 + 1) % 8]); if (r.colpi) L.push(['CEROTTI ' + r.colpi, r.colpi * 3]); if (r.svenuti) L.push(['TERRA BACIATA', r.svenuti * 7]); L.push(...multa26(r.multe26 | 0)); L.push(['DIGNITÀ (USATA)', 0]); this.L = L; this.tot = L.reduce((a, q) => a + q[1], 0); this.pago = Math.min(1 + (n % 3), save.florins | 0); this.sconto = this.tot - this.pago; save.florins = (save.florins | 0) - this.pago; this.n = n; trofeo('scontrino'); storeSave(); play('fumetto'); }
   get tasti() { return { a: 'PAGA' }; }
   tap() { return true; }
   step() { this.t++; if (this.t < 100 && this.t % 11 === 5 && this.t / 11 < this.L.length + 2) sfx('plin'); if (this.t === 104) sfx('timbro'); if (this.t > 26 && (hit.a || hit.start || hit.b)) { if (this.t < 110) this.t = 110; else { sfx('fiorino'); go(this.poi, 'strappo'); } } }

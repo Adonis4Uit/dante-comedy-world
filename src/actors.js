@@ -25,6 +25,8 @@ import { primaDelPasso, caduta, inAria, frenata, potereVuoto, litigio, posaBuffa
 
 import { ono } from './ospiti.js';
 import { scatto26, intoccabile26, inclina26, fiato26 } from './scatto.js';
+import { disegnaFrenata26 } from './scatto_fx.js';
+import { bandiera26, disegnaTaxi26 } from './scatto_gag.js';
 import { CIBI } from './scenes.js';
 import { ambiente, scivola, suScala, dopoCaduta } from './ambienti.js';
 
@@ -268,7 +270,7 @@ export class Player {
   }
   // Compagno di squadra che segue.
   drawPartner(cx, cy) {
-    if (this.gm.carr9) return;
+    if (this.gm.carr9 || bandiera26(this, cx, cy)) return;
     if (this.partner && this.gm.win > 14 && this.ground) { const b = (this.gm.win >> 4) & 1; sprBody(this.partner + '/balla' + b, this.cx - cx - 24, this.feet - cy + 1 - b, false); return; }
     if (this.lite > 0) return; if (this.partner && this.piantato > 0) { const k = this.piantato; sprBody(this.partner + '/' + (this.partner === 'virgilio' ? (k < 50 ? 'tira' : 'vergogna') : 'spinge'), this.cx - cx - 22 - (k < 50 ? (k >> 2 & 1) : 0), this.feet - cy + 1); return; } if (this.partner && this.occhi > 0 && this.trail.length) { sprBody(this.partner + '/occhi', this.trail[0].x - cx, this.trail[0].y - cy + 1, this.face < 0); return; } if (this.partner === 'virgilio' && this.aglio > 0 && this.trail.length && !this.resta) { const q = this.trail[0]; sprBody('virgilio/' + (q.vx > .25 || !q.g ? 'corsa' + (Math.floor(q.x / 11) & 1) : 'schifo'), q.x - cx, q.y - cy + 1, q.face < 0); return; }
     if (this.partner && this.gm.scenaV && this.partner === 'virgilio' && !this.resta && this.trail.length) { sprBody(this.gm.scenaV.f, this.trail[0].x - cx - 16, this.trail[0].y - cy + 1, this.face < 0); return; }
@@ -291,7 +293,7 @@ export class Player {
     const f = this.frame(), flip = (this.scala ? ((this.appeso >> 3) & 1 ? 1 : -1) : this.frena > 0 && this.ground ? this.frenaF : this.face) < 0, X = this.cx - cx, Y = this.feet - cy + 1, B = this.who === 'bea';
     if (this.lite > 0) { drawLite(this, X - 8, Y); return; } if (this.invis > 0 && !this.dead) { if (this.invis < 90 && (this.invis >> 2) & 1) { /* sta per finire */ } else g.globalAlpha = .38; } if (this.inv > 0 && !this.dead && !this.angel && this.swapT === 0 && !this.hurtT && (this.inv >> 3) & 1) g.globalAlpha = .5; sottoEroe(this, X, Y); capelli(this, this.gm, X, Y, flip);
     const lv = this.charge > 0 ? this.level() : 0, tint = lv && (this.anim >> 2) & 1 ? (B ? [PAL.y, PAL.o, PAL.w][lv - 1] : this.charge >= 30 ? PAL.y : null) : this.hurtT > 16 && !this.dead ? PAL.w : null;
-    if (f.endsWith('/gira')) { const k = (this.spin >> 2) & 3; const [a] = frameSize(f); spr(f, X - (a >> 1), Y - 30, k === 1 || k === 2 ? !flip : flip, tint, k >= 2); }
+    if (this.taxi26 > 0) disegnaTaxi26(this, X, Y, flip); else if (disegnaFrenata26(this, X, Y, flip)) codaViva25(null); else if (f.endsWith('/gira')) { const k = (this.spin >> 2) & 3; const [a] = frameSize(f); spr(f, X - (a >> 1), Y - 30, k === 1 || k === 2 ? !flip : flip, tint, k >= 2); }
     else if (this.nudo && this.who === 'dante' && !tint && !suMisura('dante')) spoglio(f, X, Y, flip); else { const in26 = inclina26(this); if (in26) { g.save(); g.transform(1, 0, -in26, 1, in26 * Y, 0); } if (tint || !rovinato(this, f, X, Y, flip)) sprBody(f, X, Y, flip, tint); if (in26) g.restore(); } codaViva25(null);
     if (MODI.testa > 1) testona(f, X, Y, flip, tint); drawBollo(this, X, Y); g.globalAlpha = 1; if (this.gm.cappello && !this.low && !this.dead) spr('icone/giullare', X - 10, Y - (B ? 42 : 38) + ((this.anim >> 3) & 1 && Math.abs(this.vx) > .3 ? 1 : 0), flip); sopraEroe(this, X, Y);
     orbite9(this, X, Y - 16, this.anim, 1);

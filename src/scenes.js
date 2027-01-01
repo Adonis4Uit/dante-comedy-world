@@ -39,6 +39,7 @@ import { Museo } from './laboratorio.js';
 import { tappa, tappaMax, nomeTappa, CartaTappa, traguardo } from './tappe.js';
 import { stepMagia, drawMagia, gigante } from './portali.js';
 import { dietro26 } from './scatto.js';
+import { passoGag26 } from './scatto_gag.js';
 import { vaiAlSogno, sognoNuovo, passoSogno, stepAscensore, drawAscensore, hudAscensore, stepScalata, drawGelo, drawPelo9 } from './bonus.js';
 import { passoIncontri, drawIncontri } from './incontri.js';
 import { fatti9, preparaOb, chiudiOb, drawOb, scegliTaglia, drawTaglia, segnaNemico, drawPercorso, drawFreccia, lavagna, Foto9, Segnala, Enciclopedia, Bacheca, Riassunto, manca9 } from './aiuti.js';
@@ -374,7 +375,7 @@ export class Play {
       if (wd.at(tx, ty) === 'D') { if (this.obol) { wd.openDoor(); wd.shake = 10; sfx('leva'); this.pop(p.cx, p.y - 12, 'OBOLO ACCETTATO', 'y'); } else if (!this.nag || this.t - this.nag > 240) { this.nag = this.t; p.vx = 0; this.say([['CARONTE', 'caronte0', 'CANCELLO A PEDAGGIO. SERVE L\'OBOLO: È IN ALTO, POCO DOPO LE PRIME ZATTERE.']]); } }
     }
     for (const e of wd.ents) if (e.plat) e.step(this);
-    primaMezzo(this); p.step(); passoEpoche(this); passoRisate(this); passoMondo(this); stepMagia(this); passoSogno(this); stepAscensore(this); stepScalata(this); passoIncontri(this); passoFinezze(this); stepMaestro(this); stepPenna(this); stepAmico(this); stepAffi(this); stepLista(this); stepStrade(this); stepCarattere(this); stepNatura(this); stepPuntata(this); stepTavola(this); stepRuoli(this); stepSegreti(this); if (this.t % 30 === 1) scegliRemix(this); stepVolo(p, this);
+    primaMezzo(this); p.step(); passoEpoche(this); passoRisate(this); passoMondo(this); stepMagia(this); passoSogno(this); passoGag26(this); stepAscensore(this); stepScalata(this); passoIncontri(this); passoFinezze(this); stepMaestro(this); stepPenna(this); stepAmico(this); stepAffi(this); stepLista(this); stepStrade(this); stepCarattere(this); stepNatura(this); stepPuntata(this); stepTavola(this); stepRuoli(this); stepSegreti(this); if (this.t % 30 === 1) scegliRemix(this); stepVolo(p, this);
     for (const e of wd.ents) if (!e.plat && !e.trig && !e.gone) e.step(this);
     for (const e of wd.ents) if (e.trig && !e.gone2 && Math.abs(p.cx - e.sx) < 10 && Math.abs(p.feet - e.sy) < (this.def.viaggio ? 400 : 70)) this.trigger(e); if (this.attV && p.ground && !p.ride && this.control && !this.talk && !p.dead) { const e = this.attV; this.attV = null; if (!e.gone2) this.trigger(e); }
     if (this.boss && !p.dead && !(this.sonno > 0)) this.boss.step(); if (this.chase) this.chase.step();
