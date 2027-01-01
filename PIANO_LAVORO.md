@@ -38,7 +38,7 @@ Con la 0.1.29 (Signori, si va in scena): scala mobile viva, ciambella, zia di Da
 
 ## Il cartone (quarta grafica, chiesta da Adonis il 1 gennaio 2027) → cuore della 0.1.30
 Una modalità in più accanto a 8 bit, 16 bit e 2.5D, nello stile dei cartoni animati degli anni '20 e '30: arti di gomma, guanti bianchi, occhi a spicchio, inchiostro, acquerelli, pellicola. Lo stile è quello dell'epoca; **personaggi, boss e mondi sono i nostri**, niente di riconoscibile da altri giochi o cartoni.
-- **Scelta di Adonis** (fra quindici prove): i **personaggi della prova 6** (Serio e scuro) dentro il **mondo della prova 15** (Tutto è vivo). Poi sei colorazioni da cui scegliere. Le prove stanno nel ramo `arte`, cartella `cartone30/`.
+- **Scelta di Adonis** (fra quindici prove): i **personaggi della prova 6** (Serio e scuro) dentro il **mondo della prova 15** (Tutto è vivo). Colori: **Alba rosa (H)**, più fumettosa e più scura; due varianti, `alba-H1` e `alba-H2`, da scegliere. Le prove stanno nel ramo `arte`, cartella `cartone30/`. Progetto completo, coi personaggi dell'epoca e i diritti: `docs/CARTONE.md`.
 - **Tutto è vivo**: alberi, lapidi, luna, monete, piattaforme e terreno hanno faccia e mani e ballano a tempo di musica.
 - **Boss diversi** dalle altre grafiche: a più fasi, e a ogni fase si trasformano. Cartello prima dello scontro, pagella alla fine.
 - **Pellicole** da scegliere nelle opzioni, con gli stessi disegni: a colori, noir (bianco e nero, pioggia, ombre lunghe), inchiostro (macchie che diventano nemici, piattaforme disegnate con la penna).

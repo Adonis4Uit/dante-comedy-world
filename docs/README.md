@@ -13,6 +13,7 @@ Si parte da qui. Ogni documento sta in piedi da solo: si può aprire quello che 
 ## Per chi ci lavora
 | Documento | In una riga |
 |---|---|
+| [CARTONE.md](CARTONE.md) | la quarta grafica, in stile cartone anni '30: scelte, boss, personaggi dell'epoca e diritti |
 | [tecnica/01-panoramica.md](tecnica/01-panoramica.md) | come sta insieme tutto: cartelle, costruzione, giro del tempo |
 | [tecnica/02-motore-2d.md](tecnica/02-motore-2d.md) | comandi, mondo, urti, personaggi, nemici, boss, scene |
 | [tecnica/03-grafica.md](tecnica/03-grafica.md) | 8 bit, 16 bit, super 2.5D, epoche, lente |
