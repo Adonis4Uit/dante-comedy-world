@@ -3,6 +3,7 @@ import { W, save, hit, pad, rect, spr, sprBody, rnd, clamp, g, superG } from './
 import { sfx } from './audio.js';
 import { ono } from './ospiti.js';
 import { alone } from './supera.js';
+import { tasto } from './quadri.js';
 
 // Quando si imparano: dopo l'Acheronte il super salto, dopo il Limbo (glielo presta Omero) il libro aperto.
 const DA = { supersalto: 3, libroaperto: 4 };
@@ -31,10 +32,12 @@ export function drawAbilita(p, X, Y) {
 // Le due schede che lo spiegano, la prima volta.
 export const DIS9 = {
   supersalto: (x, y, t) => { rect(x, y, 64, 52, '#203868'); rect(x, y + 46, 64, 6, 'B'); const k = t % 130; if (k < 60) { sprBody('dante/abbassa', x + 30, y + 46); for (let i = 0; i < 5; i++) rect(x + 18 + i * 6, y + 40 - ((k + i * 5) % 12), 2, 2, k > 40 ? 'w' : 'y'); } else { const q = (k - 60) / 70; sprBody('dante/salto', x + 30, y + 46 - Math.sin(q * Math.PI) * 26); } if (k > 40 && k < 62) spr('icone/esclamativo', x + 44, y + 12); },
+  scatto26: (x, y, t) => { rect(x, y, 64, 52, '#203868'); rect(x, y + 46, 64, 6, 'B'); const k = t % 120, w = ['dante', 'bea', 'virgilio'][Math.floor(t / 120) % 3], c = { dante: 'o', bea: 'p', virgilio: 'c' }[w]; g.save(); g.beginPath(); g.rect(x, y, 64, 52); g.clip(); if (k < 44) { sprBody(w + '/fermo0', x + 14, y + 46); for (const q of [10, 26]) if (k >= q && k < q + 9) rect(x + 30, y + 8, 14, 9, c); tasto('dx', x + 30, y + 7); } else { const X = x + 14 + (k - 44) * 1.1; for (let i = 3; i > 0; i--) { g.globalAlpha = .16 * (4 - i); sprBody(w + '/corsa1', X - i * 8, y + 46); } g.globalAlpha = 1; sprBody(w + '/corsa' + ((k >> 2) & 1), X, y + 46); for (let i = 0; i < 4; i++) rect(x + 2 + i * 9, y + 14 + i * 7, 12, 1, c); } g.restore(); },
   libroaperto: (x, y, t) => { rect(x, y, 64, 52, '#402868'); const q = (t % 150) / 150, X = x + 10 + q * 44, Y = y + 26 + q * 18; sprBody('dante/salto', X, Y + 6); g.save(); g.translate(X, Y - 26); g.scale(1.1, 1.1); spr('libro2', -10, -4); g.restore(); },
 };
 export const TESTI9 = {
   supersalto: ['HAI IMPARATO IL SUPER SALTO!', 'FERMO, TIENI {giu} FINCHÉ BRILLI, POI {salto}. DANTE RIMBALZA SUL NASO, VIRGILIO GONFIA LA TOGA, BEATRICE SALTA DAL PALCO.'],
+  scatto26: ['SI PUÒ SCATTARE!', 'DUE COLPETTI NELLA STESSA DIREZIONE: SCATTI, E CHI È DAVANTI VOLA. TIENI PREMUTO E CORRI FINCHÉ HAI FIATO. VIRGILIO PRIMA PROTESTA.'],
   libroaperto: ['DANTE SA PLANARE!', 'OMERO TI PRESTA UN TRUCCO: IN ARIA TIENI {a} E LA COMMEDIA SI APRE COME UN PARACADUTE. RILEGATA BENE.'],
 };
 // Tesori alti: ci si arriva solo così. Due per tappa, in posti sempre uguali.

@@ -105,6 +105,7 @@ export function passoConsigli(gm) {
   }
   if (gm.serve9 && (G < 3 || gm.serve9 === 'vuoto' && gm.vuoto9 > 4) && dillo(gm, gm.serve9, gm.serve9 === 'vuoto')) return; if (G > 2) return;
   if (vicinoA(e => e.k === 'h' || e.k === 'ñ' || e.molla9, 40) && dillo(gm, 'molla')) return;
+  if (gm.t % 50 === 0 && gm.t > 620 && p.ground && !gm.boss && !save.noscatto && (gm.i > 0 || save.level > 0) && !(save.stat.scatti > 2) && consiglio(gm, 'scatto26')) return;
   if (gm.t % 50 === 0 && gm.t > 320 && p.ground) { if (sa9('supersalto') && !gm.boss) consiglio(gm, 'supersalto'); if (sa9('libroaperto') && p.who === 'dante' && !gm.boss) consiglio(gm, 'libroaperto'); if (sa9('supersalto') && (save.stat.supersalti | 0) < 12 && vedeTesoro(gm)) dillo(gm, 'tesoro'); }
   if (vicinoA(e => e.enemy && !e.ghost && e.y + e.h < p.y - 12 && e.y > p.y - 110, 44)) { gm.sopra9 = (gm.sopra9 | 0) + 1; if (gm.sopra9 > 10 && dillo(gm, 'alto')) gm.sopra9 = 0; } else gm.sopra9 = 0;
   if (p.colpiC !== gm.colpi) { p.colpiC = gm.colpi; p.tiriC = p.tiriC || {}; p.tiriC[p.who] = (p.tiriC[p.who] | 0) + 1; } if (((p.tiriC || {})[p.who] | 0) > 5 && !(save.lette || {})['carica_' + p.who] && gm.t > 420 && dillo(gm, 'carica', (save.consigli9 || {}).carica < 9 && gm.t - (gm.ultCar | 0) > 1500)) { gm.ultCar = gm.t; return; }

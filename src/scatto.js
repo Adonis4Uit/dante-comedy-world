@@ -1,4 +1,4 @@
-// Scatto e super velocità (0.1.26). Due colpetti nella stessa direzione (o il tasto F, o RB): si scatta. Se si tiene premuto, e c'è fiato, si corre a super velocità.
+// Scatto e super velocità (0.1.26). Due colpetti nella stessa direzione (o il tasto N, o RB: la F è dello schermo intero): si scatta. Se si tiene premuto, e c'è fiato, si corre a super velocità.
 // Virgilio è pigro: prima protesta, poi corre impettito, meno degli altri, e alla fine ha il fiatone.
 import { g, pad, hit, save, rect, text, rnd, sprBody, storeSave } from './core.js';
 import { sfx } from './audio.js';

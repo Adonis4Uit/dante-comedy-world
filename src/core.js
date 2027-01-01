@@ -217,7 +217,7 @@ const MAP = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
   KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down',
   Space: 'a', KeyZ: 'a', KeyK: 'a', KeyX: 'b', KeyJ: 'b', KeyC: 'c', KeyL: 'c', KeyV: 'd', KeyI: 'd', ShiftLeft: 'd', ShiftRight: 'd',
-  KeyE: 'e', KeyB: 'e', KeyG: 'f', KeyR: 'g', KeyF: 'scatto', KeyO: 'scatto', KeyQ: 'borsa', Tab: 'borsa', Enter: 'start', Escape: 'start', KeyP: 'start',
+  KeyE: 'e', KeyB: 'e', KeyG: 'f', KeyR: 'g', KeyN: 'scatto', KeyH: 'scatto', KeyO: 'scatto', KeyQ: 'borsa', Tab: 'borsa', Enter: 'start', Escape: 'start', KeyP: 'start',
 };
 // Gli eventi più corti di un fotogramma non vanno persi: restano in coda per un passo.
 const queued = {};
