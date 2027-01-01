@@ -23,7 +23,7 @@ for f in sys.argv[4:]:
     for nome, g in zip(N['nomi'], G):
         if not nome: continue
         if g is None: print('vuoto', f, nome); continue
-        n0 = nome.split('+')[0]; s = ob[g]; alt, lar = s[0].stop - s[0].start, s[1].stop - s[1].start; sc = N['alta'][n0] * z / alt if n0 in N['alta'] else N['larga'][n0] * z / lar if n0 in N.get('larga', {}) else N['scala']
+        n0 = nome.split('+')[0]; s = ob[g]; alt, lar = s[0].stop - s[0].start, s[1].stop - s[1].start; sc = min(N['quadro'][0] * z / lar, N['quadro'][1] * z / alt) if 'quadro' in N else N['alta'][n0] * z / alt if n0 in N['alta'] else N['larga'][n0] * z / lar if n0 in N.get('larga', {}) else N['scala']
         fondo = s[0].stop; tieni = [g] if n0 in N.get('soli', []) else [i for i in gr[g] if i == g or cen(i)[1] <= fondo - 4]
         # L'aureola di Beatrice è un pezzo staccato: resta sempre.
         if n0.startswith('bea/') and len(tieni) == 1: tieni += [i for i in gr[g] if i != g and area[i] > 2500 and cen(i)[1] < s[0].start + alt * .2]
@@ -40,5 +40,5 @@ S = Image.new('RGBA', (L, y + h))
 for (nome, r, ax, pi, z, M), (X, Y) in zip(P, pos):
     S.paste(r, (X, Y))
     for n in nome.split('+'):
-        w, hh, an = M[n]; J[n] = [X, Y, r.width, r.height, round(ax - (an + .5) * z), round(pi - hh * z), z]
+        w, hh, an = M.get(n) or [round(r.width / z), round(pi / z), round(ax / z)]; J[n] = [X, Y, r.width, r.height, round(ax - (an + .5) * z), round(pi - hh * z), z]
 S.save(U + '.webp', quality=int(os.environ.get('Q', 84)), method=6, alpha_quality=92); json.dump(J, open(U + '.json', 'w'), separators=(',', ':')); print(U, S.size, len(J))
