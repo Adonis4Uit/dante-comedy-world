@@ -11,8 +11,10 @@ export async function caricaPelle() { await Promise.all(Object.keys(PELLE).map(k
 // Colonne e insegna seguono la grafica scelta: 8 o 16 bit.
 const doppie = {}; let ultBit = null;
 export function vestiPelle() {
-  if (superG()) { if (!tagli16.lato_dante_s) { if (el('latoS').style.display === 'block') caricaTagli(); } else { if (ultBit === 's') return; ultBit = 's'; ultInsegna = ''; for (const [id, k] of [['latoS', 'lato_dante_s'], ['latoD', 'lato_virgilio_s']]) Object.assign(el(id).style, { backgroundImage: `url(${tagli16[k].src})`, imageRendering: 'auto', backgroundSize: 'cover', backgroundPosition: 'center bottom' }); return; } }
-  const b = sedici(); if (b === ultBit) return; ultBit = b; ultInsegna = ''; for (const id of ['latoS', 'latoD']) Object.assign(el(id).style, { imageRendering: '', backgroundSize: '', backgroundPosition: '' }); for (const [id, k] of [['latoS', 'lato_dante'], ['latoD', 'lato_virgilio']]) el(id).style.backgroundImage = `url(${b ? (doppie[k] = doppie[k] || raddoppia(immagini[k]).toDataURL()) : PELLE[k]})`; }
+  // Chi sta a sinistra guarda a destra e chi sta a destra guarda a sinistra: tutti e due verso il gioco (0.1.31). Virgilio è disegnato che guarda a destra, Dante a sinistra.
+  const LATI31 = [['latoS', 'lato_virgilio'], ['latoD', 'lato_dante']];
+  if (superG()) { const c = save.cart30 && tagli16.lato_dante_c ? 'c' : 's'; if (!tagli16.lato_dante_s) { if (el('latoS').style.display === 'block') caricaTagli(); } else { if (ultBit === c) return; ultBit = c; ultInsegna = ''; for (const [id, k] of LATI31) Object.assign(el(id).style, { backgroundImage: `url(${tagli16[k + '_' + c].src})`, imageRendering: 'auto', backgroundSize: 'cover', backgroundPosition: 'center bottom' }); return; } }
+  const b = sedici(); if (b === ultBit) return; ultBit = b; ultInsegna = ''; for (const id of ['latoS', 'latoD']) Object.assign(el(id).style, { imageRendering: '', backgroundSize: '', backgroundPosition: '' }); for (const [id, k] of LATI31) el(id).style.backgroundImage = `url(${b ? (doppie[k] = doppie[k] || raddoppia(immagini[k]).toDataURL()) : PELLE[k]})`; }
 
 // ---------- le copertine del cabinato: ognuna col suo titolo, le sue luci e la sua cornice attorno allo schermo (0.1.15) ----------
 // luci: [disegno, colori]; aria = quello che si muove sopra la copertina.

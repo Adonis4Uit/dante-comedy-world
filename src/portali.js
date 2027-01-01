@@ -85,4 +85,4 @@ export function stepMagia(gm) {
 }
 export const effettoMagia = () => { const s = app.scene; return s instanceof Play && s.magia && !s.pause ? s.magia.e || '' : ''; };
 export function drawMagia(gm) { const m = gm.magia; if (!m || gm.talk || gm.win) return; const n = m.k === 'gigante' ? 720 : m.k === 'pioggia' ? 420 : 1080, w = Math.round(76 * m.t / n); rect(W / 2 - 40, 30, 80, 6, 'k'); rect(W / 2 - 38, 32, w, 2, m.t < 120 && (gm.t >> 2) & 1 ? 'w' : PORTALI[m.k][1]); }
-export const gigante = gm => gm.magia && gm.magia.k === 'gigante' ? 1 + Math.min(1, (720 - gm.magia.t) / 24, gm.magia.t / 24) * .9 : 1;
+export const gigante = gm => gm.magia && gm.magia.k === 'gigante' ? 1 + Math.min(1, (720 - gm.magia.t) / 24, gm.magia.t / 24) * (superG() ? .9 : 1) : 1; // a 8 e 16 bit è il doppio preciso: pixel tutti uguali

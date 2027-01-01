@@ -1,10 +1,11 @@
-"""La rete è Real-ESRGAN anime 6B (licenza BSD): i pesi si scaricano da GitHub (xinntao/Real-ESRGAN, v0.2.2.4) in /tmp/esr/anime6.pth, poi python3 modello.py anime6.pth anime6.onnx.
+"""La rete è Real-ESRGAN animevideo v3 (licenza BSD): i pesi si scaricano da GitHub (xinntao/Real-ESRGAN, v0.2.5.0, realesr-animevideov3.pth) in /tmp/esr/v3.pth, poi python3 modello_leggero.py v3.pth v3.onnx.
+Quella pesante (modello.py, anime 6B) ci mette dieci volte tanto e viene peggio: lascia puntini sui bordi. Non serve.
 grande.py ENTRA ESCE SCALA(2) : raddoppia un foglio, trasparenza compresa. Il disegno si rifà quattro volte più grande e poi si rimpicciolisce a due: bordi puliti."""
 import sys,numpy as np,onnxruntime as ort,time
 from PIL import Image
 import cv2
 S=None
-def ses(m='/tmp/esr/anime6.onnx'):
+def ses(m='/tmp/esr/v3.onnx'):
     global S
     if S is None: o=ort.SessionOptions(); o.intra_op_num_threads=2; S=ort.InferenceSession(m,o,providers=['CPUExecutionProvider'])
     return S

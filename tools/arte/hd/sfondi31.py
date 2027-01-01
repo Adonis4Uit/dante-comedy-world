@@ -7,7 +7,7 @@ from PIL import Image
 D = 'assets/superhd/'; os.makedirs(D, exist_ok=True); L = []
 for d in ('copertine', 'sfondi'):
     for f in sorted(glob.glob(f'assets/hd/{d}/*')): L.append((f, D + 'b_' + d + '__' + os.path.basename(f).rsplit('.', 1)[0] + '.webp', 3))
-for f in sorted(glob.glob('assets/cartone/sf_*.webp')): L.append((f, D + 'c_' + os.path.basename(f), 1.5))
+for f in sorted(glob.glob('assets/cartone/sf_*.webp') + glob.glob('assets/cartone/qu_*.webp')): L.append((f, D + 'c_' + os.path.basename(f), 1.5))
 for f, o, k in L:
     if os.path.exists(o): continue
     im = Image.open(f); im = im.convert('RGBA'); im = im if im.getchannel('A').getextrema()[0] < 250 else im.convert('RGB')

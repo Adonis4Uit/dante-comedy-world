@@ -1,6 +1,6 @@
 import { passoColpi30 } from './luna30.js';
 import { asse31, tonda31, nomeAsse31 } from './pedane31.js';
-import { colpiGiganti31, conMisura31 } from './gigante31.js';
+import { colpiGiganti31, conMisura31, lettera31, scia31 } from './gigante31.js';
 import { TESTE } from './atlas.js';
 // Protagonisti, nemici, oggetti e proiettili.
 import { suMisura } from './eroe.js';
@@ -318,7 +318,7 @@ export function stepShots(gm) {
   for (const s of wd.shots) {
     s.life--; s.t = (s.t || 0) + 1; s.x += s.vx; s.y += s.vy; if (s.g) s.vy += s.g;
     if (s.kind === 'verso') s.y += Math.sin(s.t * .5) * .5; passoCiabatta(s, p);
-    if (s.kind === 'lume') { if (s.m) { s.x = p.cx - 15 + s.m[0] * 18; s.y = p.cy - 14 + s.m[1] * 24; } else { s.x = p.cx + (s.face > 0 ? 4 : -34); s.y = p.y - 2; } }
+    if (s.kind === 'lume') { if (s.m) { s.x = p.cx - 15 + s.m[0] * 18; s.y = p.cy - 14 + s.m[1] * 24; } else { s.x = p.cx + (s.face > 0 ? 4 : -34); s.y = p.y - 2; } if (s.gig31 > 1) { s.x = p.cx + (s.x - p.cx) * s.gig31; s.y = p.feet + (s.y - p.feet) * s.gig31; } }
     if (s.passo) s.passo(s, gm); if (s.wait > 0) { s.wait--; if (s.wait === 0) { sfx('colpo'); if (wd.breakAt(s.x + 9, s.y + 24, 20)) sfx('botta'); } continue; }
     if (s.kind === 'aureola') {
       if (s.t > (s.grande ? 26 : 13) || !s.grande && ((Math.sign(s.vx) !== 0 && wd.isSolid(Math.floor((s.x + (s.vx > 0 ? s.w : 0)) / 16), Math.floor((s.y + 4) / 16))) || Math.abs(s.vy) > 1 && !s.back && wd.isSolid(Math.floor((s.x + 7) / 16), Math.floor((s.y + (s.vy > 0 ? s.h : 0)) / 16)))) s.back = 1; if (s.grande && wd.breakAt(s.x + 13, s.y + 9, 14)) sfx('botta');
@@ -348,11 +348,13 @@ export function drawShots(gm, cx, cy) {
   for (const s of gm.wd.shots) { if (s.wait > 0) continue; const X = s.x - cx, Y = s.y - cy; conMisura31(s, X, Y, () => disegnaColpo31(gm, s, X, Y, ((s.t || 0) >> 2) & 1, nCol)); }
 }
 function disegnaColpo31(gm, s, X, Y, f, nCol) {
+  if (s.kind === 'lume' && superG()) { scia31(s, X, Y, LUME[varia('lume')] || 'wyo'); return; }
   if (s.kind === 'lume' && s.m) { const k = s.t / 10, cl = LUME[varia('lume')] || 'wyo', c = Math.atan2(s.m[1], s.m[0]); for (let i = 0; i < 9; i++) { const a = c + (-.9 + k * 1 + i * .12) * s.face, R = 26; rect(X + 15 - s.m[0] * 18 + Math.cos(a) * R, Y + 14 - s.m[1] * 24 + Math.sin(a) * R, 4, 4, cl[i > 6 ? 0 : i > 3 ? 1 : 2]); } return; }
   if (s.kind === 'lume') { const k = s.t / 10, cl = LUME[varia('lume')] || 'wyo'; for (let i = 0; i < 9; i++) { const a = -1.5 + k * 1.6 + i * .16, R = 24; rect(X + (s.face > 0 ? 0 : 30) + Math.cos(a) * R * s.face, Y + 15 + Math.sin(a) * R, 4, 4, cl[i > 6 ? 0 : i > 3 ? 1 : 2]); } return; }
   if (s.kind === 'fuoco') { const [q, h] = frameSize('scena/fuoco'); spr('scena/fuoco', X + 9 - q / 2, Y + 50 - h, f); return; }
   if (ciabatta(s)) { drawCiabatta(s, X, Y); return; }
   if (s.kind === 'verso' && nCol) { const q = 'colpod' + ((s.t >> 2) % nCol), [a, b] = frameSize(q); spr(q, X + 4 - (a >> 1), Y + 4 - (b >> 1), s.vx < 0, s.gold && f ? PAL.y : null); }
+  else if (s.kind === 'verso' && superG()) lettera31(s, X, Y, s.gold ? (f ? 'w' : 'y') : f ? 'y' : 'w');
   else if (s.kind === 'verso') { rect(X - 1, Y - 1, 10, 9, 'k'); text(s.ch, X + .5, Y, s.gold ? (f ? 'w' : 'y') : f ? 'y' : 'w'); }
   else if (s.grande) { g.save(); g.translate(X + 13, Y + 9); g.scale(2, 2); spr('aureola0', -7, -4 + f); g.restore(); for (let i = 0; i < 4; i++) { const a = s.t * .5 + i * 1.57; rect(X + 13 + Math.cos(a) * 17, Y + 9 + Math.sin(a) * 10, 2, 2, 'yw'[i & 1]); } }
   else if (s.kind === 'aureola') { if (f) spr('aureola0', X, Y); else spr('aureola1', X + 4, Y - 1); }
