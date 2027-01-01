@@ -13,5 +13,22 @@ salva(disegno('sfondi/discesa').convert('RGB'), 'discesa', 82)
 for k in 'paradiso selva acheronte limbo lussuria gola avarizia dite malebolge cocito'.split(): im = Image.open(f'{R}/assets/hd/copertine/{k}.webp').convert('RGB').crop((0, 0, 640, 298)); salva(im.resize((1440, 670), Image.LANCZOS), k, 78)
 for k in ('palco', 'ghiaccio'): salva(Image.open(f'{R}/assets/hd/sfondi/{k}.webp').convert('RGB').resize((1440, 810), Image.LANCZOS), k, 74)
 for a, b in (('g8', 'g8'), ('g16', 'g16'), ('g32', 'g32'), ('d2', 'd2'), ('d9', 'd9'), ('d14', 'd14')): im = Image.open(f'{FT}/{a}.png').convert('RGB'); salva(im.resize((1280, 720), Image.NEAREST if a == 'g8' else Image.LANCZOS), b, 82)
-h = open(R + '/sito/home.html').read(); h = re.sub(r'url\(/\*F:([\w-]+)\*/\)', lambda m: 'url(data:font/woff2;base64,' + base64.b64encode(open(f'{QUI}/caratteri/{m[1]}.woff2', 'rb').read()).decode() + ')', h); open(U + '/home.html', 'w').write(h)
+# la seconda home (0.1.26): disegni a fumetti, primi piani, copertine a 8 bit sotto la lente, film, giochino nelle tre epoche
+import glob, json, shutil
+for f in glob.glob(R + '/assets/fumetto/*.webp'): shutil.copy(f, f'{U}/home-' + os.path.basename(f))
+for a, b in (('fumetto', 'i-dante'), ('beafumetto', 'i-bea'), ('virgfumetto', 'i-virg')): salva(Image.open(f'{R}/assets/appicone/{a}.webp').convert('RGB'), b, 78)
+for k in 'paradiso selva acheronte limbo lussuria gola avarizia dite malebolge cocito'.split(): p = f'{R}/assets/copertine/{k}.png'; im = Image.open(p).convert('RGB'); im = im.crop((0, 0, im.width, round(im.width * 298 / 640))); im.save(f'{U}/home-8-{k}.webp', lossless=True, method=6)
+salva(Image.open(f'{FT}/d12.png').convert('RGB').resize((1280, 720), Image.LANCZOS), 'd12', 82)
+PZ = {'corre0': 'dante/corsa0', 'corre1': 'dante/corsa1', 'corre2': 'dante/corsa2', 'corre3': 'dante/corsa3', 'salta': 'dante/salto', 'giu': 'dante/svenuto', 'tronco0': 'nemici/tronco0', 'tronco1': 'nemici/tronco1', 'valigia0': 'nemici/valigia0', 'valigia1': 'nemici/valigia1', 'vola0': 'nemici/pipistrello0', 'vola1': 'nemici/pipistrello1', 'rima': 'icone/rima'}; SPR = []
+for e in range(3):
+    T = {}; x = 0; h = 0; L = []
+    for n, k in PZ.items():
+        im = disegno(k) if e == 2 else Image.open(f'{R}/assets/{"hd/" if e else ""}{k}.png').convert('RGBA'); im = im.crop(im.getbbox()); L.append((n, im)); h = max(h, im.height)
+    F = Image.new('RGBA', (sum(i.width + 2 for _, i in L), h))
+    for n, im in L: F.paste(im, (x, 0)); T[n] = [x, 0, im.width, im.height, im.width // 2]; x += im.width + 2
+    F.save(f'{U}/home-c-{e}.webp', lossless=e < 2, quality=90, method=6); SPR.append(T); B = Image.open(R + ('/assets/sfondi/selva.png' if not e else '/assets/hd/sfondi/selva.webp')).convert('RGB'); B = B.resize((1280, 720), Image.LANCZOS) if e == 2 else B; B.save(f'{U}/home-cs-{e}.webp', lossless=e == 0, quality=84, method=6)
+film = os.environ.get('FILM', '/tmp/filmout') + '/film-fuga-sottotitoli.mp4'
+if os.path.exists(film): shutil.copy(film, U + '/home-film.mp4'); os.system(f'ffmpeg -v error -y -ss 10.9 -i {R}/museo/film-fuga.mp4 -frames:v 1 /tmp/film_po.png'); salva(Image.open('/tmp/film_po.png').convert('RGB'), 'film', 80)
+pr = open(R + '/sito/home-prima.html').read(); pr = re.sub(r'url\(/\*F:([\w-]+)\*/\)', lambda m: 'url(data:font/woff2;base64,' + base64.b64encode(open(f'{QUI}/caratteri/{m[1]}.woff2', 'rb').read()).decode() + ')', pr); open(U + '/home-prima.html', 'w').write(pr)
+h = open(R + '/sito/home.html').read(); h = h.replace('/*SPRITE*/null', json.dumps(SPR, separators=(',', ':'))); h = re.sub(r'url\(/\*F:([\w-]+)\*/\)', lambda m: 'url(data:font/woff2;base64,' + base64.b64encode(open(f'{QUI}/caratteri/{m[1]}.woff2', 'rb').read()).decode() + ')', h); open(U + '/home.html', 'w').write(h)
 manca = [f for f in set(re.findall(r'home-[\w-]+\.webp', h)) if not os.path.exists(f'{U}/{f}')]; print('home', sum(os.path.getsize(f'{U}/{f}') for f in os.listdir(U) if f.startswith('home')) // 1024, 'KB', 'mancano:', manca)
