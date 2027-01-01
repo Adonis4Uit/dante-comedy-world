@@ -1,5 +1,6 @@
 import { passoColpi30 } from './luna30.js';
 import { asse31, tonda31, nomeAsse31 } from './pedane31.js';
+import { colpiGiganti31, conMisura31 } from './gigante31.js';
 import { TESTE } from './atlas.js';
 // Protagonisti, nemici, oggetti e proiettili.
 import { suMisura } from './eroe.js';
@@ -343,24 +344,23 @@ export function stepShots(gm) {
 }
 const LUME = { ghiaccio: 'wcu', neon: 'wpm', fantasma: 'wgG' };
 export function drawShots(gm, cx, cy) {
-  const nCol = quanti('colpod');
-  for (const s of gm.wd.shots) {
-    const X = s.x - cx, Y = s.y - cy, f = ((s.t || 0) >> 2) & 1;
-    if (s.wait > 0) continue;
-    if (s.kind === 'lume' && s.m) { const k = s.t / 10, cl = LUME[varia('lume')] || 'wyo', c = Math.atan2(s.m[1], s.m[0]); for (let i = 0; i < 9; i++) { const a = c + (-.9 + k * 1 + i * .12) * s.face, R = 26; rect(X + 15 - s.m[0] * 18 + Math.cos(a) * R, Y + 14 - s.m[1] * 24 + Math.sin(a) * R, 4, 4, cl[i > 6 ? 0 : i > 3 ? 1 : 2]); } continue; }
-    if (s.kind === 'lume') { const k = s.t / 10, cl = LUME[varia('lume')] || 'wyo'; for (let i = 0; i < 9; i++) { const a = -1.5 + k * 1.6 + i * .16, R = 24; rect(X + (s.face > 0 ? 0 : 30) + Math.cos(a) * R * s.face, Y + 15 + Math.sin(a) * R, 4, 4, cl[i > 6 ? 0 : i > 3 ? 1 : 2]); } continue; }
-    if (s.kind === 'fuoco') { const [q, h] = frameSize('scena/fuoco'); spr('scena/fuoco', X + 9 - q / 2, Y + 50 - h, f); continue; }
-    if (ciabatta(s)) { drawCiabatta(s, X, Y); continue; }
-    if (s.kind === 'verso' && nCol) { const q = 'colpod' + ((s.t >> 2) % nCol), [a, b] = frameSize(q); spr(q, X + 4 - (a >> 1), Y + 4 - (b >> 1), s.vx < 0, s.gold && f ? PAL.y : null); }
-    else if (s.kind === 'verso') { rect(X - 1, Y - 1, 10, 9, 'k'); text(s.ch, X + .5, Y, s.gold ? (f ? 'w' : 'y') : f ? 'y' : 'w'); }
-    else if (s.grande) { g.save(); g.translate(X + 13, Y + 9); g.scale(2, 2); spr('aureola0', -7, -4 + f); g.restore(); for (let i = 0; i < 4; i++) { const a = s.t * .5 + i * 1.57; rect(X + 13 + Math.cos(a) * 17, Y + 9 + Math.sin(a) * 10, 2, 2, 'yw'[i & 1]); } }
-    else if (s.kind === 'aureola') { if (f) spr('aureola0', X, Y); else spr('aureola1', X + 4, Y - 1); }
-    else if (s.kind === 'onda') spr('onda0', X, Y, f);
-    else if (s.kind === 'riff') { for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283; rect(X + s.r + Math.cos(a) * s.r, Y + s.r + Math.sin(a) * s.r, 3, 3, (i + f) & 1 ? 'y' : 'r'); } }
-    else if (s.art) { if (!superG() || !colpoS(s, X, Y, s.t || 0)) s.art(s, X, Y, s.t || 0); }
-    else if (s.f) { const [a, b] = frameSize(s.f); spr(s.f, X + s.w / 2 - a / 2, Y + s.h / 2 - b / 2, s.vx > 0 && !s.noflip, null, s.spin && (s.t >> 3) & 1); }
-    else rect(X, Y, s.w, s.h, s.c || 'w');
-  }
+  colpiGiganti31(gm); const nCol = quanti('colpod');
+  for (const s of gm.wd.shots) { if (s.wait > 0) continue; const X = s.x - cx, Y = s.y - cy; conMisura31(s, X, Y, () => disegnaColpo31(gm, s, X, Y, ((s.t || 0) >> 2) & 1, nCol)); }
+}
+function disegnaColpo31(gm, s, X, Y, f, nCol) {
+  if (s.kind === 'lume' && s.m) { const k = s.t / 10, cl = LUME[varia('lume')] || 'wyo', c = Math.atan2(s.m[1], s.m[0]); for (let i = 0; i < 9; i++) { const a = c + (-.9 + k * 1 + i * .12) * s.face, R = 26; rect(X + 15 - s.m[0] * 18 + Math.cos(a) * R, Y + 14 - s.m[1] * 24 + Math.sin(a) * R, 4, 4, cl[i > 6 ? 0 : i > 3 ? 1 : 2]); } return; }
+  if (s.kind === 'lume') { const k = s.t / 10, cl = LUME[varia('lume')] || 'wyo'; for (let i = 0; i < 9; i++) { const a = -1.5 + k * 1.6 + i * .16, R = 24; rect(X + (s.face > 0 ? 0 : 30) + Math.cos(a) * R * s.face, Y + 15 + Math.sin(a) * R, 4, 4, cl[i > 6 ? 0 : i > 3 ? 1 : 2]); } return; }
+  if (s.kind === 'fuoco') { const [q, h] = frameSize('scena/fuoco'); spr('scena/fuoco', X + 9 - q / 2, Y + 50 - h, f); return; }
+  if (ciabatta(s)) { drawCiabatta(s, X, Y); return; }
+  if (s.kind === 'verso' && nCol) { const q = 'colpod' + ((s.t >> 2) % nCol), [a, b] = frameSize(q); spr(q, X + 4 - (a >> 1), Y + 4 - (b >> 1), s.vx < 0, s.gold && f ? PAL.y : null); }
+  else if (s.kind === 'verso') { rect(X - 1, Y - 1, 10, 9, 'k'); text(s.ch, X + .5, Y, s.gold ? (f ? 'w' : 'y') : f ? 'y' : 'w'); }
+  else if (s.grande) { g.save(); g.translate(X + 13, Y + 9); g.scale(2, 2); spr('aureola0', -7, -4 + f); g.restore(); for (let i = 0; i < 4; i++) { const a = s.t * .5 + i * 1.57; rect(X + 13 + Math.cos(a) * 17, Y + 9 + Math.sin(a) * 10, 2, 2, 'yw'[i & 1]); } }
+  else if (s.kind === 'aureola') { if (f) spr('aureola0', X, Y); else spr('aureola1', X + 4, Y - 1); }
+  else if (s.kind === 'onda') spr('onda0', X, Y, f);
+  else if (s.kind === 'riff') { for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283; rect(X + s.r + Math.cos(a) * s.r, Y + s.r + Math.sin(a) * s.r, 3, 3, (i + f) & 1 ? 'y' : 'r'); } }
+  else if (s.art) { if (!superG() || !colpoS(s, X, Y, s.t || 0)) s.art(s, X, Y, s.t || 0); }
+  else if (s.f) { const [a, b] = frameSize(s.f); spr(s.f, X + s.w / 2 - a / 2, Y + s.h / 2 - b / 2, s.vx > 0 && !s.noflip, null, s.spin && (s.t >> 3) & 1); }
+  else rect(X, Y, s.w, s.h, s.c || 'w');
 }
 
 // Dante senza cappuccio né alloro: la parte alta dello sprite cambia colore, niente disegni in più.

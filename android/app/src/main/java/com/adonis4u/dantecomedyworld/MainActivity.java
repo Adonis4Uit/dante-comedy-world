@@ -128,7 +128,7 @@ public class MainActivity extends Activity {
                     try { return new WebResourceResponse("text/html", "utf-8", getAssets().open(u.getPath().substring(1))); } catch (IOException e) { return vuoto(); }
                 }
                 // Disegni che si caricano solo quando servono: quelli in comune fra le sale del museo, la super grafica, le copertine in più.
-                if (CASA.equals(u.getHost()) && ("/museo-immagini.js".equals(u.getPath()) || "/super-grafica.js".equals(u.getPath()) || "/copertine.js".equals(u.getPath()) || "/tasti.js".equals(u.getPath()) || "/fogli.js".equals(u.getPath()) || "/cartone.js".equals(u.getPath()) || "/personaggio.js".equals(u.getPath()) || "/tre-dati.js".equals(u.getPath()) || "/tre-eroi.js".equals(u.getPath()) || "/tre-eroi-prima.js".equals(u.getPath()) || "/tre-prima-dati.js".equals(u.getPath()))) {
+                if (CASA.equals(u.getHost()) && ("/museo-immagini.js".equals(u.getPath()) || "/super-grafica.js".equals(u.getPath()) || "/copertine.js".equals(u.getPath()) || "/tasti.js".equals(u.getPath()) || "/fogli.js".equals(u.getPath()) || "/cartone.js".equals(u.getPath()) || "/gi-eroi.js".equals(u.getPath()) || "/personaggio.js".equals(u.getPath()) || "/tre-dati.js".equals(u.getPath()) || "/tre-eroi.js".equals(u.getPath()) || "/tre-eroi-prima.js".equals(u.getPath()) || "/tre-prima-dati.js".equals(u.getPath()))) {
                     try { return new WebResourceResponse("text/javascript", "utf-8", getAssets().open(u.getPath().substring(1))); } catch (IOException e) { return vuoto(); }
                 }
                 // I disegni delle aperture a tutta pagina (0.1.29): ap-barca-a.webp e compagnia.
