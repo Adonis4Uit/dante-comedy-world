@@ -128,8 +128,12 @@ public class MainActivity extends Activity {
                     try { return new WebResourceResponse("text/html", "utf-8", getAssets().open(u.getPath().substring(1))); } catch (IOException e) { return vuoto(); }
                 }
                 // Disegni che si caricano solo quando servono: quelli in comune fra le sale del museo, la super grafica, le copertine in più.
-                if (CASA.equals(u.getHost()) && ("/museo-immagini.js".equals(u.getPath()) || "/super-grafica.js".equals(u.getPath()) || "/copertine.js".equals(u.getPath()) || "/tasti.js".equals(u.getPath()) || "/personaggio.js".equals(u.getPath()) || "/tre-dati.js".equals(u.getPath()) || "/tre-eroi.js".equals(u.getPath()) || "/tre-eroi-prima.js".equals(u.getPath()) || "/tre-prima-dati.js".equals(u.getPath()))) {
+                if (CASA.equals(u.getHost()) && ("/museo-immagini.js".equals(u.getPath()) || "/super-grafica.js".equals(u.getPath()) || "/copertine.js".equals(u.getPath()) || "/tasti.js".equals(u.getPath()) || "/fogli.js".equals(u.getPath()) || "/personaggio.js".equals(u.getPath()) || "/tre-dati.js".equals(u.getPath()) || "/tre-eroi.js".equals(u.getPath()) || "/tre-eroi-prima.js".equals(u.getPath()) || "/tre-prima-dati.js".equals(u.getPath()))) {
                     try { return new WebResourceResponse("text/javascript", "utf-8", getAssets().open(u.getPath().substring(1))); } catch (IOException e) { return vuoto(); }
+                }
+                // I disegni delle aperture a tutta pagina (0.1.29): ap-barca-a.webp e compagnia.
+                if (CASA.equals(u.getHost()) && u.getPath() != null && u.getPath().matches("/ap-[a-z-]+\\.webp")) {
+                    try { return new WebResourceResponse("image/webp", null, getAssets().open(u.getPath().substring(1))); } catch (IOException e) { return vuoto(); }
                 }
                 // I film (0.1.26): film-fuga.mp4, film-finale.mp4. La pagina li legge interi e poi li guarda.
                 if (CASA.equals(u.getHost()) && u.getPath() != null && u.getPath().matches("/film-[a-z]+\\.mp4")) {

@@ -81,6 +81,7 @@ for blocco in js:
 html = open(R + '/src/pagina.html').read() if os.path.exists(R + '/src/pagina.html') else ''
 if html:
     body = '(() => {\n"use strict";\n' + '\n'.join(js) + '\n})();'
+    html = html.replace('<!--APERTURA-->', open(R + '/src/apertura.html').read().replace('/*BOTTO*/', base64.b64encode(open(R + '/assets/aperture/botto.woff2', 'rb').read()).decode()))
     open(R + '/index.html', 'w').write(html.split('/*GIOCO*/')[0] + body + html.split('/*GIOCO*/')[1])
 print(len(items), 'fotogrammi, foglio', sheet.size, len(b.getvalue()) // 1024, 'KB, colori', len(cols))
 # Il gestore esterno: una pagina a parte, con lo stesso foglio e lo stesso archivio del gioco.
