@@ -15,7 +15,7 @@ const ALFA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', FORMA = /^[A-HJ-NP-Z2-9]{8}$/, 
 const CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 
 // Indirizzo corto → file, e indirizzi di prima → quelli nuovi.
-const CORTI = { game: 'index.html', manual: 'dcw-manual.html', en: 'home-en.html' }, VECCHI = { 'index.html': 'game', gioca: 'game', gioco: 'game', 'home.html': '', home: '', 'home-en.html': 'en', 'dcw-manual.html': 'manual', 'dcw-manual': 'manual', manuale: 'manual' };
+const CORTI = { game: 'index.html', manual: 'dcw-manual.html', en: 'home-en.html', 'manual-en': 'dcw-manual-en.html', oldhome1: 'home-prima.html', officina: 'gestore.html' }, VECCHI = { 'index.html': 'game', gioca: 'game', gioco: 'game', 'home.html': '', home: '', 'home-en.html': 'en', 'dcw-manual.html': 'manual', 'dcw-manual': 'manual', manuale: 'manual' };
 // Solo chi apre una pagina viene spostato: l'app installata che si fa la copia dei file riceve il file e basta.
 const naviga = req => { const m = req.headers['sec-fetch-mode']; return !m || m === 'navigate'; };
 
