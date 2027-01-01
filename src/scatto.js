@@ -3,6 +3,7 @@
 import { g, pad, hit, save, rect, text, rnd, sprBody, storeSave } from './core.js';
 import { sfx } from './audio.js';
 import { VOCI, TROFEI } from './voci.js';
+import { suMisura } from './eroe.js';
 import { muro26, taxi26 } from './scatto_gag.js';
 import { spruzzi26, iniziaFrenata26, passoFrenata26, solchi26 } from './scatto_fx.js';
 
@@ -47,6 +48,11 @@ function ombra26(p, gm, forte) { const L = gm.ombre26 || (gm.ombre26 = []); L.pu
 export function dietro26(gm, cx, cy) { solchi26(gm, cx, cy); const L = gm.ombre26; if (!L || !L.length) return; const a0 = g.globalAlpha; for (const o of L) { o.t--; if (o.t <= 0) continue; g.globalAlpha = o.k * Math.min(1, o.t / 9); sprBody(o.f, o.x - cx, o.y - cy, o.d); } g.globalAlpha = a0; gm.ombre26 = L.filter(o => o.t > 0); }
 // Quanto si piega in avanti: di più nello scatto. Virgilio resta dritto come una colonna.
 export const inclina26 = p => p.dead ? 0 : p.sca26 > 0 ? (p.who === 'virgilio' ? .1 : .3) * p.scaD26 : p.corre26 > 1 && !(p.prova26 > 0) ? (p.who === 'virgilio' ? -.07 : .2) * p.face : 0;
+// Dante a super velocità corre con le braccia per aria: sotto le gambe della corsa, sopra il busto di quando casca (gli stessi disegni, in tutte e tre le grafiche).
+export function urla26(p, f, X, Y, flip) {
+  if (p.who !== 'dante' || !(p.corre26 > 16) || !p.ground || !/corsa/.test(f) || suMisura('dante')) return false; const d = flip ? -1 : 1, su = (p.anim >> 2) & 1, v = (p.anim >> 1) & 1 ? .5 : -.5, pezzo = (y0, y1, n, x) => { g.save(); g.beginPath(); g.rect(X - 40, y0, 80, y1 - y0); g.clip(); sprBody(n, x, Y - (y0 < Y - 20 ? su : 0), flip); g.restore(); };
+  pezzo(Y - 12, Y + 3, f, X); pezzo(Y - 48, Y - 12, 'dante/cade', X + v + d * 2); if (p.corre26 % 46 < 26) { const t = p.corre26 % 46; text('A', X + d * (12 + t * .5), Y - 36 - t * .3, 'w', 'k'); text('A', X + d * (18 + t * .6), Y - 41 - t * .35, 'o', 'k'); } return true;
+}
 export function fiato26(p, X, Y) {
   const f = p.fiato26; if (f === undefined || f >= 1 || p.dead) return; const w = 22, c = f < .25 ? ((p.anim >> 2) & 1 ? 'r' : 'o') : p.who === 'bea' ? 'p' : p.who === 'dante' ? 'o' : 'c'; rect(X - w / 2 - 1, Y + 3, w + 2, 4, 'k'); rect(X - w / 2, Y + 4, Math.max(0, w * f), 2, c); if (p.affanno26 > 0 && (p.anim >> 3) & 1) text('PUFF', X + 9, Y - 40, 'w', 'k');
 }
