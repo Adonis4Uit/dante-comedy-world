@@ -1,5 +1,5 @@
 // Gente nuova: metronotte, critico, turista, burocrate, libro cattivo e le comparse che chiacchierano sullo sfondo.
-import { g, W, H, PAL, spr, sprFeet, rect, text, hit, save, clamp, sign, rnd, overlap, frameSize, superG, tondaS } from './core.js';
+import { g, W, H, PAL, spr, sprFeet, rect, text, hit, save, clamp, sign, rnd, overlap, frameSize, superG, cartone, tondaS } from './core.js';
 import { sfx } from './audio.js';
 import { MAKE, DECO, Enemy, walker, Item, ITEM } from './actors.js';
 
@@ -116,18 +116,21 @@ export function drawBollo(p, X, Y) {
 const resto = (v, m) => ((v % m) + m) % m;
 // Pagina strappata che volteggia (super grafica): un foglietto vero, con le righe scritte, che gira su sé stesso.
 function foglio9(x, y, a, v) { g.save(); g.translate(x, y); g.rotate(Math.sin(a) * .7); g.scale(.35 + Math.abs(v) * .75, 1); g.fillStyle = 'rgba(20,14,6,.3)'; g.fillRect(-2.6, -3.1, 6, 7.4); g.fillStyle = v > 0 ? '#f6ecd0' : '#d8c8a0'; g.beginPath(); g.moveTo(-3, -3.6); g.quadraticCurveTo(0, -4.4, 3, -3.5); g.lineTo(3, 3.4); g.quadraticCurveTo(0, 2.6, -3, 3.6); g.fill(); g.fillStyle = 'rgba(90,60,30,.55)'; for (let i = 0; i < 4; i++) g.fillRect(-2, -2.3 + i * 1.4, i === 3 ? 2.2 : 4, .5); g.restore(); }
+// Foglie, petali e piume veri al posto dei puntini, in 2.5D e Rubber hose (0.1.31): una goccia a due punte con la sua nervatura; nella Rubber hose ha il bordo d'inchiostro.
+function foglia31(x, y, L, a, giro, c, c2) { const s = Math.max(.25, Math.abs(Math.cos(giro))); g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(-L, 0); g.quadraticCurveTo(-L * .1, -L * .95 * s, L, 0); g.quadraticCurveTo(-L * .1, L * .95 * s, -L, 0); g.closePath(); if (cartone()) { g.lineWidth = 1.5; g.lineJoin = 'round'; g.strokeStyle = '#17090d'; g.stroke(); } g.fillStyle = c; g.fill(); g.lineWidth = .5; g.strokeStyle = c2; g.beginPath(); g.moveTo(-L * .8, 0); g.lineTo(L * .7, 0); g.stroke(); g.restore(); }
+const FOGLIE31 = [['#b5772e', '#7c4a18'], ['#5f8f43', '#3b6127'], ['#c9992f', '#8a6216'], ['#8f4d24', '#5d2d12']], PETALI31 = [['#f48fb4', '#c85a86'], ['#f9c4d6', '#e08aa8']], PIUME31 = [['#ffffff', '#c9d6e8'], ['#f4f0e2', '#cdbf9e']];
 export function aria(id, t, cx, cy, davanti) {
   if (['teatro', 'biblioteca', 'sviluppo', 'pennarello', 'battito', 'treno', 'autogrill'].includes(id)) return;
   if (id === 'cocito') { if (davanti) for (let i = 0; i < 18; i++) { const x = resto(i * 73 - cx * (.8 + (i % 3) * .2) + Math.sin(t * .02 + i) * 18, W + 20) - 10, y = resto(i * 41 + t * (.3 + (i % 4) * .14), 176); rect(x, y, i % 5 ? 1 : 2, i % 5 ? 1 : 2, i & 1 ? 'w' : 'c'); } return; }
   if (id === 'ritorno') id = 'selva';
-  if (id === 'paradiso') { if (davanti) for (let i = 0; i < 9; i++) { const x = resto(i * 97 - cx * (.7 + (i % 3) * .2) + Math.sin(t * .02 + i) * 14, W + 20) - 10, y = resto(i * 53 + t * (.18 + (i % 4) * .06), 150) + 8; rect(x, y, i % 3 ? 2 : 3, 1, 'w'); if (!(i % 3)) rect(x + 1, y + 1, 2, 1, 'w'); } return; }
+  if (id === 'paradiso') { if (davanti) for (let i = 0; i < 9; i++) { const x = resto(i * 97 - cx * (.7 + (i % 3) * .2) + Math.sin(t * .02 + i) * 14, W + 20) - 10, y = resto(i * 53 + t * (.18 + (i % 4) * .06), 150) + 8; if (superG()) { const f = PIUME31[i & 1]; foglia31(x, y, 3.2, Math.sin(t * .02 + i) * .9, t * .03 + i, f[0], f[1]); continue; } rect(x, y, i % 3 ? 2 : 3, 1, 'w'); if (!(i % 3)) rect(x + 1, y + 1, 2, 1, 'w'); } return; }
   if (id === 'selva') {
-    if (davanti) for (let i = 0; i < 11; i++) { const x = resto(i * 83 - cx * 1.05 - t * (.3 + (i % 3) * .12), W + 20) - 10, y = resto(i * 47 + t * (.35 + (i % 4) * .08), 170); rect(x, y, (t + i * 9 >> 4) & 1 ? 3 : 2, (t + i * 9 >> 4) & 1 ? 1 : 2, i % 2 ? 'b' : 'G'); }
+    if (davanti) for (let i = 0; i < 11; i++) { const x = resto(i * 83 - cx * 1.05 - t * (.3 + (i % 3) * .12), W + 20) - 10, y = resto(i * 47 + t * (.35 + (i % 4) * .08), 170); if (superG()) { const f = FOGLIE31[i & 3]; foglia31(x, y, 2.6 + (i % 3) * .5, t * .03 + i * 2, t * .05 + i, f[0], f[1]); continue; } rect(x, y, (t + i * 9 >> 4) & 1 ? 3 : 2, (t + i * 9 >> 4) & 1 ? 1 : 2, i % 2 ? 'b' : 'G'); }
     else for (let i = 0; i < 8; i++) if ((t + i * 41) % 130 < 74) { const x = resto(i * 61 - cx * .6 + Math.sin(t * .013 + i * 2) * 22, W + 10) - 5, y = 92 + (i * 29) % 52 + Math.sin(t * .021 + i) * 9 - cy + 12; rect(x - 1, y, 4, 2, 'G'); rect(x, y - 1, 2, 4, 'G'); rect(x, y, 2, 2, 'y'); }
     return;
   }
   if (id === 'limbo' || id === 'gatti') { if (davanti) for (let i = 0; i < 7; i++) { const x = resto(i * 97 - cx * (.8 + (i % 2) * .2) + Math.sin(t * .015 + i * 2) * 26, W + 20) - 10, y = resto(i * 53 + t * (.14 + (i % 3) * .05), 170), k = (t + i * 17 >> 4) & 1; if (superG()) { foglio9(x + 3, y + 3, t * .02 + i, Math.sin(t * .05 + i * 2)); continue; } rect(x, y, k ? 6 : 4, k ? 4 : 6, 'k'); rect(x + 1, y + 1, k ? 4 : 2, k ? 2 : 4, 'w'); } return; }
-  if (id === 'lussuria') { if (davanti) for (let i = 0; i < 10; i++) { const x = resto(i * 83 - cx * 1.05 - t * (.5 + (i % 3) * .3), W + 20) - 10, y = resto(i * 47 + Math.sin(t * .03 + i) * 14 + t * .2, 170); rect(x, y, 2, 2, 'p'); rect(x + 3, y, 2, 2, 'p'); rect(x + 1, y + 2, 3, 1, 'm'); } return; }
+  if (id === 'lussuria') { if (davanti) for (let i = 0; i < 10; i++) { const x = resto(i * 83 - cx * 1.05 - t * (.5 + (i % 3) * .3), W + 20) - 10, y = resto(i * 47 + Math.sin(t * .03 + i) * 14 + t * .2, 170); if (superG()) { const f = PETALI31[i & 1]; foglia31(x, y, 2.6, t * .025 + i * 2, t * .045 + i, f[0], f[1]); continue; } rect(x, y, 2, 2, 'p'); rect(x + 3, y, 2, 2, 'p'); rect(x + 1, y + 2, 3, 1, 'm'); } return; }
   if (id === 'gola') { if (davanti) for (let i = 0; i < 16; i++) { const y = resto(i * 47 + t * 3.2, 190) - 6, x = resto(i * 61 - cx * 1.1 - y * .4, W + 20) - 10; rect(x, y, 1, 7, i & 1 ? '#8c8430' : '#5c5420'); } return; }
   if (davanti) for (let i = 0; i < 13; i++) { const x = resto(i * 71 - cx * (.9 + (i % 2) * .2) + Math.sin(t * .03 + i * 3) * 10, W + 20) - 10, y = 176 - resto(i * 59 + t * (.4 + (i % 4) * .13), 168); rect(x, y, i % 4 ? 1 : 2, i % 4 ? 1 : 2, i % 3 ? 'o' : 'r'); }
 }

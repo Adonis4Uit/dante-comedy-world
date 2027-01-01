@@ -2,14 +2,15 @@
 import json, os, shutil, sys
 A = sys.argv[1]; D = 'assets/cartone/'; F = []; J = {}
 def metti(src, nome): shutil.copy(f'{A}/{src}.webp', D + nome + '.webp'); F.append(nome); return len(F) - 1
-for src, nome in (('c0', 'eroi'), ('c1', 'selva'), ('c2', 'volti'), ('c3', 'luna')):
+for src, nome in (('c0', 'eroi'), ('c1', 'selva'), ('c2', 'volti'), ('c3', 'luna'), ('cv', 'virgilio31')):
     if not os.path.exists(f'{A}/{src}.webp'): continue
     i = metti(src, nome); J.update({k: [i, *v] for k, v in json.load(open(f'{A}/{src}.json')).items()})
+J.pop('virgilio/fermo0#2', None)   # da fermo ha la lanterna in mano: la posa a braccia conserte non torna più (0.1.31)
 i = metti('s0', 'sfondo_selva'); J['sfondi/selva'] = J['sfondi/selva3'] = [i, 0, 0, 1600, 900, 0, 0, 5]
 i = metti('t0', 'terra_selva'); J['_terra30_selva'] = [i, 0, 0, 800, 350, 0, 0, 5]
 F.append('font30'); J['_font30'] = [len(F) - 1, 0, 0, 1024, 320, 0, 0, 8]
 PIGRI = len(F)   # da qui in poi i fogli si aprono solo quando servono
-for src, nome in (('c4', 'nemici'), ('c5', 'boss'), ('c6', 'gente'), ('c7', 'celebri'), ('c8', 'oggetti'), ('c9', 'oggetti2'), ('ca', 'ritratti'), ('cb', 'gemma'), ('cc', 'icone'), ('cd', 'titolo'), ('ce', 'sigla'), ('cf', 'tagli'), ('cg', 'rimasti'), ('ch', 'grammofono'), ('ci', 'torta'), ('cl', 'sveglia'), ('cm', 'gag'), ('cn', 'colpi'), ('co', 'passerelle'), ('cp', 'abiti'), ('cq', 'cose'), ('cr', 'rifatti'), ('cs', 'pedane')):
+for src, nome in (('c4', 'nemici'), ('c5', 'boss'), ('c6', 'gente'), ('c7', 'celebri'), ('c8', 'oggetti'), ('c9', 'oggetti2'), ('ca', 'ritratti'), ('cb', 'gemma'), ('cc', 'icone'), ('cd', 'titolo'), ('ce', 'sigla'), ('cf', 'tagli'), ('cg', 'rimasti'), ('ch', 'grammofono'), ('ci', 'torta'), ('cl', 'sveglia'), ('cm', 'gag'), ('cn', 'colpi'), ('co', 'passerelle'), ('cp', 'abiti'), ('cq', 'cose'), ('cr', 'rifatti'), ('cs', 'pedane'), ('cu', 'meteo31')):
     if not os.path.exists(f'{A}/{src}.webp'): continue
     i = metti(src, nome); J.update({k: [i, *v] for k, v in json.load(open(f'{A}/{src}.json')).items()})
 # I terreni degli altri cerchi (terre30.py): 38 righe di bordo, di cui 10 sopra al piano, e 32 di muro. Uno per foglio: se ne apre uno alla volta.

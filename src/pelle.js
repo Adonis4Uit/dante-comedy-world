@@ -3,7 +3,7 @@ import { pezzo27 } from './tasti.js';
 import { FRAMES, PELLE } from './atlas.js';
 import { fonte } from './core.js';
 import { bigCanvas } from './scenes.js';
-import { raddoppia, sedici, superG, save, storeSave } from './core.js';
+import { raddoppia, sedici, veri31, superG, save, storeSave } from './core.js';
 
 export const el = id => document.getElementById(id);
 export const immagini = {}; let ultInsegna = '';
@@ -14,7 +14,7 @@ export function vestiPelle() {
   // Chi sta a sinistra guarda a destra e chi sta a destra guarda a sinistra: tutti e due verso il gioco (0.1.31). Virgilio è disegnato che guarda a destra, Dante a sinistra.
   const LATI31 = [['latoS', 'lato_virgilio'], ['latoD', 'lato_dante']];
   if (superG()) { const c = save.cart30 && tagli16.lato_dante_c ? 'c' : 's'; if (!tagli16.lato_dante_s) { if (el('latoS').style.display === 'block') caricaTagli(); } else { if (ultBit === c) return; ultBit = c; ultInsegna = ''; for (const [id, k] of LATI31) Object.assign(el(id).style, { backgroundImage: `url(${tagli16[k + '_' + c].src})`, imageRendering: 'auto', backgroundSize: 'cover', backgroundPosition: 'center bottom' }); return; } }
-  const b = sedici(); if (b === ultBit) return; ultBit = b; ultInsegna = ''; for (const id of ['latoS', 'latoD']) Object.assign(el(id).style, { imageRendering: '', backgroundSize: '', backgroundPosition: '' }); for (const [id, k] of LATI31) el(id).style.backgroundImage = `url(${b ? (doppie[k] = doppie[k] || raddoppia(immagini[k]).toDataURL()) : PELLE[k]})`; }
+  const b = sedici() && !veri31(); if (b === ultBit) return; ultBit = b; ultInsegna = ''; for (const id of ['latoS', 'latoD']) Object.assign(el(id).style, { imageRendering: '', backgroundSize: '', backgroundPosition: '' }); for (const [id, k] of LATI31) el(id).style.backgroundImage = `url(${b ? (doppie[k] = doppie[k] || raddoppia(immagini[k]).toDataURL()) : PELLE[k]})`; }
 
 // ---------- le copertine del cabinato: ognuna col suo titolo, le sue luci e la sua cornice attorno allo schermo (0.1.15) ----------
 // luci: [disegno, colori]; aria = quello che si muove sopra la copertina.
@@ -67,7 +67,7 @@ function intera(q, L, w, h) {
 export function insegna(cw, ch) {
   caricaTagli(); const c = el('insegna'), h = Math.min(300, Math.round(ch / (cw / 360))), K = skinOra(), key = h + '/' + K.id + (save.logo || '') + sedici() + Object.keys(tagli16).length; if (key === ultInsegna || h < 20) return; ultInsegna = key;
   c.width = 1440; c.height = h * 4; const q = c.getContext('2d'); q.scale(4, 4); const n = K.id || 'sala'; if (K.id || (save.logo !== 'primo' && tagli16.sala_t)) { if (intera(q, [K.id ? immagini['sk_' + n] || tagli16[n + '_n'] : null, tagli16[n + '_w'], tagli16[n + '_t']], 360, h)) return; }
-  q.imageSmoothingEnabled = false; const eroi = sedici() ? (doppie.insegna = doppie.insegna || raddoppia(immagini.insegna)) : immagini.insegna, e2 = eroi.width / 360, primo = save.logo === 'primo', alto = h < 203 ? Math.max(36, h - 122) : h - 141; q.fillStyle = '#181028'; q.fillRect(0, 0, 360, h);
+  q.imageSmoothingEnabled = false; const eroi = sedici() && !veri31() ? (doppie.insegna = doppie.insegna || raddoppia(immagini.insegna)) : immagini.insegna, e2 = eroi.width / 360, primo = save.logo === 'primo', alto = h < 203 ? Math.max(36, h - 122) : h - 141; q.fillStyle = '#181028'; q.fillRect(0, 0, 360, h);
   for (let i = 0; i < 40; i++) { q.fillStyle = i & 1 ? '#881400' : '#5a0c30'; q.beginPath(); const a = i / 40 * Math.PI - Math.PI, b = a + Math.PI / 40; q.moveTo(180, alto + 24); q.lineTo(180 + Math.cos(a) * 300, alto + 24 + Math.sin(a) * 300); q.lineTo(180 + Math.cos(b) * 300, alto + 24 + Math.sin(b) * 300); q.fill(); }
   q.drawImage(eroi, 0, 62 * e2, 360 * e2, 141 * e2, 0, alto, 360, 141);
   if (primo) { const y = (alto - 62) >> 1; q.drawImage(bigCanvas('DANTE COMEDY'), 19, 5 + y); q.drawImage(bigCanvas('WORLD'), 113, 33 + y); } else { const lh = Math.min(h < 203 ? alto + 32 : alto + 14, h - 8, 116), lw = lh * 680 / 251; q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.drawImage(immagini.logo, 180 - lw / 2, 7, lw, lh); }

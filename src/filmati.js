@@ -1,7 +1,7 @@
 // I film veri (0.1.26): «La fuga di Beatrice» all'inizio della storia e «Il finale» dopo Lucifero. I video stanno accanto alla pagina (film-fuga.mp4, film-finale.mp4);
 // sottotitoli e tasto «Salta» li mette il gioco sopra, così si possono cambiare, spegnere e tradurre. Se il video non si apre si va avanti senza dire niente.
 // Dalla 0.1.27 il film sta dentro lo schermo del gioco: sipario chiuso, letterone (PROLOGO, GRAN FINALE), si apre, film, si chiude, e si torna a giocare.
-import { g, W, H, rect, text, textC, scritta9, fade, save, hit, storeSave, sprFeet, sprBody, clamp, rnd, superG, sedici } from './core.js';
+import { g, W, H, rect, text, textC, scritta9, fade, save, hit, storeSave, sprFeet, sprBody, clamp, rnd, superG, sedici, veri31 } from './core.js';
 import { inglese, dueG, dueM } from './lingua.js';
 import { immagini, el } from './pelle.js';
 import { tasto, tastoW } from './quadri.js';
@@ -29,7 +29,7 @@ const LET27 = {"it":{"PROLOGO":[[0,0,202,263,104,177],[204,0,212,259,275,175],[4
 let velo27 = null, velZ27 = 0;
 // Una metà di sipario, dipinta una volta: velluto a pieghe, frangia d'oro. Aprendosi si stringe, come quelli veri.
 function velluto27() {
-  const z = superG() ? 4 : sedici() ? 2 : 1; if (velo27 && velZ27 === z) return velo27; velZ27 = z; const c = velo27 = document.createElement('canvas'); c.width = 164 * z; c.height = H * z; const q = c.getContext('2d'); q.scale(z, z); const liscio = z > 1;
+  const z = superG() ? 4 : sedici() && !veri31() ? 2 : 1; if (velo27 && velZ27 === z) return velo27; velZ27 = z; const c = velo27 = document.createElement('canvas'); c.width = 164 * z; c.height = H * z; const q = c.getContext('2d'); q.scale(z, z); const liscio = z > 1;
   for (let i = 0; i < 12; i++) { const x = i * 14 - 2, w = 14; if (liscio) { const G = q.createLinearGradient(x, 0, x + w, 0); [[0, '#3c0408'], [.16, '#7c0c14'], [.42, '#c8202c'], [.55, '#e0404a'], [.68, '#b01824'], [.9, '#5c0810'], [1, '#3c0408']].forEach(([a, b]) => G.addColorStop(a, b)); q.fillStyle = G; q.fillRect(x, 0, w + .5, H); } else { q.fillStyle = '#b01c10'; q.fillRect(x, 0, w, H); q.fillStyle = '#d83020'; q.fillRect(x + 5, 0, 4, H); q.fillStyle = '#701008'; q.fillRect(x + 12, 0, 2, H); } }
   if (liscio) { const G = q.createLinearGradient(0, 0, 0, H); G.addColorStop(0, 'rgba(10,0,4,.62)'); G.addColorStop(.3, 'rgba(10,0,4,.06)'); G.addColorStop(.8, 'rgba(10,0,4,0)'); G.addColorStop(1, 'rgba(10,0,4,.5)'); q.fillStyle = G; q.fillRect(0, 0, 164, H); }
   for (let x = 0; x < 164; x += 4) { q.fillStyle = (x >> 2) & 1 ? '#f8d838' : '#d89a20'; q.fillRect(x, H - 15, 4, 3); q.fillRect(x + .5, H - 12, 3, 5 + ((x >> 2) % 3)); } return c;

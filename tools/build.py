@@ -3,7 +3,7 @@ import base64, glob, io, json, os, re, subprocess
 from PIL import Image
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); A = os.path.join(R, 'assets')
 anc = json.load(open(A + '/ancore.json'))
-files = [f for f in glob.glob(A + '/**/*.png', recursive=True) if not os.path.basename(f).startswith('_') and os.sep + 'pelle' + os.sep not in f and os.sep + 'hd' + os.sep not in f]
+files = [f for f in glob.glob(A + '/**/*.png', recursive=True) if not os.path.basename(f).startswith('_') and os.sep + 'pelle' + os.sep not in f and os.sep + 'hd' + os.sep not in f and os.sep + 'luci16' + os.sep not in f]
 items = [(os.path.relpath(f, A)[:-4].replace(os.sep, '/'), Image.open(f).convert('RGBA')) for f in files]
 items.sort(key=lambda t: (-t[1].height, -t[1].width, t[0]))
 W = 1024; x = y = h = 0; pos = {}
@@ -25,6 +25,13 @@ if len(cols) < 256:
 else: sheet.save(b, 'PNG', optimize=True)
 open(A + '/_foglio_completo.png', 'wb').write(b.getvalue())
 src = 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
+# Le luci dei 16 bit veri (0.1.31): stessa pianta del foglio a 8 bit, un numero per pixel (tools/arte/sedici31.py).
+luci = Image.new('L', sheet.size, 0); senza = []
+for n, im in items:
+    f = f"{A}/luci16/{n.replace('/', '__')}.png"; q = Image.open(f).convert('L') if os.path.exists(f) else None
+    if q and q.size == im.size: luci.paste(q, pos[n])
+    else: senza.append(n)
+b2 = io.BytesIO(); pl = Image.new('P', luci.size); pl.putdata([v // 30 for v in luci.tobytes()]); pl.putpalette(sum([[v * 30] * 3 for v in range(8)], [])); pl.save(b2, 'PNG', optimize=True, bits=4); luci_src = 'data:image/png;base64,' + base64.b64encode(b2.getvalue()).decode(); print('luci a 16 bit', len(b2.getvalue()) // 1024, 'KB', ('mancano ' + str(senza[:8]) + ' (python3 tools/arte/sedici31.py)') if senza else '')
 # Fogli a doppia definizione (assets/hd/…): stesso nome, esattamente il doppio dei punti. Al massimo 2048x4096 l'uno.
 hdf, hdsrc = {}, []; L = [(n, Image.open(f'{A}/hd/{n}.png').convert('RGBA')) for n, im in items if os.path.exists(f'{A}/hd/{n}.png')]
 for n, im in L: assert im.size == tuple(2 * v for v in dict(items)[n].size), ('misura HD sbagliata', n, im.size, dict(items)[n].size)
@@ -42,6 +49,13 @@ def foglioHD(gr):
         P[n] = (X, Y); X += im.width + 1; H2 = max(H2, im.height)
     s2 = Image.new('RGBA', (2048, Y + H2), (0, 0, 0, 0))
     for n, im in gr: s2.paste(im, P[n]); hdf[n.split('/')[-1] if n.split('/')[0] in ('ui', 'fx', 'tiles') else n] = [len(hdsrc), *P[n]]
+    global lucig_src
+    if len(hdsrc) == 0:   # le luci grandi, per le ombre dipinte dei 16 bit: stessa pianta del primo foglio grande
+        lg = Image.new('L', s2.size, 0)
+        for n, im in gr:
+            f = f"{A}/luci16/2x/{n.replace('/', '__')}.png"
+            if os.path.exists(f): lg.paste(Image.open(f).convert('L'), P[n])
+        bb = io.BytesIO(); pp = Image.new('P', lg.size); pp.putdata([v // 30 for v in lg.tobytes()]); pp.putpalette(sum([[v * 30] * 3 for v in range(8)], [])); pp.save(bb, 'PNG', optimize=True, bits=4); lucig_src = 'data:image/png;base64,' + base64.b64encode(bb.getvalue()).decode(); print('luci grandi', len(bb.getvalue()) // 1024, 'KB')
     v = png(s2); hdsrc.append('data:image/png;base64,' + base64.b64encode(v).decode()); print('HD', s2.size, len(gr), 'fotogrammi', len(v) // 1024, 'KB')
 foglioHD([t for t in L if not t[0].startswith('sfondi/') and os.path.exists(f'{A}/hd/{t[0]}.png')])
 # Gli sfondi dipinti restano separati, uno per immagine: 640x360, WebP.
@@ -54,7 +68,7 @@ for f in sorted(glob.glob(A + '/hd/sfondi/*.png')) + sorted(glob.glob(A + '/hd/*
 print('sfondi dipinti', len(hdsrc) - n0, sum(len(v) for v in hdsrc[n0:]) // 1024, 'KB')
 # La cornice da sala giochi (insegna, pannello, fiancate) resta fuori dal foglio: serve solo alla pagina.
 pelle = {os.path.basename(f).rsplit('.', 1)[0]: f"data:image/{f.rsplit('.', 1)[1]};base64," + base64.b64encode(open(f, 'rb').read()).decode() for f in sorted(glob.glob(A + '/pelle/*.png') + glob.glob(A + '/pelle/*.webp'))}
-open(R + '/src/atlas.js', 'w').write('// Generato da tools/build.py: non modificare a mano.\nexport const FRAMES = ' + json.dumps(frames, separators=(',', ':')) + ';\nexport const ATLAS_SRC = "' + src + '";\nexport const HD_SRC = ' + json.dumps(hdsrc) + ';\nexport const HDF = ' + json.dumps(hdf, separators=(',', ':')) + ';\nexport const TESTE = ' + open(A + '/teste.json').read() + ';\nexport const PELLE = ' + json.dumps(pelle) + ';\nexport const CASA = ' + json.dumps([json.load(open(f)) for f in sorted(glob.glob(R + '/dlc/*.dcw'))], ensure_ascii=False, separators=(',', ':')) + ';\n')
+open(R + '/src/atlas.js', 'w').write('// Generato da tools/build.py: non modificare a mano.\nexport const FRAMES = ' + json.dumps(frames, separators=(',', ':')) + ';\nexport const ATLAS_SRC = "' + src + '";\nexport const LUCI_SRC = "' + luci_src + '";\nexport const LUCIG_SRC = "' + lucig_src + '";\nexport const HD_SRC = ' + json.dumps(hdsrc) + ';\nexport const HDF = ' + json.dumps(hdf, separators=(',', ':')) + ';\nexport const TESTE = ' + open(A + '/teste.json').read() + ';\nexport const PELLE = ' + json.dumps(pelle) + ';\nexport const CASA = ' + json.dumps([json.load(open(f)) for f in sorted(glob.glob(R + '/dlc/*.dcw'))], ensure_ascii=False, separators=(',', ':')) + ';\n')
 order = ['atlas', 'lingua', 'core', 'tinte', 'eroe', 'pacchi', 'audio', 'levels', 'cerchi', 'voci', 'world', 'quadri', 'seguito', 'scatto_gag', 'scatto_fx', 'scatto', 'actors', 'gente', 'compagni', 'mostri', 'bosses', 'capi', 'capi2', 'scenes', 'passaggi', 'palco', 'armi', 'coda', 'scenette', 'folla', 'ambienti', 'ospiti', 'duello', 'premi', 'regia', 'basso', 'extra', 'messaggi', 'energia', 'rapida', 'botteghe', 'battute', 'mondi', 'tappe', 'portali', 'giochi', 'menu', 'bonus', 'incontri', 'aiuti', 'finezze', 'cella', 'amici', 'nemesi', 'affari', 'strade', 'vignette', 'carattere', 'liuteria', 'torneo', 'segreti', 'cura', 'mira', 'consigli', 'bordi31', 'cartone', 'pedane31', 'nitido31', 'gigante31', 'luna30', 'capi30', 'supera', 'orbite', 'lente', 'abilita', 'viaggi', 'epoche', 'risate', 'trovate', 'nuove27', 'nuove29', 'divi30', 'gag30', 'lezioni31', 'attori', 'untasto', 'mimo', 'giuria', 'intermezzi', 'scelte', 'scelta_lingua', 'prima', 'partite', 'barra', 'blocco', 'sigla', 'nuvola', 'serrature', 'officina', 'laboratorio', 'armadio', 'chiavi', 'filmati', 'icone_elenco', 'pelle', 'tasti', 'icone', 'cartoline', 'pad', 'sala', 'main']
 mod = {}
 for m in order:

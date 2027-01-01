@@ -8,7 +8,7 @@ def elenco():   # {'s': {numero: file}, 'c': {nome del foglio: file}}
     for f in glob.glob(D + '*.webp'):
         b = os.path.basename(f)[:-5]
         if b[0] == 'h' and b[1:].isdigit(): E['s'][int(b[1:])] = 's' + b[1:]
-        elif b.startswith('c_'): E['c'][b[2:]] = ('gi-' if b == 'c_eroi' else 'c-') + b[2:].replace('_', '-')   # gli eroi della Rubber hose servono anche sul telefono, per il gigante
+        elif b.startswith('c_'): E['c'][b[2:]] = ('gi-' if b in ('c_eroi', 'c_virgilio31') else 'c-') + b[2:].replace('_', '-')   # gli eroi della Rubber hose servono anche sul telefono, per il gigante
         elif b.startswith('b_'): E['s'][b[2:].replace('__', '/')] = 'b-' + b[2:].replace('__', '-').replace('_', '-')
     return E
 if __name__ == '__main__':

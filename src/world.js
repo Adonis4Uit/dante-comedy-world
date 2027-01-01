@@ -3,7 +3,7 @@ import { velo30 } from './cartone.js';
 import { pedana31, lastra31, tonda31 } from './pedane31.js';
 import { terraS, ombreMuri, alone, volumeS, buioS, cosaS } from './supera.js';
 import { drawAcqua9, drawAcquaS } from './cura.js';
-import { g, W, H, TILE, PAL, spr, sprPart, sprFeet, sprBody, rect, text, hasFrame, frameSize, clamp, rnd, overlap, save, svuota, sedici, superG, pulviscolo, cartone } from './core.js';
+import { g, W, H, TILE, PAL, spr, sprPart, sprFeet, sprBody, rect, text, hasFrame, frameSize, clamp, rnd, overlap, save, svuota, sedici, veri31, superG, pulviscolo, cartone } from './core.js';
 import { DECO, MAKE } from './actors.js';
 import { flusso9 } from './viaggi.js';
 import { corrente, drawCorrente, drawVagone, drawPennarello } from './ambienti.js';
@@ -15,7 +15,7 @@ const KEEP = new Set(['#', '=', '^', 'w', 'X', 'D', '?', 'v', '[', ']', '_', 'Δ
 // Una nuvola lunga quanto serve, con le due punte tonde: prima si ripeteva un pezzo da due caselle e restava tagliata (0.1.15).
 const NUV9 = {}; svuota.push(() => { for (const k in NUV9) delete NUV9[k]; });
 function nuvolone(n) {
-  const z = sedici() ? 2 : 1, k = n + '.' + z; if (NUV9[k]) return NUV9[k]; const w = n * 16 * z, h = 16 * z, c = document.createElement('canvas'); c.width = w; c.height = h; c.z = z; const q = c.getContext('2d'), I = q.createImageData(w, h), B = [];
+  const z = sedici() && !veri31() ? 2 : 1, k = n + '.' + z; if (NUV9[k]) return NUV9[k]; const w = n * 16 * z, h = 16 * z, c = document.createElement('canvas'); c.width = w; c.height = h; c.z = z; const q = c.getContext('2d'), I = q.createImageData(w, h), B = [];
   const N = Math.max(2, Math.round(n * 1.6)), passo = (n * 16 - 11) / (N - 1); for (let i = 0; i < N; i++) { const x = 5.5 + i * passo; B.push([x, 6.4 - (i % 3 === 1 ? 0 : .3), i === 0 || i === N - 1 ? 4.4 : i % 3 === 1 ? 5.6 : 5], [x + (i < N - 1 ? passo / 2 : 0), 8.4, 4]); }
   const dentro = (x, y) => B.some(([a, b, r]) => (x - a) ** 2 + (y - b) ** 2 < r * r), M = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) M[y * w + x] = dentro((x + .5) / z, (y + .5) / z) ? 1 : 0;
   const m = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : M[y * w + x]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (!m(x, y)) continue; const o = (y * w + x) * 4, orlo = !m(x - 1, y) || !m(x + 1, y) || !m(x, y - 1) || !m(x, y + 1), sotto = !m(x, y + 2 * z) || !m(x + z, y + 2 * z), mezzo = z > 1 && (!m(x, y + 3 * z) || !m(x + z, y + 3 * z)), col = orlo ? [0, 0, 0] : sotto ? [164, 212, 252] : mezzo ? [214, 236, 252] : [252, 252, 252]; I.data[o] = col[0]; I.data[o + 1] = col[1]; I.data[o + 2] = col[2]; I.data[o + 3] = 255; }

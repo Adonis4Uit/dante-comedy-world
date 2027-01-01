@@ -1,5 +1,5 @@
 // Nucleo: schermo, colori, comandi, disegno. Risoluzione vera 320x180, 60 passi al secondo.
-import { ATLAS_SRC, FRAMES, HD_SRC, HDF } from './atlas.js';
+import { ATLAS_SRC, FRAMES, HD_SRC, HDF, LUCI_SRC, LUCIG_SRC } from './atlas.js';
 
 export const VERSIONE = '0.1.30';
 // Versione dimostrativa: Paradiso e Selva, il resto nel gioco completo. La partita resta la stessa e continua di là.
@@ -26,7 +26,7 @@ export const base = new Image();
 export let atlas = base;
 export function loadAtlas() {
   const una = (im, src) => new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = src; });
-  return Promise.all([una(base, ATLAS_SRC), ...(window.DCWGestore ? [] : HD_SRC).map((s, i) => una(fogliHD[i] = new Image(), s))]);
+  return Promise.all([una(base, ATLAS_SRC), una(luci31 = new Image(), LUCI_SRC), una(luciG31 = new Image(), LUCIG_SRC), ...(window.DCWGestore ? [] : HD_SRC).map((s, i) => una(fogliHD[i] = new Image(), s))]);
 }
 // Grafica a 8 o a 16 bit. Ogni fotogramma ha una fonte [immagine, x, y, punti per punto].
 // 8 bit: i pixel grossi di sempre, con le facce al doppio della definizione. 16 bit: disegni al doppio della definizione
@@ -87,13 +87,34 @@ let nitido9 = 0, piuGrande31 = null;
 // Chi sa dare lo stesso foglio più grande, per i computer (nitido31.js).
 export const mettiHd31 = f => { piuGrande31 = f; };
 export function nitidi(si) { nitido9 = si ? 1 : 0; }
-// Il gigante a 8 e 16 bit (0.1.31): il disegno si raddoppia pixel per pixel con la regola «Scale2x» (le scalette diventano bordi lisci), così i suoi pixel sono grandi come quelli del resto della scena. Una volta sola per disegno.
-const DOPPI31 = new WeakMap();
-function doppio31(src, sx, sy, w, h) {
-  let M = DOPPI31.get(src); if (!M) DOPPI31.set(src, M = new Map()); const k = sx + '.' + sy + '.' + w + '.' + h; let c = M.get(k); if (c) return c;
-  const q = document.createElement('canvas'); q.width = w; q.height = h; const x = q.getContext('2d', { willReadFrequently: true }); x.drawImage(src, sx, sy, w, h, 0, 0, w, h); const a = new Uint32Array(x.getImageData(0, 0, w, h).data.buffer), W2 = w * 2, o = new Uint32Array(W2 * h * 2);
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const n = j * w + i, P = a[n], A = j ? a[n - w] : P, D = j < h - 1 ? a[n + w] : P, C = i ? a[n - 1] : P, B = i < w - 1 ? a[n + 1] : P, d = j * 2 * W2 + i * 2; o[d] = C === A && C !== D && A !== B ? A : P; o[d + 1] = A === B && A !== C && B !== D ? B : P; o[d + W2] = D === C && D !== B && C !== A ? C : P; o[d + W2 + 1] = B === D && B !== A && D !== C ? D : P; }
-  c = document.createElement('canvas'); c.width = W2; c.height = h * 2; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(o.buffer), W2, h * 2), 0, 0); M.set(k, c); return c;
+// Il gigante a 8 e 16 bit (0.1.31): non si ingrandisce quello piccolo, si usa il disegno grande (assets/hd), che ha il doppio dei pixel: così i suoi sono grandi come quelli del resto della scena. Nessun filtro.
+const GRANDI31 = {}; function grande31(k) { const v = GRANDI31[k]; if (v) return v; const ep = epoca; return (GRANDI31[k] = liscio31(k, ep || save.grafica) || fonte(k)); }
+// ---------- i 16 bit veri (0.1.31) ----------
+// Un 16 bit non ha più punti di un 8 bit: ha più colori. Ogni pixel dell'8 bit prende luce o ombra lungo la sua scala di toni; quanta, lo dice il foglio delle luci (tools/arte/sedici31.py). Il colore resta quello dell'8 bit: valgono vestiti, colori dell'eroe e pacchetti.
+let luci31 = null, luciD = null, luciG31 = null, luciGD = null;
+export const veri31 = () => save.modo16 === 'cartuccia' && (epoca || save.grafica) === 16;
+const TONI31 = new Map(), tono31 = (c, l) => {
+  const q = c * 16 + l + 8; let v = TONI31.get(q); if (v !== undefined) return v; let r = c & 255, v2 = c >> 8 & 255, b = c >> 16 & 255; const gr = Math.max(r, v2, b) - Math.min(r, v2, b) < 34;
+  if (l > 0) { const k = l > 1 ? .52 : .26; r += (255 - r) * k; v2 += (252 - v2) * k * (gr ? 1 : .92); b += gr ? (255 - b) * k : b < 224 ? (224 - b) * k * .62 : 0; } else if (l === -3) { r *= .42; v2 *= .36; b = b * .44 + 10; } else if (l < 0) { const k = l < -1 ? .6 : .8; r *= k * (1 + .02 * l); v2 *= k * (1 + .035 * l); b = b * k - 13 * l; }
+  const d5 = n => { n = Math.max(0, Math.min(255, n | 0)); return n & 0xf8 | n >> 5; }; v = (c & 0xff000000 | d5(b) << 16 | d5(v2) << 8 | d5(r)) >>> 0; TONI31.set(q, v); return v;
+};
+// Dove manca la luce disegnata (eroe su misura, pacchetti): dall'alto a sinistra, misurata sui contorni.
+function luceSola31(a, w, h) {
+  const du = new Uint8Array(w * h), o = new Uint8Array(w * h); for (let i = 0; i < a.length; i++) { const c = a[i]; du[i] = (c >>> 24) < 128 ? 2 : (c & 255) + (c >> 8 & 255) + (c >> 16 & 255) < 110 ? 1 : 0; } const D = (x, y) => x < 0 || y < 0 || x >= w || y >= h || du[y * w + x] > 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (du[i] === 2) continue; if (du[i]) { o[i] = 6; continue; } const su = D(x, y - 1) || D(x - 1, y), gi = D(x, y + 1) || D(x + 1, y); o[i] = su && !gi ? 4 : gi && !su ? 2 : 3; } return o;
+}
+function accendi31(a, L, w, h) {
+  const o = new Uint32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, c = a[i], v = L[i]; if ((c >>> 24) < 128) { o[i] = c >>> 24 ? c : 0; continue; } if (!v || v === 3) { o[i] = tono31(c, 0); continue; } if (v === 6) { o[i] = 0xff140810; continue; } if (v < 6) { o[i] = tono31(c, v - 3); continue; }
+    let n = 0; for (const [j, k] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { const X = x + j, Y = y + k; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const z = Y * w + X; if (L[z] && L[z] < 6) { n = a[z]; break; } } o[i] = n ? tono31(n, -3) : 0xff140810; }
+  return o;
+}
+// Gli sfondi dipinti: pixel grandi come tutto il resto, e pochi toni con il retino a quadretti dei vecchi schermi.
+const RETINO31 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function fondo31(im, sx, sy, w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d', { willReadFrequently: true }); q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.drawImage(im, sx, sy, w * 2, h * 2, 0, 0, w, h); const D = q.getImageData(0, 0, w, h), d = D.data, P = 17; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, k = (RETINO31[(y & 3) * 4 + (x & 3)] + .5) / 16; for (let n = 0; n < 3; n++) d[i + n] = Math.min(255, Math.floor(d[i + n] / P + .22 + k * .56) * P); } q.putImageData(D, 0, 0); return c; }
+function vero31(k, f) {
+  const w = f[2], h = f[3], o = ORIG[k], hd = HDF[k]; if (k.startsWith('sfondi/') || k.startsWith('copertine/')) { if (hd && o && o[0] === f[0] && o[1] === f[1] && fogliHD[hd[0]] && uguale0(k)) return [fondo31(fogliHD[hd[0]], hd[1], hd[2], w, h), 0, 0, 1]; return [atlas, f[0], f[1], 1]; }
+  if (!lett) lett = atlas === base ? orig || (orig = leggi(base, base.width, base.height)) : leggi(atlas, atlas.width, atlas.height); const a = punti(lett, f[0], f[1], w, h); if (k === 'font') return [atlas, f[0], f[1], 1];
+  let L = null; if (o && luci31 && luci31.width) { if (!luciD) luciD = leggi(luci31, luci31.width, luci31.height); const q = punti(luciD, o[0], o[1], w, h); L = new Uint8Array(w * h); for (let i = 0; i < q.length; i++) L[i] = Math.round((q[i] & 255) / 30); } return [tela2(accendi31(a, L || luceSola31(a, w, h), w, h), w, h), 0, 0, 1];
 }
 function otto9(k, m) { const h = SUP.f['otto/' + k]; return h && h[8] === m[0] && h[9] === m[1] && h[10] === m[2] && prontaS(h) ? h : null; }
 export const apparecchia = L => { if (superG()) for (const k of L) if (SUP.f[k]) prontaS(SUP.f[k]); };
@@ -113,21 +134,28 @@ export function fonte(k) {
   const v = fonteNuda(k, M9); return cart30 && inch30 && superG() && !(v[4] && v[4].c30) ? (M9[k] = inch30(k, v)) : v;
 }
 function fonteNuda(k, M9) {
-  if (eroeSu && !vera29) { const v = eroeSu(k, superG() ? 32 : sedici() ? 16 : 8); if (v) return (M9[k] = v); } if (superG()) { const s = SUP.f[k]; if (s && (s.c30 || uguale0(k)) && prontaS(s)) return (M9[k] = [SUP.img[s[0]], s[1] + s[5], s[2] + s[6], s[7] || 4, s]); if (vestiS && atlas !== base) { const v = vestiS(k); if (v) return (M9[k] = v); } }
-  const f = FRAMES[k], bella = sedici(), faccia = VOLTI_HD.test(k); if (!bella && !faccia) return (M9[k] = [atlas, f[0], f[1], 1]);
+  if (eroeSu && !vera29) { const V = veri31(), v = eroeSu(k, superG() ? 32 : sedici() && !V ? 16 : 8); if (v) { if (V && v[3] === 1) { const f = FRAMES[k], a = punti(leggi31(v[0], v[1], v[2], f[2], f[3]), 0, 0, f[2], f[3]); return (M9[k] = [tela2(accendi31(a, luceSola31(a, f[2], f[3]), f[2], f[3]), f[2], f[3]), 0, 0, 1]); } return (M9[k] = v); } } if (superG()) { const s = SUP.f[k]; if (s && (s.c30 || uguale0(k)) && prontaS(s)) return (M9[k] = [SUP.img[s[0]], s[1] + s[5], s[2] + s[6], s[7] || 4, s]); if (vestiS && atlas !== base) { const v = vestiS(k); if (v) return (M9[k] = v); } }
+  const f = FRAMES[k]; if (veri31()) return (M9[k] = vero31(k, f)); if (!sedici() && !VOLTI_HD.test(k)) return (M9[k] = [atlas, f[0], f[1], 1]);
+  return (M9[k] = liscio31(k, epoca || save.grafica) || [atlas, f[0], f[1], 1]);
+}
+const leggi31 = (im, x, y, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(im, x, y, w, h, 0, 0, w, h); return q; };
+// Il disegno al doppio dei punti (i «16 bit lisci» di prima, e il gigante). modo 8 = senza luci.
+function liscio31(k, modo) {
+  const M9 = {}, f = FRAMES[k], bella = modo !== 8;
   const hd = HDF[k], o = ORIG[k], w = f[2] * 2, h = f[3] * 2; if (!lett) lett = atlas === base ? orig || (orig = leggi(base, base.width, base.height)) : leggi(atlas, atlas.width, atlas.height); let a = null, z = null;
   if (hd && o && o[0] === f[0] && o[1] === f[1] && fogliHD[hd[0]]) {
     // Un pacchetto o un vestito può aver cambiato i colori: se il cambio è regolare si ricolora anche il disegno grande.
     let M = null, regolare = true; if (atlas !== base) { if (!orig) orig = leggi(base, base.width, base.height); a = punti(lett, f[0], f[1], f[2], f[3]); const b = punti(orig, f[0], f[1], f[2], f[3]); let uguali = true; M = new Map(); for (let i = 0; i < a.length; i++) { if (a[i] !== b[i]) uguali = false; const m = M.get(b[i]); if (m === undefined) M.set(b[i], a[i]); else if (m !== a[i]) { regolare = false; break; } } if (uguali && regolare) M = null; }
-    if (regolare) { if (!M && (k.startsWith('sfondi/') || !bella)) return (M9[k] = [fogliHD[hd[0]], hd[1], hd[2], 2]); const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(fogliHD[hd[0]], hd[1], hd[2], w, h, 0, 0, w, h); z = punti(q, 0, 0, w, h); if (M) for (let i = 0; i < z.length; i++) { const m = M.get(z[i]); if (m !== undefined) z[i] = m; } }
+    if (regolare) { if (!M && (k.startsWith('sfondi/') || !bella)) return ([fogliHD[hd[0]], hd[1], hd[2], 2]); const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(fogliHD[hd[0]], hd[1], hd[2], w, h, 0, 0, w, h); z = punti(q, 0, 0, w, h); if (M) for (let i = 0; i < z.length; i++) { const m = M.get(z[i]); if (m !== undefined) z[i] = m; } }
   }
-  if (!z) z = smussa(a || punti(lett, f[0], f[1], f[2], f[3]), f[2], f[3]); if (bella && k !== 'font' && !k.startsWith('sfondi/')) z = ombreggia(z, w, h, /_(top|fill)|passerella|dettaglio/.test(k) ? 0 : 1);
+  if (!z) z = smussa(a || punti(lett, f[0], f[1], f[2], f[3]), f[2], f[3]); if (bella && save.modo16 === 'dipinte' && !k.startsWith('sfondi/') && k !== 'font') { let L = null; if (hd && o && luciG31 && luciG31.width && hd[0] === 0) { if (!luciGD) luciGD = leggi(luciG31, luciG31.width, luciG31.height); const q = punti(luciGD, hd[1], hd[2], w, h); L = new Uint8Array(w * h); for (let i = 0; i < q.length; i++) L[i] = Math.round((q[i] & 255) / 30); if (!L.some(v => v)) L = null; } z = accendi31(z, L || luceSola31(z, w, h), w, h); }
+  else if (bella && k !== 'font' && !k.startsWith('sfondi/')) z = ombreggia(z, w, h, /_(top|fill)|passerella|dettaglio/.test(k) ? 0 : 1);
   if (superG() && !k.startsWith('sfondi/')) return (M9[k] = [tela2(smussa(z, w, h), w * 2, h * 2), 0, 0, 4]);
   return (M9[k] = [tela2(z, w, h), 0, 0, 2]);
 }
 // Raddoppia un'immagine sciolta (insegna, colonne) con gli stessi spigoli e le stesse ombre dei disegni.
 export function raddoppia(im) { const w = im.width, h = im.height, a = punti(leggi(im, w, h), 0, 0, w, h); return tela2(ombreggia(smussa(a, w, h), w * 2, h * 2, 0), w * 2, h * 2); }
-export function setAtlas(c) { atlas = c; lett = null; for (const k in fonti) delete fonti[k]; for (const v in fontiE) fontiE[v] = {}; for (const k in tintCache) delete tintCache[k]; for (const k in fontCache) delete fontCache[k]; for (const f of svuota) f(); }
+export function setAtlas(c) { atlas = c; lett = null; for (const k in GRANDI31) delete GRANDI31[k]; for (const k in fonti) delete fonti[k]; for (const v in fontiE) fontiE[v] = {}; for (const k in tintCache) delete tintCache[k]; for (const k in fontCache) delete fontCache[k]; for (const f of svuota) f(); }
 export const svuota = []; // chi tiene copie di disegni si iscrive qui per rifarle
 
 // Varianti ricolorate (lampo bianco, sagoma scura), create una volta sola.
@@ -164,11 +192,10 @@ export function spr(name, x, y, flip = false, tint = null, flipY = false) {
   if (cart30 && vivo30 && !balla30 && superG()) { const v = vivo30(name); if (v) { balla30 = v; const X = Math.round(x) + f[2] / 2, Y = Math.round(y) + f[3]; g.save(); g.transform(v.sx, 0, -v.sk, v.sy, X - X * v.sx + Y * v.sk, Y - Y * v.sy); spr(name, x, y, flip, tint, flipY); g.restore(); balla30 = null; return; } }
   x = Math.round(x); y = Math.round(y);
   if (x > W || y > H || x + f[2] < 0 || y + f[3] < 0) return;
-  const q = fonte(name); let src = tint ? tinted(name, tint) : q[0], m = q[4]; if (balla30 && balla30.m && !tint) { m = balla30.m; src = SUP.img[m[0]]; }
-  if (filoB && codaB && !flipY && name.startsWith('bea/')) { g.save(); g.translate(x + (flip ? f[2] : 0), y); if (flip) g.scale(-1, 1); const z = m ? 4 : q[3], fine = m && (nitido9 || fine9) && !tint && src === SUP.img[m[0]] && otto9(name, m), gr = fine && nitido9 && fine9 && piuGrande31 && piuGrande31(fine, 'otto/' + name), fatto = m ? (m[7] || 4) === 4 && (fine ? codaB(name, filoB, gr ? gr[0] : SUP.img[fine[0]], fine[1] / 2, fine[2] / 2, m[3], m[4], 4, -m[5] / 4, -m[6] / 4, m[3] / 4, m[4] / 4, gr ? gr[1] * 2 : 2) : codaB(name, filoB, src, tint ? 0 : m[1], tint ? 0 : m[2], m[3], m[4], 4, -m[5] / 4, -m[6] / 4, m[3] / 4, m[4] / 4)) : nitido9 && !tint && !superG() ? codaB(name, filoB, doppio31(src, q[1], q[2], f[2] * z, f[3] * z), 0, 0, f[2] * z, f[3] * z, z, 0, 0, f[2], f[3], 2) : codaB(name, filoB, src, tint ? 0 : q[1], tint ? 0 : q[2], f[2] * z, f[3] * z, z, 0, 0, f[2], f[3]); g.restore(); if (fatto) return; }
+  const q = nitido9 && !tint && !superG() ? grande31(name) : fonte(name); let src = tint ? tinted(name, tint) : q[0], m = q[4]; if (balla30 && balla30.m && !tint) { m = balla30.m; src = SUP.img[m[0]]; }
+  if (filoB && codaB && !flipY && name.startsWith('bea/')) { g.save(); g.translate(x + (flip ? f[2] : 0), y); if (flip) g.scale(-1, 1); const z = m ? 4 : q[3], fine = m && (nitido9 || fine9) && !tint && src === SUP.img[m[0]] && otto9(name, m), gr = fine && nitido9 && fine9 && piuGrande31 && piuGrande31(fine, 'otto/' + name), fatto = m ? (m[7] || 4) === 4 && (fine ? codaB(name, filoB, gr ? gr[0] : SUP.img[fine[0]], fine[1] / 2, fine[2] / 2, m[3], m[4], 4, -m[5] / 4, -m[6] / 4, m[3] / 4, m[4] / 4, gr ? gr[1] * 2 : 2) : codaB(name, filoB, src, tint ? 0 : m[1], tint ? 0 : m[2], m[3], m[4], 4, -m[5] / 4, -m[6] / 4, m[3] / 4, m[4] / 4)) : codaB(name, filoB, src, tint ? 0 : q[1], tint ? 0 : q[2], f[2] * z, f[3] * z, z, 0, 0, f[2], f[3]); g.restore(); if (fatto) return; }
   if (m) { let kk = 1; if ((nitido9 || fine9) && !tint && superG() && src === SUP.img[m[0]]) { const h = otto9(name, m); if (h) { src = SUP.img[h[0]]; m = h; if (nitido9 && fine9 && piuGrande31) { const q9 = piuGrande31(m, 'otto/' + name); if (q9) { src = q9[0]; kk = q9[1]; } } } else if (piuGrande31) { const q9 = piuGrande31(m, name); if (q9) { src = q9[0]; kk = q9[1]; } } } const z9 = m[7] || 4, a = m[5] / z9, b = m[6] / z9, w = m[3] / z9, h = m[4] / z9, X = tint ? 0 : m[1], Y = tint ? 0 : m[2]; if (stretti31 && m.c30 && f[2] <= 24 && f[3] <= 24 && (w > f[2] * 1.14 || h > f[3] * 1.14 || a > 2.5 || b > 2.5)) { const k = Math.min(f[2] * 1.06 / w, f[3] * 1.06 / h), q9 = g.imageSmoothingEnabled; g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.translate(x + f[2] / 2, y + f[3] / 2); g.scale(flip ? -k : k, flipY ? -k : k); g.drawImage(src, X * kk, Y * kk, m[3] * kk, m[4] * kk, -w / 2, -h / 2, w, h); g.restore(); g.imageSmoothingEnabled = q9; return; } if (!flip && !flipY) { g.drawImage(src, X * kk, Y * kk, m[3] * kk, m[4] * kk, x - a, y - b, w, h); if (m.oc && !tint) { g.save(); g.translate(x - a, y - b); apre30su(m, false); g.restore(); } return; } g.save(); g.translate(x + (flip ? f[2] : 0), y + (flipY ? f[3] : 0)); g.scale(flip ? -1 : 1, flipY ? -1 : 1); g.drawImage(src, X * kk, Y * kk, m[3] * kk, m[4] * kk, -a, -b, w, h); if (m.oc && !tint) { g.translate(-a, -b); apre30su(m, flip); } g.restore(); return; }
   let sx = tint ? 0 : q[1], sy = tint ? 0 : q[2], sw = f[2] * q[3], sh = f[3] * q[3];
-  if (nitido9 && !tint && !superG()) { src = doppio31(src, sx, sy, sw, sh); sx = sy = 0; sw *= 2; sh *= 2; }
   // Sfondi e copertine: sul computer c'è la versione a schermo intero (0.1.31).
   if (fine9 && piuGrande31 && !tint && superG() && q[3] === 2 && SUP.hd && SUP.hd[name] && HDF[name] && q[0] === fogliHD[HDF[name][0]]) { const b = piuGrande31(null, name); if (b) { src = b[0]; sx = sy = 0; sw = src.width; sh = src.height; } }
   if (!flip && !flipY) { g.drawImage(src, sx, sy, sw, sh, x, y, f[2], f[3]); return; }
@@ -201,6 +228,7 @@ export function fontCanvas(color) {
   if (L30) x.drawImage(SUP.img[L30[0]], 0, 0, L30[3], L30[4], 0, 0, c.width, c.height); else x.drawImage(s[0], s[1], s[2], f[2] * s[3], f[3] * s[3], 0, 0, c.width, c.height);
   x.globalCompositeOperation = 'source-in';
   x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
+  if (veri31()) { const [r, v, b] = (/^#(..)(..)(..)$/.exec(color) || [0, '00', '00', '00']).slice(1).map(s => parseInt(s, 16)); if (r + v + b > 190) { const T = [1, 1, 1, 0, 0, -1, -1, -1].map(l => tono31((0xff000000 | b << 16 | v << 8 | r) >>> 0, l)); for (let y = 0; y < f[3]; y++) { const q = T[y & 7]; x.fillStyle = `rgb(${q & 255},${q >> 8 & 255},${q >> 16 & 255})`; x.fillRect(0, y * zf, c.width, zf); } } } // lettere a due toni, come nelle cartucce a 16 bit
   return (fontCache[color] = c);
 }
 export function text(s, x, y, color = 'w', shadow = null) {
