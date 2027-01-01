@@ -36,6 +36,10 @@ def gonna(v, f, Q):  # via la gonna scolpita male, al suo posto una di tulle a p
     for d, g in zip((1, -1), gam):
         c0 = g.mean(0); ra = np.array([np.ptp(g[:, 0]) / 2, np.ptp(g[:, 2]) / 2]) * .985; c1 = np.array([Q['anca'][0] * d, Q['anca'][1], Q['anca'][2]]); nT, nY = 18, 6; t = np.linspace(0, 2 * np.pi, nT, endpoint=False); u = np.linspace(0, 1, nY); T9, U9 = np.meshgrid(t, u); ce = c0 * (1 - U9[..., None]) + c1 * U9[..., None]; ce[0, :, 1] -= .012; gr = 1 - .22 * U9; X.append(np.stack([ce[..., 0] + ra[0] * gr * np.sin(T9), ce[..., 1], ce[..., 2] + ra[1] * gr * np.cos(T9)], -1).reshape(-1, 3)); i, j = np.meshgrid(np.arange(nY - 1), np.arange(nT), indexing='ij'); a, c = (i * nT + j).ravel(), (i * nT + (j + 1) % nT).ravel(); Fz.append(np.concatenate([np.stack([a, c, c + nT], 1), np.stack([a, c + nT, a + nT], 1)]) + b); Mk.append(np.ones(len(Fz[-1]), int)); b += nT * nY
     return v2, f2, np.concatenate(X), np.concatenate(Fz), np.concatenate(Mk)
+def dentro_a(g, p):  # punti dentro un contorno
+    o = np.zeros(len(p), bool); g = np.array(g, float)
+    for a, b in zip(g, np.roll(g, -1, 0)): t = (a[1] > p[:, 1]) != (b[1] > p[:, 1]); o ^= t & (p[:, 0] < (b[0] - a[0]) * (p[:, 1] - a[1]) / (b[1] - a[1] if b[1] != a[1] else 1e-9) + a[0])
+    return o
 def pezzo(Z):
     dice('==', Z['forma'].split('/')[-2]); A = trimesh.load(Z['forma'], process=False); v = np.asarray(A.vertices, float); f = np.asarray(A.faces)
     if A.volume < 0: f = f[:, ::-1]
@@ -78,9 +82,8 @@ def pezzo(Z):
     ao = np.clip(ao / np.maximum(aw, 1e-3), 0, 1) ** .9; dice('buio')
     if 'cupola' in Z: C[mk[mp[su]] == 2] = Z['cupola']['colore']
     if 'capelli' in Z:  # le ciocche davanti prendono solo il colore dei capelli, la fronte solo quello della pelle (x, y visti da davanti)
-        from matplotlib.path import Path
         XX = X3 + sp; xi = ((X3[:, 0] - v[:, 0].min()) * R / (alto * 1.02)).astype(int); yi = ((alto - X3[:, 1]) * R / (alto * 1.02)).astype(int); zf = Zf[yi.clip(0, Zf.shape[0] - 1), xi.clip(0, Zf.shape[1] - 1)]; dav = (X3[:, 2] > zf - Z.get('spessore', .035)) & (HN[:, 2] > -.55); cap = np.zeros(len(X3), bool)
-        for g in Z['capelli']: cap |= Path(g).contains_points(XX[:, :2])
+        for g in Z['capelli']: cap |= dentro_a(g, XX[:, :2])
         cap &= dav; ro = C[:, 2] / np.maximum(C[:, 0], 1); bio = (ro < .5) & (C[:, 0] > 132) & (C[:, 1] > .58 * C[:, 0]); x0, x1, y0, y1 = Z['fronte']; fr = dav & ~cap & (XX[:, 0] > x0) & (XX[:, 0] < x1) & (XX[:, 1] > y0) & (XX[:, 1] < y1) & (HN[:, 2] > .1); pel = (ro > .47) & (C[:, 0] > 150); fe = np.concatenate([X3, HN * .02 * alto], 1)
         for zona, male, bene in ((cap, cap & ~bio, cap & bio), (fr, fr & (ro < .42) & (C[:, 0] > 140), fr & pel)): kk = cKDTree(fe[bene]); dd, j = kk.query(fe[male], k=8); w = 1 / (dd + 2e-3) ** 2; C[male] = (C[bene][j] * w[..., None]).sum(1) / w.sum(1, keepdims=True); dice('ciocche', male.sum(), bene.sum())
     def tela(val, base): o = np.zeros((T, T, val.shape[1])) + base; o[su] = val; ix = nd.distance_transform_edt(~su, return_distances=False, return_indices=True); return o[ix[0], ix[1]]
