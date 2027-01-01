@@ -1,5 +1,5 @@
 DANTE COMEDY WORLD per Linux
-© 2026 AdoniS4U (Adonis Gagliardi)
+© 2026 AdoniS4U
 
 AppImage (tutte le distribuzioni): rendila eseguibile e aprila.
     chmod +x Dante-Comedy-World-*-x86_64.AppImage && ./Dante-Comedy-World-*-x86_64.AppImage

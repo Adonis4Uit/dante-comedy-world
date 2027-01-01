@@ -10,6 +10,8 @@ Platform comico in tre grafiche: 8 bit, 16 bit e super 2.5D (si sceglie alla pri
 
 Nelle [Release](https://github.com/Adonis4Uit/dante-comedy-world/releases) ci sono le app: **APK** per Android, **Windows**, **Linux** e **Mac**. Quale scegliere e come installarla: [docs/INSTALLARE.md](docs/INSTALLARE.md). Tutta la documentazione, tecnica e no: [docs/README.md](docs/README.md).
 Senza installare niente si gioca dal browser: **https://adonisgagliardi.com/dantecomedyworld/** ([come funziona](sito/LEGGIMI.md)).
+Home page del gioco, tutta a fumetti: **https://adonisgagliardi.com/dantecomedyworld/home.html**
+Manuale e guida strategica, da sfogliare o in PDF: **https://adonisgagliardi.com/dantecomedyworld/dcw-manual.html**
 Presentazione, trailer e libretto: **https://adonisgagliardi.com/dantecomedyworld/presentazione.html**
 `index.html` è un file unico e si apre anche da solo, senza rete.
 
@@ -30,7 +32,8 @@ Presentazione, trailer e libretto: **https://adonisgagliardi.com/dantecomedyworl
 | Beatrice: amplificatore, lancio nel pubblico (in aria) | Giù + B | Giù + X | Giù + X |
 | Scendere da una passerella | Giù + A | Giù + Spazio | Giù + A |
 | Pausa, salta scena | II | Invio, Esc | Start |
-| Mossa speciale (energia piena) | E | E, B | RB |
+| Scatto e super velocità | due colpetti nella stessa direzione, poi tieni | lo stesso, oppure N, H, O | lo stesso, oppure RB |
+| Mossa speciale (energia piena) | E | E, B | RT |
 | Cambio arma veloce (il gioco aspetta) | tasto sopra **B** | R | LT |
 | Oggetto in tasca | pad avanzato | G | LB |
 | Schermo intero | Opzioni | F, F11 | |
@@ -43,7 +46,7 @@ Lo schermo sta al centro di un cabinato, uno per ogni copertina, con la luce del
 
 ## In tre dimensioni
 
-Dal menu, «In 3D» apre un gioco a parte in 3D vero (WebGL 2, motore nostro, nessuna libreria), rifatto da capo nella 0.1.25: personaggi, nemici e capi modellati, piante che si piegano quando passi, acqua che riflette il cielo, tre colpi in fila per ogni eroe, tasti e avvisi nuovi. Ci sono la selva, l'Acheronte, la bufera, Lucifero da scalare, la piazza dei nove cerchi, il Gran Premio dei Gironi, Casa Alighieri da arredare e il fotografo. Si gioca anche in due a schermo diviso e con gli occhialini rossi e blu. MENU, in alto a destra, c'è sempre: da lì si esce, si ricomincia, si cambia livello. Il 3D della 0.1.24 resta com'era: si apre dalle opzioni.
+Dal menu, «In 3D» apre un gioco a parte in 3D vero (WebGL 2, motore nostro, nessuna libreria), rifatto da capo nella 0.1.25 e con i tre eroi nuovi dalla 0.1.26: personaggi, nemici e capi modellati, piante che si piegano quando passi, acqua che riflette il cielo, tre colpi in fila per ogni eroe, tasti e avvisi nuovi. Ci sono la selva, l'Acheronte, la bufera, Lucifero da scalare, la piazza dei nove cerchi, il Gran Premio dei Gironi, Casa Alighieri da arredare e il fotografo. Si gioca anche in due a schermo diviso e con gli occhialini rossi e blu. MENU, in alto a destra, c'è sempre: da lì si esce, si ricomincia, si cambia livello. Il 3D della 0.1.24 resta com'era: si apre dalle opzioni.
 
 Sorgenti in `tre/`, si costruisce con `python3 tools/tre.py`; come si fanno i modelli: [docs/tecnica/07-3d-advance.md](docs/tecnica/07-3d-advance.md).
 
@@ -96,6 +99,9 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - Livello 8, Malebolge: ponti a campane, il Minotauro e Gerione in volo
 - Livello 9, Cocito: ghiaccio, pinguini, Anteo da grattare e Lucifero
 - **Ogni livello è diviso in tre tappe**: l'inizio, uno scenario nuovo, la fine col boss. I livelli interi restano nelle opzioni
+- **Scatto e super velocità** (0.1.26): ognuno corre e frena a modo suo, con muri, taxi, autovelox e ombre rimaste indietro
+- **Due film animati** coi sottotitoli, da rivedere al Cinema Inferno nei Ricordi
+- **Diciannove icone** dell'app fra cui scegliere, su telefono e computer
 - Dieci tappe di mezzo: il Silenzio, Firenze di notte, Bagno Flegetonte, Poste Infernali, Tunnel dell'Amore (cigno), Cucina gigante, Miniera d'oro (carrello), Mercato di Dite, Luna Park di Malebolge, Pista Nera (slitta)
 - Portali magici che ogni tanto fanno cilecca, 18 celebrità e 6 turisti del tempo da incontrare, 10 copie della Commedia da trovare
 - Sala giochi di Caronte: undici minigiochi, anche dentro i livelli, compresa la gara di svenimenti con la giuria
@@ -118,7 +124,7 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - Più di trenta livelli Plus, album di figurine, juke-box, giornale del gufo coi fatti di oggi, più di 230 trofei, 30 pagine perdute
 - Quindici armi e mosse, undici oggetti da tasca: si scelgono con la borsa veloce mentre il gioco aspetta
 - Botteghe in cui entrare, sacchi di fiorini, fontane, panchine e distributori
-- Guida in ventotto pagine e schede che spiegano le cose la prima volta che succedono, compreso come si batte ogni boss
+- Guida in ventinove pagine e schede che spiegano le cose la prima volta che succedono, compreso come si batte ogni boss
 - Quattro difficoltà, da super facile (ti dicono tutto) a difficile (nessuno dice niente)
 - Cinque partite da scegliere, copiare, ricominciare e cancellare
 - Laboratorio: creatore dell'eroe con ventotto teste, ventiquattro cappelli, dodici maschere e ogni colore per conto suo (anche con la testa da una foto), voci registrate, negozio delle mod, museo delle versioni
@@ -161,7 +167,7 @@ Dopo una modifica: `python3 tools/pixel.py && python3 tools/ritocchi.py && pytho
 2. `python3 tools/build.py`, prove, commit e push
 3. GitHub Actions (`crea-app.yml`) compila tutto e pubblica la Release
 
-Finché nei Secrets del repository non c'è la firma definitiva, l'APK è una versione di prova con un nome a parte.
+Finché nei Secrets del repository non c'è la firma definitiva, l'APK si installa accanto a quella futura: ha un identificativo a parte.
 
 ## Prove
 
@@ -182,6 +188,8 @@ Servono Node e Playwright.
 - `node tests/eroe.mjs` prova il personaggio su misura: ogni posa, ogni testa con ogni cappello, nessun blocco, e la pausa
 - `node tests/musica.mjs` prova che la musica si fermi e riparta pulita, senza note tenute, anche se il gioco si blocca un attimo
 - `node tests/uscite.mjs` prova col dito che da ogni minigioco si esca, in tutte le misure di telefono
+- `node tests/scatto.mjs` prova scatto, super velocità, frenate, incidenti, bordi gentili e sogno (con una cartella fa anche le foto)
+- `node tests/film.mjs` prova film, sottotitoli e Cinema Inferno; `node tests/chiavi.mjs` e `node tests/coda.mjs` le novità piccole
 - `node tests/folla.mjs` prova nemici e personaggi nuovi
 - `node tests/armi.mjs` prova ogni arma, ogni oggetto e le scenette
 - `node tests/meccaniche.mjs` prova portoni a due, vento, inchiostro, libri, officina, pacchetti e sfide
@@ -190,5 +198,5 @@ Servono Node e Playwright.
 
 ## Crediti
 
-Un gioco di **AdoniS4U (Adonis Mickael Gagliardi)**.
+Un gioco di **AdoniS4U**.
 Personaggi e versi vengono dalla *Commedia* di Dante Alighieri.
