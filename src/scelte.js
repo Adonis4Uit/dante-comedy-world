@@ -24,7 +24,7 @@ export class CambioArma {
   tap(x, y) { if (y < 24 || y > 158) { this.chiudi(); return false; } if (y < 46) { if ((x > 160) !== !!this.ogg) this.cambia(); return false; } if (y > 136 && x > 160) { this.chiudi(); return false; } if (x < 110 && y < 104) { this.gira(-1); return false; } if (x > 210 && y < 104) { this.gira(1); return false; } return true; }
   step() {
     this.t++; this.x += (this.i - this.x) * .3; if (this.no) this.no--; if (this.tieni && !pad.g) this.tieni = false; if (this.t < 5) return; if (this.tieni && this.t > 26) { this.cambia(); return; }
-    if (hit.left) this.gira(-1); if (hit.right || hit.g || hit.armi) this.gira(1); if (hit.up || hit.down || hit.c) { this.cambia(); return; } if (hit.a) this.chiudi(1); else if (hit.b || hit.start) this.chiudi();
+    if (hit.left) this.gira(-1); if (hit.right || hit.g || hit.armi) this.gira(1); if (hit.up || hit.down || hit.c) { this.cambia(); return; } if (hit.a) this.chiudi(1); else if (hit.b || hit.start || hit.borsa) this.chiudi();
   }
   draw() {
     const k = Math.min(1, this.t / 7), n = this.L.length, q = this.L[this.i], c = COLS[this.w], X0 = 14, W0 = W - 28, Y = 24, h = 134; fade(.55 * k); g.save(); g.globalAlpha = k; g.translate(0, Math.round((1 - k) * 8)); panel(X0, Y, W0, h, this.ogg ? 'y' : c, 'n');
