@@ -63,7 +63,7 @@ for m in order:
     s = open(p).read()
     for q in re.findall(r'^import [^;]*\bas\b[^;]*;', s, flags=re.M): raise SystemExit('import con «as» in ' + p + ': i file si uniscono, gli alias spariscono. ' + q[:90])
     s = re.sub(r"^import .*?;\s*$", '', s, flags=re.M | re.S); s = re.sub(r'^export (?=const|let|function|class|async)', '', s, flags=re.M)
-    if m == 'filmati': s = s.replace('/*LILITA*/', '@font-face{font-family:Lilita26;src:url(data:font/woff2;base64,' + base64.b64encode(open(R + '/tre/dati/lilita.woff2', 'rb').read()).decode() + ') format("woff2")}')
+    if m == 'filmati': s = s.replace('/*BALOO*/', '@font-face{font-family:Baloo26;font-weight:400 800;src:url(data:font/woff2;base64,' + base64.b64encode(open(R + '/tre/dati/baloo.woff2', 'rb').read()).decode() + ') format("woff2")}')
     js.append(f'// ==== {m}.js ====\n' + s)
 # Due funzioni con lo stesso nome in moduli diversi si coprirebbero in silenzio: meglio fermarsi subito.
 visti = {}
