@@ -10,10 +10,11 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 |---|---|
 | Repo (pubblico) | https://github.com/Adonis4Uit/dante-comedy-world, ramo `main` |
 | App pronte | https://github.com/Adonis4Uit/dante-comedy-world/releases/latest |
-| Gioco sul sito | https://adonisgagliardi.com/dantecomedyworld/ (presentazione: `presentazione.html`) |
+| Gioco sul sito | https://adonisgagliardi.com/game (presentazione: `dantecomedyworld/presentazione.html`) |
 | Piano con le caselle, idee 101–200 | documento privato di Adonis su Claude, «Dante Comedy World: piano e idee»: https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6 |
 | Piano di prima e note private | documento sull'altro account: https://claude.ai/artifact/XB39p4bJMwuCf13bhR1JHA |
-| Home page a fumetti, manuale e guida | https://adonisgagliardi.com/dantecomedyworld/home.html · https://adonisgagliardi.com/dantecomedyworld/dcw-manual.html (fatti da `tools/guida/`, rami `casa` e `libri` per portarli sul sito) |
+| Home page a fumetti, manuale e guida | https://adonisgagliardi.com · /manual · in inglese /en e /manual-en · quella di prima /oldhome1 (fatti da `tools/guida/`, rami `casa` e `libri` per portarli sul sito; gli indirizzi corti sono `CORTI` in `sito/dante.js`) |
+| Gestore degli asset | https://adonisgagliardi.com/officina |
 | Versione giocabile dentro Claude | artifact privato di Adonis sull'account nuovo (dalla 0.1.24): https://claude.ai/artifact/8JHnFz6BqHPdbv3457E711 |
 | Fogli di riferimento per la super grafica | ramo `arte` di questa repo |
 | Documentazione completa | `docs/README.md` (indice): tecnica, installazione, storia (`python3 tools/storia.py` a ogni rilascio), futuro |
@@ -21,6 +22,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 ## Come lavorare con Adonis
 - Scrive in italiano, spesso a voce dal telefono (Android). Vuole **risposte in italiano, brevi e dirette**: cosa è cambiato, cosa provare, cosa manca. Niente gergo.
 - Vuole il gioco «da Dio»: molto comico, molto curato, molto pieno. I fumetti e le situazioni assurde sono parte del gioco, non un contorno.
+- **Ogni cosa nuova nasce in italiano e in inglese**, insieme. Il 3D è in pausa: le sue idee stanno in fondo a `docs/IDEE-101-200.md`.
 - **Mai togliere niente.** Il vecchio aspetto resta sempre (opzioni, varianti, museo delle versioni). Le idee scartate vanno in «Da rivedere» nel piano, non si cancellano.
 - Le idee si propongono nel piano come elenco da spuntare; si realizzano solo quelle spuntate. Le proposte nuove non devono ripetere quelle vecchie.
 - Ogni cosa che si può cambiare ha il suo «torna al predefinito» (`OPZ_BASE` in `src/scenes.js`).
@@ -82,6 +84,18 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `laboratorio.js`, `officina.js`, `blocco.js` | laboratorio, officina segreta, password |
 | `nuvola.js` | salvataggi col codice (sito e app) |
 | `main.js` | impaginazione, tocchi, pulsanti fuori dal gioco. Le misure in `luce` sono sempre in punti della pagina: sui telefoni con la fascia in alto (`#bordi`) ogni sottrazione doppia sposta le luci (`tests/luci.mjs` controlla) |
+
+## Da ricordare (0.1.27)
+- **Lingue**: nel codice si scrive in italiano. `tools/lingue/lingue.mjs` cambia i testi quando si costruisce; le traduzioni stanno in `lingue/en.json` (una riga per testo), quello che non si traduce in `lingue/non-testo.json`. Il costruttore dice «inglese: completo» o quanti ne mancano. Per tradurli: `node tools/lingue/lingue.mjs manca`, si legge `/tmp/lingue/<file>.txt`, si scrive `/tmp/en/<file>.en` con `numero|inglese` (`=` uguale, `-` non è un testo), `node tools/lingue/lingue.mjs prendi /tmp/en/<file>.en`.
+- **Menu e gioco hanno la loro lingua** (`save.linguaM`, `save.linguaG`). Testi in minuscolo o con due sensi: `dueM(it, en)` per i menu, `dueG(it, en)` per il gioco (`src/lingua.js`). I pacchetti `.dcw` hanno la loro mappa `en`.
+- **Prove**: `bash tools/prove/tutte.sh [cartella] [nomi…]` le lancia tre alla volta e dice solo quelle che non vanno; `DCW_LINGUA=en` (o `it-en`) le fa in inglese. Nelle prove `IN('TESTO')` e `IG('TESTO')` danno il testo nella lingua dei menu e del gioco. Testi troppo lunghi: `node tools/prove/fuori27.mjs`. Giro di foto: `giro27.mjs`.
+- **Combinazioni segrete** (`src/serrature.js`): ci sono solo impronte e perdonano il pollice storto. Le prove le leggono da `DCW_MAZZO` e `DCW_PORTA`, fuori dalla repo. Mai in chiaro in prove, guide o documenti.
+- **Mai `getImageData` sullo schermo mentre si gioca**: dopo qualche lettura il telefono passa al disegno lento per tutto il gioco, e ci resta. Gli effetti a tutto schermo si fanno in `src/lente.js` (`TIPI9`). Se un effetto pesa, `troppoLento27` in `officina.js` lo spegne. Prova: `node tests/nuove27.mjs`.
+- **Risate nuove** (`src/nuove27.js`): scommessa, barzellette, assemblea e sciopero, traduttore, compleanni, pozzanghere, posta, zen. Ognuna ha la sua opzione `no…27`; in `tests/comune.mjs` sono spente, così non disturbano le altre prove.
+- **Barra in alto**: di serie segue il cerchio (`CERCHIB27`, `vesteQui27` in `barra.js`); quella viola è «Notte viola».
+- **Film**: stanno nel quadrato del gioco, col cartello che li introduce. In inglese: `node tools/film.mjs fuga CARTELLA en`.
+- **Libri e home in due lingue**: `bash tools/guida/libri.sh CARTELLA it|en|tutte`, traduzioni in `lingue/libri-en.json` (`tools/guida/libri_en.py` dice cosa manca); `casa.py` scrive anche `home-en.html`.
+- **Gestore**: `tests/gestore.mjs` lo apre davvero; `controlla.sh` guarda la sintassi di tutte e due le pagine.
 
 ## Da ricordare (0.1.26)
 - **Scatto** (`src/scatto.js`, `scatto_fx.js`, `scatto_gag.js`): due colpetti nella stessa direzione, o N, H, O (la F è dello schermo intero), o RB. I piloti delle prove che si aggiustano a colpetti devono mettere `D.save.noscatto = true`. Prova e foto: `node tests/scatto.mjs [cartella]`.

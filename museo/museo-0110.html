@@ -4484,7 +4484,7 @@ class Play {
 function startLevel(i, n) { if (!save.interi) { const k = n || 1; return new CartaTappa(i, k, () => { const g2 = new Play(i, { tappa: k }); g2.entra(); if (stelle('terzina')) g2.p.terz = Math.max(1, g2.p.terz); if (stelle('alloro')) g2.p.shield = true; return g2; }); } const d = LEVELS[i]; return new Card(d, () => { const g2 = new Play(i); g2.entra(); if (stelle('terzina')) g2.p.terz = Math.max(1, g2.p.terz); if (stelle('alloro')) g2.p.shield = true; return g2; }); }
 
 // ---------- caricamento ----------
-const CREDITO = '© 2026 ADONIS4U (ADONIS GAGLIARDI)';
+const CREDITO = '© 2026 ADONIS4U';
 const TIPS = ['ACCORDO LA CHITARRA…', 'SVEGLIO VIRGILIO…', 'SCALDO L\'INFERNO…', 'SMARRISCO LA DIRITTA VIA…', 'LUCIDO L\'AUREOLA…', 'PAGO CARONTE…', 'PRONTI!'];
 class Loading {
   constructor() { this.cinema = true; this.t = 0; this.p = 0; app.ui = 'menu'; }
@@ -5150,7 +5150,7 @@ class Oroscopo {
   draw() { spr('sfondi/stelle', 0, 0); const o = this.o, t = this.t, n = SEGNI.indexOf(o.segno), P = Array.from({ length: 7 }, (_, i) => [96 + ((n * 37 + i * 53) % 130), 44 + ((n * 29 + i * 41) % 44)]); P.forEach(([x, y], i) => { if (i && t > i * 8) { const [a, b] = P[i - 1], m = 14; for (let k = 0; k < m; k++) rect(a + (x - a) * k / m, b + (y - b) * k / m, 1, 1, 'c'); } if (t > i * 8) spr('scintilla' + ((t >> 4) + i & 1), x - 4, y - 4); }); textC('OROSCOPO INFERNALE', 10, 'y', 'k'); textC(o.segno, 26, 'w', 'k'); panel(20, 100, 280, 66, 'y', 'n'); wrap('«' + o.fato + '»', 32).forEach((s, i) => textC(s, 108 + i * 10, 'e')); if (t > 50) { textC('OGGI: ' + o.eff[0], 132, 'c'); wrap(o.eff[1], 33).forEach((s, i) => textC(s, 144 + i * 10, 'w')); } sprBody('virgilio/' + (t % 200 > 150 ? 'schifo' : 'vergogna'), 26, 98); }
 }
 // ---------- 15. titoli di coda giocabili ----------
-const NOMI = [['UN GIOCO DI', 'l'], ['ADONIS GAGLIARDI', 'y'], ['(ADONIS4U)', 'y'], [''], ['IDEA, STORIA E REGIA', 'l'], ['ADONIS4U', 'w'], [''], ['CODICE, LIVELLI E MUSICA', 'l'], ['CLAUDE', 'w'], [''], ['ILLUSTRAZIONI DI PARTENZA', 'l'], ['HIGGSFIELD', 'w'], [''], ['CON', 'l'], ['DANTE, NEL RUOLO DI DANTE', 'r'], ['BEATRICE, CHITARRA E GUAI', 'p'], ['VIRGILIO, SOTTO CONTRATTO', 'c'], [''], ['E CON', 'l'], ['SAN PIETRO, AL TELEFONO', 'w'], ['LE TRE FIERE, A TURNO', 'w'], ['CARONTE, IN SCIOPERO', 'w'], ['MINOSSE, SPORTELLO TRE', 'w'], ['I DUE AMANTI, LITIGANO', 'w'], ['CERBERO, TRE ATTORI', 'w'], [''], ['IL GATTO', 'o'], ['NON HA FIRMATO', 'l'], [''], ['NESSUN POETA È STATO', 'l'], ['MALTRATTATO. TRANNE UNO.', 'l'], [''], ['GRAZIE!', 'y']];
+const NOMI = [['UN GIOCO DI', 'l'], ['ADONIS4U', 'y'], ['', 'y'], [''], ['IDEA, STORIA E REGIA', 'l'], ['ADONIS4U', 'w'], [''], ['CODICE, LIVELLI E MUSICA', 'l'], ['CLAUDE', 'w'], [''], ['ILLUSTRAZIONI DI PARTENZA', 'l'], ['HIGGSFIELD', 'w'], [''], ['CON', 'l'], ['DANTE, NEL RUOLO DI DANTE', 'r'], ['BEATRICE, CHITARRA E GUAI', 'p'], ['VIRGILIO, SOTTO CONTRATTO', 'c'], [''], ['E CON', 'l'], ['SAN PIETRO, AL TELEFONO', 'w'], ['LE TRE FIERE, A TURNO', 'w'], ['CARONTE, IN SCIOPERO', 'w'], ['MINOSSE, SPORTELLO TRE', 'w'], ['I DUE AMANTI, LITIGANO', 'w'], ['CERBERO, TRE ATTORI', 'w'], [''], ['IL GATTO', 'o'], ['NON HA FIRMATO', 'l'], [''], ['NESSUN POETA È STATO', 'l'], ['MALTRATTATO. TRANNE UNO.', 'l'], [''], ['GRAZIE!', 'y']];
 class Titoli {
   constructor(torna) { this.torna = torna || (() => new Title()); this.t = 0; this.x = 160; this.vx = 0; this.face = 1; this.S = []; this.M = []; this.n = 0; this.y = 0; app.ui = 'gioco'; play('gola'); this.R = NOMI.map(([s, c], i) => ({ s: s || '', c, y: H + i * 16, hp: 2, x: 160 })); }
   tap() { return true; }
@@ -8905,7 +8905,7 @@ class Sigla {
     const N = 'ADONIS4U'; for (let i = 0; i < N.length; i++) { const k = t - 6 - i * 7; if (k > 0) big(N[i], 52 + i * 27, 62 - Math.max(0, 8 - k) * 12); }
     if (t > 74 && t < 92) { drawBolt(160, 60, t); if (t < 80 && t & 1) { g.globalAlpha = .45; g.fillStyle = '#fcfcfc'; g.fillRect(0, -4, W, H + 8); g.globalAlpha = 1; } }
     if (t > 80) { bigText('PRESENTA', 96, 104, (t >> 3) & 1 ? 'w' : 'c'); const [a] = frameSize('scena/chitarrar'); spr('scena/chitarrar', 26 - (a >> 1), 58 + ((t >> 3) & 1)); spr('scena/chitarraf', 294 - (a >> 1), 58 + ((t >> 3) & 1)); }
-    if (t > 100) textC('UN GIOCO DI ADONIS GAGLIARDI', 138, 'y');
+    if (t > 100) textC('UN GIOCO DI ADONIS4U', 138, 'y');
   }
   carta([id, nome, dice, c1, c2], k, i) {
     const f = 'sigla/' + id, [a, b] = frameSize(f), dx = i & 1 ? 1 : -1, q = k < 10 ? (10 - k) ** 2 * 2.2 : 0; rect(0, -4, W, H + 8, c2);

@@ -6,6 +6,9 @@ set -e; cd "$(dirname "$0")/../.."; export DATI=${DATI:-/tmp/guida} LIBRI=${LIBR
 [ -n "$MAPPE" ] || [ ! -f "$DATI/mappe.json" ] && node tools/guida/mappe.mjs "$DATI" > /dev/null
 # foto dello scatto (dalla prova) e dei tre eroi in 3D
 [ -f "$FOTO/sc_32_dante_super.png" ] || node tests/scatto.mjs "$FOTO" > /dev/null
+# le risate della 0.1.27: le foto le fa la prova, in tutte e due le lingue
+[ -f "$FOTO/n27/posta.png" ] || node tests/nuove27.mjs "$FOTO/n27" 32 > /dev/null
+[ -n "$FOTO_EN" ] && [ ! -f "$FOTO_EN/n27/posta.png" ] && { mkdir -p "$FOTO_EN"; DCW_LINGUA=en node tests/nuove27.mjs "$FOTO_EN/n27" 32 > /dev/null; }
 for q in "dante panico" "bea suona" "virgilio fermo"; do set -- $q; [ -f "$FOTO/e_$1.jpg" ] || { W=760 H=900 N=1 COL=1 LATO=.4 DI=2.5 node tools/prove/mosse26.mjs museo $q > /dev/null; cp /tmp/m26_$1_$2.jpg "$FOTO/e_$1.jpg"; }; done
 rm -rf "$U"; mkdir -p "$U"; cp assets/hd/scena/logo.webp "$U/logo-dcw.webp"  # il sito serve solo file nella stessa cartella, e i caratteri devono stare dentro la pagina
 libro() { [ -n "$VELOCE" ] || rm -rf "$LIBRI"; mkdir -p "$LIBRI" "$DATI"; node tools/guida/dati.mjs "$DATI" > /dev/null; python3 tools/guida/manuale.py; python3 tools/guida/strategica.py; node tools/guida/stampa.mjs "$LIBRI" manuale:A5 guida:A4

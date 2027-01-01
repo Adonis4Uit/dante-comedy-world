@@ -9,9 +9,9 @@ Platform comico in tre grafiche: 8 bit, 16 bit e super 2.5D (si sceglie alla pri
 ## Come si gioca
 
 Nelle [Release](https://github.com/Adonis4Uit/dante-comedy-world/releases) ci sono le app: **APK** per Android, **Windows**, **Linux** e **Mac**. Quale scegliere e come installarla: [docs/INSTALLARE.md](docs/INSTALLARE.md). Tutta la documentazione, tecnica e no: [docs/README.md](docs/README.md).
-Senza installare niente si gioca dal browser: **https://adonisgagliardi.com/dantecomedyworld/** ([come funziona](sito/LEGGIMI.md)).
-Home page del gioco, tutta a fumetti: **https://adonisgagliardi.com/dantecomedyworld/home.html**
-Manuale e guida strategica, da sfogliare o in PDF: **https://adonisgagliardi.com/dantecomedyworld/dcw-manual.html**
+Senza installare niente si gioca dal browser: **https://adonisgagliardi.com/game** ([come funziona](sito/LEGGIMI.md)).
+Home page del gioco, tutta a fumetti: **https://adonisgagliardi.com** (in inglese: **https://adonisgagliardi.com/en**)
+Manuale e guida strategica, da sfogliare o in PDF: **https://adonisgagliardi.com/manual** (in inglese: **https://adonisgagliardi.com/manual-en**)
 Presentazione, trailer e libretto: **https://adonisgagliardi.com/dantecomedyworld/presentazione.html**
 `index.html` è un file unico e si apre anche da solo, senza rete.
 
@@ -38,7 +38,7 @@ Presentazione, trailer e libretto: **https://adonisgagliardi.com/dantecomedyworl
 | Oggetto in tasca | pad avanzato | G | LB |
 | Schermo intero | Opzioni | F, F11 | |
 
-Sul telefono ci sono **venti controller**, **diciassette copertine del cabinato** e **sette vestiti per la barra in alto**, con le luci attorno che si accendono dove si vuole: si cambiano col tondo «Pad», mentre il gioco aspetta. I tasti cambiano disegno con chi guida e, nei menu, dicono cosa fanno.
+Sul telefono ci sono **venti controller**, **diciassette copertine del cabinato** e **otto vestiti per la barra in alto** (di serie cambia col cerchio), con le luci attorno che si accendono dove si vuole: si cambiano col tondo «Pad», mentre il gioco aspetta. I tasti cambiano disegno con chi guida e, nei menu, dicono cosa fanno.
 
 ## Al computer
 
@@ -99,6 +99,8 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - Livello 8, Malebolge: ponti a campane, il Minotauro e Gerione in volo
 - Livello 9, Cocito: ghiaccio, pinguini, Anteo da grattare e Lucifero
 - **Ogni livello è diviso in tre tappe**: l'inizio, uno scenario nuovo, la fine col boss. I livelli interi restano nelle opzioni
+- **In italiano e in inglese** (0.1.27): menu e gioco si scelgono separati, dalle opzioni; home, manuale, guida e film compresi
+- **Assemblea dei nemici** che può finire in sciopero, scommesse e barzellette di Virgilio, compleanni, traduttore dei mostri, posta dei boss, pozzanghere, passeggiata zen
 - **Scatto e super velocità** (0.1.26): ognuno corre e frena a modo suo, con muri, taxi, autovelox e ombre rimaste indietro
 - **Due film animati** coi sottotitoli, da rivedere al Cinema Inferno nei Ricordi
 - **Diciannove icone** dell'app fra cui scegliere, su telefono e computer
@@ -121,7 +123,7 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - **Fumetto e ricordi**: tavole a fumetti giocabili, diario a vignette, storia a puntate col cinema muto, sei modi di svenire, sfondi per il telefono
 - Torneo di minigiochi in quattro, ruoli scambiati, gioco con una mano sola
 - **Segreti**: tre porte nascoste (sala d'attesa, dietro le quinte, Purgatorio chiuso per ferie) e Gemma Donati giocabile, con la ciabatta
-- Più di trenta livelli Plus, album di figurine, juke-box, giornale del gufo coi fatti di oggi, più di 230 trofei, 30 pagine perdute
+- Più di trenta livelli Plus, album di figurine, juke-box, giornale del gufo coi fatti di oggi, 241 trofei, 30 pagine perdute
 - Quindici armi e mosse, undici oggetti da tasca: si scelgono con la borsa veloce mentre il gioco aspetta
 - Botteghe in cui entrare, sacchi di fiorini, fontane, panchine e distributori
 - Guida in ventinove pagine e schede che spiegano le cose la prima volta che succedono, compreso come si batte ogni boss

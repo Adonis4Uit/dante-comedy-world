@@ -1,5 +1,37 @@
 # Novità
 
+## 0.1.27
+**Made in Hell.** Adesso il gioco parla anche inglese, i boss scrivono lettere di scuse e i nemici, se li convincete, scioperano.
+
+### In inglese
+- **Tutto il gioco in inglese**: menu, dialoghi, battute, cartelli, giornale, trofei, guide, pacchetti e mod. All'inizio si sceglie la lingua; poi si cambia nelle opzioni, e **i menu e il gioco si scelgono separati**: uno in italiano e l'altro in inglese va benissimo.
+- In inglese anche la home page, il manuale, la guida strategica e i sottotitoli dei film.
+
+### Risate nuove
+- **La scommessa di Virgilio**: cinque fiorini che svieni prima della fine. Si accetta o si fa finta di niente.
+- **Virgilio impara a scherzare**: una barzelletta a tappa, sempre peggio. L'ultima fa ridere davvero.
+- **L'assemblea dei nemici**: fra due tappe votano se attaccarvi ancora. Potete prendere la parola, coi pasticcini è meglio. Se vince il no, metà di loro **sciopera** col cartello.
+- **Il traduttore dei mostri**: che cosa dicono quando ruggiscono. Quasi sempre si lamentano del turno.
+- **È il suo compleanno**: ogni tanto un nemico fa gli anni, con torta, cappellino e tregua.
+- **La posta dei boss** (nei Ricordi): nove lettere di scuse, pentimenti e qualche rivincita.
+- **Le pozzanghere**: il riflesso ogni tanto fa di testa sua.
+- **Passeggiata zen** (nei Giochi): nessun nemico, nessuna fretta, un maestro su un sasso.
+- Ognuna si spegne dalle opzioni.
+
+### Da vedere
+- **La barra in alto cambia col cerchio**: ogni girone ha la sua. Quella viola di prima è fra i vestiti della barra, col nome «Notte viola».
+- **I film stanno dentro lo schermo del gioco**, coi bordi del cabinato, e li introduce un cartello come al cinema.
+- **Copertina «Drago»**: Beatrice ha una coda sola. Quella di prima resta come seconda.
+
+### Corretto
+- **Mod «Stile fumetto»**: rallentava tutto il gioco, sempre di più. Rifatta: la disegna la scheda grafica, ed è anche più bella, coi neri pieni e i puntini da fumetto. Se un effetto è troppo pesante per il telefono, si spegne da solo e lo dice.
+- **Mod «Luna storta»**: la testa grande ce l'aveva solo chi guidava, e strisciando se ne perdeva metà. Adesso ce l'hanno tutti e due, intera.
+- **Le combinazioni segrete** si fanno anche col pollice un po' storto sulla croce.
+- **Il gestore degli asset** si apre di nuovo (dalla 0.1.25 restava bianco).
+
+### Indirizzi corti
+- adonisgagliardi.com/**game** si gioca, /**manual** il manuale, /**en** la home in inglese. La home a fumetti adesso è la prima pagina; quella di prima è a /**oldhome1**.
+
 ## 0.1.26
 **Di corsa.** Si scatta, si frena malissimo, ci sono due film veri e il 3D ha tre eroi nuovi che si muovono come persone. Quasi.
 

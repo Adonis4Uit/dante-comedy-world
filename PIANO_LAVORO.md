@@ -1,6 +1,6 @@
 # Piano di lavoro
 
-Ultimo aggiornamento: 1 gennaio 2027. Versione: **0.1.26**. Adesso: quello che Adonis segnala dopo la prova; poi la **0.1.27** (secondo gruppo delle idee, scatto nel 3D, cerchi sbarrati della piazza) e la versione inglese.
+Ultimo aggiornamento: 1 gennaio 2027. Versione: **0.1.27**. Adesso: quello che Adonis segnala dopo la prova, poi le idee spuntate a gruppi, **sempre in italiano e in inglese**. Il 3D è in pausa.
 
 **Piano con le caselle da spuntare** (quello che resta, 100 idee nuove 101–200, idee già approvate, idee da rivedere): https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6. Le idee nuove stanno anche in `docs/IDEE-101-200.md`.
 
@@ -30,6 +30,20 @@ Con la 0.1.25 (Tutto tondo): 3D rifatto da capo (selva a 360 gradi, eroi, nemici
 
 Con la 0.1.26 (Di corsa): scatto e super velocità coi loro incidenti, bordi gentili, sogno delle monete più lungo, due film animati coi sottotitoli, diciannove icone, Beatrice, Dante e Virgilio nuovi nel 3D con movimenti nuovi e mani vere sulla chitarra, Gran Premio e compagno corretti, manuale, guida strategica, pagina `dcw-manual.html` e home page a fumetti. Nei crediti c'è solo AdoniS4U.
 
+Con la 0.1.27 (Made in Hell): tutto in inglese (gioco, menu, pacchetti, home, manuale, guida, film), menu e gioco con la loro lingua; indirizzi corti; film dentro lo schermo del gioco; barra che cambia col cerchio; mod «Stile fumetto» rifatta (rallentava tutto), testoni per tutti e due gli eroi, combinazioni segrete che perdonano il pollice, gestore che si apre di nuovo. Idee fatte: 76 posta dei boss, 86 passeggiata zen, 89 scommesse, 97 pozzanghere, 172 barzellette, 173 assemblea e sciopero, 177 traduttore dei mostri, 182 compleanni, la barra per ogni cerchio.
+
+## Da far provare ad Adonis (0.1.27)
+- [ ] Mod «Stile fumetto» sul telefono: va liscio anche dopo dieci minuti? Piace il disegno nuovo?
+- [ ] Combinazioni segrete: si aprono al primo colpo?
+- [ ] Lingua: scelta all'inizio, menu in una lingua e gioco nell'altra
+- [ ] Film dentro il quadrato del gioco, col cartello
+- [ ] Assemblea, scommesse, barzellette, compleanni: capitano troppo spesso o troppo poco?
+- [ ] Posta dei boss (Ricordi) e Passeggiata zen (Giochi)
+- [ ] Barra in alto che cambia col cerchio: meglio così o la viola di prima? (Opzioni, vestito della barra, «Notte viola»)
+
+## Prossime idee (spuntate)
+Dall'elenco vecchio: 13, 17, 26, 39, 49, 63, 64, 83, 95. Poi i gruppi di `docs/IDEE-101-200.md`: ogni volta qualche risata, un mostro, un boss, un livello e un oggetto.
+
 ## Da far provare ad Adonis (0.1.26)
 - [ ] Scatto: due colpetti nella stessa direzione. Parte quando serve, o anche per sbaglio?
 - [ ] Frenate e incidenti: fanno ridere o capitano troppo spesso?
@@ -40,9 +54,11 @@ Con la 0.1.26 (Di corsa): scatto e super velocità coi loro incidenti, bordi gen
 - [ ] Home page, manuale e guida: sul telefono, al computer, stampati
 
 ## Decisioni che spettano ad Adonis
-- [ ] La home a fumetti diventa la pagina principale del gioco? Oggi è `home.html`
-- [ ] Indirizzi senza `.html` (`/dantecomedyworld/dcw-manual`): va toccato il server, quindi solo col suo sì
-- [ ] Copertina «Drago»: Beatrice ha due code. Lasciarla così o farne una sola?
+- [x] La home a fumetti è la prima pagina del sito; quella di prima sta a `/oldhome1`
+- [x] Indirizzi corti: `/game`, `/manual`, `/en`, `/manual-en`, `/officina`
+- [x] Copertina «Drago» con una coda sola; quella di prima resta come seconda
+- [ ] Combinazione del super menu: era scritta in chiaro in vecchie prove pubbliche. Cambiarla? Servono sei mosse nuove scelte da lui
+- [ ] Su GitHub le versioni vecchie hanno ancora l'etichetta «Pre-release»: la toglie lui da «Edit release»
 
 ## Da far provare ad Adonis (0.1.25)
 - [ ] 3D sul telefono: si vede bene, va liscio, i tasti sono comodi?
@@ -68,7 +84,7 @@ Con la 0.1.26 (Di corsa): scatto e super velocità coi loro incidenti, bordi gen
 - [ ] Computer: cabinato (misure con + e -, F, F9, interruttore), nitidezza del gigante e delle scritte
 - [ ] Naso di Virgilio: va bene così? (in Opzioni restano il gigante e quello di prima)
 
-## Il 3D che manca
+## Il 3D che manca (in pausa, per scelta di Adonis)
 - [ ] Modelli che restano: Lucifero (rifarlo in due pezzi, testa e corpo: intero esce coi buchi), gufo e mamma di Dante (forme già pronte nella sandbox di Higgsfield, `~/m3/out`), gatto, Pietro, comparse della piazza
 - [ ] Scatto e super velocità anche nel 3D
 - [ ] I cinque cerchi sbarrati in piazza: Gola, Avarizia, Ira, Eresia, Malebolge. I cieli ci sono già in `tre/dati/` (gola, avarizia, stige, dite, malebolge)
@@ -76,7 +92,7 @@ Con la 0.1.26 (Di corsa): scatto e super velocità coi loro incidenti, bordi gen
 
 ## Richieste di Adonis del 30/12, ore 21:38
 - [x] Documentazione tecnica completa di tutto (motore, 3D, livelli, storia dal giorno 1, idee future), guide di installazione per ogni sistema con i comandi
-- [x] Manuale del gioco «stupendo», stampabile, in PDF: 36 pagine. Resta da fare in inglese
+- [x] Manuale del gioco «stupendo», stampabile, in PDF: 36 pagine. Fatto anche in inglese (0.1.27)
 - [x] Guida strategica in PDF, come quelle ufficiali: 69 pagine con mappe, segreti, boss
 - [x] Mini sito `dcw-manual.html`, da sfogliare, stampare e scaricare
 - [x] Home page del gioco a fumetti, a un indirizzo suo (`home.html`) finché Adonis non dice di metterla come pagina principale
