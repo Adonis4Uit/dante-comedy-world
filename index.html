@@ -13588,7 +13588,9 @@ function orloBarra(t) {
   else for (let x = 3; x < W; x += 8) { rect(x - 1, Y + 1, 4, 3, '#8c8474'); rect(x, Y, 2, 3, '#ffffff'); if (x % 40 === 3) { rect(x - 1, Y, 4, 4, '#e0b030'); rect(x, Y, 1, 1, '#fff8c0'); } }
 }
 const cella15 = (x, y, w, h, s, col = VB9.arco ? VB9.arco[giro9b++ % 9] : VB9.c) => { rect(x, y, w, h, col); rect(x + 1, y + 1, w - 2, h - 2, VB9.f); if (s) mini9(s, x + 3, y + 2, VB9.s); };
-function cuori(p, x, y, w, t) { const n = p.maxHp, d = Math.min(9, Math.floor((w - 8) / Math.max(1, n - 1))); for (let i = 0; i < n; i++) spr('cuore' + (i < p.hp ? 1 : 0), x + i * d, y - (p.hp === 1 && i === 0 && (t >> 4) & 1 ? 1 : 0)); }
+function cuori(p, x, y, w, t) { const n = p.maxHp, d = Math.min(9, Math.floor((w - 8) / Math.max(1, n - 1))); if (cartone()) { for (let i = 0; i < n; i++) cuore30(x + i * d + 4, y + 4.4 - (p.hp === 1 && i === 0 && (t >> 4) & 1 ? 1 : 0), i < p.hp); return; } for (let i = 0; i < n; i++) spr('cuore' + (i < p.hp ? 1 : 0), x + i * d, y - (p.hp === 1 && i === 0 && (t >> 4) & 1 ? 1 : 0)); }
+// Il cuore del cartone: contorno di china, rosso pieno e un lampo bianco; quello perso resta vuoto.
+function cuore30(x, y, pieno) { const c = (k, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x, y + 4 * k); g.bezierCurveTo(x - 6.4 * k, y - .4 * k, x - 3.6 * k, y - 5.2 * k, x, y - 1.8 * k); g.bezierCurveTo(x + 3.6 * k, y - 5.2 * k, x + 6.4 * k, y - .4 * k, x, y + 4 * k); g.fill(); }; c(1.5, '#1a1018'); c(1.16, pieno ? '#e0322c' : '#4a2c38'); if (pieno) { g.fillStyle = '#fff4e4'; g.beginPath(); g.ellipse(x - 2.5, y - 1.9, 1, .65, -.7, 0, 7); g.fill(); } }
 // Una pergamena arrotolata, 10 x 9.
 function rotolo9(x, y) { rect(x + 1, y, 8, 9, 'k'); rect(x, y, 10, 3, 'k'); rect(x, y + 6, 10, 3, 'k'); rect(x + 2, y + 2, 6, 5, 'e'); rect(x + 1, y + 1, 8, 1, 'y'); rect(x + 1, y + 7, 8, 1, 'o'); rect(x + 3, y + 3, 4, 1, 'b'); rect(x + 3, y + 5, 3, 1, 'b'); }
 // Tre pergamene = una super mossa: le tacche dicono quante ne mancano.
@@ -13599,7 +13601,7 @@ const pagine = (gm, x, y) => { const n = save.pages[gm.def.id] || 0; for (let k 
 const armaDi = p => (ARMI[p.who] || []).find(z => z[0] === inMano(p.who));
 function volto9(gm, x, y, w, h) { const p = gm.p, e = FACCIA(gm, p); rect(x, y, w, h, 'w'); rect(x + 1, y + 1, w - 2, h - 2, SFONDOP[p.who]); faccia20('ritratti/' + p.who + e, x + 1, y + 1, w - 2, h - 2); }
 // La faccia entra tutta nel riquadro, naso compreso: si rimpicciolisce con cura invece di tagliarla (0.1.20).
-function faccia20(n, x, y, w, h) { const [a, b] = frameSize(n), z = Math.max(Math.min(w / a, h / b), Math.min(w / a, h / b * 1.22)); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; disegnoLibero(n, x + (w - a * z) / 2, y, a, b, z); } g.restore(); }
+function faccia20(n, x, y, w, h) { const [a, b] = frameSize(n), q9 = cartone() && fonte(n), m = q9 && q9[4]; if (m && m.c30) { const z = w / m[3] * 1.2; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(q9[0], m[1], m[2], m[3], m[4], x + .3, y + .6, m[3] * z, m[4] * z); g.restore(); return; } const z = Math.max(Math.min(w / a, h / b), Math.min(w / a, h / b * 1.22)); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; disegnoLibero(n, x + (w - a * z) / 2, y, a, b, z); } g.restore(); }
 
 // ---------- fuori dallo schermo: 240 x 62 ----------
 function barraGioco(gm) {

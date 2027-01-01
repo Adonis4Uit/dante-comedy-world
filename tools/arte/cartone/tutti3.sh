@@ -1,0 +1,1 @@
+cd ~/t30; source r30/ecc.sh; source r30/ecc3.sh; uno(){ f=${1%%:*}; r=${1#*:}; c=${r%%:*}; q=${r#*:}; NO="${NO[$f]}" SU="${SU3[$f]}" TIENI="${TIENI[$f]}" python3 r30/occhi3.py o/$f.png oc/$f.png $c $q >> oc/log3.txt 2>&1; [ -n "${NUOVI[$f]}${NUOVI3[$f]}" ] && python3 r30/nuovi.py $f $c $q ${NUOVI[$f]} ${NUOVI3[$f]}; }; for w in "$@"; do uno $w & done; wait
