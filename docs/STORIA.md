@@ -46,6 +46,7 @@ Le scelte fatte allora, che valgono ancora:
 | [0.1.24](#0124) | 31/12/2026 | Su misura | `aae6d0f` |
 | [0.1.25](#0125) |  | Tutto tondo | `` |
 | [0.1.26](#0126) |  | Di corsa | `` |
+| [0.1.27](#0127) |  | Made in Hell | `` |
 
 ## Come è cresciuto
 
@@ -791,3 +792,44 @@ La Gazzetta del Gufo racconta **quello che hai combinato davvero**: furti, statu
 #### I libri e il sito
 - **Manuale di istruzioni** e **guida strategica** in PDF, scritti da Virgilio e corretti da Beatrice, da sfogliare o da stampare: adonisgagliardi.com/dantecomedyworld/dcw-manual.html.
 - **Home page del gioco**, tutta a fumetti: si cade dentro l'imbuto, la tavola si colora, si gioca.
+
+## 0.1.27
+
+
+*Made in Hell.* Adesso il gioco parla anche inglese, i boss scrivono lettere di scuse e i nemici, se li convincete, scioperano.
+
+#### In inglese
+- **Tutto il gioco in inglese**: menu, dialoghi, battute, cartelli, giornale, trofei, guide, pacchetti e mod. All'inizio si sceglie la lingua; poi si cambia nelle opzioni, e **i menu e il gioco si scelgono separati**: uno in italiano e l'altro in inglese va benissimo.
+- In inglese anche la home page, il manuale, la guida strategica e i sottotitoli dei film.
+
+#### Risate nuove
+- **La scommessa di Virgilio**: cinque fiorini che svieni prima della fine. Si accetta o si fa finta di niente.
+- **Virgilio impara a scherzare**: una barzelletta a tappa, sempre peggio. L'ultima fa ridere davvero.
+- **L'assemblea dei nemici**: fra due tappe votano se attaccarvi ancora. Potete prendere la parola, coi pasticcini è meglio. Se vince il no, metà di loro **sciopera** col cartello.
+- **Il traduttore dei mostri**: che cosa dicono quando ruggiscono. Quasi sempre si lamentano del turno.
+- **È il suo compleanno**: ogni tanto un nemico fa gli anni, con torta, cappellino e tregua.
+- **La posta dei boss** (nei Ricordi): nove lettere di scuse, pentimenti e qualche rivincita.
+- **Le pozzanghere**: il riflesso ogni tanto fa di testa sua.
+- **Passeggiata zen** (nei Giochi): nessun nemico, nessuna fretta, un maestro su un sasso.
+- **Una battuta fra una schermata e l'altra**: sessanta frasi di Dante, Virgilio e Beatrice sul foglio che si gira, sulle fiamme, sulle piume. Il foglio aspetta un soffio per farsi leggere; chi va di fretta non aspetta, e dalle opzioni torna veloce.
+- Ognuna si spegne dalle opzioni.
+
+#### I tasti
+- **Su + Arma apre gli oggetti**: un riquadro in mezzo allo schermo, il gioco si ferma, destra e sinistra scelgono, A usa. Lo stesso riquadro cambia anche l'arma: su e giù passano dall'una all'altro. Non si usa più un oggetto a caso con Su e Super (chi lo vuole lo riaccende nelle opzioni).
+- **Disegni nuovi su tutti i tasti**, grandi, dipinti e un po' animati. «Cambio» fa vedere chi esce e chi entra.
+- **La lettera sul tasto** (A, B, C, D, E, G), la stessa dei consigli. Dentro, su una medaglietta, davanti al nome, o niente.
+- **Pad & Skin**: il tasto d'oro ora dice quello che fa. Dentro, otto pacchetti di disegni (dipinti, pixel, fumetto, neon, vetrata, adesivi, incisioni e quelli di prima) e sei skin per i tasti (gelatina, legno e ottone, pietra dei dannati, velluto, cromo e luci, corona d'alloro), che valgono per tutti i pad.
+
+#### Da vedere
+- **La barra in alto cambia col cerchio**: ogni girone ha la sua. Quella viola di prima è fra i vestiti della barra, col nome «Notte viola».
+- **I film stanno dentro lo schermo del gioco**, coi bordi del cabinato, e li introduce un cartello come al cinema.
+- **Copertina «Drago»**: Beatrice ha una coda sola. Quella di prima resta come seconda.
+
+#### Corretto
+- **Mod «Stile fumetto»**: rallentava tutto il gioco, sempre di più. Rifatta: la disegna la scheda grafica, ed è anche più bella, coi neri pieni e i puntini da fumetto. Se un effetto è troppo pesante per il telefono, si spegne da solo e lo dice.
+- **Mod «Luna storta»**: la testa grande ce l'aveva solo chi guidava, e strisciando se ne perdeva metà. Adesso ce l'hanno tutti e due, intera.
+- **Le combinazioni segrete** si fanno anche col pollice un po' storto sulla croce.
+- **Il gestore degli asset** si apre di nuovo (dalla 0.1.25 restava bianco).
+
+#### Indirizzi corti
+- adonisgagliardi.com/**game** si gioca, /**manual** il manuale, /**en** la home in inglese. La home a fumetti adesso è la prima pagina; quella di prima è a /**oldhome1**.

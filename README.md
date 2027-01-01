@@ -38,7 +38,7 @@ Presentazione, trailer e libretto: **https://adonisgagliardi.com/dantecomedyworl
 | Oggetto in tasca | pad avanzato | G | LB |
 | Schermo intero | Opzioni | F, F11 | |
 
-Sul telefono ci sono **venti controller**, **diciassette copertine del cabinato** e **otto vestiti per la barra in alto** (di serie cambia col cerchio), con le luci attorno che si accendono dove si vuole: si cambiano col tasto «Pad & Skin», mentre il gioco aspetta. I tasti hanno **otto pacchetti di disegni** (dipinti, pixel, fumetto, neon, vetrata, adesivi, incisioni, come prima), **sei skin** oltre a quelle dei pad, e la lettera che si legge nei consigli. I tasti cambiano disegno con chi guida e, nei menu, dicono cosa fanno.
+Sul telefono ci sono **venti controller**, **diciotto copertine del cabinato** e **otto vestiti per la barra in alto** (di serie cambia col cerchio), con le luci attorno che si accendono dove si vuole: si cambiano col tasto «Pad & Skin», mentre il gioco aspetta. I tasti hanno **otto pacchetti di disegni** (dipinti, pixel, fumetto, neon, vetrata, adesivi, incisioni, come prima), **sei skin** oltre a quelle dei pad, e la lettera che si legge nei consigli. I tasti cambiano disegno con chi guida e, nei menu, dicono cosa fanno.
 
 ## Al computer
 
