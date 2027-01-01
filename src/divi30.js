@@ -20,6 +20,8 @@ const DIVI30 = [
   { f: 12, suono: 'riff', dice: ['QUI RADIO ACHERONTE. TEMPO PREVISTO: CALDO.', 'E ORA UN BRANO PER CHI NON ESCE PIÙ.', 'SCUSATE IL FRUSCIO. È CERBERO.'], fa: 'DEDICATO AL SIGNORE COL NASO!' },
   { f: 14, suono: 'telefono', dice: ['PRONTO? NO, QUI INFERNO. PARADISO È L\'ALTRO.', 'RESTI IN LINEA. PER SEMPRE.', 'C\'È UNA CHIAMATA PER LEI. È SUA ZIA.'], fa: 'DRIIIN! …SONO IO CHE CHIAMO ME.' },
 ];
+// Le battute lunghe vanno su due righe, così si leggono intere.
+function dice30(gm, x, y, s, c) { const L = ['']; for (const w of s.split(' ')) { if ((L[L.length - 1] + ' ' + w).length > 25 && L[L.length - 1]) L.push(w); else L[L.length - 1] += (L[L.length - 1] ? ' ' : '') + w; } L.forEach((r, i) => gm.pop(x, y - (L.length - 1 - i) * 11, r, c)); }
 function passoDivi30(gm) {
   if (gm.divi30 === undefined) {
     gm.divi30 = null; if (!cartone() || save.nodivi30 || !vera27(gm)) return; const wd = gm.wd, L = piano29(gm, 14, wd.w - 12, 4).filter(([a]) => ![gm.scala29, gm.zia29].some(q => q && Math.abs(a * 16 + 32 - q.x - (q.w || 0) / 2) < 110 + (q.w || 0) / 2)); if (!L.length) return;
@@ -28,8 +30,8 @@ function passoDivi30(gm) {
   if (!gm.divi30) return; if (!cartone()) return; const p = gm.p;
   for (const v of gm.divi30) {
     v.t++; if (v.num > 0) v.num--; const d = Math.abs(p.cx - v.x), vic = d < 44 && Math.abs(p.feet - v.y) < 24, q = DIVI30[v.k]; v.vic = vic && !v.num;
-    if (vic && !v.num && quieto27(gm) && hit.up && p.ground) { v.num = 110; v.fatto = 1; sfx(q.suono); gm.pop(v.x, v.y - 62, q.fa, 'y'); gm.wd.burst(v.x, v.y - 30, 8); save.divi30 = (save.divi30 | 0) | 1 << v.k; storeSave(); if (save.divi30 === 127) trofeo('divi30'); }
-    else if (d < 86 && !v.num && quieto27(gm) && !(gm.facT > 0) && v.t > (v.detto ? v.detto + 430 : 0)) { v.detto = v.t; gm.pop(v.x, v.y - 62, q.dice[(v.n = (v.n === undefined ? Math.floor(rnd(3)) : v.n + 1) % 3)], 'w'); }
+    if (vic && !v.num && quieto27(gm) && hit.up && p.ground) { v.num = 110; v.fatto = 1; sfx(q.suono); dice30(gm, v.x, v.y - 62, q.fa, 'y'); gm.wd.burst(v.x, v.y - 30, 8); save.divi30 = (save.divi30 | 0) | 1 << v.k; storeSave(); if (save.divi30 === 127) trofeo('divi30'); }
+    else if (d < 86 && !v.num && quieto27(gm) && !(gm.facT > 0) && v.t > (v.detto ? v.detto + 430 : 0)) { v.detto = v.t; dice30(gm, v.x, v.y - 62, q.dice[(v.n = (v.n === undefined ? Math.floor(rnd(3)) : v.n + 1) % 3)], 'w'); }
   }
 }
 function drawDivi30(gm, cx, cy) {

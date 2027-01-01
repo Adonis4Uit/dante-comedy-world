@@ -103,6 +103,8 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - **Arrivi da vero attore** (0.1.29): otto entrate in scena, diverse per Dante, Virgilio e Beatrice
 - **Gente che si offende** (0.1.29): la scala mobile da salutare, la ciambella da ringraziare, la zia che pizzica le guance e regala maglioni
 - **Ombra staccabile** e **scarpe scambiate** (0.1.29), da usare come oggetti
+- **Cartone anni '30** (0.1.30): la quarta grafica, accanto a 8 bit, 16 bit e 2.5D. Tutto a inchiostro, occhi a spicchio, e ogni cosa balla a tempo. Quattro boss solo suoi, che cambiano forma tre volte: la Luna, il Grammofono, la Torta e la Sveglia
+- **Gente dell'epoca** (0.1.30): sette divi inventati che ballano nei livelli del cartone e fanno il loro numero
 - **Tutto con un tasto solo** (0.1.29): Opzioni, Gioco, Altri aiuti. Va bene qualunque tasto, o toccare dove capita
 - **Sei aperture dipinte** con la barra di carico, a caso o scelte dalle opzioni
 - **Assemblea dei nemici** che può finire in sciopero, scommesse e barzellette di Virgilio, compleanni, traduttore dei mostri, posta dei boss, pozzanghere, passeggiata zen

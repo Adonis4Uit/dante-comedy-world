@@ -83,7 +83,7 @@ export function terra30(wd, tx, ty, X, Y) {
   if (S && prontaS(S)) {
     // alto = righe del bordo, sopra = quante stanno sopra al piano, file = quante mattonelle è alto il muro. Le gocce lunghe scendono anche sulla mattonella di sotto.
     const im = SUP.img[S[0]], z = S[7], T = 16 * z, k = ((tx % 10) + 10) % 10, sopra = S[6] ? S[6] / z : 6, alto = S[6] ? 38 : 22, file = Math.round((S[4] / z - alto) / 16); g.drawImage(im, S[1] + k * T, S[2] + alto * z + ((ty % file) + file) % file * T, T, T, X, Y, 16, 16); if (n > 1) { g.fillStyle = `rgba(34,10,34,${Math.min(.5, (n - 1) * .1)})`; g.fillRect(X, Y, 16, 16); }
-    if (su) g.drawImage(im, S[1] + k * T, S[2], T, Math.min(alto, sopra + 16) * z, X, Y - sopra, 16, Math.min(alto, sopra + 16)); else if (n === 2 && alto > sopra + 16) g.drawImage(im, S[1] + k * T, S[2] + (sopra + 16) * z, T, (alto - sopra - 16) * z, X, Y, 16, alto - sopra - 16);
+    if (su) g.drawImage(im, S[1] + k * T, S[2], T, Math.min(alto, sopra + 16) * z, X, Y - sopra, 16, Math.min(alto, sopra + 16)); else if (n === 1 && alto > sopra + 16) g.drawImage(im, S[1] + k * T, S[2] + (sopra + 16) * z, T, (alto - sopra - 16) * z, X, Y, 16, alto - sopra - 16);
   }
   else { const B = pezzo30('_cima_' + d.biome), M = pezzo30('_muro_' + d.biome); if (!B || !M) return false; const k = ((tx % 5) + 5) % 5; if (su) g.drawImage(B[0], B[1] + k * 64, B[2], 64, 76, X, Y - 3, 16, 19); else { g.drawImage(M[0], M[1] + k * 64, M[2] + ((ty % 3) + 3) % 3 * 64, 64, 64, X, Y, 16, 16); if (n > 1) { g.fillStyle = `rgba(34,10,34,${Math.min(.5, (n - 1) * .1)})`; g.fillRect(X, Y, 16, 16); } } }
   // I bordi che si vedono sono una riga di china, che ogni tanto trema.

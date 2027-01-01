@@ -1,5 +1,30 @@
 # Novità
 
+## 0.1.30
+**Cartoni animati.** Una quarta grafica: un cartone degli anni Trenta disegnato a inchiostro, dove tutto è vivo e balla a tempo di musica.
+
+### Il cartone anni '30
+- **Si sceglie come le altre**: alla prima apertura, oppure da Opzioni, Schermo, Grafica, «Cartone». Le altre tre restano com'erano.
+- **Più di mille disegni nuovi**: eroi, ritratti, nemici, boss, passanti, oggetti, menu, titolo, sigla e sfondi. Tutti hanno gli occhi a spicchio, anche i sassi.
+- **Ogni cerchio ha il suo terreno**: biscotti e caramelle nella Gola, cuori nella Lussuria, monete nell'Avarizia, ghiaccio a Cocito. I sassi dormono.
+- **Tutto balla a tempo** con la musica, e la musica suona da grammofono.
+- **La pellicola**: graffi, grana e bordi scuri. Si sceglie fra colori, nero serio e seppia, o si spegne.
+- **Scritte nuove**, grosse e a inchiostro.
+
+### Quattro boss solo suoi, con tre forme a testa
+- **La Luna** nella Selva: piena, a spicchio e nuova. Quando è nuova si porta via la luce.
+- **Il Grammofono** nel Limbo: lancia dischi che tornano indietro, poi la tromba scappa e diventa un serpente, poi arriva l'Uomo Orchestra.
+- **La Torta** nella Gola: soffia le candeline accese, diventa un forno a legna e alla fine un budino gigante.
+- **La Sveglia** nell'Avarizia: tira le lancette, poi esce il cucù con il collo a molla, poi la pendola del nonno.
+- Nelle altre tre grafiche ci sono i boss di sempre.
+
+### Gente dell'epoca
+- **Sette divi inventati da noi** ballano nei livelli del cartone: la diva del muto, l'uomo forzuto, il regista, la ballerina di charleston, lo strillone, la radio e il telefono. Con «su» fanno il loro numero. C'è un trofeo per chi li fa esibire tutti.
+
+### Da vedere
+- **Copertina nuova «Pellicola e caucciù»**, anche attorno allo schermo del computer. Col cartone è quella di serie, finché non se ne sceglie un'altra.
+- **Apertura nuova «Il cartone»**: i tre che marciano sotto al sole.
+
 ## 0.1.29
 **Signori, si va in scena.** Ognuno entra a modo suo, la zia pizzica le guance e la scala mobile vuole essere salutata.
 

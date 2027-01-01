@@ -18,7 +18,7 @@ export const macchia30 = (s, X, Y, t) => { const k = Math.min(1.35, 1 + Math.abs
 export const pozza30 = (s, X, Y) => { const k = Math.min(1, s.life / 30, (s.t || 0) / 6); g.fillStyle = INK30; g.beginPath(); g.ellipse(X + s.w / 2, Y + s.h, s.w * .6 * k, 3.4 * k, 0, 0, 7); g.fill(); for (let i = 0; i < 3; i++) { const u = ((s.t || 0) * .05 + i * .33) % 1; g.beginPath(); g.arc(X + 3 + i * 6, Y + s.h - 1 - u * 5, 1.6 * (1 - u) * k, 0, 7); g.fill(); } };
 
 export class Luna30 extends Boss {
-  constructor(gm) { super(gm, { name: 'LA LUNA PIENA', hp: 7, w: 40, h: 46, x: 226, y: -70, face: -1, st: 'scende', vuln: false }); this.fase = 1; this.n = 0; this.sq = 0; this.nofin = true; this.fr = 0; this.rot = 0; this.buio = 0; gm.wd.senzaLuna = true; }
+  constructor(gm) { super(gm, { name: 'LA LUNA PIENA', hp: 7, w: 40, h: 46, x: 226, y: -70, face: -1, st: 'scende', vuln: false }); this.fase = 1; this.n = 0; this.sq = 0; this.nofin = true; this.fr = 0; this.rot = 0; this.buio = 0; gm.wd.senzaLuna = true; this.fermo30 = ['seduta', 'seduto', 'satolla']; }
   get c() { return this.x + this.w / 2; }
   get piedi() { return this.y + this.h; }
   va(st) { this.st = st; this.k = 0; this.rot = 0; }
