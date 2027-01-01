@@ -2,7 +2,7 @@
 // Chi ha il disegno nuovo usa quello (museo/cartone.js); chi non ce l'ha viene inchiostrato qui, partendo dal disegno 2.5D.
 import { g, W, H, TILE, save, storeSave, SUP, mettiSuper, mettiCart30, mettiInchiostro, mettiVivo30, mettiOcchi30, text, textC, spr, wrap, clamp, cartone, fonte, frameSize, hasFrame, FRAMES, mettiZ, setAtlas, atlas, leggera, svuota, rnd } from './core.js';
 import { app } from './scenes.js';
-import { tempo, grammofono30 } from './audio.js';
+import { tempo, grammofono30, mettiBuffi30 } from './audio.js';
 import { caricaSuper } from './supera.js';
 import { avvisi } from './quadri.js';
 
@@ -66,7 +66,11 @@ export function pezzo30(k) { if (SCIOLTI[k]) return SCIOLTI[k]; const m = SUP.f[
 // Senza musica si conta coi passi del gioco.
 export function battito30() { const k = tempo(), t = (k.t || 6) * 4, n = k.passo > 0 ? k.passo : app.t; return { q: Math.floor(n / t), u: n % t / t }; }
 const BALLO = [[/^scena\/(luna|albero|alberofinto|cespuglio|funghi|lapide|lampione|cartello|tronco|ragnatela|rose9|palloncini|pupazzo|arpa|busto)/, .05, .05], [/^scena\/(portale|porta|negozio|ponte|scala|binari|parete|finestra)/, 0, 0], [/^scena\/(colonna|panchina|libreria)/, .012, 0], [/^scena\//, .03, .02], [/^nemici\//, .05, 0], [/^(comparse|celebri|gente|ospiti|cart)\//, .035, .015], [/^(dante|bea|virgilio)\/(fermo|aspetta)/, .022, 0], [/^icone\/(rima|pagina|schiacciata|alloro|cuore)$/, 0, 0]], memoB = {};
+mettiBuffi30(() => cartone() && !save.nosuoni30);
+// Chi è finito sotto a un'incudine resta piatto per un po', e poi si rigonfia (gag30.js).
+export const schiaccia30 = { chi: '', n: 0 };
 mettiVivo30(name => {
+  if (schiaccia30.n > 0 && name.startsWith(schiaccia30.chi + '/')) { const k = schiaccia30.n > 22 ? 1 : schiaccia30.n / 22 * (1 + Math.sin(schiaccia30.n) * .3); return { m: null, sx: 1 + .6 * k, sy: 1 - .68 * k, sk: 0 }; }
   let b = memoB[name]; if (b === undefined) { b = BALLO.find(q => q[0].test(name)); b = memoB[name] = b && (b[1] || b[2]) ? b : /^(scena|nemici|comparse|celebri|cart)\//.test(name) ? [0, 0, 0] : 0; } if (!b || save.fermo30) return null;
   const T = battito30(), m = T.q & 1 ? SUP.f[name + '#2'] : null, s = Math.sin(T.u * Math.PI * 2), k = b[1] * s, lato = (T.q & 1 ? 1 : -1) * Math.sin(T.u * Math.PI) * b[2]; if (!k && !lato && !m) return null; return { m: m && m.c30 ? m : null, sx: 1 - k * .7, sy: 1 + k, sk: lato };
 });
@@ -78,12 +82,15 @@ export function nera30(n) { const q = fonte(n), m = q[4], [w, h] = frameSize(n),
 
 // ---------- terreno ----------
 // Strisce larghe dieci mattonelle: l'erba sta sopra al muro, così la giunta non si vede. Dove non c'è la striscia nuova si inchiostra quella 2.5D.
+// Il terreno balla: il bordo respira a tempo, e quando qualcuno atterra parte un'onda.
+export const onde30 = [];
+const alza30 = (tx, x) => { if (save.fermo30) return 0; let y = Math.sin(battito30().u * 6.283 + tx * .8) * .55; for (const o of onde30) { const d = Math.abs(x - o.x) - o.t * 2.5; y += Math.cos(d * .11) * Math.exp(-d * d / 620) * 4.2 * o.f * (1 - o.t / 46); } return y; };
 export function terra30(wd, tx, ty, X, Y) {
   const d = wd.def, S = SUP.f['_terra30_' + d.biome], su = ty > 0 && wd.at(tx, ty - 1) !== '#'; let n = 0; while (n < 7 && wd.at(tx, ty - 1 - n) === '#') n++;
   if (S && prontaS(S)) {
     // alto = righe del bordo, sopra = quante stanno sopra al piano, file = quante mattonelle è alto il muro. Le gocce lunghe scendono anche sulla mattonella di sotto.
     const im = SUP.img[S[0]], z = S[7], T = 16 * z, k = ((tx % 10) + 10) % 10, sopra = S[6] ? S[6] / z : 6, alto = S[6] ? 38 : 22, file = Math.round((S[4] / z - alto) / 16); g.drawImage(im, S[1] + k * T, S[2] + alto * z + ((ty % file) + file) % file * T, T, T, X, Y, 16, 16); if (n > 1) { g.fillStyle = `rgba(34,10,34,${Math.min(.5, (n - 1) * .1)})`; g.fillRect(X, Y, 16, 16); }
-    if (su) g.drawImage(im, S[1] + k * T, S[2], T, Math.min(alto, sopra + 16) * z, X, Y - sopra, 16, Math.min(alto, sopra + 16)); else if (n === 1 && alto > sopra + 16) g.drawImage(im, S[1] + k * T, S[2] + (sopra + 16) * z, T, (alto - sopra - 16) * z, X, Y, 16, alto - sopra - 16);
+    if (su) { const a0 = Math.min(alto, sopra + 16), up = alza30(tx, tx * 16 + 8); g.drawImage(im, S[1] + k * T, S[2], T, a0 * z, X - .1, Y - sopra - up, 16.2, a0 + up); } else if (n === 1 && alto > sopra + 16) g.drawImage(im, S[1] + k * T, S[2] + (sopra + 16) * z, T, (alto - sopra - 16) * z, X, Y, 16, alto - sopra - 16);
   }
   else { const B = pezzo30('_cima_' + d.biome), M = pezzo30('_muro_' + d.biome); if (!B || !M) return false; const k = ((tx % 5) + 5) % 5; if (su) g.drawImage(B[0], B[1] + k * 64, B[2], 64, 76, X, Y - 3, 16, 19); else { g.drawImage(M[0], M[1] + k * 64, M[2] + ((ty % 3) + 3) % 3 * 64, 64, 64, X, Y, 16, 16); if (n > 1) { g.fillStyle = `rgba(34,10,34,${Math.min(.5, (n - 1) * .1)})`; g.fillRect(X, Y, 16, 16); } } }
   // I bordi che si vedono sono una riga di china, che ogni tanto trema.

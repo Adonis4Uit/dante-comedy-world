@@ -21,7 +21,7 @@ const DIVI30 = [
   { f: 14, suono: 'telefono', dice: ['PRONTO? NO, QUI INFERNO. PARADISO È L\'ALTRO.', 'RESTI IN LINEA. PER SEMPRE.', 'C\'È UNA CHIAMATA PER LEI. È SUA ZIA.'], fa: 'DRIIIN! …SONO IO CHE CHIAMO ME.' },
 ];
 // Le battute lunghe vanno su due righe, così si leggono intere.
-function dice30(gm, x, y, s, c) { const L = ['']; for (const w of s.split(' ')) { if ((L[L.length - 1] + ' ' + w).length > 25 && L[L.length - 1]) L.push(w); else L[L.length - 1] += (L[L.length - 1] ? ' ' : '') + w; } L.forEach((r, i) => gm.pop(x, y - (L.length - 1 - i) * 11, r, c)); }
+export function dice30(gm, x, y, s, c) { const L = ['']; for (const w of s.split(' ')) { if ((L[L.length - 1] + ' ' + w).length > 25 && L[L.length - 1]) L.push(w); else L[L.length - 1] += (L[L.length - 1] ? ' ' : '') + w; } L.forEach((r, i) => gm.pop(x, y - (L.length - 1 - i) * 11, r, c)); }
 function passoDivi30(gm) {
   if (gm.divi30 === undefined) {
     gm.divi30 = null; if (!cartone() || save.nodivi30 || !vera27(gm)) return; const wd = gm.wd, L = piano29(gm, 14, wd.w - 12, 4).filter(([a]) => ![gm.scala29, gm.zia29].some(q => q && Math.abs(a * 16 + 32 - q.x - (q.w || 0) / 2) < 110 + (q.w || 0) / 2)); if (!L.length) return;

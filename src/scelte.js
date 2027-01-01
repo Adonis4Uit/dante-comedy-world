@@ -47,7 +47,7 @@ export const GRAFICHE = [
   { v: 8, n: '8 BIT', d: 'COME UNA VOLTA. NOSTALGIA GRATIS.' },
   { v: 16, n: '16 BIT', d: 'IL DOPPIO DEI PIXEL. E DEL NASO.' },
   { v: 32, n: 'SUPER 2.5D', d: 'STATUE VIVE, LUCI VERE.' },
-  { v: 30, n: 'CARTONE', d: 'ANNI \'30: INCHIOSTRO, E TUTTO BALLA.' },
+  { v: 30, n: 'RUBBER HOSE', d: 'GOMMA E INCHIOSTRO: METÀ È SU DANTE.' },
 ];
 export function mettiGrafica(v) { if (graficaOra() === v) return; segnaGrafica(v); storeSave(); rifai(); if (app.fit) app.fit(); }
 export class SceltaGrafica {

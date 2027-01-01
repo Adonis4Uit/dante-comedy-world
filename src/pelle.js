@@ -27,7 +27,7 @@ export const SKIN = [
   { id: 'vetrata', n: 'CATTEDRALE', d: 'VETRI COLORATI E LUCE CHE CAMBIA.', luci: ['vetri', '#e84040', '#3080f0', '#f8c820'], fondo: '#10142c', aria: 'raggi' },
   { id: 'cinema', n: 'PRIMA VISIONE', d: 'SIPARIO ROSSO, RIFLETTORI E PELLICOLA CHE CORRE.', luci: ['pellicola', '#f8f0e0', '#181414', '#ffd860'], fondo: '#181010', aria: 'fari' },
   // 0.1.30: il cartone anni '30. Quando si gioca col cartone è quella di serie, finché non se ne sceglie un'altra.
-  { id: 'cartone', n: 'PELLICOLA E CAUCCIÙ', d: 'GLI ANNI TRENTA, TUTTO BALLA. ANCHE IL SOLE.', luci: ['pellicola', '#ffe9a8', '#5a2440', '#ffffff'], fondo: '#3c1830', aria: 'note' },
+  { id: 'cartone', n: 'RUBBER HOSE', d: 'GOMMA, INCHIOSTRO E UN SOLE CHE BALLA.', luci: ['pellicola', '#ffe9a8', '#5a2440', '#ffffff'], fondo: '#3c1830', aria: 'note' },
   // 0.1.17: cinque nuove e tre dantesche. Stanno tutte in copertine.js, anche il taglio normale (x: 1).
   { id: 'cerchi', x: 1, n: 'I NOVE CERCHI', d: 'L\'INFERNO VISTO DALL\'ALTO, IN BRONZO E SMALTO.', luci: ['gironi', '#e8a050', '#c04028', '#fff0c0'], fondo: '#1c0a08', aria: 'braci' },
   { id: 'porta', x: 1, n: 'PORTA DELL\'INFERNO', d: 'LASCIATE OGNI SPERANZA. E ANCHE L\'OMBRELLO.', luci: ['borchie', '#d89040', '#ff3020', '#ffe8b0'], fondo: '#180806', aria: 'braci' },

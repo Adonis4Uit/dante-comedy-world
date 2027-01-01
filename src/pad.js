@@ -32,6 +32,7 @@ export const PADS = [
   { id: 'drago', n: 'UOVO DI DRAGO', d: 'LA LEVA TI GUARDA. I TASTI SONO SCAGLIE.', t: 'drago', s: ['leva', 2.35], p: ROMBO },
   { id: 'gironi', n: 'I NOVE GIRONI', d: 'LA LEVA SCENDE ALL\'INFERNO, UN CERCHIO ALLA VOLTA.', t: 'gironi', s: ['leva', 2.45], p: ROMBO },
   { id: 'bronzo', n: 'PORTA DI BRONZO', d: 'LA LEVA È IL BATTENTE. BUSSATE E VI SARÀ APERTO. FORSE.', t: 'bronzo', s: ['leva', 2.35], p: { a: [.24, .86, 1.2], b: [-.86, .28, 1.08], c: [-.3, -.76, .9], d: [.76, -.44, 1.04], e: [-1.02, 1.38, .8], g: [-1.1, -.6, .68] } },
+  { id: 'cartone', n: 'RUBBER HOSE', d: 'TASTI DI GOMMA E INCHIOSTRO. QUANDO LI PREMI, FANNO FINTA DI NIENTE.', t: 'cartone', s: ['croce', 2.3], p: ROMBO },
   { id: 'aria', n: 'INVISIBILE', d: 'SOLO I CONTORNI: SI VEDE TUTTO IL GIOCO.', t: 'aria', s: ['disco', 2.3], p: ROMBO },
 ];
 // I posti nuovi (0.1.29), calcolati da tools/arte/posti_pad.mjs: nessun tasto e nessuna targhetta ne tocca un altro, super e mossa stanno in alto, lontani dal salto. Quelli di prima restano nell'opzione «Posto dei tasti».
@@ -48,7 +49,8 @@ const POSTI29 = {
   astronave: { a: [.6, .87, 1.06], b: [-.64, .9, .98], c: [-.06, -.1, .84], g: [-.96, -.08, .74], f: [.96, -.18, .74], e: [-.58, -1.16, .82], d: [.56, -1.2, .82] },
   unamano: { a: [.47, .58, 1.5], b: [-.87, .89, 1.02], g: [-.98, -.16, .7], c: [-.12, -.56, .76], e: [-.69, -1.37, .8], d: [.64, -1.34, .8] },
 }; POSTI29.bronzo = POSTI29.timone;
-export const padOra = () => PADS.find(p => p.id === save.pad) || PADS[0];
+// Col cartone si gioca col pad del cartone, finché non se ne sceglie un altro; «scelto» lo ricorda (0.1.30).
+export const padOra = () => ((!save.pad || save.pad === 'classico') && !save.pad30 && save.cart30 && save.grafica === 32 && PADS.find(p => p.id === 'cartone')) || PADS.find(p => p.id === save.pad) || PADS[0];
 // Dove stanno i tasti adesso: { a: [x, y, grandezza] … } in unità di un tasto.
 export const postiOra = (P = padOra()) => save.posti29 === 'prima' ? P.p : POSTI29[P.id] || POSTI29.classico;
 // Croce, levetta e compagnia: quella del pad, oppure un tipo a scelta, oppure quella presa da un altro pad (0.1.29). z = grandezza, t = vestito.
@@ -60,7 +62,7 @@ export const POSTIN29 = [{ v: '', n: 'NUOVO', d: 'TASTI STACCATI. SUPER E MOSSA 
 const gira29 = (L, k, d) => { const i = L.findIndex(q => q.v === (save[k] || '')); save[k] = L[(Math.max(0, i) + d + L.length) % L.length].v; for (const z in disegnati) delete disegnati[z]; storeSave(); if (app.fit) app.fit(); };
 export const cambiaDire = d => gira29(DIRE29, 'dire29', d), cambiaPosti = d => gira29(POSTIN29, 'posti29', d), cambiaSicura = d => gira29(SICURA29, 'sicura29', d), postinOra = () => POSTIN29.find(q => q.v === (save.posti29 || '')) || POSTIN29[0], sicuraOra = () => SICURA29.find(q => q.v === (save.sicura29 || '')) || SICURA29[0];
 export function cambiaDada(d) { const L = ['', ...PADS.filter(p => p.s[0] !== 'verso').map(p => p.id)], i = Math.max(0, L.indexOf(save.dada29 || '')); save.dada29 = L[(i + d + L.length) % L.length]; for (const z in disegnati) delete disegnati[z]; storeSave(); if (app.fit) app.fit(); }
-export function mettiPad(id) { save.pad = id; for (const k in disegnati) delete disegnati[k]; storeSave(); if (app.fit) app.fit(); }
+export function mettiPad(id) { save.pad = id; save.pad30 = 1; for (const k in disegnati) delete disegnati[k]; storeSave(); if (app.fit) app.fit(); }
 export function cambiaPad(d) { const i = PADS.indexOf(padOra()); mettiPad(PADS[(i + d + PADS.length) % PADS.length].id); }
 
 // ---------- aspetto ----------
@@ -87,6 +89,7 @@ export const TEMI = {
   drago: { col: tinta('#208040', .18, '#082814', '#e8ffc0'), forma: 'scaglia', croce: ['#2c7c3c', '#a8e070', '#0c2c14', '#ffe060'], targa: ['#0c2010', '#e0b038', '#fff8c8'], stemma: 'fiamma', leva: 'occhio' },
   gironi: { col: tinta('#301010', .2, '#100404', '#ffd8a0'), forma: 'girone', croce: ['#7c4c28', '#e8b070', '#1c0c08', '#ffd890'], targa: ['#180808', '#c07838', '#ffe8c0'], stemma: 'fiamma', leva: 'gironi' },
   bronzo: { col: tinta('#a86c30', .24, '#381804', '#ffe8b0'), forma: 'borchia', croce: ['#9c6428', '#f0c078', '#301404', '#ffe0a0'], targa: ['#200c04', '#c88840', '#ffe8c0'], stemma: 'teschio', leva: 'battente' },
+  cartone: { col: { a: ['#4f9a5c', '#1d4a2c', '#bfe0a8'], b: ['#d0483a', '#6c1a1c', '#f6b49a'], c: ['#4a88b8', '#1c3c60', '#bcdcec'], d: ['#eeb23a', '#8a5410', '#fdeab0'], e: ['#96548c', '#46204a', '#e4b8d8'], f: ['#dc8238', '#70380e', '#fad4a0'], g: ['#a89a94', '#4c4044', '#f0e8dc'] }, forma: 'inchiostro', croce: ['#f3e2c0', '#fffaf0', '#c89a78', '#1a1018'], targa: ['#1a1018', '#f3e2c0', '#fff4dc'], stemma: 'occhi' },
   aria: { col: T0, forma: 'filo', croce: ['#ffffff', '#ffffff', '#000000', '#ffffff'], targa: ['#000000', '#ffffff', '#ffffff'], stemma: 'punto' },
 };
 const disegnati = {};
@@ -106,7 +109,7 @@ const FORME = {
   doblone: (q, x, y, r) => { q.beginPath(); for (let i = 0; i <= 120; i++) { const a = i / 120 * 6.2832, R = r * (1 + .022 * Math.sin(a * 30)); q.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); } q.closePath(); },
   scaglia: (q, x, y, r) => { q.beginPath(); q.moveTo(x, y + r * 1.12); q.bezierCurveTo(x - r * .66, y + r * .86, x - r * 1.08, y + r * .2, x - r, y - r * .5); q.quadraticCurveTo(x - r * .56, y - r * .66, x, y - r * 1.02); q.quadraticCurveTo(x + r * .56, y - r * .66, x + r, y - r * .5); q.bezierCurveTo(x + r * 1.08, y + r * .2, x + r * .66, y + r * .86, x, y + r * 1.12); q.closePath(); },
   borchia: (q, x, y, r) => { const n = 48; q.beginPath(); for (let i = 0; i <= n; i++) { const a = i / n * 6.2832, c = Math.cos(a), s = Math.sin(a); q.lineTo(x + Math.sign(c) * Math.abs(c) ** .6 * r * .98, y + Math.sign(s) * Math.abs(s) ** .6 * r * .96); } q.closePath(); },
-}; FORME.girone = FORME.tondo; for (const k of ['ghiaccio', 'oro', 'cabina', 'piatto', 'filo']) FORME[k] = FORME.tondo;
+}; FORME.inchiostro = (q, x, y, r) => { q.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * 6.2832, R = r * (1 + .012 * Math.sin(a * 3 + 1) + .01 * Math.sin(a * 5)); q.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); } q.closePath(); }; FORME.girone = FORME.tondo; for (const k of ['ghiaccio', 'oro', 'cabina', 'piatto', 'filo']) FORME[k] = FORME.tondo;
 // Scritta a punti, nitida a ogni grandezza: m = larghezza di una lettera.
 function scrivi(q, s, cx, y, c, m) { const f = fontCanvas(c); s = String(s).toUpperCase(); let x = cx - s.length * m / 2; q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; for (let i = 0; i < s.length; i++, x += m) { const k = FONT_ORDER.indexOf(s[i]); if (k > 0) q.drawImage(f, (k % 16) * f.z * 8, (k >> 4) * f.z * 8, f.z * 8, f.z * 8, x, y, m, m); } }
 // La targhetta col nome: larga quanto serve, mai più del tasto, e la scritta ci sta sempre.
@@ -125,13 +128,18 @@ const SPAZIO29 = { gomma: [0, 14.8], neon: [0, 13.2], plettro: [-2, 13], ceralac
 function scritte29(k) { const c = el('j' + k); if (!c) return null; c.width = 320; c.height = 352; const q = c.getContext('2d'); q.scale(8, 8); return q; }
 // Un tasto: 40x44 unità, otto punti per unità, disco al centro in (20, 19). e = { icona, nome, giu, spento, quota (carica della mossa), taglio }
 export function tastoPad(k, e) {
-  const c = el('t' + k), key = JSON.stringify(e) + save.pad + sedici() + usuraDi(k) + lettere27() + disegno27().v + corpo27().v + stato27.n; if (!c || disegnati[k] === key) return; disegnati[k] = key; const ic = (e.icona || '') + (e.nome || ''); if (ultIcona[k] !== undefined && ultIcona[k] !== ic && e.nome) { c.classList.remove('cambia'); void c.offsetWidth; c.classList.add('cambia'); } ultIcona[k] = ic;
+  const c = el('t' + k), key = JSON.stringify(e) + padOra().id + sedici() + usuraDi(k) + lettere27() + disegno27().v + corpo27().v + stato27.n; if (!c || disegnati[k] === key) return; disegnati[k] = key; const ic = (e.icona || '') + (e.nome || ''); if (ultIcona[k] !== undefined && ultIcona[k] !== ic && e.nome) { c.classList.remove('cambia'); void c.offsetWidth; c.classList.add('cambia'); } ultIcona[k] = ic;
   c.width = 320; c.height = 352; const q = c.getContext('2d'); q.scale(8, 8); const tema = TEMI[padOra().t], F = tema.forma, col = tema.col[k], [a, b, h] = col, forma = FORME[F], X = 20, r = 16.2, y = 18 + (e.giu ? 1.8 : 0), pieno = e.quota >= 1, G = (x0, y0, r0, r1, ...s) => { const w = q.createRadialGradient(x0, y0, r0, x0, y0, r1); s.forEach(([p, z]) => w.addColorStop(p, z)); return w; };
   const FC = fondo27(k); if (FC) { // un corpo dipinto, uguale per tutti i pad (0.1.27)
     const D = r * 2.32, mette = () => q.drawImage(FC[0], FC[1], FC[2], FC[3], FC[4], X - D / 2, y + .4 - D / 2, D, D); q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; disco(q, X, 21.2, r * 1.08, 'rgba(0,0,0,.5)'); disco(q, X, 20.4, r * 1.06, misto(b, '#000000', .6)); mette();
     const buio = (z, al) => { q.save(); q.beginPath(); q.arc(X, y + .4, r * 1.13, 0, 7); q.clip(); q.fillStyle = 'rgba(8,4,16,' + al + ')'; q.fillRect(0, 0, 40, z); q.restore(); };
     if (e.quota !== undefined && !pieno) { const Y = y + r * .8 - 1.6 * r * Math.min(1, e.quota); buio(Y, .6); q.strokeStyle = h; q.lineWidth = .8; q.beginPath(); q.moveTo(X - r * .7, Y); q.lineTo(X + r * .7, Y); q.globalAlpha = .7; q.stroke(); q.globalAlpha = 1; } else if (e.spento) buio(44, .5); if (e.giu) { q.save(); q.beginPath(); q.arc(X, y + .4, r * 1.1, 0, 7); q.clip(); q.fillStyle = 'rgba(255,255,255,.16)'; q.fillRect(0, 0, 40, 44); q.restore(); }
     if (pieno) { q.lineWidth = 1.8; q.strokeStyle = '#ffffff'; q.shadowColor = h; q.shadowBlur = 30; q.beginPath(); q.arc(X, y + .4, r * 1.06, 0, 7); q.stroke(); q.shadowBlur = 0; }
+  } else if (F === 'inchiostro') { // gomma e china (0.1.30): piatto, contorno grosso, una mezzaluna chiara e quattro trattini
+    q.fillStyle = 'rgba(20,8,18,.45)'; forma(q, X + .6, 23, r * 1.12); q.fill(); q.fillStyle = '#1a1018'; forma(q, X, 21.6, r * 1.1); q.fill(); forma(q, X, y, r * 1.1); q.fill(); q.fillStyle = b; forma(q, X, 20.8, r * .98); q.fill(); q.save(); forma(q, X, y, r * .98); q.clip(); q.fillStyle = a; q.fillRect(0, 0, 40, 44);
+    if (e.quota !== undefined) { q.fillStyle = b; q.fillRect(0, 0, 40, 44); const v = Math.min(1, e.quota), Y = y + r - 2 * r * v; q.fillStyle = pieno ? h : a; q.beginPath(); q.moveTo(0, Y); for (let i = 0; i <= 40; i += 2) q.lineTo(i, Y + (pieno ? 0 : Math.sin(i * .5) * 1.1)); q.lineTo(40, 44); q.lineTo(0, 44); q.fill(); if (!pieno && v > .03) { q.strokeStyle = '#1a1018'; q.lineWidth = 1; q.beginPath(); for (let i = 0; i <= 40; i += 2) q.lineTo(i, Y + Math.sin(i * .5) * 1.1); q.stroke(); } }
+    q.fillStyle = h; q.globalAlpha = .8; q.beginPath(); q.arc(X, y, r * .84, 3.5, 4.9); q.arc(X + 1.1, y + 1.5, r * .8, 4.9, 3.5, true); q.closePath(); q.fill(); q.beginPath(); q.ellipse(X + r * .2, y - r * .8, 1.5, .9, .3, 0, 7); q.fill(); q.globalAlpha = .75; q.strokeStyle = b; q.lineWidth = .8; q.lineCap = 'round'; for (let i = 0; i < 5; i++) { const an = .35 + i * .2; q.beginPath(); q.moveTo(X + Math.cos(an) * r * .93, y + Math.sin(an) * r * .93); q.lineTo(X + Math.cos(an + .06) * r * (.74 + (i & 1) * .07), y + Math.sin(an + .06) * r * (.74 + (i & 1) * .07)); q.stroke(); } q.globalAlpha = 1;
+    q.restore(); if (pieno) { q.lineWidth = 1.8; q.strokeStyle = '#fff8e0'; q.shadowColor = h; q.shadowBlur = 26; forma(q, X, y, r * .98); q.stroke(); q.shadowBlur = 0; } drawUsura(q, k, X, y, r, forma); if (e.spento && e.quota === undefined) { q.fillStyle = 'rgba(26,12,24,.5)'; forma(q, X, y, r); q.fill(); }
   } else if (F === 'filo') { // solo contorni
     q.globalAlpha = e.spento ? .45 : 1; forma(q, X, y, r); q.fillStyle = e.giu ? a : 'rgba(0,0,0,.28)'; q.fill(); if (e.quota !== undefined) { q.save(); forma(q, X, y, r); q.clip(); q.fillStyle = a; q.globalAlpha = .6; q.fillRect(0, y + r - 2 * r * Math.min(1, e.quota), 40, 40); q.restore(); } q.lineWidth = 3; q.strokeStyle = '#000'; forma(q, X, y, r); q.stroke(); q.lineWidth = 1.5; q.strokeStyle = h; q.stroke();
   } else {
@@ -177,6 +185,7 @@ export const LETTERE27 = [['dentro', 'DENTRO AL TASTO'], ['medaglia', 'SU UNA ME
 // Stemma al centro della croce: un segno piccolo che dice che pad è.
 function stemma(q, s, x, y, c, o = '#000') {
   const P = (...p) => { q.beginPath(); p.forEach(([a, b], i) => i ? q.lineTo(x + a, y + b) : q.moveTo(x + a, y + b)); q.closePath(); q.fill(); }; q.fillStyle = c; q.strokeStyle = c; q.lineWidth = 1.2; q.lineCap = 'round';
+  if (s === 'occhi') { for (const d of [-1, 1]) { q.fillStyle = '#1a1018'; q.beginPath(); q.ellipse(x + d * 2.5, y, 2.9, 4.6, 0, 0, 7); q.fill(); q.fillStyle = '#fffdf4'; q.beginPath(); q.ellipse(x + d * 2.5, y, 2.3, 4, 0, 0, 7); q.fill(); q.fillStyle = '#1a1018'; q.beginPath(); q.moveTo(x + d * 2.5 + .3, y + .5); q.ellipse(x + d * 2.5 + .3, y + .5, 1.5, 2.7, 0, -.4, 4.9); q.closePath(); q.fill(); } return; }
   if (s === 'teschio') { q.beginPath(); q.arc(x, y - .8, 4.6, 0, 7); q.fill(); q.fillRect(x - 2.6, y + 2, 5.2, 3.4); disco(q, x - 1.9, y - .6, 1.3, o); disco(q, x + 1.9, y - .6, 1.3, o); q.fillStyle = o; q.fillRect(x - 1.1, y + 3.4, .7, 2); q.fillRect(x + .4, y + 3.4, .7, 2); }
   else if (s === 'cuore') { q.beginPath(); q.moveTo(x, y + 4.6); q.bezierCurveTo(x - 7, y - .4, x - 4.4, y - 5.4, x, y - 2); q.bezierCurveTo(x + 4.4, y - 5.4, x + 7, y - .4, x, y + 4.6); q.fill(); }
   else if (s === 'fulmine') P([1.6, -5.4], [-3.4, .8], [-.4, .8], [-1.6, 5.4], [3.4, -1], [.4, -1]);

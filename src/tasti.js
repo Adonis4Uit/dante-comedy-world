@@ -5,13 +5,14 @@ import { el, immagini } from './pelle.js';
 
 export const DISEGNI27 = [
   { v: '', n: 'DIPINTI', d: 'A OLIO, A MANO, CON AMORE.' }, { v: 'pixel', n: 'PIXEL', d: 'QUADRATI. TUTTI. ANCHE LE COSE TONDE.' }, { v: 'fumetto', n: 'FUMETTO', d: 'CHINA, PUNTINI E COLORI CHE URLANO.' }, { v: 'neon', n: 'NEON', d: 'INSEGNE DI UN BAR CHE NON CHIUDE MAI.' },
-  { v: 'vetrata', n: 'VETRATA', d: 'SCHEGGE DI CATTEDRALE. NON TIRATE SASSI.' }, { v: 'adesivi', n: 'ADESIVI', d: 'STACCATI DAL DIARIO DI BEATRICE.' }, { v: 'incisioni', n: 'INCISIONI', d: 'INCHIOSTRO, TORCHIO E MOLTA PAZIENZA.' }, { v: 'prima', n: 'COME PRIMA', d: 'I DISEGNI E LE FRECCE DI UNA VOLTA.' },
+  { v: 'vetrata', n: 'VETRATA', d: 'SCHEGGE DI CATTEDRALE. NON TIRATE SASSI.' }, { v: 'adesivi', n: 'ADESIVI', d: 'STACCATI DAL DIARIO DI BEATRICE.' }, { v: 'incisioni', n: 'INCISIONI', d: 'INCHIOSTRO, TORCHIO E MOLTA PAZIENZA.' }, { v: 'cartone', n: 'RUBBER HOSE', d: 'HANNO GLI OCCHI. ANCHE LE ARMI.' }, { v: 'prima', n: 'COME PRIMA', d: 'I DISEGNI E LE FRECCE DI UNA VOLTA.' },
 ];
 export const CORPI27 = [
   { v: '', n: 'QUELLI DEL PAD', d: 'OGNI PAD PORTA I PROPRI.' }, { v: 'gelatina', n: 'GELATINA', d: 'SI SCHIACCIANO DA SOLI. QUASI.' }, { v: 'legno', n: 'LEGNO E OTTONE', d: 'DALLA BARCA DI CARONTE, LUCIDATI.' }, { v: 'pietra', n: 'PIETRA DEI DANNATI', d: 'QUATTRO TESCHI VI GUARDANO I POLLICI.' },
   { v: 'velluto', n: 'VELLUTO', d: 'POLTRONE DI PRIMA FILA, TAGLIA DITO.' }, { v: 'cromo', n: 'CROMO E LUCI', d: 'SPECCHIO, SPECCHIO DEL MIO PAD.' }, { v: 'alloro', n: 'CORONA D\'ALLORO', d: 'PREMI IL TASTO, VINCI LA CORONA.' },
 ];
-export const disegno27 = () => DISEGNI27.find(q => q.v === (save.disegni27 || '')) || DISEGNI27[0], corpo27 = () => CORPI27.find(q => q.v === (save.corpo27 || '')) || CORPI27[0];
+// Col cartone i tasti hanno i loro disegni, finché non se ne scelgono altri (0.1.30).
+export const disegno27 = () => (!save.disegni27 && !save.tasti30 && save.cart30 && save.grafica === 32 && DISEGNI27.find(q => q.v === 'cartone')) || DISEGNI27.find(q => q.v === (save.disegni27 || '')) || DISEGNI27[0], corpo27 = () => CORPI27.find(q => q.v === (save.corpo27 || '')) || CORPI27[0];
 const fogli27 = {}; let attesa27 = null;
 export const stato27 = { n: 0 }; // n cambia quando arriva qualcosa: i tasti si ridisegnano
 export function carica27() {
@@ -25,7 +26,7 @@ export function pezzo27(nome) {
 }
 // Il corpo del tasto: otto colori per foglio, nell'ordine dei tasti.
 export function fondo27(k) { const v = corpo27().v; if (!v) return null; const F = fogli27['c_' + v]; if (!F) { carica27(); return null; } const i = 'abcdefg'.indexOf(k), L = F.width / 4; return [F, (i % 4) * L, (i >> 2) * L, L, L]; }
-export function cambiaDisegno(d) { const i = DISEGNI27.indexOf(disegno27()); save.disegni27 = DISEGNI27[(i + d + DISEGNI27.length) % DISEGNI27.length].v; carica27(); stato27.n++; storeSave(); }
+export function cambiaDisegno(d) { const i = DISEGNI27.indexOf(disegno27()); save.disegni27 = DISEGNI27[(i + d + DISEGNI27.length) % DISEGNI27.length].v; save.tasti30 = 1; carica27(); stato27.n++; storeSave(); }
 export function cambiaCorpo(d) { const i = CORPI27.indexOf(corpo27()); save.corpo27 = CORPI27[(i + d + CORPI27.length) % CORPI27.length].v; carica27(); stato27.n++; storeSave(); }
 
 // ---------- il foglio sopra al tasto, che si muove ----------

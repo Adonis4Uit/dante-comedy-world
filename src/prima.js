@@ -14,7 +14,7 @@ const MODI16 = [8, 16, 32, 30], N16 = MODI16.length;
 const DICE16 = {
   8: [['dante', 'VEDO TUTTO A QUADRETTI!'], ['virgilio', 'È L\'ETÀ. IN PIXEL, MA È L\'ETÀ.'], ['bea', 'HO DODICI COLORI E LI SPENDO TUTTI IN CAPELLI.'], ['dante', 'IL NASO È MEZZO SCHERMO. FEDELE.']],
   16: [['dante', 'HO LE GINOCCHIA! E SI PIEGANO!'], ['virgilio', 'IL DOPPIO DEI PIXEL, LA STESSA PAZIENZA.'], ['bea', 'ADESSO SI VEDE CHE LA CHITARRA È ACCORDATA.'], ['dante', 'QUANTE SFUMATURE DI ROSSO. TUTTE SUDATE.']],
-  30: [['dante', 'PERCHÉ HO I GUANTI BIANCHI?'], ['virgilio', 'NEL 1930 SI LAVORAVA. SI BALLAVA, ANCHE.'], ['bea', 'HO GLI OCCHI A FETTA DI TORTA. E HO FAME.'], ['dante', 'L\'ALBERO MI HA FATTO L\'OCCHIOLINO.']],
+  30: [['dante', 'PERCHÉ HO I GUANTI BIANCHI?'], ['virgilio', 'HO LE GAMBE DI GOMMA. SI VEDE CHE SONO FINTE?'], ['bea', 'HO GLI OCCHI A FETTA DI TORTA. E HO FAME.'], ['dante', 'L\'ALBERO MI HA FATTO L\'OCCHIOLINO.']],
   32: [['dante', 'SI VEDE OGNI PORO DEL NASO. OGNI. PORO.'], ['virgilio', 'SEMBRO UNA STATUA. FINALMENTE.'], ['bea', 'LUCI VERE! QUALCUNO MI FACCIA UN VIDEO!'], ['virgilio', 'BELLO. PESA DI PIÙ. COME DANTE.']],
 };
 // Le tre grafiche a colpo d'occhio: numero grande, frase, colori della targa, tre misure serie (più o meno) da 1 a 5.
@@ -22,7 +22,7 @@ const TARGA18 = {
   8: { n: '8', s: 'BIT', f: 'COME UNA VOLTA, COL CUORE', c: ['#ff9c20', '#7c2c00', '#ffe8a0'], m: [2, 1, 3] },
   16: { n: '16', s: 'BIT', f: 'PIÙ COLORI, PIÙ DETTAGLI', c: ['#40c8ff', '#083878', '#d8f8ff'], m: [3, 2, 4] },
   32: { n: '2.5D', s: 'SUPER', f: 'DIPINTA, CON LUCI E OMBRE', c: ['#ffd848', '#8c1060', '#fff8d0'], m: [5, 4, 5] },
-  30: { n: '\'30', s: 'ANNI', t: 'CARTONE', f: 'ANNI \'30: INCHIOSTRO, E TUTTO BALLA', c: ['#f0b048', '#7c1c28', '#fff0d0'], m: [5, 4, 5] },
+  30: { n: 'HOSE', s: 'RUBBER', su: 1, t: 'RUBBER HOSE', f: 'INCHIOSTRO: METÀ È SU DANTE', c: ['#f0b048', '#7c1c28', '#fff0d0'], m: [5, 4, 5] },
 }, MISURE18 = ['DETTAGLI', 'FATICA', 'NASO'];
 const NOMI5 = ['sfondi/selva', 'selva_top', 'selva_fill', 'scena/luna', 'scena/albero', 'scena/funghi', 'scena/cespuglio', 'scena/lampione', 'scena/lapide', 'moneta0', 'moneta1', 'moneta2', 'moneta3', 'moneta4', 'moneta5', 'dante/impreca', 'dante/salto', 'bea/salto', 'virgilio/salto', 'bea/chitarra', 'dante/vittoria', 'bea/vittoria', 'virgilio/boh', 'nemici/tronco0', 'nemici/tronco1', 'dante/corsa0', 'dante/corsa1', 'dante/corsa2', 'dante/corsa3', 'bea/corsa0', 'bea/corsa1', 'bea/corsa2', 'bea/corsa3', 'virgilio/corsa0', 'virgilio/corsa1', ...['dante', 'virgilio', 'bea'].flatMap(w => [0, 1, 2, 3].map(i => 'ritratti/' + w + i))];
 // Serve? Mai aperto prima, oppure aperto con una versione diversa. In prova e nelle demo no.
@@ -85,7 +85,7 @@ export class PrimaVolta {
   lapide(cx, K, i, m) {
     const t = this.t, dir = i < this.i ? -1 : 1, su = Math.sin(t * .09 + i * 2) * 1.6, L = 40, z = K.n.length > 3 ? 1.12 : K.n.length > 1 ? 2 : 2.8; g.save(); g.translate(cx, 86 + su); g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.ellipse(0, 31 - su, 18, 2.6, 0, 0, 7); g.fill();
     const f = (o, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(-L / 2 - o, 27 + o); g.lineTo(-L / 2 - o, -10); g.quadraticCurveTo(-L / 2 - o, -30 - o, 0, -30 - o); g.quadraticCurveTo(L / 2 + o, -30 - o, L / 2 + o, -10); g.lineTo(L / 2 + o, 27 + o); g.closePath(); g.fill(); }; f(2.4, '#000'); f(1.2, K.c[0]); f(0, K.c[1]); { const G = g.createLinearGradient(-L / 2, 0, L / 2, 0); G.addColorStop(0, 'rgba(255,255,255,.2)'); G.addColorStop(.5, 'rgba(255,255,255,0)'); G.addColorStop(1, 'rgba(0,0,0,.3)'); f(0, G); }
-    g.save(); g.translate(0, -8); g.scale(z, z); scritta9(K.n, -K.n.length * 4, -4, 'w'); g.restore(); g.save(); g.translate(0, 9); g.scale(.875, .875); scritta9(K.s, -K.s.length * 4, 0, 'y'); g.restore(); if (!this.nuovo && m === this.prima) { g.save(); g.translate(0, 19); g.scale(.5, .5); textC('COME ORA', 0, 'w', null, 0); g.restore(); }
+    g.save(); g.translate(0, K.su ? 3 : -8); g.scale(z, z); scritta9(K.n, -K.n.length * 4, -4, 'w'); g.restore(); g.save(); g.translate(0, K.su ? -14 : 9); { const w9 = K.s.length > 5 ? .72 : .875; g.scale(w9, .875); } scritta9(K.s, -K.s.length * 4, 0, 'y'); g.restore(); if (!this.nuovo && m === this.prima) { g.save(); g.translate(0, 19); g.scale(.5, .5); textC('COME ORA', 0, 'w', null, 0); g.restore(); }
     g.restore(); if ((t >> 5) & 1) freccia16(cx, 126, dir);
   }
   draw() {
@@ -100,7 +100,7 @@ export class PrimaVolta {
     if (!this.fine) {
       const come = !this.nuovo && MODI16[this.i] === this.prima, s = MODI16[this.i] === 32 && !this.pronta ? statoS.err ? 'NON SCARICATA: SERVE LA RETE' : 'ARRIVA… ' + (statoS.tot ? statoS.t + ' DI ' + statoS.tot : '') : come ? 'CONTINUO COME PRIMA' : 'GIOCO COSÌ!', kA = tastoW('a'), w = s.length * 8 + 18 + kA, x = (W - w) / 2, y = 149 + (this.no ? Math.sin(this.no) * 2 : 0), b = Math.sin(t * .12) * 1; g.save(); tondaS(x - 1, y + 1.5, w + 2, 21, 8, 'rgba(0,0,0,.6)'); tondaS(x, y + b, w, 19, 7, 'k'); tondaS(x + 1, y + 1 + b, w - 2, 17, 6, this.no ? 'r' : 'g'); tondaS(x + 1, y + 1 + b, w - 2, 17, 6); lustroS(x, y + b, w, 18, 1.2); g.fill(); tasto('a', x + 6, y + 3 + b); scritta9(s, x + 11 + kA, y + 6 + b, 'w'); g.restore();
       rect(0, 171, W, 9, 'k'); g.save(); g.translate(160, 173); g.scale(.62, .62); textC('SI CAMBIA QUANDO VUOI NELLE OPZIONI', 0, 'l', null, 0); g.restore();
-    } else { for (const s of this.sci) rect(s.x, s.y, 3, 3, s.c); const F = this.fine; if (F > 12) { const s = { 8: 'ALLA VECCHIA MANIERA!', 16: 'SEDICI BIT DI PECCATI!', 32: 'CHE SPETTACOLO D\'INFERNO!' }[v]; g.save(); g.translate(160, 62); const z = Math.min(1.5, .4 + F * .05); g.scale(z, z); scritta9(s, -s.length * 4, -4, (F >> 2) & 1 ? 'y' : 'w'); g.restore(); textC('LE ALTRE DUE SI SONO OFFESE.', 88, 'w', 'k'); } if (F > 66) { g.fillStyle = `rgba(0,0,0,${Math.min(1, (F - 66) / 16)})`; g.fillRect(0, 0, W, H); } }
+    } else { for (const s of this.sci) rect(s.x, s.y, 3, 3, s.c); const F = this.fine; if (F > 12) { const s = { 8: 'ALLA VECCHIA MANIERA!', 16: 'SEDICI BIT DI PECCATI!', 32: 'CHE SPETTACOLO D\'INFERNO!', 30: 'SI BALLA! ANCHE I SASSI!' }[v] || ''; g.save(); g.translate(160, 62); const z = Math.min(1.5, .4 + F * .05); g.scale(z, z); scritta9(s, -s.length * 4, -4, (F >> 2) & 1 ? 'y' : 'w'); g.restore(); textC('LE ALTRE TRE SI SONO OFFESE.', 88, 'w', 'k'); } if (F > 66) { g.fillStyle = `rgba(0,0,0,${Math.min(1, (F - 66) / 16)})`; g.fillRect(0, 0, W, H); } }
     if (this.lampo > 4) { g.fillStyle = `rgba(255,255,255,${(this.lampo - 4) * .07})`; g.fillRect(0, 0, W, H); }
   }
 }

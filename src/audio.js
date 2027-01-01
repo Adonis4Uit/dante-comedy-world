@@ -410,8 +410,37 @@ const FX = {
   vento: { n: [...sweep(.25, .7, 24, 2, 9), ...sweep(.7, .3, 26, 9, 1)] }, inchiostro: { n: sweep(.3, .12, 8, 7, 1) }, gomma: { d: .5, p: sweep(160, 620, 12, 12, 3) }, pagina2: { n: [...sweep(1.4, .9, 7, 8, 3), ...sweep(.8, 1.3, 7, 7, 1)] }, sbadiglio: { d: .125, p: [...sweep(180, 320, 18, 5, 10), ...sweep(320, 110, 26, 9, 2)] }, ghianda: { d: .5, p: sweep(260, 120, 6, 13, 3), n: sweep(.5, .1, 8, 12, 1) }, telefono: { d: .125, p: [...seq('A5 C#6 A5 C#6 A5 C#6', 2), ...Array(8).fill([20, 0]), ...seq('A5 C#6 A5 C#6 A5 C#6', 2)] },
 };
 export const SFX_NAMES = Object.keys(FX);
+// ---------- i suoni del cartone (0.1.30): fischietto a coulisse, xilofono, trombetta con la sordina, molle e legnetti ----------
+// Ogni voce: [onda, inizio, durata, volume, [frequenze], opzioni]. Le frequenze si percorrono in fila, scivolando (fischietto) o a scatti (x = xilofono).
+const xilo30 = (ns, passo = .07, v = .3) => ns.split(' ').map((n, i) => ['x', i * passo, .22, v, [freq(midi(n))]]);
+let vuoleBuffi30 = () => false; // chi decide sta in cartone.js: questo file serve anche al 3D
+export function mettiBuffi30(f) { vuoleBuffi30 = f; }
+const BUFFI30 = {
+  salto: [['sine', 0, .2, .3, [380, 1180], { vib: 9 }]], doppio: [['sine', 0, .1, .26, [620, 1250]], ['sine', .1, .14, .28, [820, 1700], { vib: 14 }]], atterra: [['legno', 0, .05, .3, [210]], ['legno', .05, .04, .2, [160]]],
+  colpo: [['legno', 0, .07, .5, [820]], ['legno', .03, .09, .4, [430]]], colpaccio: [['legno', 0, .1, .6, [520]], ['triangle', .02, .25, .4, [210, 60]], ['soffio', 0, .12, .25, [1800]]], ahi: [['ottone', 0, .13, .3, [330, 300]], ['ottone', .15, .22, .3, [420, 210]]],
+  fiorino: xilo30('G6 C7', .06, .26), moneta: xilo30('E6 G6 C7', .05, .28), moneta9: xilo30('G6 C7', .05, .2), plin: xilo30('E7', .05, .22), rima: xilo30('E6 B6', .07), terzina: xilo30('C6 E6 G6 C7', .06), cura: xilo30('C6 E6 G6 B6 D7 G7', .045, .24), luce: xilo30('E6 G6 B6 E7', .05, .2), pagina: xilo30('D6 G6 A6 D7', .08), disco: xilo30('E6 A6 C7 E7 A7', .05),
+  menu: [['legno', 0, .03, .26, [1150]]], ok: xilo30('C6 G6', .07), no: [['ottone', 0, .17, .24, [233, 220]], ['ottone', .2, .3, .24, [185, 160]]],
+  molla: [['triangle', 0, .55, .42, [110, 300], { boing: 1 }]], gomma: [['sine', 0, .1, .22, [520, 1350]], ['sine', .1, .13, .22, [1350, 760], { vib: 30 }]], botta: [['triangle', 0, .35, .6, [150, 48]], ['soffio', 0, .16, .3, [900]]], tonfo: [['triangle', 0, .3, .6, [120, 44]]], boom: [['triangle', 0, .5, .7, [130, 36]], ['soffio', 0, .5, .4, [700]], ...xilo30('C4 G3', .1, .2)],
+  fionda: [['sine', 0, .75, .26, [1900, 420], { vib: 6 }]], verso: [['sine', 0, .12, .24, [1250, 640]]], scatto2: [['sine', 0, .14, .26, [700, 1900]]], campana: [0, .07, .14, .21, .28].map(t => ['x', t, .2, .2, [2350]]), telefono: [0, .06, .12, .18, .24, .3].map(t => ['x', t, .1, .18, [t * 100 % 12 ? 1760 : 2093]]),
+  svanisce: [['sine', 0, .09, .34, [420, 1500]], ['soffio', .06, .08, .2, [2600]]], bolla9: [['sine', 0, .07, .3, [300, 820]], ['sine', .11, .07, .26, [420, 1100]]], voce2: [['ottone', 0, .1, .16, [392, 440]]], voce3: [['ottone', 0, .13, .2, [196, 174]]], voce1: [['ottone', 0, .09, .15, [294, 330]]], faccia: [['ottone', 0, .12, .24, [300, 620]], ['legno', .13, .04, .3, [900]]],
+  trombetta: [['ottone', 0, .1, .25, [523]], ['ottone', .11, .1, .25, [523]], ['ottone', .22, .28, .28, [784, 780]]], struscia: [['soffio', 0, .07, .16, [1500]]], sbadiglio: [['ottone', 0, .7, .2, [200, 420]], ['ottone', .68, .5, .16, [420, 130]]],
+};
+function buffo30(L) {
+  if (!ac || ac.state !== 'running') return; const T0 = ac.currentTime + .004;
+  for (const [o, da, d, v, F, O = {}] of L) {
+    const T = T0 + da, G = ac.createGain(); G.connect(fxBus); G.gain.setValueAtTime(.0001, T); G.gain.linearRampToValueAtTime(v, T + (o === 'ottone' ? .025 : .006)); G.gain.exponentialRampToValueAtTime(.0008, T + d);
+    if (o === 'soffio') { const n = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), q = b.getChannelData(0); for (let i = 0; i < n; i++) q[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = F[0]; f.Q.value = .8; s.connect(f); f.connect(G); s.start(T); continue; }
+    const voci = o === 'x' ? [['sine', 1, 1], ['sine', 3.93, .28], ['triangle', 1, .22]] : o === 'legno' ? [['sine', 1, 1], ['square', 2.41, .18]] : o === 'ottone' ? [['sawtooth', 1, .5]] : [[o, 1, 1]];
+    for (const [w, m, a] of voci) {
+      const s = ac.createOscillator(), h = ac.createGain(); s.type = w; h.gain.value = a; s.frequency.setValueAtTime(F[0] * m, T); F.slice(1).forEach((f, i) => s.frequency.exponentialRampToValueAtTime(f * m, T + d * (i + 1) / (F.length - 1)));
+      if (O.vib || O.boing) { const l = ac.createOscillator(), k = ac.createGain(); l.frequency.setValueAtTime(O.boing ? 17 : 26, T); k.gain.setValueAtTime(O.boing ? 75 : O.vib, T); if (O.boing) k.gain.linearRampToValueAtTime(4, T + d); l.connect(k); k.connect(s.frequency); l.start(T); l.stop(T + d); }
+      if (o === 'ottone') { const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.2; f.frequency.setValueAtTime(420, T); f.frequency.linearRampToValueAtTime(1500, T + d * .45); f.frequency.linearRampToValueAtTime(500, T + d); s.connect(f); f.connect(h); } else s.connect(h);
+      h.connect(G); s.start(T); s.stop(T + d + .02);
+    }
+  }
+}
 // Un suono rotto non deve mai fermare il gioco: era così che si bloccava il Gran Premio (0.1.25).
-export function sfx(name) { try { if (CAMP[name] && campione(name)) return; suona(FX[name]); } catch (e) { console.error('suono ' + name + ': ' + e.message); } }
+export function sfx(name) { try { if (CAMP[name] && campione(name)) return; if (BUFFI30[name] && vuoleBuffi30()) { buffo30(BUFFI30[name]); return; } suona(FX[name]); } catch (e) { console.error('suono ' + name + ': ' + e.message); } }
 // ---------- voci registrate: otto kilohertz, sedici livelli, come una scheda sonora di una volta ----------
 const CAMP = {}, dove = {};
 const apri4 = b => { const s = atob(b), o = new Float32Array(s.length * 2); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); o[i * 2] = ((c >> 4) - 7.5) / 7.5; o[i * 2 + 1] = ((c & 15) - 7.5) / 7.5; } return o; };
