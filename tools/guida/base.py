@@ -9,7 +9,7 @@ def frase(s):  # dal maiuscolo del gioco al testo normale, coi nomi propri a pos
     import re
     s = str(s).lower(); s = re.sub(r'\{(\w+)\}', lambda m: {'a': 'SALTA', 'b': 'COLPO', 'c': 'CAMBIO', 'd': 'SUPER', 'e': 'SPECIALE', 'su': 'SU', 'giu': 'GIÙ', 'salto': 'SALTA', 'borsa': 'BORSA'}.get(m[1], m[1]), s)
     s = re.sub(r'(^|[.!?…] |« ?)([a-zà-ú])', lambda m: m[1] + m[2].upper(), s)
-    for n in NOMI: s = re.sub(r'(?<![\wà-ú])' + n.lower() + r'(?![\wà-ú])', n, s)
+    for n in NOMI: s = re.sub(r'(?<![\wà-ú])' + n.lower() + r'(?![\wà-ú])', n, s, flags=re.I)
     return s.replace(' :', ':').replace(' .', '.').replace(' ,', ',').replace("'", '’')
 titolo = lambda s: frase(s)
 def disegno(n):  # un pezzo del foglio 2.5D come immagine
