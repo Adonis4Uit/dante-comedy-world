@@ -1,0 +1,6 @@
+"""Dove stanno le parti di un modello pronto (tre/avanti/nome.binz): mezzo e spessore a ogni altezza, mani, gambe. Serve per mettere le ossa. misura26.py nome [cartella]"""
+import zlib, struct, json, sys, numpy as np
+n = sys.argv[1]; D = sys.argv[2] if len(sys.argv) > 2 else 'tre/avanti'; b = zlib.decompress(open(f'{D}/{n}.binz', 'rb').read()); hl = struct.unpack('<I', b[:4])[0]; h = json.loads(b[4:4 + hl]); V = np.frombuffer(b, np.uint8, h['nv'] * 28, 4 + hl).reshape(-1, 28); lo, hi = np.array(h['lo']), np.array(h['hi']); P = V[:, :6].copy().view('<u2').reshape(-1, 3) / 65535 * (hi - lo) + lo
+me = lambda m: '-' if m.sum() < 4 else f"x {P[m, 0].min():.3f}…{P[m, 0].max():.3f} ({(P[m, 0].min() + P[m, 0].max()) / 2:.3f})  z {P[m, 2].min():.3f}…{P[m, 2].max():.3f} ({(P[m, 2].min() + P[m, 2].max()) / 2:.3f})"
+for y in np.arange(.02, hi[1], .08): print(f'y {y:.2f} busto', me((abs(P[:, 1] - y) < .02) & (abs(P[:, 0]) < .3)), '| sinistra', me((abs(P[:, 1] - y) < .02) & (P[:, 0] > .01) & (P[:, 0] < .3)) if y < .5 else '')
+for x in np.arange(.2, hi[0], .05): m = (abs(P[:, 0] - x) < .015) & (P[:, 1] < 1.1) & (P[:, 1] > .4); print(f'x {x:.2f} braccio y {P[m, 1].min():.3f}…{P[m, 1].max():.3f} z {P[m, 2].min():.3f}…{P[m, 2].max():.3f} ({np.median(P[m, 2]):.3f})' if m.sum() > 3 else '')
