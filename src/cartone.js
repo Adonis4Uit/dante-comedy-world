@@ -1,0 +1,110 @@
+// Cartone anni '30 (0.1.30): la quarta grafica. Il motore è quello della 2.5D, ma i disegni sono d'inchiostro, tutto balla a tempo e sopra passa la pellicola.
+// Chi ha il disegno nuovo usa quello (museo/cartone.js); chi non ce l'ha viene inchiostrato qui, partendo dal disegno 2.5D.
+import { g, W, H, TILE, save, storeSave, SUP, mettiSuper, mettiCart30, mettiInchiostro, mettiVivo30, cartone, fonte, frameSize, hasFrame, FRAMES, mettiZ, setAtlas, atlas, leggera, svuota, rnd } from './core.js';
+import { app } from './scenes.js';
+import { tempo, grammofono30 } from './audio.js';
+import { caricaSuper } from './supera.js';
+
+export const INK30 = '#1a1018';
+// ---------- il pacchetto dei disegni ----------
+let SUP30 = null, SUP00 = null, attesa30 = null;
+const script30 = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+const apre30 = async i => { if (navigator.deviceMemory < 3 || !window.createImageBitmap) return i; try { return await createImageBitmap(i); } catch (e) { return i; } };
+export const pronto30 = () => !!SUP30;
+export function caricaCartone() {
+  if (SUP30) return Promise.resolve(true); if (attesa30) return attesa30;
+  attesa30 = (async () => {
+    if (!await caricaSuper()) throw 0; if (!window.DCW_CARTONE) { try { await script30('cartone.js'); } catch (e) { await script30('museo/cartone.js'); } }
+    const P = window.DCW_CARTONE, img = await Promise.all(P.img.map(s => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode() : Promise.resolve()).then(() => apre30(i), () => i).then(ok); i.onerror = no; i.src = s; })));
+    SUP00 = SUP; if (!SUP00.apre) SUP00.apre = {}; const n0 = SUP00.img.length; SUP00.img.push(...img); const f = Object.create(SUP00.f); for (const k in P.f) { const v = P.f[k].slice(); v[0] += n0; v.c30 = 1; f[k] = v; }
+    SUP30 = { f, img: SUP00.img, apre: SUP00.apre, base: SUP00 }; P.img = null; return true;
+  })().catch(() => { attesa30 = null; return false; });
+  return attesa30;
+}
+// Accende o spegne i disegni del cartone. Si chiama ogni volta che cambia la grafica.
+export function accendi30(si) { const v = !!(si && SUP30); mettiCart30(v); if (SUP30) mettiSuper(v ? SUP30 : SUP00); suono30(); }
+export const suono30 = () => grammofono30(cartone() && !save.nogrammo30);
+export const vuole30 = () => save.grafica === 32 && !!save.cart30;
+export function sincrono30(poi) { if (!vuole30()) { accendi30(false); return true; } if (SUP30) { accendi30(true); return true; } accendi30(false); caricaCartone().then(ok => { if (!ok) { save.cart30 = 0; storeSave(); } if (poi) poi(ok); }); return false; }
+// Quale grafica è accesa, col numero che si vede nei menu: 8, 16, 32 o 30.
+export const graficaOra = () => save.grafica === 32 ? (save.cart30 ? 30 : 32) : save.grafica === 8 ? 8 : 16;
+export function segnaGrafica(v) { save.cart30 = v === 30 ? 1 : 0; save.grafica = v === 30 ? 32 : v; }
+
+// ---------- l'inchiostratore ----------
+// Toglie le sfumature dipinte (tre tinte piatte), ripassa i bordi a china, mette il tratteggio nelle ombre e un contorno nero grosso attorno.
+function china30(im, X, Y, w, h, z, pieno) {
+  const P = pieno ? 0 : Math.ceil(z * .6) + 1, c = document.createElement('canvas'); c.width = w + P * 2; c.height = h + P * 2; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(im, X, Y, w, h, P, P, w, h);
+  const L = c.width, A = c.height, I = q.getImageData(0, 0, L, A), d = I.data, n = L * A, R = new Float32Array(n), V = new Float32Array(n), B = new Float32Array(n), r = Math.max(1, Math.round(z / 4));
+  // Media dei vicini: via la pittura, restano le macchie.
+  for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) { let a = 0, b = 0, e = 0, s = 0; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const u = x + i, v = y + j; if (u < 0 || v < 0 || u >= L || v >= A) continue; const p = (v * L + u) * 4, k = d[p + 3]; if (k < 90) continue; a += d[p] * k; b += d[p + 1] * k; e += d[p + 2] * k; s += k; } const m = y * L + x; if (s) { R[m] = a / s; V[m] = b / s; B[m] = e / s; } else R[m] = -1; }
+  const o = new Uint8ClampedArray(d.length), passo = z * 1.15, soglia = pieno ? 74 : 92;
+  for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) {
+    const m = y * L + x, p = m * 4, al = d[p + 3]; if (!al || R[m] < 0) continue; let a = R[m], b = V[m], e = B[m]; const mx = Math.max(a, b, e), mn = Math.min(a, b, e), S = (x1, y1) => { const k = y1 * L + x1; return x1 < 0 || y1 < 0 || x1 >= L || y1 >= A || R[k] < 0 ? m : k; }, s1 = S(x - r, y), s2 = S(x + r, y), s3 = S(x, y - r), s4 = S(x, y + r), D = (i, j) => Math.abs(R[i] - R[j]) + Math.abs(V[i] - V[j]) + Math.abs(B[i] - B[j]), bordo = D(s1, s2) + D(s3, s4);
+    const lu = a * .3 + b * .59 + e * .11, vic = ((R[s1] + R[s2] + R[s3] + R[s4]) * .3 + (V[s1] + V[s2] + V[s3] + V[s4]) * .59 + (B[s1] + B[s2] + B[s3] + B[s4]) * .11) / 4;
+    let ink = mx < 46 ? 1 : mx < 62 ? (62 - mx) / 16 : 0; if (bordo > soglia && lu <= vic + 5) ink = Math.max(ink, Math.min(1, (bordo - soglia) / 46)); if (pieno) ink *= .72;
+    const liv = mx > 196 ? 244 : mx > 128 ? 186 : mx > 84 ? 122 : 74, k = liv / (mx || 1), sat = pieno ? .84 : 1.06; a = (mx - (mx - a) * sat) * k; b = (mx - (mx - b) * sat) * k; e = (mx - (mx - e) * sat) * k;
+    if (pieno) { a = a * .8 + 44; b = b * .78 + 34; e = e * .76 + 40; } else if (liv <= 122 && ((x + y) % passo) < passo * .24) { a *= .62; b *= .58; e *= .6; }
+    a = a * 1.03 + 3; b = b * .99; e = e * .91 + 4; o[p] = a + (26 - a) * ink; o[p + 1] = b + (16 - b) * ink; o[p + 2] = e + (24 - e) * ink; o[p + 3] = al > 200 ? 255 : al;
+  }
+  I.data.set(o); q.putImageData(I, 0, 0); if (pieno) return [c, 0];
+  // Il contorno: la sagoma nera, spostata tutto attorno, sotto al disegno.
+  const s = document.createElement('canvas'); s.width = L; s.height = A; const t = s.getContext('2d'); t.drawImage(c, 0, 0); t.globalCompositeOperation = 'source-in'; t.fillStyle = INK30; t.fillRect(0, 0, L, A);
+  const f = document.createElement('canvas'); f.width = L; f.height = A; const u = f.getContext('2d'), R9 = z * .5; for (let i = 0; i < 12; i++) u.drawImage(s, Math.cos(i * .5236) * R9, Math.sin(i * .5236) * R9); u.drawImage(c, 0, 0); return [f, P];
+}
+const PIENI = /^(sfondi|speciale|copertine|tagli)\//;
+mettiInchiostro((k, v) => {
+  if (k === 'font' || k.startsWith('tasti')) return v; const m = v[4], z = v[3], f = FRAMES[k], X = m ? m[1] : v[1], Y = m ? m[2] : v[2], w = m ? m[3] : f[2] * z, h = m ? m[4] : f[3] * z, pieno = PIENI.test(k);
+  try { const [c, P] = china30(v[0], X, Y, w, h, z, pieno), ml = (m ? m[5] : 0) + P, mt = (m ? m[6] : 0) + P, s = [-1, 0, 0, c.width, c.height, ml, mt, z]; s.c30 = 2; return [c, ml, mt, z, s]; } catch (e) { return v; }
+});
+// Un pezzo che non è un fotogramma (cosa/…, _cima_…, _muro_…): il disegno del cartone, oppure quello 2.5D inchiostrato.
+const SCIOLTI = {}; svuota.push(() => { for (const k in SCIOLTI) delete SCIOLTI[k]; });
+export function pezzo30(k) { if (SCIOLTI[k]) return SCIOLTI[k]; const m = SUP.f[k]; if (!m) return null; const im = SUP.img[m[0]]; if (!im || typeof im === 'string') return null; if (m.c30) return (SCIOLTI[k] = [im, m[1], m[2], m[3], m[4]]); const muro = k[0] === '_', [c, P] = china30(im, m[1], m[2], m[3], m[4], 4, muro); return (SCIOLTI[k] = [c, P, P, m[3], m[4]]); }
+
+// ---------- tutto balla a tempo ----------
+// Il battito: q conta i quarti, u va da 0 a 1 dentro al quarto. Se la musica tace si balla lo stesso, a memoria.
+let finto30 = 0;
+export function battito30() { const k = tempo(), t = (k.t || 6) * 4, n = k.passo > 0 ? k.passo : finto30; return { q: Math.floor(n / t), u: n % t / t }; }
+const BALLO = [[/^scena\/(luna|albero|alberofinto|cespuglio|funghi|lapide|lampione|cartello|tronco|ragnatela|rose9|palloncini|pupazzo|arpa|busto)/, .05, .05], [/^scena\/(portale|porta|negozio|ponte|scala|binari|parete|finestra)/, 0, 0], [/^scena\/(colonna|panchina|libreria)/, .012, 0], [/^scena\//, .03, .02], [/^nemici\//, .05, 0], [/^(comparse|celebri|gente|ospiti|cart)\//, .035, .015], [/^(dante|bea|virgilio)\/(fermo|aspetta)/, .022, 0], [/^icone\/(rima|pagina|schiacciata|alloro|cuore)$/, 0, 0]], memoB = {};
+mettiVivo30(name => {
+  let b = memoB[name]; if (b === undefined) { b = BALLO.find(q => q[0].test(name)); b = memoB[name] = b && (b[1] || b[2]) ? b : /^(scena|nemici|comparse|celebri|cart)\//.test(name) ? [0, 0, 0] : 0; } if (!b || save.fermo30) return null;
+  const T = battito30(), m = T.q & 1 ? SUP.f[name + '#2'] : null, s = Math.sin(T.u * Math.PI * 2), k = b[1] * s, lato = (T.q & 1 ? 1 : -1) * Math.sin(T.u * Math.PI) * b[2]; if (!k && !lato && !m) return null; return { m: m && m.c30 ? m : null, sx: 1 - k * .7, sy: 1 + k, sk: lato };
+});
+
+// ---------- luci, ombre e sagome d'inchiostro ----------
+export function alone30(x, y, r, col, a) { g.save(); g.fillStyle = col; g.globalAlpha = Math.min(.3, a * .34); g.beginPath(); g.arc(x, y, r * .62, 0, 7); g.fill(); g.globalAlpha = Math.min(.4, a * .4); g.beginPath(); g.arc(x, y, r * .34, 0, 7); g.fill(); g.restore(); }
+export function ombra30(x, y, w, a) { g.save(); g.globalAlpha = Math.min(.8, a * 1.15); g.fillStyle = INK30; g.beginPath(); g.ellipse(x, y, w * .5, Math.max(1.2, w * .075), 0, 0, 7); g.fill(); g.restore(); }
+export function nera30(n) { const q = fonte(n), m = q[4], [w, h] = frameSize(n), c = document.createElement('canvas'), P = 10, z = 4; c.width = (w + P * 2) * z; c.height = (h + P * 2) * z; const x = c.getContext('2d'); x.imageSmoothingEnabled = true; if (m) x.drawImage(q[0], m[1], m[2], m[3], m[4], (P - m[5] / q[3]) * z, (P - m[6] / q[3]) * z, m[3] / q[3] * z, m[4] / q[3] * z); else x.drawImage(q[0], q[1], q[2], w * q[3], h * q[3], P * z, P * z, w * z, h * z); x.globalCompositeOperation = 'source-in'; x.fillStyle = INK30; x.fillRect(0, 0, c.width, c.height); c.p = P; return c; }
+
+// ---------- terreno ----------
+// Strisce larghe dieci mattonelle: l'erba sta sopra al muro, così la giunta non si vede. Dove non c'è la striscia nuova si inchiostra quella 2.5D.
+export function terra30(wd, tx, ty, X, Y) {
+  const d = wd.def, S = SUP.f['_terra30_' + d.biome], su = ty > 0 && wd.at(tx, ty - 1) !== '#'; let n = 0; while (n < 7 && wd.at(tx, ty - 1 - n) === '#') n++;
+  if (S) { const im = SUP.img[S[0]], z = S[7], T = 16 * z, k = ((tx % 10) + 10) % 10; g.drawImage(im, S[1] + k * T, S[2] + 22 * z + ((ty % 3) + 3) % 3 * T, T, T, X, Y, 16, 16); if (n > 1) { g.fillStyle = `rgba(34,10,34,${Math.min(.5, (n - 1) * .1)})`; g.fillRect(X, Y, 16, 16); } if (su) g.drawImage(im, S[1] + k * T, S[2], T, 22 * z, X, Y - 6, 16, 22); }
+  else { const B = pezzo30('_cima_' + d.biome), M = pezzo30('_muro_' + d.biome); if (!B || !M) return false; const k = ((tx % 5) + 5) % 5; if (su) g.drawImage(B[0], B[1] + k * 64, B[2], 64, 76, X, Y - 3, 16, 19); else { g.drawImage(M[0], M[1] + k * 64, M[2] + ((ty % 3) + 3) % 3 * 64, 64, 64, X, Y, 16, 16); if (n > 1) { g.fillStyle = `rgba(34,10,34,${Math.min(.5, (n - 1) * .1)})`; g.fillRect(X, Y, 16, 16); } } }
+  // I bordi che si vedono sono una riga di china, che ogni tanto trema.
+  g.fillStyle = INK30; const e = su ? 2 : 0, j = (tx * 7 + ty * 13) % 3 * .25; if (tx > 0 && wd.at(tx - 1, ty) !== '#') g.fillRect(X - .5, Y + e, 1.5 + j, 16 - e); if (tx < wd.w - 1 && wd.at(tx + 1, ty) !== '#') g.fillRect(X + 15 - j, Y + e, 1.5 + j, 16 - e); if (ty < wd.h - 1 && wd.at(tx, ty + 1) !== '#') g.fillRect(X - .5, Y + 15 - j, 17, 1.5 + j); return true;
+}
+// Le passerelle: un'asse sola lunga quanto serve, con la faccia in mezzo e le mani ai capi.
+export function asse30(wd, tx, ty, X, Y, primo) {
+  const m = SUP.f[wd.def.plat]; if (!m || !m.c30) return false; let l = 0, n = 1; while (wd.at(tx - l - 1, ty) === '=') l++; if (l && !primo) return true; while (wd.at(tx + n, ty) === '=') n++; n += l; const im = SUP.img[m[0]], z = m[7], h = m[4] / z, L = n * 16, x0 = X - l * 16 - 3, w = L + 6, y = Y - m[6] / z, B = battito30(), dy = Math.sin(B.u * 6.283) * .35, a = Math.min(w / 2, 15), c = a * z, f = Math.min(20, w - a * 2), M = m[3];
+  const sx = (w - a * 2 - f) / 2, P = (o, lw, x, ww) => { if (ww > .2) g.drawImage(im, m[1] + o, m[2], lw, m[4], x, y + dy, ww + .15, h); }; P(0, c, x0, a); if (sx > 0) { P(c, 6 * z, x0 + a, sx); P(M - c - 6 * z, 6 * z, x0 + w - a - sx, sx); } if (f > 0) P(M / 2 - f * z / 2, f * z, x0 + w / 2 - f / 2, f); P(M - c, c, x0 + w - a, a); return true;
+}
+
+// ---------- la pellicola ----------
+export const FILM30 = [['', 'A COLORI'], ['nero', 'NERO SERIO'], ['seppia', 'SEPPIA 1928']];
+export const film30 = () => FILM30.find(q => q[0] === (save.film30 || '')) || FILM30[0];
+const PEL = {}; svuota.push(() => { for (const k in PEL) delete PEL[k]; });
+function grana30() { const c = document.createElement('canvas'); c.width = 480; c.height = 270; const q = c.getContext('2d'), I = q.createImageData(480, 270), d = I.data; for (let i = 0; i < d.length; i += 4) { const v = Math.random(); d[i] = d[i + 1] = d[i + 2] = v < .5 ? 0 : 255; d[i + 3] = Math.random() * 30; } q.putImageData(I, 0, 0); return c; }
+function cornice30() { const c = document.createElement('canvas'); c.width = 640; c.height = 360; const q = c.getContext('2d'), G = q.createRadialGradient(320, 180, 190, 320, 180, 400); G.addColorStop(0, 'rgba(26,14,22,0)'); G.addColorStop(.6, 'rgba(26,14,22,.14)'); G.addColorStop(1, 'rgba(20,8,16,.66)'); q.fillStyle = G; q.fillRect(0, 0, 640, 360); return c; }
+export function pellicola30() {
+  finto30++; if (!cartone()) return; const t = app.t, F = Math.floor(t / 5), f = save.film30 || ''; g.save(); g.setTransform(g.getTransform());
+  if (f) { g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H); if (f === 'seppia') { g.globalCompositeOperation = 'color'; g.globalAlpha = .62; g.fillStyle = '#a8743c'; g.fillRect(0, 0, W, H); } else { g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .5; g.fillStyle = '#20141c'; g.fillRect(0, 0, W, H); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+  if (!save.nograffi30) {
+    const V = n => { const s = Math.sin(F * 12.9898 + n * 78.233) * 43758.5453; return s - Math.floor(s); }, A = PEL.grana || (PEL.grana = grana30()), ox = V(1) * 160, oy = V(2) * 90; g.globalAlpha = leggera ? .5 : .8; g.drawImage(A, ox, oy, 320, 180, 0, 0, W, H); g.globalAlpha = 1;
+    // Graffi dritti, peli e macchioline: pochi, e mai fermi nello stesso posto.
+    for (let i = 0; i < 2; i++) if (V(10 + i) > .62) { g.fillStyle = V(20 + i) > .5 ? 'rgba(255,246,224,.3)' : 'rgba(20,8,14,.34)'; g.fillRect(V(30 + i) * W, 0, .45, H); } for (let i = 0; i < 4; i++) if (V(40 + i) > .55) { g.fillStyle = V(50 + i) > .4 ? 'rgba(24,10,18,.55)' : 'rgba(255,248,230,.5)'; g.beginPath(); g.arc(V(60 + i) * W, V(70 + i) * H, .4 + V(80 + i) * .9, 0, 7); g.fill(); }
+    if (V(90) > .8) { const x = V(91) * W, y = V(92) * H; g.strokeStyle = 'rgba(24,10,18,.5)'; g.lineWidth = .4; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 6, y - 7 * V(93), x + 12 * V(94), y + 5); g.stroke(); }
+    if (!save.still) { g.fillStyle = `rgba(20,8,14,${V(95) * .045})`; g.fillRect(0, 0, W, H); } g.drawImage(PEL.cornice || (PEL.cornice = cornice30()), 0, 0, W, H);
+  }
+  g.restore();
+}

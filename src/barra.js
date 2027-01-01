@@ -1,6 +1,6 @@
 // La barra in alto (0.1.15): più grande, con scritto cosa sono le cose. Sul telefono in verticale sta fuori dallo schermo di gioco e non copre niente,
 // messaggi compresi; sul computer e in orizzontale resta dentro, in una riga sola.
-import { g, W, H, Z, buf, PAL, spr, sprPart, sprFeet, rect, text, textC, wrap, dev, save, storeSave, clamp, hasFrame, frameSize, app, fonte } from './core.js';
+import { g, W, H, Z, buf, PAL, spr, sprPart, sprFeet, rect, text, textC, wrap, dev, save, storeSave, clamp, hasFrame, frameSize, app, fonte, cartone } from './core.js';
 import { ARMI, centra, inMano, tasca, DI } from './armi.js';
 import { Play, TROFEI, nPagine } from './scenes.js';
 import { messaggio, CORNICE, mettiAlto } from './messaggi.js';
@@ -30,6 +30,7 @@ export const VESTIB = [
   { v: 'codice', n: 'CODICE MINIATO', d: 'ORO E BLU OLTREMARE, CON LE FOGLIOLINE.', c: '#d0a030', f: '#141c4c', s: '#f8e0a0', orn: 'foglie' },
   { v: 'fiamme', n: 'FIAMME ETERNE', d: 'SOTTO ALLA BARRA BRUCIA DAVVERO.', c: '#d04810', f: '#1c0804', s: '#ffb868', orn: 'fiamme' },
   { v: 'cocito', n: 'GHIACCIO DI COCITO', d: 'GHIACCIOLI CHE GOCCIOLANO SUI NEMICI. QUASI.', c: '#5c9ccc', f: '#081c30', s: '#c0ecff', orn: 'ghiaccio' },
+  { v: 'teatro', n: 'SIPARIO ROSSO', d: 'VELLUTO E FRANGE D\'ORO, COME AL CINEMA NEL 1930.', c: '#d8a048', f: '#2c1018', s: '#f8e4bc', orn: 'sipario' },
   { v: 'marmo', n: 'MARMO DEL PARADISO', d: 'BIANCO, ORO E MOLTA PUZZA SOTTO AL NASO.', c: '#c8c0b0', f: '#343044', s: '#fff4d8', orn: 'perle' },
 ];
 // Un vestito per cerchio (0.1.27): il materiale è quello del posto.
@@ -39,11 +40,12 @@ const CERCHIB27 = {
 };
 let VB9 = VESTIB[0], giro9b = 0;
 export const vesteBarra = () => VESTIB.find(q => q.v === (save.vestebar || '')) || VESTIB[0];
-const vesteQui27 = () => { const v = vesteBarra(), s = app.scene; return v.v || !(s instanceof Play) ? v : CERCHIB27[s.def.cerchio || s.def.id] || CERCHIB27[s.def.biome] || v; };
+const vesteQui27 = () => { const v = vesteBarra(), s = app.scene; return !v.v && cartone() ? VESTIB.find(q => q.v === 'teatro') : v.v || !(s instanceof Play) ? v : CERCHIB27[s.def.cerchio || s.def.id] || CERCHIB27[s.def.biome] || v; };
 export function cambiaVeste(d) { const i = VESTIB.indexOf(vesteBarra()); save.vestebar = VESTIB[(i + d + VESTIB.length) % VESTIB.length].v; storeSave(); }
 // Il bordo di sotto: pochi punti, animati, mai più bassi di sei.
 function orloBarra(t) {
   const o = VB9.orn, Y = 22; if (!o) return; rect(0, Y, W, 1, VB9.c); if (o === 'fiamme') { for (let x = 0; x < W; x += 4) { const h = 2 + Math.round((Math.sin(x * .31 + t * .21) + Math.sin(x * .17 - t * .13) + 2) * 1.1); rect(x, Y + 1, 4, h, '#e05010'); rect(x + 1, Y + 1, 2, h - 1, '#ffb020'); if (h > 4) rect(x + 1, Y + 1, 1, 1, '#fff0a0'); } }
+  else if (o === 'sipario') { for (let x = 0, i = 0; x < W; x += 16, i++) { const b = Math.sin(t * .05 + i * .9) * .5; g.fillStyle = '#1a1018'; g.beginPath(); g.ellipse(x + 8, Y, 8.6, 5.2 + b, 0, 0, Math.PI); g.fill(); g.fillStyle = i & 1 ? '#b02430' : '#c83038'; g.beginPath(); g.ellipse(x + 8, Y, 7.6, 4.2 + b, 0, 0, Math.PI); g.fill(); g.fillStyle = '#f0b840'; for (let k = 0; k < 5; k++) { const a = .35 + k * .61; g.beginPath(); g.arc(x + 8 + Math.cos(a) * 7.4, Y + Math.sin(a) * (4.3 + b), .75, 0, 7); g.fill(); } } rect(0, Y, W, 1, '#1a1018'); }
   else if (o === 'ghiaccio') { for (let x = 0; x < W; x += 7) { const h = 2 + ((x * 13) % 5); rect(x + 1, Y + 1, 4, 1, '#e8fcff'); for (let i = 0; i < h; i++) rect(x + 2 + (i > h * .6 ? 1 : 0), Y + 1 + i, i > h * .6 ? 1 : 2, 1, i & 1 ? '#a8e4ff' : '#e8fcff'); const k = (t + x * 31) % 260; if (k < 30 && x % 21 === 0) rect(x + 2, Y + 3 + h + k * .5, 1, 2, '#c0f0ff'); } }
   else if (o === 'borchie') { rect(0, Y + 1, W, 2, '#6c3c14'); for (let x = 5; x < W; x += 16) { rect(x - 2, Y, 5, 4, 'k'); rect(x - 1, Y, 3, 3, '#e0a050'); rect(x - 1, Y, 1, 1, '#fff0c0'); } }
   else if (o === 'smalti') { for (let x = 4, i = 0; x < W; x += 9, i++) { rect(x - 3, Y, 6, 4, 'k'); rect(x - 2, Y, 4, 3, VB9.arco[i % 9]); if (((t >> 3) + i) % 24 === 0) rect(x - 2, Y, 4, 3, 'w'); } }

@@ -8,6 +8,7 @@ import { tasto, tastoW } from './quadri.js';
 import { rifai } from './pacchi.js';
 import { statoS } from './supera.js';
 import { immagini } from './pelle.js';
+import { graficaOra, segnaGrafica, accendi30, pronto30, caricaCartone, sincrono30 } from './cartone.js';
 
 const COLS = { dante: 'r', bea: 'p', virgilio: 'c' }, CHI5 = { dante: 'DANTE', bea: 'BEATRICE', virgilio: 'VIRGILIO' };
 // Disegna un'icona ingrandita, centrata.
@@ -46,11 +47,12 @@ export const GRAFICHE = [
   { v: 8, n: '8 BIT', d: 'COME UNA VOLTA. NOSTALGIA GRATIS.' },
   { v: 16, n: '16 BIT', d: 'IL DOPPIO DEI PIXEL. E DEL NASO.' },
   { v: 32, n: 'SUPER 2.5D', d: 'STATUE VIVE, LUCI VERE.' },
+  { v: 30, n: 'CARTONE', d: 'ANNI \'30: INCHIOSTRO, E TUTTO BALLA.' },
 ];
-export function mettiGrafica(v) { if ((save.grafica === 8 ? 8 : save.grafica) === v) return; save.grafica = v; storeSave(); rifai(); if (app.fit) app.fit(); }
+export function mettiGrafica(v) { if (graficaOra() === v) return; segnaGrafica(v); storeSave(); rifai(); if (app.fit) app.fit(); }
 export class SceltaGrafica {
   get tasti() { return { a: 'GIOCA', b: 'INDIETRO' }; }
-  constructor(poi, indietro) { this.poi = poi; this.indietro = indietro; this.t = 0; this.i = Math.max(0, GRAFICHE.findIndex(q => q.v === (save.grafica === 8 ? 8 : save.grafica))); this.lama = 99; app.ui = 'menu'; this.foto = anteprime(Math.floor((W - 16) / GRAFICHE.length) - 12, 64); save.graficaScelta = 1; }
+  constructor(poi, indietro) { this.poi = poi; this.indietro = indietro; this.t = 0; this.i = Math.max(0, GRAFICHE.findIndex(q => q.v === graficaOra())); this.lama = 99; app.ui = 'menu'; this.foto = anteprime(Math.floor((W - 16) / GRAFICHE.length) - 12, 64); save.graficaScelta = 1; }
   metti(i) { if (i === this.i) return; const c = document.createElement('canvas'); c.width = buf.width; c.height = buf.height; c.getContext('2d').drawImage(buf, 0, 0); this.prima = c; this.lama = 0; this.i = i; mettiGrafica(GRAFICHE[i].v); sfx('riff'); }
   tap(x, y) { const n = GRAFICHE.length, w = (W - 16) / n, k = Math.floor((x - 8) / w); if (y > 26 && y < 146 && k >= 0 && k < n) { if (k !== this.i) { this.metti(k); return false; } return true; } if (y >= 146) return true; if (x > 250 && y < 22 && this.indietro) { sfx('menu'); go(this.indietro); } return false; }
   step() { this.t++; this.lama++; const n = GRAFICHE.length; if (this.t < 10) return; if (hit.left) this.metti((this.i + n - 1) % n); if (hit.right) this.metti((this.i + 1) % n); if ((hit.b || hit.start) && this.indietro) { sfx('menu'); go(this.indietro); return; } if (hit.a) { sfx('ok'); storeSave(); this.poi(); } }

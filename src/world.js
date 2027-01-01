@@ -1,7 +1,8 @@
 // Mondo: mappa, urti, telecamera, particelle, disegno dello sfondo.
+import { asse30 } from './cartone.js';
 import { terraS, ombreMuri, alone, volumeS, buioS, cosaS } from './supera.js';
 import { drawAcqua9, drawAcquaS } from './cura.js';
-import { g, W, H, TILE, PAL, spr, sprPart, sprFeet, sprBody, rect, text, hasFrame, frameSize, clamp, rnd, overlap, save, svuota, sedici, superG, pulviscolo } from './core.js';
+import { g, W, H, TILE, PAL, spr, sprPart, sprFeet, sprBody, rect, text, hasFrame, frameSize, clamp, rnd, overlap, save, svuota, sedici, superG, pulviscolo, cartone } from './core.js';
 import { DECO, MAKE } from './actors.js';
 import { flusso9 } from './viaggi.js';
 import { corrente, drawCorrente, drawVagone, drawPennarello } from './ambienti.js';
@@ -180,7 +181,7 @@ export class World {
         if (c === '?') { rect(X, Y, 16, 1, 'w'); rect(X, Y + 1, 16, 4, (this.t >> 3) & 1 ? 'c' : 'y'); rect(X, Y + 5, 16, 1, 'k'); continue; }
         if (d.plat === 'nuvola') {
           let l = 0, n = 1; while (this.at(tx - l - 1, ty) === '=') l++; while (this.at(tx + n, ty) === '=') n++; n += l; const q = nuvolone(n); g.drawImage(q, l * 16 * q.z, 0, 16 * q.z, 16 * q.z, X, Y - 2, 16, 16);
-        } else { const l = this.at(tx - 1, ty) === '=', r = this.at(tx + 1, ty) === '='; sprPart(d.plat, l && r ? 16 : l ? 32 : 0, 0, 16, 8, X, Y); }
+        } else if (c === '=' && cartone() && asse30(this, tx, ty, X, Y, tx === x0)) continue; else { const l = this.at(tx - 1, ty) === '=', r = this.at(tx + 1, ty) === '='; sprPart(d.plat, l && r ? 16 : l ? 32 : 0, 0, 16, 8, X, Y); }
       } else if (c === '^') spr(d.spike || 'spine1', X, Y);
       else if (c === 'w') { if (superG()) ac = true; else drawAcqua9(this, tx, ty, X, Y); }
       else if (c === 'X') spr('crepa', X, Y);

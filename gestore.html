@@ -123,6 +123,12 @@ const sedici = () => (epoca || save.grafica) !== 8;
 let SUP = null;
 const superG = () => !!SUP && (epoca || save.grafica) === 32;
 function mettiSuper(o) { SUP = o; }
+// Cartone anni '30 (0.1.30): sta sopra alla 2.5D. Chi inchiostra i disegni vecchi e chi li fa ballare si iscrive da cartone.js.
+let cart30 = false, inch30 = null, vivo30 = null, balla30 = null;
+function mettiCart30(v) { cart30 = v; }
+function mettiInchiostro(f) { inch30 = f; }
+function mettiVivo30(f) { vivo30 = f; }
+const cartone = () => cart30 && superG();
 let vestiS = null; // chi veste gli eroi anche a quattro punti per punto (pacchi.js)
 function mettiVestiS(f) { vestiS = f; }
 // Il gioco ragiona sempre in 320x180: cambia solo quanti punti veri ci sono per ogni punto.
@@ -172,7 +178,10 @@ function dimentica(w) { const mio = k => k.startsWith(w + '/') || k.startsWith('
 let vera29 = false;
 function fonteVera(k) { const M9 = epoca ? fontiE[epoca] : fonti, v = M9[k]; delete M9[k]; vera29 = true; let r; try { r = fonte(k); } finally { vera29 = false; } if (v) M9[k] = v; else delete M9[k]; return r; }
 function fonte(k) {
-  const M9 = epoca ? fontiE[epoca] : fonti; if (M9[k]) return M9[k]; if (eroeSu && !vera29) { const v = eroeSu(k, superG() ? 32 : sedici() ? 16 : 8); if (v) return (M9[k] = v); } if (superG()) { const s = SUP.f[k]; if (s && uguale0(k) && prontaS(s)) return (M9[k] = [SUP.img[s[0]], s[1] + s[5], s[2] + s[6], s[7] || 4, s]); if (vestiS && atlas !== base) { const v = vestiS(k); if (v) return (M9[k] = v); } }
+  const M9 = epoca ? fontiE[epoca] : fonti; if (M9[k]) return M9[k]; const v = fonteNuda(k, M9); return cart30 && inch30 && superG() && !(v[4] && v[4].c30) ? (M9[k] = inch30(k, v)) : v;
+}
+function fonteNuda(k, M9) {
+  if (eroeSu && !vera29) { const v = eroeSu(k, superG() ? 32 : sedici() ? 16 : 8); if (v) return (M9[k] = v); } if (superG()) { const s = SUP.f[k]; if (s && (s.c30 || uguale0(k)) && prontaS(s)) return (M9[k] = [SUP.img[s[0]], s[1] + s[5], s[2] + s[6], s[7] || 4, s]); if (vestiS && atlas !== base) { const v = vestiS(k); if (v) return (M9[k] = v); } }
   const f = FRAMES[k], bella = sedici(), faccia = VOLTI_HD.test(k); if (!bella && !faccia) return (M9[k] = [atlas, f[0], f[1], 1]);
   const hd = HDF[k], o = ORIG[k], w = f[2] * 2, h = f[3] * 2; if (!lett) lett = atlas === base ? orig || (orig = leggi(base, base.width, base.height)) : leggi(atlas, atlas.width, atlas.height); let a = null, z = null;
   if (hd && o && o[0] === f[0] && o[1] === f[1] && fogliHD[hd[0]]) {
@@ -217,9 +226,10 @@ function spr(name, x, y, flip = false, tint = null, flipY = false) {
   name = AL9[name] || name;
   const f = FRAMES[name];
   if (!f) { mancanti[name] = (mancanti[name] | 0) + 1; return; } // niente quadratini viola: i nomi che mancano si leggono dalle prove
+  if (cart30 && vivo30 && !balla30 && superG()) { const v = vivo30(name); if (v) { balla30 = v; const X = Math.round(x) + f[2] / 2, Y = Math.round(y) + f[3]; g.save(); g.transform(v.sx, 0, -v.sk, v.sy, X - X * v.sx + Y * v.sk, Y - Y * v.sy); spr(name, x, y, flip, tint, flipY); g.restore(); balla30 = null; return; } }
   x = Math.round(x); y = Math.round(y);
   if (x > W || y > H || x + f[2] < 0 || y + f[3] < 0) return;
-  const q = fonte(name); let src = tint ? tinted(name, tint) : q[0], m = q[4];
+  const q = fonte(name); let src = tint ? tinted(name, tint) : q[0], m = q[4]; if (balla30 && balla30.m && !tint) { m = balla30.m; src = SUP.img[m[0]]; }
   if (filoB && codaB && !flipY && name.startsWith('bea/')) { g.save(); g.translate(x + (flip ? f[2] : 0), y); if (flip) g.scale(-1, 1); const z = m ? 4 : q[3], fatto = m ? (m[7] || 4) === 4 && codaB(name, filoB, src, tint ? 0 : m[1], tint ? 0 : m[2], m[3], m[4], 4, -m[5] / 4, -m[6] / 4, m[3] / 4, m[4] / 4) : codaB(name, filoB, src, tint ? 0 : q[1], tint ? 0 : q[2], f[2] * z, f[3] * z, z, 0, 0, f[2], f[3]); g.restore(); if (fatto) return; }
   if (m) { if ((nitido9 || fine9) && !tint && superG() && src === SUP.img[m[0]]) { const h = otto9(name, m); if (h) { src = SUP.img[h[0]]; m = h; } } const z9 = m[7] || 4, a = m[5] / z9, b = m[6] / z9, w = m[3] / z9, h = m[4] / z9, X = tint ? 0 : m[1], Y = tint ? 0 : m[2]; if (!flip && !flipY) { g.drawImage(src, X, Y, m[3], m[4], x - a, y - b, w, h); return; } g.save(); g.translate(x + (flip ? f[2] : 0), y + (flipY ? f[3] : 0)); g.scale(flip ? -1 : 1, flipY ? -1 : 1); g.drawImage(src, X, Y, m[3], m[4], -a, -b, w, h); g.restore(); return; }
   const sx = tint ? 0 : q[1], sy = tint ? 0 : q[2], sw = f[2] * q[3], sh = f[3] * q[3];
@@ -249,8 +259,8 @@ function fontCanvas(color) {
   if (fontCache[color]) return fontCache[color];
   const f = FRAMES.font, s = fonte('font'), c = document.createElement('canvas');
   const zf = superG() ? Math.max(4, fine9) : 2; c.width = f[2] * zf; c.height = f[3] * zf; c.z = zf;
-  const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
-  x.drawImage(s[0], s[1], s[2], f[2] * s[3], f[3] * s[3], 0, 0, c.width, c.height);
+  const x = c.getContext('2d'), L30 = cartone() && !save.font30 && SUP.f._font30; x.imageSmoothingEnabled = !!L30; x.imageSmoothingQuality = 'high';
+  if (L30) x.drawImage(SUP.img[L30[0]], 0, 0, L30[3], L30[4], 0, 0, c.width, c.height); else x.drawImage(s[0], s[1], s[2], f[2] * s[3], f[3] * s[3], 0, 0, c.width, c.height);
   x.globalCompositeOperation = 'source-in';
   x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
   return (fontCache[color] = c);
@@ -283,6 +293,7 @@ function wrap(s, cols) {
 function tondaS(x, y, w, h, r, c, bordo) { g.beginPath(); r = Math.min(r, w / 2, h / 2); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); if (c) { g.fillStyle = PAL[c] || c; g.fill(); } if (bordo) { g.strokeStyle = PAL[bordo] || bordo; g.stroke(); } }
 function lustroS(x, y, w, h, a = 1) { const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, `rgba(255,255,255,${.34 * a})`); G.addColorStop(.3, `rgba(255,255,255,${.06 * a})`); G.addColorStop(.62, 'rgba(0,0,10,0)'); G.addColorStop(1, `rgba(0,0,10,${.42 * a})`); g.fillStyle = G; }
 function panel(x, y, w, h, border = 'w', fill = 'k') {
+  if (cartone()) { g.save(); tondaS(x + 1.4, y + 2, w, h, 6, 'rgba(20,8,16,.5)'); tondaS(x, y, w, h, 6, '#1a1018'); tondaS(x + 1.6, y + 1.6, w - 3.2, h - 3.2, 4.8, border); tondaS(x + 3, y + 3, w - 6, h - 6, 3.8, '#1a1018'); tondaS(x + 3.9, y + 3.9, w - 7.8, h - 7.8, 3.2, fill); g.restore(); return; }
   if (superG()) { g.save(); tondaS(x + .5, y + 1.6, w, h, 5, 'rgba(0,0,8,.4)'); tondaS(x, y, w, h, 5, 'k'); tondaS(x + .75, y + .75, w - 1.5, h - 1.5, 4.4, border); tondaS(x + .75, y + .75, w - 1.5, h - 1.5, 4.4); lustroS(x, y, w, h, 1.3); g.fill(); tondaS(x + 2.5, y + 2.5, w - 5, h - 5, 3, 'k'); tondaS(x + 3, y + 3, w - 6, h - 6, 2.6, fill); tondaS(x + 3, y + 3, w - 6, h - 6, 2.6); const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, 'rgba(160,140,255,.2)'); G.addColorStop(.5, 'rgba(120,100,220,.06)'); G.addColorStop(1, 'rgba(0,0,10,.25)'); g.fillStyle = G; g.fill(); g.restore(); return; }
   rect(x, y, w, h, 'k'); rect(x + 1, y + 1, w - 2, h - 2, border); rect(x + 3, y + 3, w - 6, h - 6, fill);
   for (const [a, b] of [[x + 1, y + 1], [x + w - 2, y + 1], [x + 1, y + h - 2], [x + w - 2, y + h - 2]]) rect(a, b, 1, 1, 'k');

@@ -35,7 +35,7 @@ export function initAudio() {
   for (const d of [.125, .25, .5]) duties[d] = pulseWave(d);
   ch = { p1: voice('pulse', musicBus), p2: voice('pulse', musicBus), tr: voice('tri', musicBus), no: voice('noise', musicBus) };
   sfxCh = { p: voice('pulse', fxBus), n: voice('noise', fxBus) };
-  ac.resume(); nextT = ac.currentTime + .06;
+  ac.resume(); nextT = ac.currentTime + .06; if (rag30) grammofono30(true);
   timer = setInterval(pump, 25);
 }
 export function setMute(m) { muted = m; if (master) master.gain.value = m ? 0 : .5; }
@@ -287,16 +287,30 @@ export function play(name) {
 }
 // Versione punk: stessa melodia, più svelta, con chitarra ritmica e batteria. Si accende quando guida Beatrice.
 const PUNK_NO = { 16: drums('k.h.s.h.kkh.s.hh', 1), 12: drums('k.h.s.k.h.s.', 1) }, giaPunk = new Set(['punk', 'angelica', 'boss', 'sigla', 'fumetto', 'titolo']);
-const fuori = () => punk && song && !song.s.once && !song.s.noPunk && !giaPunk.has(songName);
-function traccia(s, c) { const a = s.p2.ac; if (inMix()) { if (c === 'no') return DISCO9[a.bar] || s.no; if (c === 'p2') return s.p2m || (s.p2m = arp(a.s, a.bar, '01213121', 5)); if (c === 'tr') return s.trm || (s.trm = arp(a.s, a.bar, '0.3.0.3.', 2)); return s[c]; } if (!fuori() || !a) return s[c]; if (c === 'no') return PUNK_NO[a.bar] || s.no; if (c === 'p2') return s.p2k || (s.p2k = arp(a.s, a.bar, '0-0-1-0-0-0-1-0-', 3)); return s[c]; }
+// Cartone anni '30 (0.1.30): la stessa melodia suonata dall'orchestrina del cinema muto: basso che fa «um-pa», banjo in levare, spazzole, ottavi zoppicanti e un grammofono che gracchia.
+let rag30 = false, tromba30 = null; const RAG_NO = { 16: drums('k.h.s.h.k.h.s.hh', 1), 12: drums('k.h.s.h.s.h.', 1), 8: drums('k.h.s.hh', 1) };
+const inRag = () => rag30 && song && !song.s.once && song.s.p2.ac;
+const fuori = () => punk && !inRag() && song && !song.s.once && !song.s.noPunk && !giaPunk.has(songName);
+function traccia(s, c) { const a = s.p2.ac; if (inRag() && !inMix()) { if (c === 'no') return RAG_NO[a.bar] || s.no; if (c === 'tr') return s.tr30 || (s.tr30 = arp(a.s, a.bar, '0-......2-......'.slice(0, a.bar === 12 ? 12 : 16), 2)); if (c === 'p2') return s.p230 || (s.p230 = arp(a.s, a.bar, a.bar === 12 ? '....0.1.2.1.' : '....0.1.....1.2.', 4)); return s[c]; } if (inMix()) { if (c === 'no') return DISCO9[a.bar] || s.no; if (c === 'p2') return s.p2m || (s.p2m = arp(a.s, a.bar, '01213121', 5)); if (c === 'tr') return s.trm || (s.trm = arp(a.s, a.bar, '0.3.0.3.', 2)); return s[c]; } if (!fuori() || !a) return s[c]; if (c === 'no') return PUNK_NO[a.bar] || s.no; if (c === 'p2') return s.p2k || (s.p2k = arp(a.s, a.bar, '0-0-1-0-0-0-1-0-', 3)); return s[c]; }
 // Il remix (0.1.13): stessa melodia, batteria da discoteca, arpeggio fitto e basso che rimbalza.
 let mixS = null; const DISCO9 = { 16: drums('k.h.s.hhk.hks.hh', 1), 12: drums('k.hhs.k.hhs.', 1), 8: drums('k.hhs.hh', 1) };
 export function remixa(on) { const v = on ? songName : null; if (v !== mixS) mixS = v; }
 const inMix = () => mixS && mixS === songName && song && !song.s.once && song.s.p2.ac;
 export const remixOra = () => !!inMix();
 export function stile(on) {
-  if (on === punk) return; punk = on; if (!song || song.s.once) return;
+  if (on === punk) return; punk = on; riallinea30();
+}
+// Cambia l'arrangiamento senza perdere il punto della melodia.
+function riallinea30() {
+  if (!song || song.s.once) return;
   for (const c of ['p1', 'p2', 'tr', 'no']) { const L = traccia(song.s, c), q = song.st[c]; let tot = 0; for (const n of L) tot += n.len; let r = passo % (tot * song.s.t), i = 0; while (r >= L[i].len * song.s.t) { r -= L[i].len * song.s.t; i++; } q.i = i - 1; q.left = 0; if (r > 0) { q.i = i; q.left = L[i].len * song.s.t - r; q.n = null; q.len = q.left; q.age = 0; } }
+}
+export function grammofono30(on) {
+  on = !!on; if (on !== rag30) { rag30 = on; riallinea30(); } if (!ac || !musicBus) return; if (on && !tromba30) {
+    const a = ac.createBiquadFilter(), b = ac.createBiquadFilter(), m = ac.createBiquadFilter(), k = ac.createGain(), n = ac.sampleRate * 3, B = ac.createBuffer(1, n, ac.sampleRate), d = B.getChannelData(0), f = ac.createBufferSource(); a.type = 'highpass'; a.frequency.value = 230; b.type = 'lowpass'; b.frequency.value = 3600; m.type = 'peaking'; m.frequency.value = 1500; m.gain.value = 5;
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * .05; for (let i = 0; i < 46; i++) { const p = Math.floor(Math.random() * (n - 90)), v = .2 + Math.random() * .8; for (let j = 0; j < 60; j++) d[p + j] += (Math.random() * 2 - 1) * v * (1 - j / 60); } f.buffer = B; f.loop = true; k.gain.value = .05; f.connect(k); k.connect(a); a.connect(m); m.connect(b); b.connect(master); f.start(); tromba30 = { a, k, f };
+  }
+  try { musicBus.disconnect(); } catch (e) { } if (on) { musicBus.connect(tromba30.a); tromba30.k.disconnect(); tromba30.k.connect(musicBus); } else { musicBus.connect(master); if (tromba30) tromba30.k.disconnect(); }
 }
 // Una nota di chitarra intonata con l'accordo che sta suonando: k sale lungo l'accordo.
 export function nota(k, lunga) {
@@ -316,7 +330,7 @@ function pump() {
   if (!ac || ac.state !== 'running') return;
   const T = ac.currentTime; if (nextT < T + .004) nextT = T + .03; if (!song || nextT >= T + ANTICIPO23) return;
   if (coda23 > T) for (const c in ch) ch[c].gain.cancelScheduledValues(coda23 - .001);
-  while (nextT < T + ANTICIPO23) { frame(nextT); nextT += fuori() ? .0143 : 1 / 60; }
+  while (nextT < T + ANTICIPO23) { frame(nextT); nextT += fuori() ? .0143 : inRag() ? (passo % (4 * song.s.t) < 2 * song.s.t ? 1.2 : .8) / 60 : 1 / 60; }
   coda23 = nextT; for (const c in ch) ch[c].gain.setValueAtTime(0, coda23);
 }
 // Con un cuore solo l'orchestra si spaventa e stona un poco.
