@@ -13,6 +13,7 @@ salva(disegno('sfondi/discesa').convert('RGB'), 'discesa', 82)
 for k in 'paradiso selva acheronte limbo lussuria gola avarizia dite malebolge cocito'.split(): im = Image.open(f'{R}/assets/hd/copertine/{k}.webp').convert('RGB').crop((0, 0, 640, 298)); salva(im.resize((1440, 670), Image.LANCZOS), k, 78)
 for k in ('palco', 'ghiaccio'): salva(Image.open(f'{R}/assets/hd/sfondi/{k}.webp').convert('RGB').resize((1440, 810), Image.LANCZOS), k, 74)
 for a, b in (('g8', 'g8'), ('g16', 'g16'), ('g32', 'g32'), ('d2', 'd2'), ('d9', 'd9'), ('d14', 'd14')): im = Image.open(f'{FT}/{a}.png').convert('RGB'); salva(im.resize((1280, 720), Image.NEAREST if a == 'g8' else Image.LANCZOS), b, 82)
+for w in ('dante', 'bea', 'virgilio'): salva(Image.open(f'{FT}/e_{w}.jpg').convert('RGB').resize((640, 758), Image.LANCZOS), 'e-' + w, 84)  # i tre eroi in 3D (li fa tools/guida/libri.sh)
 # la seconda home (0.1.26): disegni a fumetti, primi piani, copertine a 8 bit sotto la lente, film, giochino nelle tre epoche
 import glob, json, shutil
 for f in glob.glob(R + '/assets/fumetto/*.webp'): shutil.copy(f, f'{U}/home-' + os.path.basename(f))
