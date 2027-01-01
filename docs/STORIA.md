@@ -45,6 +45,7 @@ Le scelte fatte allora, che valgono ancora:
 | [0.1.23](#0123) | 31/12/2026 | Sipario, prego | `67a24ab` |
 | [0.1.24](#0124) | 31/12/2026 | Su misura | `aae6d0f` |
 | [0.1.25](#0125) |  | Tutto tondo | `` |
+| [0.1.26](#0126) |  | Di corsa | `` |
 
 ## Come è cresciuto
 
@@ -757,3 +758,36 @@ La Gazzetta del Gufo racconta **quello che hai combinato davvero**: furti, statu
 - **La coda di Beatrice è una sola.** Prima, correndo, se ne vedevano due: quella del disegno e una ciocca in più. Adesso si muove quella vera, col vento, i salti e le frenate, a 8 bit, 16 bit e in 2.5D: resta sempre piena e attaccata alla testa, senza buchi, e quando corre un'onda le scende fino alla punta. Nelle opzioni si può fermare.
 - Scrivanie, porte e casse del 3D non hanno più fessure negli spigoli.
 - Nella prima schermata la barra spaziatrice non copre più la scritta.
+
+## 0.1.26
+
+
+*Di corsa.* Si scatta, si frena malissimo, ci sono due film veri e il 3D ha tre eroi nuovi che si muovono come persone. Quasi.
+
+#### Scatto e super velocità
+- **Due colpetti nella stessa direzione e si scatta.** Chi sta davanti vola via. Tenendo premuto si corre a super velocità finché c'è fiato. Ognuno a modo suo: Dante corre con le braccia per aria gridando, Beatrice lascia strisce di fuoco, Virgilio prima protesta e poi trotta impettito.
+- **Le frenate**: Dante si pianta col naso, Beatrice frena di aura, Virgilio «non frena, smette». E se c'è un muro, resta la sagoma.
+- **Gli incidenti**: il compagno sventola come una bandiera, Dante sviene in corsa e arriva lo stesso, l'ombra di Beatrice resta indietro e chiede di aspettare, Virgilio chiama un taxi, l'autovelox dell'Inferno fa le multe.
+- Si può spegnere dalle opzioni. Al computer: N, H oppure O. Col gamepad: RB.
+
+#### Si salta meglio
+- **Bordi gentili**: se il piede arriva quasi, arriva. Le passerelle in alto adesso sono alla portata di tutti, anche di Dante. Chi vuole i salti di prima li ritrova nelle opzioni.
+- **Il sogno delle monete** dura di più e sulle nuvole ci si arriva.
+- **Le guide si aprono con un colpetto su**: tenendolo premuto per mirare non si apre più niente per sbaglio.
+
+#### Il cinema
+- **Due film animati**: «La fuga di Beatrice» all'inizio e il finale. Coi sottotitoli, che si possono togliere. Si rivedono quando si vuole al **Cinema Inferno**, nei Ricordi.
+
+#### Il 3D
+- **Dante, Virgilio e Beatrice nuovi**, scolpiti e dipinti da capo sui loro disegni: facce vere, occhi che guardano, dita, lentiggini, la gonna di tulle che segue le gambe e la coda lunghissima.
+- **Movimenti nuovi**: i piedi si appoggiano dove c'è terra, la corsa ha il peso, Beatrice tiene la chitarra con due mani, la lanterna dondola, tutti guardano quello che succede attorno.
+- Il compagno rifà la strada di chi guida e non resta più appeso in aria. Il Gran Premio non si blocca più.
+- Gli eroi della 0.1.25, quelli di plastilina e i movimenti di prima restano nelle opzioni.
+
+#### L'app
+- **Diciannove icone** fra cui scegliere, per telefono, computer e sito. Quella nuova: Dante svenuto, Beatrice che gli tocca il naso, Virgilio che si annoia. Quella di prima c'è ancora.
+- Il nome dell'app è quello definitivo: non c'è più scritto «prova».
+
+#### I libri e il sito
+- **Manuale di istruzioni** e **guida strategica** in PDF, scritti da Virgilio e corretti da Beatrice, da sfogliare o da stampare: adonisgagliardi.com/dantecomedyworld/dcw-manual.html.
+- **Home page del gioco**, tutta a fumetti: si cade dentro l'imbuto, la tavola si colora, si gioca.

@@ -37,6 +37,18 @@ if (G) return;              // disegnato: G ha la posizione di ogni osso, per at
 ```
 Foto di controllo: `node tools/prove/bestie25.mjs CARTELLA lupa`.
 
+### C. Gratis, per gli eroi: a pezzi (dalla 0.1.26)
+Una figura intera in un'immagine sola ha la faccia grande come un francobollo. Così ogni pezzo si scolpisce da un'immagine sua e poi si cuce. Attrezzi: `modello26.py` (il montatore) ed `eroi26.py` (le schede dei tre, con tutte le misure).
+1. **Fogli di quattro viste** (davanti, dietro, sinistra, destra): uno per il corpo intero a braccia aperte, uno per la testa, uno per la coda. In più, se davanti c'è qualcosa di lungo (il naso), **una vista di tre quarti della testa**: la forma nasce da quella, perché da davanti un naso lungo non si vede.
+2. **`sg.py`** sulle singole immagini. Se la forma esce girata, `simmetria` dice di quanti gradi (voce `gira`).
+3. **La scheda**: per ogni pezzo altezza, spostamento, `tieni` (cosa resta: si taglia al collo), triangoli, ossa vicine. Le misure si leggono dal disegno con una griglia sopra; `misura26.py nome` le rilegge dal modello finito.
+4. **`modello26.py scheda.json`**: cerca i bordi del disegno e quelli della forma e **li fa combaciare** prima di dipingere (`aggancia`), sceglie per ogni punto la vista che lo guarda meglio, evita gli orli dove un pezzo copre l'altro, riempie i buchi col colore giusto per come è girata la superficie, cuoce rilievo e ombre, unisce tutto in una pelle sola. Con `VEDI=cartella` salva le foto dei bordi combacianti.
+5. Attrezzi per i casi difficili: `gonna` (stoffe sottili e tulle escono sfrangiati: si rifanno a pieghe, e seguono le cosce), `gambe` (dentro una veste lunga), `collo`, `cupola`, `naso` (più corto o più lungo), `capelli`, `tempie`, `guance`, `lentiggini`, `salta` (una vista non colora una zona), `ritocchi` (un colore arrivato per sbaglio), `fisse` e `lontano` (pezzi legati a un osso solo).
+6. **Si guarda**: `guarda26.py nome foto.jpg` fotografa il modello finito senza scheda grafica, `OSSA=1` mostra lo scheletro. Poi nel gioco: `node tools/prove/mosse26.mjs`.
+7. Le ossa `LeftDita` e `RightDita` chiudono le mani e dicono al gioco che il modello è nuovo: le misure della faccia stanno in `FACCE9[chi + '26']`.
+
+Gli eroi della 0.1.25 stanno in `tre/avanti/prima/`, chiusi in `museo/tre-eroi-prima.js`: si aprono solo se qualcuno li sceglie nelle opzioni («Eroi»).
+
 ## Il pacchetto `.binz`
 Zlib di: 4 byte di lunghezza, intestazione JSON (`nv`, `ni`, `lo`, `hi`, `ossa` con nome, padre e giuntura), vertici, indici.
 | Byte | Contenuto |
@@ -49,6 +61,8 @@ Zlib di: 4 byte di lunghezza, intestazione JSON (`nv`, `ni`, `lo`, `hi`, `ossa` 
 | 24–27 | quanto pesa ognuna |
 
 ## Le pose
+Dalla 0.1.26 comandano le pose di `tre/movimenti.js`: `voglia26` scrive la posa che serve (bacino, schiena, testa, braccia, piedi, mani che tengono qualcosa), `scioglie26` la raggiunge come una molla, `gamba26` decide dove sta il piede in ogni momento del passo e `piega26` piega la gamba di conseguenza. La chitarra si tiene con due mani: la destra sulle corde, la sinistra che scorre sul manico. Le pose descritte qui sotto sono quelle di prima, ancora nelle opzioni («Movimenti»).
+
 Ogni osso gira attorno alla sua giuntura **negli assi del corpo** (fianco, alto, avanti) e trascina i figli. Il passo ha ginocchia che si piegano mentre la gamba torna avanti e piedi che rullano.
 
 **Le mosse (0.1.25)**: una combinazione di tre colpi per eroe (`mossa` in `eroi.js`), con affondo, giro del busto e peso; il gioco si ferma per tre centesimi quando il colpo arriva (`G.ferma9`) e rallenta nei poteri (`G.rallenta`). Gli effetti stanno in `effetti.js`.
@@ -60,7 +74,8 @@ A mezza definizione: da ogni punto dello schermo si cammina verso l'occhio in 18
 
 ## Le facce
 Tutto nello shader della pelle, senza ossa in più: la posizione di partenza del punto (`vB`) dice se è un occhio, la bocca o un sopracciglio.
-- **Palpebre**: due ellissi sugli occhi (`FACCE9[chi].oc`), riempite dall'alto col colore della pelle e un filo scuro di ciglia.
+- **Palpebre**: due ellissi sugli occhi (`FACCE9[chi].oc`), riempite dall'alto col colore della pelle e un filo scuro di ciglia. Quando si chiudono del tutto si copre anche sotto.
+- **Sguardo** (`uGu`): le pupille scivolano dentro l'occhio verso nemici, cose e compagno.
 - **Bocca**: un'ellisse che si apre sotto la linea delle labbra, con denti e lingua; intanto i punti del mento scendono.
 - **Sopracciglia**: i punti della fascia salgono o scendono.
 - `viso9(chi, stato)` decide la faccia: battito da solo, parla quando il fumetto è il suo, grida quando salta, `umore` come nel fotografo (`paura`, `ira`, `furbo`, `triste`).

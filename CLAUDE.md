@@ -2,7 +2,7 @@
 
 > **Riparti da qui:** leggi anche `PIANO_LAVORO.md` (cosa è fatto, cosa manca, messaggio di ripartenza) e, per i disegni, `docs/ARTE.md`.
 
-Platform comico in pixel, parodia della *Divina Commedia*. Di **AdoniS4U (Adonis Gagliardi)**: idea, storia e regia sono sue.
+Platform comico in pixel, parodia della *Divina Commedia*. Di **AdoniS4U**: idea, storia e regia sono sue. In crediti, libri, sito e app compare **solo «AdoniS4U»**: niente nomi e cognomi, niente nomi di programmi usati per farlo.
 Beatrice, chitarrista punk, scappa dal Paradiso perché ci si annoia; Lucifero la rapisce; Dante, che sviene per un nonnulla, scende a riprenderla con Virgilio, guida turistica scontrosa.
 Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che gira ovunque: browser, APK Android, Windows, Linux, Mac.
 
@@ -13,6 +13,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | Gioco sul sito | https://adonisgagliardi.com/dantecomedyworld/ (presentazione: `presentazione.html`) |
 | Piano con le caselle, idee 101–200 | documento privato di Adonis su Claude, «Dante Comedy World: piano e idee»: https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6 |
 | Piano di prima e note private | documento sull'altro account: https://claude.ai/artifact/XB39p4bJMwuCf13bhR1JHA |
+| Home page a fumetti, manuale e guida | https://adonisgagliardi.com/dantecomedyworld/home.html · https://adonisgagliardi.com/dantecomedyworld/dcw-manual.html (fatti da `tools/guida/`, rami `casa` e `libri` per portarli sul sito) |
 | Versione giocabile dentro Claude | artifact privato di Adonis sull'account nuovo (dalla 0.1.24): https://claude.ai/artifact/8JHnFz6BqHPdbv3457E711 |
 | Fogli di riferimento per la super grafica | ramo `arte` di questa repo |
 | Documentazione completa | `docs/README.md` (indice): tecnica, installazione, storia (`python3 tools/storia.py` a ogni rilascio), futuro |
@@ -31,7 +32,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 - **Versioni sempre di 0.0.1**, mai salti. **Ogni rilascio esce per tutto insieme**: APK, web (zip), Windows, Linux (AppImage, .deb, .rpm, .tar.gz), Mac.
 - **La repo è pubblica: mai chiavi, token, password** in file, prove, commenti o commit. La password da sviluppatore esiste solo come impronta lenta in `src/blocco.js`; le prove la leggono da `DCW_CHIAVE`. La combinazione segreta che apre l'Officina non va scritta nei documenti pubblici. Le cose del server stanno solo nel piano privato.
 - `main` si spinge **solo al rilascio**: ogni push che tocca `index.html`, `android/`, `desktop/` o `linux/` fa partire la compilazione. I commit locali sono liberi.
-- Personaggi: Dante ha il **naso lungo e la faccia liscia, mai barba, baffi o pizzetto**; anche Virgilio è senza barba. Beatrice è bionda, coda lunghissima, aureola, chitarra **sempre elettrica**. Sono disegni nostri.
+- Personaggi: Dante ha il **naso lungo e la faccia liscia, mai barba, baffi o pizzetto**; anche Virgilio è senza barba, e ha un naso aquilino importante ma più corto di quello di Dante (circa la metà). Beatrice ha le lentiggini. Beatrice è bionda, coda lunghissima, aureola, chitarra **sempre elettrica**. Sono disegni nostri.
 - Niente personaggi, marchi, premi o giochi altrui riconoscibili. Celebrità: solo figure storiche. Musica: solo originale. Regioni e popoli: niente stereotipi cattivi.
 - Testi del gioco in maiuscolo; il font ha solo i caratteri di `FONT_ORDER` (`src/core.js`): niente virgolette doppie dentro altre virgolette, niente `›` o `·`.
 - Mai coprire i messaggi: i testi importanti stanno nella fascia nera o nelle schede che fermano il gioco (`src/messaggi.js`).
@@ -70,6 +71,9 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `giuria.js` | gara di svenimenti (id `sveni`), undicesimo gioco |
 | `intermezzi.js` | fra una tappa e l'altra: pubblicità finte (`Spot23`) e sipario (`Sipario23`); si chiama con `intermezzo23(poi, forza)` |
 | `cartoline.js` | scelta della cartolina a fine livello |
+| `scatto.js`, `scatto_fx.js`, `scatto_gag.js` | scatto, super velocità, frenate, incidenti |
+| `filmati.js` | film animati, sottotitoli, Cinema Inferno |
+| `icone.js` | scelta dell'icona dell'app |
 | `mira.js` | mira, colpo caricato e pose di chi mira (`posaMira`) |
 | `barra.js`, `pad.js`, `pelle.js` | barra in alto coi suoi vestiti (`VESTIB`), venti pad (le levette belle in `levaBella`), copertine e luci del cabinato |
 | `messaggi.js`, `quadri.js`, `rapida.js` | fascia, schede, fumetti; guida a pagine; borsa |
@@ -78,6 +82,18 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `laboratorio.js`, `officina.js`, `blocco.js` | laboratorio, officina segreta, password |
 | `nuvola.js` | salvataggi col codice (sito e app) |
 | `main.js` | impaginazione, tocchi, pulsanti fuori dal gioco. Le misure in `luce` sono sempre in punti della pagina: sui telefoni con la fascia in alto (`#bordi`) ogni sottrazione doppia sposta le luci (`tests/luci.mjs` controlla) |
+
+## Da ricordare (0.1.26)
+- **Scatto** (`src/scatto.js`, `scatto_fx.js`, `scatto_gag.js`): due colpetti nella stessa direzione, o N, H, O (la F è dello schermo intero), o RB. I piloti delle prove che si aggiustano a colpetti devono mettere `D.save.noscatto = true`. Prova e foto: `node tests/scatto.mjs [cartella]`.
+- **Bordi gentili** (`world.js`, `nudge`): salti e passerelle perdonano qualche punto; opzioni `duri26` e `secco26` per i salti di prima. Dopo ogni ritocco alla fisica: `node tests/percorso.mjs` (mezz'ora: a pezzi, con gli indici dei livelli) e `node tests/epoche.mjs`.
+- **Film** (`src/filmati.js`, `museo/film-*.mp4`): i video si fanno solo col sì di Adonis, perché costano. **Sopra i film niente fumetti e niente scritte d'effetto**: solo sottotitoli puliti, che si spengono. `tools/film.mjs` li stampa dentro al video. Nelle prove i film sono spenti (`nofilm26`).
+- **Icone** (`assets/appicone/`, `tools/icone.py`, `src/icone.js`): si aggiungono in `icone.json`; la prima è quella di serie.
+- **Super menu segreto** (`src/chiavi.js`): nel codice c'è solo l'impronta della combinazione. Non scriverla da nessuna parte.
+- **3D, movimenti** (`tre/movimenti.js`): ogni posa è un elenco di numeri, le gambe si piegano da sole per appoggiare il piede. Foto in striscia: `node tools/prove/mosse26.mjs CARTELLA chi mossa` (con `DI=2.4 MIRA=1.38 FOV=.27` è un primo piano).
+- **3D, eroi a pezzi** (`tools/arte/modelli/modello26.py` + `eroi26.py`): corpo, testa e coda scolpiti a parte e cuciti con una pelle sola. Passo passo in `docs/tecnica/07-3d-advance.md`. Gli eroi della 0.1.25 stanno in `tre/avanti/prima/` e si scelgono dalle opzioni.
+- **Libri**: `bash tools/guida/libri.sh CARTELLA` (foto in `$FOTO`, `VELOCE=1` per non rifare le immagini, `MAPPE=1` se sono cambiati i livelli). Il manuale ha un numero di pagine multiplo di quattro. **A ogni versione si aggiungono le novità** a manuale e guida.
+- **Home**: `FOTO=/tmp/foto python3 tools/guida/casa.py CARTELLA`. Quella di prima è `sito/home-prima.html`.
+- **Il sito serve solo file nella stessa cartella**, senza sottocartelle, e i caratteri devono stare dentro la pagina: tutti i file della home cominciano con `home-`.
 
 ## Da ricordare (0.1.25)
 - **Coda di Beatrice** (`src/coda.js`): si muove quella del disegno, riga per riga. La radice sta ferma, il bordo di fuori ondeggia, il biondo in mezzo si allunga (`COLO25`): mai staccare le righe, si vedono i buchi. Se cambiano i disegni di Beatrice: `python3 tools/arte/coda_bea.py`, poi le due tabelle in `coda.js`. Foto: `node tools/prove/coda25.mjs 8,16,32`. Prova: `node tests/coda.mjs`.
@@ -118,6 +134,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `base.js` | matematica, matrici, numeri a caso ripetibili (`semina`, `caso`) |
 | `scultore.js`, `forme.js` | forme da formule (`scolpisci`), zolle, casse, tubi, scritte |
 | `resa.js` | WebGL 2: ombre, luci, nebbia, cielo, acqua, particelle, bagliori, occhialini, effetto pixel |
+| `avanti.js`, `movimenti.js` | personaggi modellati, facce, pose e passi |
 | `figure.js`, `abitanti.js`, `mostri.js`, `arredi.js` | eroi, comparse e capi, nemici, piante e oggetti |
 | `mondo.js` | cose solide e costruttore dei livelli (`Livello`), piattaforme (`Mobile`) |
 | `eroi.js` | fisica, colpi, compagno, camera |
@@ -137,8 +154,8 @@ Prove: `node tests/tre.mjs [nome]` (un pilota fa davvero i salti), `node tests/t
 ## Rilascio
 1. `VERSIONE` in `src/core.js`, `desktop/package.json`, testo in `sito/pagine/presentazione.html`; sezione `## x` in `CHANGELOG.md`; README.
 2. Museo: la versione che si lascia va in `SALE` di `tools/museo.py` (col suo commit), in `SALE` di `src/laboratorio.js` (più uno sfondo e due personaggi), in `PAGINE` di `desktop/main.js` e nell'elenco di `tests/laboratorio.mjs`; poi `python3 tools/museo.py`.
-3. `python3 tools/super.py && python3 tools/copertine.py` se sono cambiati i disegni; `python3 tools/build.py`; `python3 tools/tre.py` **sempre** (usa `audio.js` e il numero di versione); tutte le prove; foto e pagine del sito: `node tools/foto.mjs /tmp/foto && node tools/foto3d.mjs /tmp/foto && python3 tools/pagine.py /tmp/foto`; trailer se serve: `node tools/trailer.mjs /tmp/trailer`.
-4. Commit e `git push origin HEAD:main`. GitHub Actions compila e pubblica la Release (una decina di minuti): è completa con 11 file, compresa `prova-linux.png`. Controllo: `gh api repos/Adonis4Uit/dante-comedy-world/releases/tags/v<x> --jq '.assets[].name'`.
+3. `python3 tools/super.py && python3 tools/copertine.py` se sono cambiati i disegni; `python3 tools/build.py`; `python3 tools/tre.py` **sempre** (usa `audio.js` e il numero di versione); tutte le prove; foto e pagine del sito: `node tools/foto.mjs /tmp/foto && node tools/foto3d.mjs /tmp/foto && python3 tools/pagine.py /tmp/foto`; libri e home (`tools/guida/libri.sh`, `tools/guida/casa.py`); trailer se serve: `node tools/trailer.mjs /tmp/trailer`.
+4. Commit e `git push origin HEAD:main`. GitHub Actions compila e pubblica la Release (una decina di minuti): è completa con 11 file (APK, web, Windows, Linux, Mac), compresa `prova-linux.png`. Controllo: `gh api repos/Adonis4Uit/dante-comedy-world/releases/tags/v<x> --jq '.assets[].name'`.
 5. Sito: si scarica lo zip web della Release nella cartella del gioco, dopo aver fatto una copia di quella di prima. Istruzioni e percorsi nel piano privato. **Non toccare nient'altro sul server.**
 6. Versione giocabile dentro Claude: si aggiornano solo i file cambiati (`index.html`, `gestore.html`, `museo-immagini.js`, `super-grafica.js`, `copertine.js`, `personaggio.js`, pagine nuove del museo), tutti nella stessa cartella e senza `museo/` nel nome. Massimo 64 MB per invio: `index.html`, `gestore.html`, `super-grafica.js`, `copertine.js` e `personaggio.js` stanno in uno, il resto in altri due.
 7. Piano privato, `PIANO_LAVORO.md`, resoconto e messaggio di ripartenza.

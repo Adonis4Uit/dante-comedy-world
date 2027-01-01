@@ -8,7 +8,7 @@ Si parte da qui. Ogni documento sta in piedi da solo: si può aprire quello che 
 | [INSTALLARE.md](INSTALLARE.md) | quale file scaricare, in due minuti |
 | [installare/](installare/) | guida passo passo per [Android](installare/android.md), [Windows](installare/windows.md), [Mac](installare/mac.md), [Linux](installare/linux.md), [iPhone, iPad e browser](installare/browser.md) |
 | [MOD.md](MOD.md) | officina, laboratorio, gestore e pacchetti `.dcw` |
-| Manuale e guida strategica | sul sito, da sfogliare e in PDF |
+| [Manuale e guida strategica](https://adonisgagliardi.com/dantecomedyworld/dcw-manual.html) | sul sito, da sfogliare e in PDF |
 
 ## Per chi ci lavora
 | Documento | In una riga |
