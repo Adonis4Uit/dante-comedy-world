@@ -1,12 +1,15 @@
 #!/bin/bash
-# Fa manuale e guida strategica (PDF), le pagine da sfogliare e la pagina web. uso: bash tools/guida/libri.sh [uscita]   → <uscita>/dcw-manual
-# Servono: le foto del sito in $FOTO (node tools/foto.mjs e tools/foto3d.mjs) e, se sono cambiati i livelli, MAPPE=1 per rifotografare le mappe.
-set -e; cd "$(dirname "$0")/../.."; export DATI=${DATI:-/tmp/guida} LIBRI=${LIBRI:-/tmp/libri} FOTO=${FOTO:-/tmp/foto}; U=${1:-/tmp/uscita_libri}/dcw-manual
-[ -n "$MAPPE" ] || [ ! -f "$DATI/mappe.json" ] && node tools/guida/mappe.mjs "$DATI" > /dev/null; [ -n "$VELOCE" ] || rm -rf "$LIBRI"; mkdir -p "$LIBRI"; node tools/guida/dati.mjs "$DATI" > /dev/null
+# Fa manuale e guida strategica (PDF), le pagine da sfogliare e la pagina web, in italiano e in inglese. uso: bash tools/guida/libri.sh [uscita] [it|en|tutte]   → <uscita>/dcw-manual
+# Servono: le foto del sito in $FOTO (node tools/foto.mjs e tools/foto3d.mjs), quelle in inglese in $FOTO_EN (le stesse con DCW_LINGUA=en; se mancano si usano le italiane) e, se sono cambiati i livelli, MAPPE=1 per rifotografare le mappe.
+# L'inglese: i testi del gioco arrivano da lingue/en.json, quelli scritti nei libri da lingue/libri-en.json. Che cosa manca: python3 tools/guida/libri_en.py $LIBRI ${LIBRI}_en
+set -e; cd "$(dirname "$0")/../.."; export DATI=${DATI:-/tmp/guida} LIBRI=${LIBRI:-/tmp/libri} FOTO=${FOTO:-/tmp/foto}; U=${1:-/tmp/uscita_libri}/dcw-manual; QUALI=${2:-tutte}
+[ -n "$MAPPE" ] || [ ! -f "$DATI/mappe.json" ] && node tools/guida/mappe.mjs "$DATI" > /dev/null
 # foto dello scatto (dalla prova) e dei tre eroi in 3D
 [ -f "$FOTO/sc_32_dante_super.png" ] || node tests/scatto.mjs "$FOTO" > /dev/null
 for q in "dante panico" "bea suona" "virgilio fermo"; do set -- $q; [ -f "$FOTO/e_$1.jpg" ] || { W=760 H=900 N=1 COL=1 LATO=.4 DI=2.5 node tools/prove/mosse26.mjs museo $q > /dev/null; cp /tmp/m26_$1_$2.jpg "$FOTO/e_$1.jpg"; }; done
-python3 tools/guida/manuale.py; python3 tools/guida/strategica.py; node tools/guida/stampa.mjs "$LIBRI" manuale:A5 guida:A4
 rm -rf "$U"; mkdir -p "$U"; cp assets/hd/scena/logo.webp "$U/logo-dcw.webp"  # il sito serve solo file nella stessa cartella, e i caratteri devono stare dentro la pagina
-cp "$LIBRI/manuale.pdf" "$U/dante-comedy-world-manuale.pdf"; cp "$LIBRI/guida.pdf" "$U/dante-comedy-world-guida-strategica.pdf"  # non ripassarli con PyMuPDF: perde le sfumature
-python3 tools/guida/pagina.py "$U"; du -sh "$U"
+libro() { [ -n "$VELOCE" ] || rm -rf "$LIBRI"; mkdir -p "$LIBRI" "$DATI"; node tools/guida/dati.mjs "$DATI" > /dev/null; python3 tools/guida/manuale.py; python3 tools/guida/strategica.py; node tools/guida/stampa.mjs "$LIBRI" manuale:A5 guida:A4
+  cp "$LIBRI/manuale.pdf" "$U/dante-comedy-world-$1.pdf"; cp "$LIBRI/guida.pdf" "$U/dante-comedy-world-$2.pdf"; python3 tools/guida/pagina.py "$U"; }  # non ripassarli con PyMuPDF: perde le sfumature
+[ "$QUALI" = en ] || libro manuale guida-strategica
+[ "$QUALI" = it ] || ( export DCW_LINGUA=en LIBRI=${LIBRI}_en; D0=$DATI; export DATI=${DATI}_en; [ -d "$FOTO_EN" ] && { mkdir -p "$FOTO_EN"; for f in "$FOTO"/*; do [ -e "$FOTO_EN/$(basename "$f")" ] || ln -s "$f" "$FOTO_EN/"; done; export FOTO=$FOTO_EN; }; mkdir -p "$DATI"; for f in "$D0"/*; do ln -sfn "$f" "$DATI/"; done; rm -f "$DATI/dati.json"; libro manual strategy-guide )
+[ "$QUALI" = tutte ] && python3 tools/guida/libri_en.py "$LIBRI" "${LIBRI}_en"; du -sh "$U"
