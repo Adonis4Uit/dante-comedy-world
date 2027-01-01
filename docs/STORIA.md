@@ -48,7 +48,8 @@ Le scelte fatte allora, che valgono ancora:
 | [0.1.26](#0126) |  | Di corsa | `` |
 | [0.1.27](#0127) |  | Made in Hell | `` |
 | [0.1.28](#0128) | 01/01/2027 | Forma fisica | `028e9a6` |
-| [0.1.29](#0129) | 01/01/2027 | Signori, si va in scena | `598f533` |
+| [0.1.29](#0129) | 01/01/2027 | Signori, si va in scena | `a493d0c` |
+| [0.1.30](#0130) | 01/01/2027 | Rubber hose: inchiostro, metà è su Dante | `66fb6df` |
 
 ## Come è cresciuto
 
@@ -853,7 +854,7 @@ La Gazzetta del Gufo racconta **quello che hai combinato davvero**: furti, statu
 - Gli indirizzi scritti nel manuale erano sbagliati: il gioco sta in adonisgagliardi.com/dantecomedyworld/game.
 
 ## 0.1.29
-01/01/2027 · commit `598f533`
+01/01/2027 · commit `a493d0c`
 
 *Signori, si va in scena.* Ognuno entra a modo suo, la zia pizzica le guance e la scala mobile vuole essere salutata.
 
@@ -883,3 +884,42 @@ La Gazzetta del Gufo racconta **quello che hai combinato davvero**: furti, statu
 - **In 8 e in 16 bit resta la figura di quella grafica**: i colori di pelle, capelli, veste e scarpe si mettono sul disegno vero, non più su un manichino rimpicciolito.
 - **L'Armadio** (schermata iniziale e Opzioni): si vede che cosa hanno addosso tutti e tre e si toglie con un tocco, senza passare dalla bottega.
 - **Mazzo di San Pietro**: in cima a «Filmati e scenette» ci sono i due film veri, «La fuga (video)» e «Il finale (video)».
+
+## 0.1.30
+01/01/2027 · commit `66fb6df`
+
+*Rubber hose: inchiostro, metà è su Dante.* Una quarta grafica, nello stile dei cartoni animati degli anni Trenta («rubber hose», braccia di gomma), disegnata a inchiostro: tutto è vivo e balla a tempo di musica.
+
+#### La grafica Rubber hose
+- **Si sceglie come le altre**: alla prima apertura, oppure da Opzioni, Schermo, Grafica, «Rubber hose». Le altre tre restano com'erano.
+- **Più di mille disegni nuovi**: eroi, ritratti, nemici, boss, passanti, armi e colpi, oggetti, menu, titolo, sigla, sfondi, le dieci copertine dei capitoli e le scene delle mosse speciali. Tutti hanno gli occhi a spicchio, anche i sassi.
+- **Ogni cerchio ha il suo terreno**: biscotti e caramelle nella Gola, cuori nella Lussuria, monete nell'Avarizia, ghiaccio a Cocito. I sassi dormono, e il terreno balla.
+- **Cabinato, pad e tasti cambiano da soli** quando si entra in questa grafica, sul telefono e al computer. Sui tasti ci sono le facce vere dei personaggi. Chi ne preferisce altri li sceglie da Copertina e da Pad, e restano quelli.
+- **Suoni tutti suoi**: molle, fischietti, campanacci e tromboni. Si spengono dalle opzioni, e tornano quelli di sempre.
+- **La pellicola**: graffi, grana e bordi scuri. Si sceglie fra colori, nero serio e seppia, o si spegne.
+
+#### Si gioca in un altro modo
+- **Cade di tutto dall'alto**: l'incudine e il pianoforte, con l'ombra che avvisa. Chi resta sotto si schiaccia, cammina piatto e poi fa «pop».
+- **La mano del disegnatore**: con la matita aggiunge monete, con la gomma cancella un nemico. **Il gancio del teatro** porta via chi recita male.
+- **Bocche nel terreno**: sbadigliano, e chi ci salta sopra viene lanciato in alto.
+- **Salto a tempo**: chi stacca sul colpo di grancassa salta più in alto. Atterrando, il terreno fa l'onda.
+- Ognuna si spegne dalle opzioni.
+
+#### Quattro boss solo suoi, con tre forme a testa
+- **La Luna** nella Selva: piena, a spicchio e nuova. Quando è nuova si porta via la luce.
+- **Il Grammofono** nel Limbo: lancia dischi che tornano indietro, poi la tromba scappa e diventa un serpente, poi arriva l'Uomo Orchestra.
+- **La Torta** nella Gola: soffia le candeline accese, diventa un forno a legna e alla fine un budino gigante.
+- **La Sveglia** nell'Avarizia: tira le lancette, poi esce il cucù con il collo a molla, poi la pendola del nonno.
+- Nelle altre tre grafiche ci sono i boss di sempre.
+
+#### Gente dell'epoca
+- **Sette divi inventati da noi** ballano nei livelli: la diva del muto, l'uomo forzuto, il regista, la ballerina di charleston, lo strillone, la radio e il telefono. Con «su» fanno il loro numero. C'è un trofeo per chi li fa esibire tutti.
+
+#### Da vedere
+- **Copertina, pad e tasti «Rubber hose»**, anche attorno allo schermo del computer: adesso le copertine sono diciannove e i pad ventuno.
+- **Apertura nuova**: i tre che marciano sotto al sole.
+
+#### Aggiustato
+- Scegliere la grafica alla prima apertura non blocca più lo schermo.
+- Beatrice non sparisce più quando spara dritto, e non si sdoppia quando viene colpita.
+- «Colpisci ora» compare solo quando il boss riposa davvero.

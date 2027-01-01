@@ -1,15 +1,22 @@
 # Novità
 
 ## 0.1.30
-**Cartoni animati.** Una quarta grafica: un cartone degli anni Trenta disegnato a inchiostro, dove tutto è vivo e balla a tempo di musica.
+**Rubber hose: inchiostro, metà è su Dante.** Una quarta grafica, nello stile dei cartoni animati degli anni Trenta («rubber hose», braccia di gomma), disegnata a inchiostro: tutto è vivo e balla a tempo di musica.
 
-### Il cartone anni '30
-- **Si sceglie come le altre**: alla prima apertura, oppure da Opzioni, Schermo, Grafica, «Cartone». Le altre tre restano com'erano.
-- **Più di mille disegni nuovi**: eroi, ritratti, nemici, boss, passanti, oggetti, menu, titolo, sigla e sfondi. Tutti hanno gli occhi a spicchio, anche i sassi.
-- **Ogni cerchio ha il suo terreno**: biscotti e caramelle nella Gola, cuori nella Lussuria, monete nell'Avarizia, ghiaccio a Cocito. I sassi dormono.
-- **Tutto balla a tempo** con la musica, e la musica suona da grammofono.
+### La grafica Rubber hose
+- **Si sceglie come le altre**: alla prima apertura, oppure da Opzioni, Schermo, Grafica, «Rubber hose». Le altre tre restano com'erano.
+- **Più di mille disegni nuovi**: eroi, ritratti, nemici, boss, passanti, armi e colpi, oggetti, menu, titolo, sigla, sfondi, le dieci copertine dei capitoli e le scene delle mosse speciali. Tutti hanno gli occhi a spicchio, anche i sassi.
+- **Ogni cerchio ha il suo terreno**: biscotti e caramelle nella Gola, cuori nella Lussuria, monete nell'Avarizia, ghiaccio a Cocito. I sassi dormono, e il terreno balla.
+- **Cabinato, pad e tasti cambiano da soli** quando si entra in questa grafica, sul telefono e al computer. Sui tasti ci sono le facce vere dei personaggi. Chi ne preferisce altri li sceglie da Copertina e da Pad, e restano quelli.
+- **Suoni tutti suoi**: molle, fischietti, campanacci e tromboni. Si spengono dalle opzioni, e tornano quelli di sempre.
 - **La pellicola**: graffi, grana e bordi scuri. Si sceglie fra colori, nero serio e seppia, o si spegne.
-- **Scritte nuove**, grosse e a inchiostro.
+
+### Si gioca in un altro modo
+- **Cade di tutto dall'alto**: l'incudine e il pianoforte, con l'ombra che avvisa. Chi resta sotto si schiaccia, cammina piatto e poi fa «pop».
+- **La mano del disegnatore**: con la matita aggiunge monete, con la gomma cancella un nemico. **Il gancio del teatro** porta via chi recita male.
+- **Bocche nel terreno**: sbadigliano, e chi ci salta sopra viene lanciato in alto.
+- **Salto a tempo**: chi stacca sul colpo di grancassa salta più in alto. Atterrando, il terreno fa l'onda.
+- Ognuna si spegne dalle opzioni.
 
 ### Quattro boss solo suoi, con tre forme a testa
 - **La Luna** nella Selva: piena, a spicchio e nuova. Quando è nuova si porta via la luce.
@@ -19,11 +26,16 @@
 - Nelle altre tre grafiche ci sono i boss di sempre.
 
 ### Gente dell'epoca
-- **Sette divi inventati da noi** ballano nei livelli del cartone: la diva del muto, l'uomo forzuto, il regista, la ballerina di charleston, lo strillone, la radio e il telefono. Con «su» fanno il loro numero. C'è un trofeo per chi li fa esibire tutti.
+- **Sette divi inventati da noi** ballano nei livelli: la diva del muto, l'uomo forzuto, il regista, la ballerina di charleston, lo strillone, la radio e il telefono. Con «su» fanno il loro numero. C'è un trofeo per chi li fa esibire tutti.
 
 ### Da vedere
-- **Copertina nuova «Pellicola e caucciù»**, anche attorno allo schermo del computer. Col cartone è quella di serie, finché non se ne sceglie un'altra.
-- **Apertura nuova «Il cartone»**: i tre che marciano sotto al sole.
+- **Copertina, pad e tasti «Rubber hose»**, anche attorno allo schermo del computer: adesso le copertine sono diciannove e i pad ventuno.
+- **Apertura nuova**: i tre che marciano sotto al sole.
+
+### Aggiustato
+- Scegliere la grafica alla prima apertura non blocca più lo schermo.
+- Beatrice non sparisce più quando spara dritto, e non si sdoppia quando viene colpita.
+- «Colpisci ora» compare solo quando il boss riposa davvero.
 
 ## 0.1.29
 **Signori, si va in scena.** Ognuno entra a modo suo, la zia pizzica le guance e la scala mobile vuole essere salutata.

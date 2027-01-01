@@ -1,4 +1,6 @@
-# Il cartone anni '30 (quarta grafica)
+# Rubber hose (quarta grafica, il cartone anni '30)
+
+Nei menu si chiama **RUBBER HOSE**, «Inchiostro: metà è su Dante» (in inglese «Ink: half of it is on Dante»): è il nome vero dello stile, le braccia di gomma dei cartoni animati degli anni Trenta. Nel codice resta `cartone`.
 
 Chiesto da Adonis il 1 gennaio 2027: una modalità in più accanto a 8 bit, 16 bit e 2.5D, nello stile dei cartoni animati fra gli anni '20 e '50. Prove di stile nel ramo `arte`, cartella `cartone30/`.
 
@@ -39,7 +41,15 @@ Gli attrezzi (in `tools/arte/cartone/`, lavorano nelle cartelle `o/` fogli di pa
 **Controllo di ogni foglio, sempre**: due occhi interi e uguali, spicchio in tutti e due, niente occhi fuori dalla faccia; due mani; stessa persona nei due fotogrammi; niente barba a Dante e Virgilio; niente riccioli, bottoni o cerchi che sembrano occhi.
 Fogli originali, finali e griglie: ramo `arte`, cartella `cartone30/`.
 
-Ancora col disegno 2.5D inchiostrato: cherubini, sumo, timido, cavernicolo, statua degli amanti (da rifare vestiti), scene speciali a tutto schermo, copertine, schermate di apertura, abiti e cappelli dell'editor, terreni degli altri cerchi.
+**Scene con gli eroi** (copertine, mosse speciali): si disegnano dal testo con accanto i tre della locandina e le teste grandi, poi si rifà **tutto il foglio** una seconda volta chiedendo di correggere solo le teste. È il modo che viene meglio. I pannelli si tagliano con `sfondi30.py` (voci `ca1`…`ca3`, `sp1`…`sp3`) e vanno in `assets/cartone/qu_<cartella>__<nome>`.
+
+Ancora col disegno 2.5D inchiostrato: cherubini, sumo, timido, cavernicolo, statua degli amanti (da rifare vestiti), passerelle dei cerchi, abiti e cappelli dell'editor.
+
+## Cabinato, pad, tasti e suoni
+Con questa grafica cambiano da soli: `skin30`, `pad30` e `tasti30` valgono 0 finché non se ne sceglie un altro. I suoni sono `BUFFI30` in `audio.js` (si accendono con `mettiBuffi30`, perché `audio.js` serve anche al 3D). Le facce sui tasti sono i ritratti veri (`tools/arte/cartone/facce_tasti.py`).
+
+## Gag (`src/gag30.js`)
+Incudine e pianoforte con l'ombra che avvisa, bocche nel terreno, matita e gomma del disegnatore, gancio del teatro, salto a tempo, onda quando si atterra. Si spengono con `nogag30`; nelle prove sono spente. `gagOra30(gm, nome)` ne fa partire una.
 
 ## Cosa c'è dentro
 - Boss diversi dalle altre grafiche: inventati da noi, a più fasi, e a ogni fase si trasformano. Cartello prima dello scontro, pagella alla fine.
