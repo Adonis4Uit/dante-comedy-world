@@ -31,6 +31,9 @@ Si parte da qui. Ogni documento sta in piedi da solo: si può aprire quello che 
 | [STORIA.md](STORIA.md) | tutto quello che è stato fatto, dal primo giorno |
 | [FUTURO.md](FUTURO.md) | idee approvate e possibili strade |
 | [IDEE-100.md](IDEE-100.md) | le cento idee nuove del 31 dicembre, tutte approvate, da fare a gruppi |
+| [IDEE-101-200.md](IDEE-101-200.md) | le cento idee dopo, da spuntare |
+| [IDEE-201-300.md](IDEE-201-300.md) | le cento idee per la Rubber hose, scelte tutte |
+| [CARTONE.md](CARTONE.md) | la quarta grafica: regole, codice, come si fanno i disegni |
 
 ## Regole di questi documenti
 - Italiano semplice, frasi corte. I nomi delle funzioni restano quelli del codice.

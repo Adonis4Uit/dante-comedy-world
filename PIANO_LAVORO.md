@@ -1,8 +1,8 @@
 # Piano di lavoro
 
-Ultimo aggiornamento: 1 gennaio 2027. Versione: **0.1.29**. Adesso: la quarta grafica, **«Cartone anni '30»** (sotto, «Il cartone»), poi le idee spuntate a gruppi, **sempre in italiano e in inglese**. Il 3D è in pausa.
+Ultimo aggiornamento: 1 gennaio 2027. Versione: **0.1.30**. Adesso: le **cento idee 201–300** per la quarta grafica, **Rubber hose** (`docs/IDEE-201-300.md`, scelte tutte), a gruppi e **sempre in italiano e in inglese**. Il 3D è in pausa.
 
-**Piano con le caselle da spuntare** (quello che resta, 100 idee nuove 101–200, idee già approvate, idee da rivedere): https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6. Le idee nuove stanno anche in `docs/IDEE-101-200.md`.
+**Piano con le caselle da spuntare** (quello che resta, 100 idee nuove 101–200, idee già approvate, idee da rivedere): https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6. Le idee nuove stanno anche in `docs/IDEE-101-200.md` e `docs/IDEE-201-300.md`.
 
 ## Cosa c'è già
 Dieci cerchi in trenta tappe, tre grafiche (8 bit, 16 bit, super 2.5D), tutti i boss, sala giochi, laboratorio, museo, salvataggi col codice, app per tutto. Elenco completo nel `README.md`, storia in `CHANGELOG.md`.
@@ -36,6 +36,8 @@ Con la 0.1.28 (Forma fisica): al computer il cabinato dipinto non si stira più;
 
 Con la 0.1.29 (Signori, si va in scena): scala mobile viva, ciambella, zia di Dante col maglione, ombra staccabile, scarpe scambiate, otto arrivi da attore, tutto con un tasto solo; tasti del telefono ridistribuiti su tutti i pad, croce o levetta a scelta, pillole che funzionano dappertutto; sei aperture dipinte, foglio fra le schermate e palchetto di fine livello; eroe colorato sul disegno vero di ogni grafica, Armadio, i due film nel Mazzo di San Pietro; copertine del drago rifatte. Idee fatte: 13, 17, 49, 63, 64, 83, 95.
 
+Con la 0.1.30 (Inchiostro, metà è su Dante): quarta grafica **Rubber hose**, con 1151 disegni nuovi, terreni di tutti i cerchi, copertine dei capitoli e mosse speciali; quattro boss solo suoi, sette divi; gag (incudine, pianoforte, bocche, matita, gomma, gancio, salto a tempo); cabinato, pad, tasti, apertura e suoni che cambiano da soli. Corretti: blocco alla prima apertura, Beatrice che spariva o si sdoppiava. Idee fatte: 201, 212–218, 234.
+
 ## Il cartone (quarta grafica, chiesta da Adonis il 1 gennaio 2027) → cuore della 0.1.30
 Una modalità in più accanto a 8 bit, 16 bit e 2.5D, nello stile dei cartoni animati degli anni '20 e '30: arti di gomma, guanti bianchi, occhi a spicchio, inchiostro, acquerelli, pellicola. Lo stile è quello dell'epoca; **personaggi, boss e mondi sono i nostri**, niente di riconoscibile da altri giochi o cartoni.
 - **Scelta di Adonis** (fra quindici prove): i **personaggi della prova 6** (Serio e scuro) dentro il **mondo della prova 15** (Tutto è vivo). Colori: **Alba rosa (H)**, più fumettosa e più scura, versione **H1** (scelta da Adonis). Le prove stanno nel ramo `arte`, cartella `cartone30/`. Progetto completo, coi personaggi dell'epoca e i diritti: `docs/CARTONE.md`.
@@ -45,16 +47,21 @@ Una modalità in più accanto a 8 bit, 16 bit e 2.5D, nello stile dei cartoni an
 - Musica ragtime originale, cartelli da cinema muto, cerchio nero che si chiude fra le scene, copertine e apertura nello stesso stile.
 - **Come si fa**: pacchetto a parte come la super grafica (`museo/`), caricato solo quando serve. Chi non ha ancora il disegno nuovo usa quello 2.5D passato in automatico all'inchiostro: così si gioca tutto dal primo giorno, e si ridisegna a gruppi (eroi, primi livelli, boss, poi il resto).
 
-### A che punto è (1 gennaio 2027, sera) → ramo `cartone`
-**Fatto**: motore, pellicole, orchestrina, iride, carattere, la Luna (boss a tre fasi). Ridisegnati da capo con gli occhi a spicchio: i tre eroi in tutte le pose, ritratti, Gemma, nemici, boss, comparse, celebrità, oggetti, icone, titolo, sigla, tagli d'occhi delle super mosse. Sessantuno sfondi vivi, compresi quelli dei menu. In tutto 996 disegni. Adonis ha guardato i fogli uno per uno e quelli segnati sono stati rifatti.
-**Manca**:
-- [ ] Prova di Adonis nel gioco (versione privata, «prova del cartone anni '30»)
+### A che punto è (1 gennaio 2027, sera): uscita con la 0.1.30
+Restano da fare, prima delle idee nuove:
+- [ ] **Passerelle** dei cerchi (`pass_*`): bozza `pas.jpg` pronta nel ramo `arte`, `cartone30/bozze/`, nomi in `nomi30.json`
+- [ ] **Abiti e cappelli** dell'editor (`ab1`…`ab3`) e **oggetti di scena** (`co1`, `co2`): bozze pronte
 - [ ] Cherubini, sumo, timido, cavernicolo, statua degli amanti: da rifare vestiti
-- [ ] Terreni degli altri cerchi (adesso solo la selva ha il suo)
-- [ ] Copertine, aperture e scene a tutto schermo nello stesso stile
-- [ ] Altri boss a più fasi; macchie d'inchiostro che diventano nemici
-- [ ] Gente dell'epoca e divi inventati (`docs/CARTONE.md`)
-- [ ] Vestiti e cappelli dell'editor nel cartone
+- [ ] **Corpi dei tasti** nello stesso stile (`corpi.jpg`)
+- [ ] Armi dei tre: icone e colpi che restano col disegno 2.5D inchiostrato
+- [ ] Prova di Adonis, cerchio per cerchio
+
+Poi le **cento idee** di `docs/IDEE-201-300.md`. Ordine consigliato, un gruppo per versione:
+1. **Mosse da cartone** (225–236) e **suoni** (275–282): cambiano subito come si gioca.
+2. **Il mondo che si muove** (202–211) e **dall'alto e da sotto** (219–224).
+3. **Nemici nuovi** (249–258) e i primi **boss a più forme** (237–242).
+4. **Inchiostro e pellicola** (259–268) e **scambi con le altre grafiche** (269–274).
+5. **Gente e storie** (283–290), **giochi e schermate** (291–300), gli ultimi boss col **Calamaio** in fondo (243–248).
 
 ## Da far provare ad Adonis (0.1.29)
 - [ ] Pad del telefono: distanze, croce o levetta, lettere. Super e mossa partono ancora per sbaglio?
@@ -175,9 +182,9 @@ Telefono Android vero con ogni pad, app per Windows e Mac, gamepad. Super grafic
 ## Messaggio di ripartenza
 Da incollare in una chat nuova di Claude, su qualsiasi account:
 
-> Continuiamo **Dante Comedy World**, il mio platform comico. Repo pubblica: `https://github.com/Adonis4Uit/dante-comedy-world`. Clona la repo, passa al ramo `lavoro` (lì c'è la versione più nuova) e leggi prima `CLAUDE.md`, poi `PIANO_LAVORO.md`, `docs/ARTE.md`, `docs/IDEE-100.md` e `docs/IDEE-101-200.md`: lì ci sono regole, struttura, come si costruisce, si prova e si pubblica, come si fanno i disegni e cosa manca. L'ultima versione uscita è la **0.1.28**. Riparti senza farmi domande inutili: prima le cose che ti segnalo io dopo aver provato, poi le idee spuntate a gruppi (13, 17, 26, 39, 49, 63, 64, 83, 95, poi quelle di `docs/IDEE-101-200.md`), **sempre in italiano e in inglese**. Il 3D è in pausa: quando riparte, per prima cosa si rifanno i tre eroi uguali alle locandine `assets/fumetto/posa-*.webp`. A ogni versione si aggiornano anche manuale, guida strategica e home page (`tools/guida/`).
+> Continuiamo **Dante Comedy World**, il mio platform comico. Repo pubblica: `https://github.com/Adonis4Uit/dante-comedy-world`. Clona la repo, passa al ramo `lavoro` (lì c'è la versione più nuova) e leggi prima `CLAUDE.md`, poi `PIANO_LAVORO.md`, `docs/ARTE.md`, `docs/CARTONE.md` e `docs/IDEE-201-300.md`: lì ci sono regole, struttura, come si costruisce, si prova e si pubblica, come si fanno i disegni e cosa manca. L'ultima versione uscita è la **0.1.30**, con la quarta grafica **Rubber hose**. Riparti senza farmi domande inutili: prima le cose che ti segnalo io dopo aver provato, poi quello che resta in «A che punto è» (passerelle, abiti, oggetti di scena, armi, corpi dei tasti), poi **tutte e cento** le idee di `docs/IDEE-201-300.md` a gruppi, una versione dopo l'altra, **sempre in italiano e in inglese**. Le idee vecchie spuntate (`docs/IDEE-101-200.md`) vengono dopo. Il 3D è in pausa: quando riparte, per prima cosa si rifanno i tre eroi uguali alle locandine `assets/fumetto/posa-*.webp`. A ogni versione si aggiornano anche manuale, guida strategica e home page (`tools/guida/`).
 >
-> Regole che valgono sempre: rispondimi in italiano, breve e diretto. Nei crediti compare solo «AdoniS4U». Sopra i film niente fumetti né scritte: solo sottotitoli. Non togliere mai niente di quello che c'è. Dante e Virgilio non hanno barba né baffi, hanno il naso lungo e due mani: ogni disegno si ingrandisce e si controlla. Mai spendere crediti senza il mio sì: immagini solo in illimitato (`generate_image_batch`, `use_unlim: true`), due alla volta. La repo è pubblica: mai password, chiavi o note del server. Su `main` si spinge solo al rilascio.
+> Regole che valgono sempre: rispondimi in italiano, breve e diretto. Nella Rubber hose **tutti** hanno gli occhi a spicchio, e un disegno sbagliato si rifà da capo, mai ritoccato sopra. Nei crediti compare solo «AdoniS4U». Sopra i film niente fumetti né scritte: solo sottotitoli. Non togliere mai niente di quello che c'è. Dante e Virgilio non hanno barba né baffi, hanno il naso lungo e due mani: ogni disegno si ingrandisce e si controlla. Mai spendere crediti senza il mio sì: immagini solo in illimitato (`generate_image_batch`, `use_unlim: true`), due alla volta. La repo è pubblica: mai password, chiavi o note del server. Su `main` si spinge solo al rilascio.
 >
 > Mi servono collegati: GitHub (accesso in scrittura alla repo), Higgsfield e Hostinger (solo per la cartella del gioco sul sito, senza toccare altro). Se qualcosa non è collegato, dimmelo e vai avanti col resto.
 >

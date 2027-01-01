@@ -9,10 +9,15 @@ for i, r in enumerate(L):
     if n > m: break
 open(p, 'w').write('\n'.join(L[:i + 1]).rstrip(',') + "};\ndocument.write('<script src=\"museo-immagini-2.js\"><\\/script>');\n")
 open(D + '/museo-immagini-2.js', 'w').write('Object.assign(window.MUSEO_IMG,{' + '\n'.join(L[i + 1:]).rstrip().rstrip(';') + ');\n')
-# il cartone: i fogli in due file, il secondo si aggiunge in fondo all'elenco (caricaCartone lo chiama da solo)
-import json
-p = D + '/cartone.js'; J = json.loads(open(p).read()[len('window.DCW_CARTONE='):].rstrip().rstrip(';')); k = len(J['img']) // 2; due = J['img'][k:]; J['img'] = J['img'][:k]; J['altro'] = 'cartone-2.js'
-open(p, 'w').write('window.DCW_CARTONE=' + json.dumps(J, separators=(',', ':')) + ';\n'); open(D + '/cartone-2.js', 'w').write('window.DCW_CARTONE.img.push(...' + json.dumps(due) + ');\n')
+# Una versione intera non può passare i 256 MB: nei pacchetti le immagini grandi escono in file veri (un quarto più piccoli, e quelle uguali si contano una volta sola). Il gioco le apre allo stesso modo, perché finiscono sempre in «img.src».
+import base64, hashlib, re
+def fuori(m):
+    if len(m[2]) < MINIMO: return m[0]
+    b = base64.b64decode(m[2]); n = 'z' + hashlib.md5(b).hexdigest()[:12] + '.' + m[1]; q = f'{D}/{n}'
+    if not os.path.exists(q): open(q, 'wb').write(b)
+    return f'"{n}"'
+for f, MINIMO in (('cartone.js', 4000), ('super-grafica.js', 4000), ('copertine.js', 4000), ('tasti.js', 4000), ('personaggio.js', 4000), ('fogli.js', 4000), ('museo-immagini.js', 120000), ('museo-immagini-2.js', 120000)):
+    s = open(f'{D}/{f}').read(); open(f'{D}/{f}', 'w').write(re.sub(r'"data:image/(\w+);base64,([^"]*)"', fuori, s))
 for f in sorted(os.listdir(D)):
     if os.path.getsize(f'{D}/{f}') > 32 << 20: print('TROPPO GRANDE', f)
-print(len(os.listdir(D)), 'file')
+print(len(os.listdir(D)), 'file', sum(os.path.getsize(f'{D}/{f}') for f in os.listdir(D)) / 1048576, 'MB (al massimo 256)')
