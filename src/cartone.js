@@ -19,7 +19,7 @@ export function caricaCartone() {
     if (!await caricaSuper()) throw 0; if (!window.DCW_CARTONE) { try { await script30('cartone.js'); } catch (e) { await script30('museo/cartone.js'); } if (window.DCW_CARTONE.altro) await script30(window.DCW_CARTONE.altro); }
     const P = window.DCW_CARTONE, img = await Promise.all(P.img.map((s, i9) => i9 >= (P.pigri || 999) ? s : new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode() : Promise.resolve()).then(() => apre30(i), () => i).then(ok); i.onerror = no; i.src = s; })));
     SUP00 = SUP; if (!SUP00.apre) SUP00.apre = {}; const n0 = SUP00.img.length; SUP00.img.push(...img); const f = Object.create(SUP00.f); for (const k in P.f) { const v = P.f[k].slice(); v[0] += n0; v.c30 = 1; f[k] = v; }
-    SUP30 = { f, img: SUP00.img, apre: SUP00.apre, base: SUP00 }; P.img = null; return true;
+    const hd = { ...SUP00.hd }; for (const k in P.hd || {}) hd[+k + n0] = P.hd[k]; SUP30 = { f, img: SUP00.img, apre: SUP00.apre, base: SUP00, hd }; P.img = null; return true;
   })().catch(() => { attesa30 = null; return false; });
   return attesa30;
 }

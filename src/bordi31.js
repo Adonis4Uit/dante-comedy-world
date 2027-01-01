@@ -1,8 +1,10 @@
 // I bordi del terreno nel 2.5D e nella Rubber hose (0.1.31): dove il terreno finisce lo spigolo è tondo e il fianco segue il materiale, a sbuffi per le nuvole, smussato per la roccia, appena mosso per muri e assi.
 // Ogni pezzo di bordo si prepara una volta sola su una tela piccola, poi si timbra. È solo disegno: dove si cammina resta com'era.
-import { g, save, svuota } from './core.js';
+import { g, save, svuota, fine9 } from './core.js';
 
-const M31 = 7, Z31 = 5, PEZZI31 = new Map(); svuota.push(() => PEZZI31.clear());
+const M31 = 7, PEZZI31 = new Map(); let Z31 = 5; svuota.push(() => PEZZI31.clear());
+// Sul computer i pezzi si preparano fini quanto lo schermo.
+const finezza31 = () => { const z = Math.max(5, fine9); if (z !== Z31) { Z31 = z; PEZZI31.clear(); } };
 // raggio dello spigolo, ampiezza del fianco, tipo di onda
 const MATERIA31 = { paradiso: [8, 2.6, 'nube'], cocito: [5, 1.1, 'onda'], pista: [5, 1, 'onda'], limbo: [4, .45, 'onda'], avarizia: [5, .9, 'onda'], posta: [4, .4, 'onda'], biblioteca: [4, .35, 'onda'], teatro: [4, .35, 'onda'], silenzio: [4, .45, 'onda'], tetti: [4, .5, 'onda'], cucina: [4, .4, 'onda'], autogrill: [4, .4, 'onda'], giostra: [5, .6, 'onda'], mercato: [5, .6, 'onda'], sabbia: [7, 1.3, 'onda'], lussuria: [7, 1.5, 'onda'], gola: [7, 1.7, 'onda'], amore: [7, 1.4, 'onda'] }, ROCCIA31 = [6, 1.35, 'onda'];
 // Quanto sporge il fianco a una certa altezza. L'onda si ripete ogni tre mattonelle: così i pezzi si attaccano sempre.
@@ -15,6 +17,7 @@ function fianco31(m, lato, y0, y1, riga, su, giu) {
 }
 // bordo31(biome, k, riga, lati, sopra, chiave, dipingi, rifinisci): lati = {s, d, su, giu}. Restituisce la tela pronta con il suo margine.
 export function bordo31(bio, k, riga, L, sopra, n, dipingi, rifinisci) {
+  finezza31();
   const r6 = ((riga % 6) + 6) % 6, ch = [bio, k, r6, L.s ? 1 : 0, L.d ? 1 : 0, L.su ? 1 : 0, L.giu ? 1 : 0, n].join(); let c = PEZZI31.get(ch); if (c) return c; if (PEZZI31.size > 700) PEZZI31.clear();
   const m = MATERIA31[bio] || ROCCIA31, y0 = L.su ? (sopra > 4 ? -4 : -3) : 0, su9 = L.su ? -sopra - M31 : y0, y1 = 16, larg = 16 + M31 * 2, alt = 16 + sopra + M31 * 2; c = document.createElement('canvas'); c.width = larg * Z31; c.height = alt * Z31; c.sopra31 = sopra; const q = c.getContext('2d'); q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.scale(Z31, Z31); q.translate(M31, sopra + M31);
   const S = L.s ? fianco31(m, -1, y0, y1, riga, L.su, L.giu) : [[-.1, y0 - 4], [-.1, y1 + (L.giu ? 0 : .1)]], D = L.d ? fianco31(m, 1, y0, y1, riga, L.su, L.giu) : [[16.1, y0 - 4], [16.1, y1 + (L.giu ? 0 : .1)]];
@@ -44,6 +47,7 @@ export function buio31(wd, tx, ty, X, Y, col, forza, tetto) {
 
 // Dove un terreno più basso tocca il fianco di uno più alto: il suo manto sale sul muro con un lembo tondo, invece di finire tagliato. lato: -1 = il vicino basso è a sinistra, 1 = a destra.
 export function lembo31(bio, kk, lato, sopra, n, X, Y, dipingi, ink) {
+  finezza31();
   const ch = ['l', bio, kk, lato, n].join(); let c = PEZZI31.get(ch); if (!c) {
     c = document.createElement('canvas'); c.width = 12 * Z31; c.height = (16 + sopra + 4) * Z31; const q = c.getContext('2d'); q.imageSmoothingEnabled = true; q.scale(Z31, Z31); q.translate(lato < 0 ? 0 : 12, sopra + 2); if (lato > 0) q.scale(-1, 1);
     // Qui x = 0 è la riga di confine e si cresce dentro al muro.
