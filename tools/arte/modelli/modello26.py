@@ -45,6 +45,7 @@ def pezzo(Z):
     if A.volume < 0: f = f[:, ::-1]
     g = np.radians(Z.get('gira', 0)); v = v @ np.array([[np.cos(g), 0, -np.sin(g)], [0, 1, 0], [np.sin(g), 0, np.cos(g)]]); lo, hi = v.min(0), v.max(0); v = (v - [(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2]) * (Z['alto'] / (hi[1] - lo[1]))
     for x0, x1, y0, y1, z0, z1 in Z.get('via', []): v, f = taglia(v, f, ~((v[:, 0] > x0) & (v[:, 0] < x1) & (v[:, 1] > y0) & (v[:, 1] < y1) & (v[:, 2] > z0) & (v[:, 2] < z1)))
+    if 'naso' in Z: z0, k, nx, ny0, ny1 = Z['naso']; w = np.clip((nx - abs(v[:, 0])) / .03, 0, 1) * ((v[:, 1] > ny0) & (v[:, 1] < ny1)); v[:, 2] = np.where(v[:, 2] > z0, v[:, 2] - (v[:, 2] - z0) * (1 - k) * w, v[:, 2])  # naso più corto o più lungo di com'è uscito
     lo, hi = v.min(0), v.max(0); v = v - [(lo[0] + hi[0]) / 2, 0, (lo[2] + hi[2]) / 2]; alto = v[:, 1].max(); H = trimesh.Trimesh(v, f, process=False); trimesh.smoothing.filter_taubin(H, iterations=Z.get('liscia', 6)); v = np.asarray(H.vertices); fx = None
     if 'gonna' in Z: v, f, vx, fx, mx = gonna(v, f, Z['gonna']); dice('gonna', len(vx), len(fx))
     if 'gambe' in Z:  # calze o pelle da dentro gli stivali fino all'anca, così quando corre la veste non è vuota
