@@ -22,7 +22,7 @@ def fig(n, h=20, cls='', specchio=False, stile='', largo=0):  # <img> alto h mil
     if not os.path.exists(p):
         im = disegno(n)
         if im is None: print('manca il disegno', n); return ''
-        b = im.getbbox(); im = im.crop(b) if b else im; (im.transpose(0) if specchio else im).save(p)
+        b = im.getbbox(); im = im.crop(b) if b else im; im = im.transpose(0) if specchio else im; im.thumbnail((900, 900), Image.LANCZOS); im.save(p, optimize=True)
     w, a = Image.open(p).size; h = min(h, largo * a / w) if largo else h; return f'<img class="{cls}" src="{f}" style="height:{h:.2f}mm;width:{h * w / a:.2f}mm;{stile}" alt="">'
 def quadro(f, nome=None, q=88, taglio=None, largo=None):  # un'illustrazione intera, come jpeg
     n = nome or os.path.basename(f).rsplit('.', 1)[0]; p = f'{OUT}/i/q_{n}.jpg'
