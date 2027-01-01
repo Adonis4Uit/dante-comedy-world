@@ -1,0 +1,6 @@
+// Foto dei tasti del telefono (0.1.29): node tools/prove/pad29.mjs CARTELLA [pad,pad…] [larghezza altezza] [chi]
+import { apri } from '../../tests/comune.mjs'; const [, , out, quali = '', W = '393', H = '852', chi = 'dante'] = process.argv;
+const { b, pg, err } = await apri({ width: +W, height: +H }, { hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+const L = quali ? quali.split(',') : await pg.evaluate(() => DCW.PADS.map(p => p.id)); await pg.evaluate(chi => { const D = DCW; D.save.grafica = 16; D.rifai(); D.app.scene = new D.Play(1, { tappa: 1 }); const s = D.app.scene; s.talk = null; s.control = true; s.p.partner = chi === 'virgilio' ? 'dante' : 'virgilio'; s.p.who = chi; s.p.terz = 2; s.energia = { dante: 100, bea: 60, virgilio: 100 }; }, chi);
+for (const id of L) { await pg.evaluate(async id => { DCW.mettiPad(id); DCW.fit(); await new Promise(r => setTimeout(r, 120)); }, id); const r = await pg.evaluate(() => { const q = document.getElementById('pannello').getBoundingClientRect(); return q.width ? [q.left, q.top, q.width, q.height] : [0, 0, innerWidth, innerHeight]; }); await pg.screenshot({ path: `${out}/pad-${id}-${W}.png`, clip: { x: r[0], y: r[1], width: r[2], height: r[3] } }); }
+if (err.length) console.log(err.slice(0, 2)); await b.close();

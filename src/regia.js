@@ -13,6 +13,7 @@ import { passaCella } from './cella.js';
 import { passaViaggio } from './viaggi.js';
 import { carte9 } from './risate.js';
 import { suonatori } from './amici.js';
+import { palco29 } from './palco.js';
 import { Play, Card, go, trofeo, startLevel, MapScene, cutGate, cutFall, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutLimbo, cutLussuria, cutGola, cutIntro, Fine, FineDemo, barando } from './scenes.js';
 import { cutAvarizia, cutDite, cutMalebolge, cutCocito, cutStelle, cutSalva } from './basso.js';
 import { Giornale, Plus } from './premi.js';
@@ -83,6 +84,7 @@ Object.assign(Play.prototype, {
   },
   // ---------- ballo di gruppo a fine livello ----------
   festa() {
+    if (save.festa29 === 'no') return; if (save.festa29 !== 'prima') { palco29(this); return; } // quella di prima: le barre colorate (Opzioni, Gioco, Scene e carattere)
     const { cx, cy } = this.wd.view(), p = this.p, t = this.win - 14, X = p.cx - cx, Y = p.feet - cy + 1, L = [...(this.def.balla || ['comparse/pecora', 'comparse/gufo']).slice(0, 4), ...suonatori()], b = Math.floor(t / 13); if (!p.ground) return;
     for (let i = 0; i < 6; i++) { const w = 26 + ((b + i) % 3) * 4, x = X - 92 + i * 34; rect(x, Y + 1, w, 2, 'ryucpg'[(i + b) % 6]); }
     L.forEach((n, i) => { const lato = i & 1 ? 1 : -1, meta = X + lato * (42 + (i >> 1) * 30), da = lato > 0 ? W + 40 : -40, k = Math.min(1, Math.max(0, (t - i * 6) / 34)), x = da + (meta - da) * k, salta = k >= 1 ? Math.abs(Math.sin((t + i * 4) * .24)) * 9 : (t >> 2) & 1 ? 2 : 0, f = hasFrame(n + ((b + i) & 1)) ? n + ((b + i) & 1) : hasFrame(n) ? n : n + '0'; sprFeet(f, x, Y - salta, k < 1 ? lato < 0 : ((b >> 1) + i) & 1); });

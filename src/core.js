@@ -85,8 +85,11 @@ export function scalda(L) { for (const k of L) { const hd = HDF[k], im = hd && f
 let eroeSu = null;
 export function mettiEroe(f) { eroeSu = f; }
 export function dimentica(w) { const mio = k => k.startsWith(w + '/') || k.startsWith('ritratti/' + w); for (const M of [fonti, tintCache, ...Object.values(fontiE)]) for (const k in M) if (mio(k)) delete M[k]; for (const f of svuota) f(); }
+// Il disegno com'era prima di vestire l'eroe: serve a chi lo ricolora (0.1.29).
+let vera29 = false;
+export function fonteVera(k) { const M9 = epoca ? fontiE[epoca] : fonti, v = M9[k]; delete M9[k]; vera29 = true; let r; try { r = fonte(k); } finally { vera29 = false; } if (v) M9[k] = v; else delete M9[k]; return r; }
 export function fonte(k) {
-  const M9 = epoca ? fontiE[epoca] : fonti; if (M9[k]) return M9[k]; if (eroeSu) { const v = eroeSu(k, superG() ? 32 : sedici() ? 16 : 8); if (v) return (M9[k] = v); } if (superG()) { const s = SUP.f[k]; if (s && uguale0(k) && prontaS(s)) return (M9[k] = [SUP.img[s[0]], s[1] + s[5], s[2] + s[6], s[7] || 4, s]); if (vestiS && atlas !== base) { const v = vestiS(k); if (v) return (M9[k] = v); } }
+  const M9 = epoca ? fontiE[epoca] : fonti; if (M9[k]) return M9[k]; if (eroeSu && !vera29) { const v = eroeSu(k, superG() ? 32 : sedici() ? 16 : 8); if (v) return (M9[k] = v); } if (superG()) { const s = SUP.f[k]; if (s && uguale0(k) && prontaS(s)) return (M9[k] = [SUP.img[s[0]], s[1] + s[5], s[2] + s[6], s[7] || 4, s]); if (vestiS && atlas !== base) { const v = vestiS(k); if (v) return (M9[k] = v); } }
   const f = FRAMES[k], bella = sedici(), faccia = VOLTI_HD.test(k); if (!bella && !faccia) return (M9[k] = [atlas, f[0], f[1], 1]);
   const hd = HDF[k], o = ORIG[k], w = f[2] * 2, h = f[3] * 2; if (!lett) lett = atlas === base ? orig || (orig = leggi(base, base.width, base.height)) : leggi(atlas, atlas.width, atlas.height); let a = null, z = null;
   if (hd && o && o[0] === f[0] && o[1] === f[1] && fogliHD[hd[0]]) {

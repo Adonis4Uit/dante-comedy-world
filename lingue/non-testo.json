@@ -17,6 +17,7 @@
 "<div class=\"r\"><u data-s=\"pad\" data-d=\"-1\">◀</u><div><small>Pad {0} {1} {2}</small><strong>{3}</strong><p>{4}</p></div><u data-s=\"pad\" data-d=\"1\">▶</u></div><div class=\"r\"><u data-s=\"skin\" data-d=\"-1\">◀</u><div><small>{5} {6} {7} {8}</small><strong>{9}</strong><p>{10}</p></div><u data-s=\"skin\" data-d=\"1\">▶</u></div>{11}{12}<div class=\"r\"><u data-s=\"veste\" data-d=\"-1\">◀</u><div><small>{13} {14} {15} {16}</small><strong>{17}</strong><p>{18}</p></div><u data-s=\"veste\" data-d=\"1\">▶</u></div><u class=\"ok\" data-s=\"fine\">{19}</u>",
 "<div class=\"r\"><u data-s=\"{0}\" data-d=\"-1\">◀</u>{1}<div><small>{2} {3}</small><strong>{4}</strong><p>{5}</p></div><u data-s=\"{6}\" data-d=\"1\">▶</u></div>",
 "<div class=\"s27\"><u data-s=\"tab\" data-d=\"0\" class=\"{0}\">{1}</u><u data-s=\"tab\" data-d=\"1\" class=\"{2}\">{3}</u></div>{4}<u class=\"ok\" data-s=\"fine\">{5}</u>",
+"<div class=\"s27\">{0}</div>{1}<u class=\"ok\" data-s=\"fine\">{2}</u>",
 "<div style=\"display:{0}\"><b data-k=\"{1}\">{2}</b>{3}</div>",
 "<svg width=\"0\" height=\"0\" style=\"position:absolute\"><filter id=\"col-{0}\" color-interpolation-filters=\"sRGB\"><feColorMatrix type=\"matrix\" values=\"{1} 0 0 0 1 0\"/></filter></svg>",
 "<video playsinline webkit-playsinline preload=\"auto\"></video><div class=\"s\"></div><p aria-live=\"polite\"></p><button type=\"button\"></button>",

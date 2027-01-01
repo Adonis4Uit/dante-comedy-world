@@ -3,6 +3,7 @@
 import { g, W, hit, save, spr, rect, text, wrap, panel, clamp, hasFrame, frameSize } from './core.js';
 import { sfx } from './audio.js';
 import { app } from './scenes.js';
+import { drawFoglio29 } from './palco.js';
 
 const DICE27 = {
   dante: ['VOLTO PAGINA. È CARTA DA 80 GRAMMI.', 'HO PERSO IL SEGNO. ANCHE OGGI.', 'QUESTA PARTE L\'HO SCRITTA DI NOTTE. SI SENTE.', 'ERA UNA SELVA OSCURA, MA LA LUCE L\'AVEVA SPENTA LUI.', 'SE SVENGO, VOLTATE VOI.', 'MI SONO TAGLIATO COL FOGLIO. ADDIO.', 'QUI CI ANDAVA UNA TERZINA. L\'HO FINITA.', 'IL MIO NASO ARRIVA SEMPRE PRIMA DI ME.', 'BEATRICE! …AH, NO. ERA UN ATTACCAPANNI.', 'LASCIATE OGNI SPERANZA. E ANCHE LE SCARPE.', 'NON STO TREMANDO. È IL PAVIMENTO CHE HA FREDDO.', 'CHI HA SCRITTO QUESTA ROBA? AH. IO.', 'UN ATTIMO. STO CERCANDO UNA RIMA CON «AIUTO».', 'NEL 1300 LE PAGINE LE GIRAVA UN SERVO.', 'DICONO CHE DI LÀ SIA PEGGIO. OTTIMO.', 'HO FAME. NELL\'INFERNO NON C\'È UN BAR. HO CONTROLLATO.', 'PIANO COL DITO: MI FA IL SOLLETICO.', 'NON GUARDATE IL PROFILO. È IL MIO LATO LUNGO.', 'FINISCE BENE? LO CHIEDO PER UN AMICO.', 'TRE PASSI E SVENGO. DUE. UNO…'],
@@ -25,8 +26,10 @@ function volto27(f, x, y, z) { const [w, h] = frameSize(f); g.save(); g.translat
 // x = dov'è il bordo del foglio (passaggio «pagina»); senza x la battuta sta in un cartiglio in mezzo, che compare a schermo chiuso.
 export function drawBattuta27(B, q, x) {
   if (!B) return; if (x !== undefined) {
+    // Il foglio dipinto di chi parla (0.1.29); se non c'è, o se si preferisce quello di prima, il quaderno a righe.
+    const Q = drawFoglio29(B.w, B.f, x + 26, app.t); if (Q) { const R = wrap(B.s, 18), Y = 92 - (R.length * 11 + 16) / 2; text(NOMI27[B.w], Q[0], Y, 'R'); rect(Q[0], Y + 10, NOMI27[B.w].length * 8 - 1, 1, 'R'); R.forEach((r, i) => text(r, Q[0], Y + 16 + i * 11, 'k')); return; }
     // Il testo poggia sulle righe del quaderno.
-    const R = wrap(B.s, 23), X = x + 52, Y = 76 - Math.floor(R.length / 2) * 10; g.save(); rect(X, 52, 72, 72, 'k'); rect(X + 1, 53, 70, 70, { dante: 'o', bea: 'p', virgilio: 'c' }[B.w]); g.beginPath(); g.rect(X + 1, 53, 70, 70); g.clip(); volto27(B.f, X + 36, 91, 2.05); g.restore(); text(NOMI27[B.w], X + 84, Y, 'R'); R.forEach((r, i) => text(r, X + 84, Y + 10 + i * 10, 'k')); return;
+    const R = wrap(B.s, 23), X = x + 52, Y = 76 - Math.floor(R.length / 2) * 10; g.save(); rect(X, 52, 72, 72, 'k'); rect(X + 1, 53, 70, 70, 'n'); g.beginPath(); g.rect(X + 1, 53, 70, 70); g.clip(); volto27(B.f, X + 36, 91, 2.05); g.restore(); text(NOMI27[B.w], X + 84, Y, 'R'); R.forEach((r, i) => text(r, X + 84, Y + 10 + i * 10, 'k')); return;
   }
-  const a = clamp((q - .72) / .28, 0, 1); if (a <= 0) return; const R = wrap(B.s, 24), h = Math.max(52, R.length * 11 + 26), Y = Math.round(90 - h / 2 + (1 - a) * 8); g.save(); g.globalAlpha = a; panel(26, Y, W - 52, h, { dante: 'o', bea: 'p', virgilio: 'c' }[B.w], 'n'); volto27(B.f, 54, Y + h / 2, 1.2); text(NOMI27[B.w], 80, Y + 9, 'y'); R.forEach((r, i) => text(r, 80, Y + 21 + i * 11, 'w')); g.restore();
+  const a = clamp((q - .72) / .28, 0, 1); if (a <= 0) return; const R = wrap(B.s, 24), h = Math.max(52, R.length * 11 + 26), Y = Math.round(90 - h / 2 + (1 - a) * 8); g.save(); g.globalAlpha = a; panel(26, Y, W - 52, h, 'y', 'n'); volto27(B.f, 54, Y + h / 2, 1.2); text(NOMI27[B.w], 80, Y + 9, 'y'); R.forEach((r, i) => text(r, 80, Y + 21 + i * 11, 'w')); g.restore();
 }

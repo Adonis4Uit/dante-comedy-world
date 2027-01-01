@@ -1,5 +1,5 @@
 // Carattere (0.1.13): camminate a modo loro, facce che reagiscono, vestiti che si rovinano, finestre abitate, svenimenti a scelta, ombre lunghe.
-import { suMisura } from './eroe.js';
+import { suMisura, tinto24 } from './eroe.js';
 import { g, W, H, PAL, FRAMES, AL9, fonte, svuota, spr, sprFeet, sprBody, rect, text, textC, bigText, scritta9, panel, wrap, fade, save, storeSave, hit, clamp, sign, rnd, hasFrame, frameSize, app } from './core.js';
 import { sfx, play, tempo } from './audio.js';
 import { tasto, tastoW } from './quadri.js';
@@ -26,7 +26,7 @@ export function visino9(p, gm) { if (save.nofacce || p.who === 'bea' && p.haloOu
 const toppaR = (x, y, h, w, n, a, o) => { const T = [[w * .5 | 0, h * .66 | 0, [60, 188, 252]], [w * .36 | 0, h * .5 | 0, [248, 216, 56]]]; for (let i = 0; i < n - 1; i++) { const [X, Y, c] = T[i], u = x - X, v = y - Y; if (u >= 0 && u < 4 && v >= 0 && v < 4) { const b = u === 0 || v === 0 || u === 3 || v === 3; const k = b ? .35 : 1; a[o] = c[0] * k; a[o + 1] = c[1] * k; a[o + 2] = c[2] * k; return true; } } return false; };
 const STR9 = {}; svuota.push(() => { for (const k in STR9) delete STR9[k]; });
 export function rovinato(p, f, X, Y, flip) {
-  f = AL9[f] || f; const n = p.rov | 0; if (!n || suMisura(p.who) || !save.vestitirotti || p.dead && p.dead > 300 || p.angel || p.nudo) return false; const q = FRAMES[f], k = f + n; if (!q || !/^(dante|virgilio|bea|gemma)\//.test(f)) return false; let c = STR9[k];
+  f = AL9[f] || f; const n = p.rov | 0; if (!n || suMisura(p.who) || tinto24(p.who) || !save.vestitirotti || p.dead && p.dead > 300 || p.angel || p.nudo) return false; const q = FRAMES[f], k = f + n; if (!q || !/^(dante|virgilio|bea|gemma)\//.test(f)) return false; let c = STR9[k];
   if (!c) { const z = fonte(f), s = z[3]; c = STR9[k] = document.createElement('canvas'); c.width = q[2] * s; c.height = q[3] * s; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(z[0], z[1], z[2], c.width, c.height, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height), a = d.data, h = q[3]; for (let j = 0; j < c.height; j++) for (let i = 0; i < c.width; i++) { const o = (j * c.width + i) * 4; if (!a[o + 3]) continue; const lx = i / s | 0, ly = j / s | 0, r = ((lx >> 1) * 7 + (ly >> 1) * 13 + (lx >> 1) * (ly >> 1) * 5) % 11; if (ly > h * .3 && ly < h * .86 && r < n + 1) { a[o] = a[o] * .42; a[o + 1] = a[o + 1] * .4; a[o + 2] = a[o + 2] * .42; } if (n > 1 && toppaR(lx, ly, h, q[2], n, a, o)) continue; if (n > 1 && ly > h * .7 && ly < h * .84 && (lx * 5 + n) % 7 < n - 1 && ly > h * .7 + ((lx * 3) % 4)) { a[o] = 48; a[o + 1] = 28; a[o + 2] = 28; } } x.putImageData(d, 0, 0); }
   const ax = q[4] === undefined ? q[2] >> 1 : q[4]; X = Math.round(X); Y = Math.round(Y) - q[3]; if (!flip) g.drawImage(c, X - ax, Y, q[2], q[3]); else { g.save(); g.translate(X - (q[2] - 1 - ax) + q[2], Y); g.scale(-1, 1); g.drawImage(c, 0, 0, q[2], q[3]); g.restore(); } return true;
 }

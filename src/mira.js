@@ -2,12 +2,12 @@
 import { g, pad, hit, save, rect, text, clamp, rnd, hasFrame, AL9 } from './core.js';
 import { sfx, nota } from './audio.js';
 import { app } from './scenes.js';
-import { padOra } from './pad.js';
+import { dirOra } from './pad.js';
 import { notaRiff } from './liuteria.js';
 import { capoNuovo } from './pacchi.js';
 
 // Con la croce si mira dritto; con la leva, il disco, la tastiera e il gamepad anche in diagonale.
-const tonda = () => !app.tocco || ['leva', 'pomello', 'disco'].includes(padOra().s[0]);
+const tonda = () => !app.tocco || ['leva', 'pomello', 'disco'].includes(dirOra().tipo);
 export function mira(p) { const lato = pad.left || pad.right, su = pad.up && !p.scala, giu = pad.down && !p.ground && !p.low; if (su) return lato && tonda() ? [p.face * .72, -.72] : [0, -1]; if (giu) return lato && tonda() ? [p.face * .72, .72] : [0, 1]; return [p.face, 0]; }
 // Punto da cui parte il colpo e velocità, in quella direzione.
 export const bocca = (p, m, d, w, h) => m[1] ? { x: p.cx + m[0] * d - w / 2, y: p.cy - 2 + m[1] * (d + 6) - h / 2 } : null;

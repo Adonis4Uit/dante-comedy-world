@@ -1,7 +1,8 @@
 // Il personaggio su misura (0.1.24). Corpi senza testa in ogni posa, teste con tre facce, cappelli e cose sul viso: ogni pezzo sa dov'è pelle, stoffa, capelli.
 // I disegni sono grigi più una mappa delle zone: il colore lo mette il gioco. Stanno in un pacchetto a parte (personaggio.js), fatto da tools/eroe.py.
 // Si disegna una volta sola a 4 punti per punto e da lì si ricavano 16 e 8 bit: stesso personaggio in ogni grafica.
-import { superG, sedici, ombreggia, mettiEroe, dimentica, clamp } from './core.js';
+import { superG, sedici, ombreggia, mettiEroe, dimentica, clamp, hasFrame } from './core.js';
+import { tingi29, lettera29 } from './tinte.js';
 
 // [codice, nome, pelle chiara, pelle in ombra, capelli chiari, capelli in ombra]: i colori di serie di ogni testa. Il corpo prende la pelle della testa.
 export const TESTE24 = [['', 'LA SUA'], ['dante', 'DANTE', '#f0b48c', '#b06a44', '#5a3418', '#2c160a'], ['spettinato', 'DANTE SPETTINATO', '#f0b48c', '#b06a44', '#7a4a24', '#3a200e'], ['bea', 'BEATRICE', '#f8c4a0', '#c07a54', '#fcd048', '#b8741c'], ['virgilio', 'VIRGILIO', '#e8b088', '#a8683f', '#b8b8c0', '#62626e'], ['ragazza', 'RAGAZZA', '#f4bc94', '#b87048', '#a83c1c', '#54180c'], ['ragazzo', 'RAGAZZO', '#ecb084', '#a86840', '#e0a040', '#8c5418'], ['riccia', 'RICCIOLINA', '#c88858', '#7c4826', '#4a2814', '#20100a'], ['afro', 'AFRO', '#8c5834', '#4c2a16', '#34221c', '#140c0a'], ['punk', 'PUNK', '#f0c0a4', '#b0785c', '#f060b8', '#94246c'], ['principessa', 'PRINCIPESSA', '#f8c8a8', '#c0805c', '#e07828', '#8a3c10'], ['nonna', 'NONNA', '#f0bca0', '#b47858', '#d8d8e0', '#84848e'], ['saggio', 'VECCHIO SAGGIO', '#e0a880', '#a06844', '#f0f0f4', '#96969e'], ['cavaliere', 'CAVALIERE', '#e4a474', '#9c6038', '#8c4c20', '#46220c'],
@@ -82,9 +83,12 @@ export class Manichino {
     const tf = T.f[fac]; for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { conta(...diR(tf[0] + tf[2] * x, tf[1] + tf[3] * y)); for (const q of M.L) { const X = (x - q.ax) * q.s, Y = (y * q.h - q.ay) * q.s; conta(...diR(q.x + Math.cos(q.r) * X - Math.sin(q.r) * Y, q.y + Math.sin(q.r) * X + Math.cos(q.r) * Y)); } }
     let cd = null; if (M.coda && n !== 'svenuto') { const b = n.replace(/\d$/, ''), i = CODA24[n] !== undefined ? CODA24[n] : CODA24[b] !== undefined ? CODA24[b] : /1$/.test(n) ? 3 : 0, q = PZ.f['coda' + i], lu = 3.35 * R / 170, r = diR(-.62, -.42), oscilla = /[13]$/.test(n) ? .12 : 0; cd = { i, q, lu, r, a: th * .45 + oscilla * (i === 1 ? -1 : 1), v: vs }; const d = Math.hypot(q[3], q[4]) * lu; for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const X = (x - RADICE24[i][0]) * q[3] * lu * vs, Y = (y - RADICE24[i][1]) * q[4] * lu; conta(r[0] + Math.cos(cd.a) * X - Math.sin(cd.a) * Y, r[1] + Math.sin(cd.a) * X + Math.cos(cd.a) * Y); } }
     const l = Math.ceil((-B[0] + 3) / 4) * 4, t = Math.ceil((-B[1] + 3) / 4) * 4, W4 = Math.ceil((B[2] + l + 3) / 4) * 4, H4 = Math.ceil((B[3] + t + 3) / 4) * 4, c = document.createElement('canvas'); c.width = Math.round(W4 * z); c.height = Math.round(H4 * z); const q = c.getContext('2d', { willReadFrequently: !!netta }); q.imageSmoothingEnabled = !netta; q.imageSmoothingQuality = 'high'; q.scale(z, z); q.translate(l, t);
-    if (cd) { const im = this.pezzo('coda' + cd.i, netta); q.save(); q.translate(cd.r[0], cd.r[1]); q.rotate(cd.a); q.scale(cd.v * cd.lu, cd.lu); q.drawImage(im, -RADICE24[cd.i][0] * im.width, -RADICE24[cd.i][1] * im.height); q.restore(); }
+    const solo = opz.solo || '', mia = this.testa === this.w; // solo = 'davanti' (testa, cappello, viso) o 'dietro' (coda e falde): il corpo è quello vero (0.1.29)
+    if (cd && solo !== 'davanti' && !(solo && mia)) { const im = this.pezzo('coda' + cd.i, netta); q.save(); q.translate(cd.r[0], cd.r[1]); q.rotate(cd.a); q.scale(cd.v * cd.lu, cd.lu); q.drawImage(im, -RADICE24[cd.i][0] * im.width, -RADICE24[cd.i][1] * im.height); q.restore(); }
     const testa = fa => { q.save(); q.translate(cx, cy); q.rotate(th); q.scale(vs * R, R); fa(); q.restore(); }, cosa = e => { const im = this.pezzo(e.n, netta); q.save(); q.translate(e.x, e.y); q.rotate(e.r); q.scale(e.s, e.s); q.drawImage(im, -e.ax, -e.ay, 1, e.h); q.restore(); };
     // Il collo: riempie dove c'era la palla, sotto al mento.
+    if (solo === 'dietro') { testa(() => { for (const e of M.S) cosa(e); }); return { c, l, t }; }
+    if (solo) { testa(() => { if (!mia) { const so = this.tinte(netta).P; q.fillStyle = so[1]; q.beginPath(); q.moveTo(-.4, .2); q.lineTo(.36, .2); q.lineTo(.3, .92); q.lineTo(-.34, .92); q.fill(); q.drawImage(this.testa === 'foto' && this.a.img ? this.foto(netta) : this.pezzo((PZ.teste[this.testa] ? this.testa : this.w) + fac, netta), tf[0], tf[1], tf[2], tf[3]); } for (const e of M.L) if (!mia || e.n !== 'c_aureola' || this.a.cappello === 'aureola') cosa(e); }); return { c, l, t }; }
     const so = this.tinte(netta).P; testa(() => { q.fillStyle = so[1]; q.beginPath(); q.moveTo(-.4, .2); q.lineTo(.36, .2); q.lineTo(.42, 1.06); q.lineTo(-.46, 1.06); q.fill(); });
     q.drawImage(this.pezzo(k, netta), C[0], C[1]); testa(() => { for (const e of M.S) cosa(e); q.drawImage(this.testa === 'foto' && this.a.img ? this.foto(netta) : this.pezzo((PZ.teste[this.testa] ? this.testa : this.w) + fac, netta), tf[0], tf[1], tf[2], tf[3]); for (const e of M.L) cosa(e); });
     if (PZ.f[k + '#']) { const d = this.pezzo(k + '#', netta); q.drawImage(d, C[0], C[1]); }
@@ -114,9 +118,36 @@ function inEpoca(m, n, ep) {
   const u = ep === 8 ? 4 : 2, z = 4 / u, p = vo ? { c: m.volto(+vo[1], true), l: 0, t: 0 } : m.posa(n, true); if (!p) return null; const r = riduci24(p.c, u), o = ep === 8 ? r.o : ombreggia(r.o, r.w, r.h, 1), c = tela24(o, r.w, r.h); return vo ? [c, 0, 0, z] : [c, p.l / u, p.t / u, z, [0, 0, 0, r.w, r.h, p.l / u, p.t / u, z]];
 }
 
+// ---------- il corpo vero, coi pezzi del manichino sopra (0.1.29) ----------
+const colori29 = a => ({ veste: a.veste ? VESTI24[a.veste].slice(1) : null, scarpe: a.scarpe ? SCARPE24[a.scarpe].slice(1) : null, pelle: a.pelle ? PELLI24[a.pelle].slice(1) : null, capelli: a.capelli ? CAPELLI24[a.capelli].slice(1) : null });
+// Solo colori? Allora il manichino non serve: si ricolora il disegno di ogni grafica.
+export const soloTinte29 = (w, a) => !(a.testa && a.testa !== w) && !a.cappello && !a.viso && !a.olo;
+function tinto29(m, k) { const p = tingi29(k, m.w, colori29(m.a)); return p && [p.c, p.l, p.t, p.z, [0, 0, 0, p.c.width, p.c.height, p.l, p.t, p.z]]; }
+// Toglie la testa disegnata: il cerchio della faccia, naso, cappuccio, coda e aureola, e i contorni rimasti soli.
+function senzaTesta29(c, z, w, P, prima) {
+  const W = c.width, H = c.height, q = c.getContext('2d', { willReadFrequently: true }), D = q.getImageData(0, 0, W, H), d = prima.getContext('2d').getImageData(0, 0, W, H).data, // si guarda il disegno coi suoi colori, non quello già tinto
+    s = z / 4, R = PZ.raggio[w], th = P[2] * Math.PI / 180, C = Math.cos(th), S = Math.sin(th), L = new Array(W * H), via = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (d[i * 4 + 3] < 128) continue; const a = L[i] = lettera29(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]), X = (x + .5) / s - P[0], Y = (y + .5) / s - P[1], hx = (C * X + S * Y) * P[4] / R, hy = (-S * X + C * Y) / R; let t = Math.hypot(hx, hy) < 1.24 && hy < .96 || hy < -.9 && Math.abs(hx) < 1.8;
+    if (!t && w !== 'bea' && hx > 0 && hx < 2.5 && hy > -.5 && hy < .66 && 'sSk'.includes(a)) t = true; if (!t && hx < 0 && hx > -1.75 && hy < .9 && hy > -1.3 && (w === 'dante' ? 'rRwlkgG' : 'ldgGkwsS').includes(a) && w !== 'bea') t = true; if (!t && w === 'bea' && hx < 1 && hy < 4.4 && ('yo'.includes(a) || hx < -.35 && 'Bbe'.includes(a))) t = true; if (t) via[i] = 1; }
+  for (let g9 = 0; g9 < 4; g9++) { const P9 = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (L[i] !== 'k' || via[i]) continue; let tolto = 0, vivo = 0; for (let j = -1; j < 2; j++) for (let k = -1; k < 2; k++) { const u = x + k, v = y + j; if (u < 0 || v < 0 || u >= W || v >= H) continue; const n = v * W + u; if (via[n]) tolto = 1; else if (L[n] && L[n] !== 'k') vivo = 1; } if (tolto && !vivo) P9.push(i); } if (!P9.length) break; for (const i of P9) via[i] = 1; }
+  for (let i = 0; i < via.length; i++) if (via[i]) D.data[i * 4 + 3] = 0; q.putImageData(D, 0, 0);
+}
+function vero29(m, n, ep) {
+  const w = m.w, k = w + '/' + n, P = PZ.pose[k]; if (!P || !hasFrame(k) || m.a.olo) return null; const B = tingi29(k, w, colori29(m.a)), z = ep === 8 ? 1 : 2, u = 4 / z; if (!B || B.z !== z) return null; const T = TESTE24.find(q => q[0] === m.testa), corpo = B.c; let intero = null;
+  // La pelle del corpo prende quella della testa nuova, se non se n'è scelta una.
+  if (m.testa !== w) { if (!m.a.pelle && T && T[2]) { const Q = tingi29(k, w, { ...colori29(m.a), pelle: [T[2], T[3]] }); corpo.getContext('2d').clearRect(0, 0, corpo.width, corpo.height); corpo.getContext('2d').drawImage(Q.c, 0, 0); } intero = document.createElement('canvas'); intero.width = corpo.width; intero.height = corpo.height; intero.getContext('2d').drawImage(corpo, 0, 0); senzaTesta29(corpo, z, w, P, tingi29(k, w, {}).c); }
+  const strato = solo => { const p = m.posa(n, true, { solo }), r = riduci24(p.c, u), o = ep === 8 ? r.o : ombreggia(r.o, r.w, r.h, 1); return { c: tela24(o, r.w, r.h), l: p.l / u, t: p.t / u }; }, M = m.misure(), A = strato('davanti'), Z = M.S.length || M.coda && m.testa !== w ? strato('dietro') : null;
+  const c = document.createElement('canvas'); c.width = Math.max(A.c.width, A.l + corpo.width); c.height = Math.max(A.c.height, A.t + corpo.height); const q = c.getContext('2d'); if (Z) q.drawImage(Z.c, 0, 0); q.drawImage(corpo, A.l, A.t); q.drawImage(A.c, 0, 0);
+  // Le mani davanti alla faccia: lì torna il disegno vero.
+  const F = PZ.f[k + '#'], da = intero || corpo; if (F) { const a = tele24[F[0]].getImageData(F[1], F[2], F[3], F[4]).data, O = PZ.corpi[k]; for (let y = 0; y < da.height; y++) for (let x = 0; x < da.width; x++) { const X = Math.round((x + .5) * u - O[0]), Y = Math.round((y + .5) * u - O[1]); if (X >= 0 && Y >= 0 && X < F[3] && Y < F[4] && a[(Y * F[3] + X) * 4 + 3] > 120) q.drawImage(da, x, y, 1, 1, A.l + x, A.t + y, 1, 1); } }
+  return [c, A.l, A.t, z, [0, 0, 0, c.width, c.height, A.l, A.t, z]];
+}
+const disegna24 = (m, n, ep) => { if (soloTinte29(m.w, m.a)) return tinto29(m, /^volto/.test(n) ? 'ritratti/' + m.w + n.slice(5) : m.w + '/' + n); return ep < 32 && !/^volto/.test(n) && vero29(m, n, ep) || inEpoca(m, n, ep); };
+
 // ---------- chi è su misura adesso ----------
 const vivi24 = {}; let codaP = [];
-export const suMisura = w => !!(vivi24[w] && aperti24(w));
+export const suMisura = w => !!(vivi24[w] && !vivi24[w].solo && aperti24(w));
+export const tinto24 = w => !!(vivi24[w] && vivi24[w].solo);
 const firma24 = a => JSON.stringify([a.testa, a.cappello, a.viso, a.veste, a.scarpe, a.pelle, a.capelli, a.olo, a.foto ? a.foto.length : 0]);
 const PRIME24 = ['fermo0', 'corsa0', 'corsa1', 'corsa2', 'corsa3', 'salto', 'lancia', 'colpito', 'fermo1', 'abbassa', 'passo0', 'passo1', 'passo2', 'passo3', 'volto0', 'cade', 'guarda', 'balla0', 'balla1', 'striscia0', 'striscia1', 'gira', 'vola0', 'vola1', 'chitarra', 'elettrica', 'plana', 'vortice'];
 // Mette (o toglie) gli abiti: L = { dante: abito, … }. Non tocca il foglio dei disegni, quindi non si ferma niente.
@@ -124,17 +155,17 @@ export async function indossa(L) {
   for (const w of ['dante', 'bea', 'virgilio']) {
     const a = L[w], f = a ? firma24(a) : ''; if ((vivi24[w] ? vivi24[w].f : '') === f) continue; if (!a) { delete vivi24[w]; dimentica(w); continue; }
     if (a.testa === 'foto') { const i = new Image(); a.img = null; await new Promise(r => { i.onload = () => { a.img = i; r(); }; i.onerror = r; i.src = a.foto || ''; }); if (!a.img) a.testa = ''; }
-    if (!await caricaPezzi(w)) return false; vivi24[w] = { f, m: new Manichino(w, a), F: { 8: {}, 16: {}, 32: {} } }; dimentica(w);
+    const solo = soloTinte29(w, a); if (!solo && !await caricaPezzi(w)) return false; vivi24[w] = { f, solo, m: new Manichino(w, a), F: { 8: {}, 16: {}, 32: {} } }; dimentica(w);
   }
-  codaP = []; const tutte = new Set(); for (const w in vivi24) for (const n of [...PRIME24, ...Object.keys(PZ.pose).filter(k => k.startsWith(w + '/')).map(k => k.split('/')[1]), 'volto1', 'volto2', 'volto3']) if ((/^volto/.test(n) || PZ.pose[w + '/' + n]) && !tutte.has(w + '/' + n)) { tutte.add(w + '/' + n); codaP.push([w, n]); } return true;
+  codaP = []; const tutte = new Set(); for (const w in vivi24) if (vivi24[w].solo) for (const n of PRIME24) codaP.push([w, n]); else for (const n of [...PRIME24, ...Object.keys(PZ.pose).filter(k => k.startsWith(w + '/')).map(k => k.split('/')[1]), 'volto1', 'volto2', 'volto3']) if ((/^volto/.test(n) || PZ.pose[w + '/' + n]) && !tutte.has(w + '/' + n)) { tutte.add(w + '/' + n); codaP.push([w, n]); } return true;
 }
 const epocaOra = () => superG() ? 32 : sedici() ? 16 : 8;
-function prendi24(w, n, ep) { const v = vivi24[w]; if (!v || !aperti24(w)) return null; const F = v.F[ep]; if (F[n] === undefined) F[n] = inEpoca(v.m, n, ep); return F[n]; }
-mettiEroe((k, ep) => { const r = /^ritratti\/(dante|bea|virgilio)(\d+)$/.exec(k); if (r) return vivi24[r[1]] ? prendi24(r[1], 'volto' + r[2], ep) : null; const i = k.indexOf('/'); if (i < 0) return null; const w = k.slice(0, i); return vivi24[w] && PZ && PZ.pose[k] ? prendi24(w, k.slice(i + 1), ep) : null; });
+function prendi24(w, n, ep) { const v = vivi24[w]; if (!v || !v.solo && !aperti24(w)) return null; const F = v.F[ep]; if (F[n] === undefined) F[n] = v.solo && !hasFrame(/^volto/.test(n) ? 'ritratti/' + w + n.slice(5) : w + '/' + n) ? null : disegna24(v.m, n, ep); return F[n]; }
+mettiEroe((k, ep) => { const r = /^ritratti\/(dante|bea|virgilio)(\d+)$/.exec(k); if (r) return vivi24[r[1]] ? prendi24(r[1], 'volto' + r[2], ep) : null; const i = k.indexOf('/'); if (i < 0) return null; const w = k.slice(0, i); return vivi24[w] && (vivi24[w].solo || PZ && PZ.pose[k]) ? prendi24(w, k.slice(i + 1), ep) : null; });
 // Le pose si preparano una alla volta fra un fotogramma e l'altro: quando servono sono già pronte.
 export function preparaPose(ms) { if (!codaP.length || ms > 21) return; const t0 = performance.now(); while (codaP.length && performance.now() - t0 < 5) { const [w, n] = codaP.shift(); prendi24(w, n, epocaOra()); } }
 // ---------- per la sartoria: una posa qualsiasi nella grafica di adesso, e le miniature ----------
-export const posa24 = (m, n) => { if (!aperti24(m.w)) return null; const e = epocaOra(), k = e + n; m.v = m.v || {}; if (m.v[k] === undefined) m.v[k] = inEpoca(m, n, e); return m.v[k]; };
+export const posa24 = (m, n) => { if (!aperti24(m.w)) return null; const e = epocaOra(), k = e + n; m.v = m.v || {}; if (m.v[k] === undefined) m.v[k] = disegna24(m, n, e); return m.v[k]; };
 export const haPosa = (w, n) => !!(PZ && PZ.pose[w + '/' + n]);
 // Il foglio del nuovo personaggio resta pronto: quando si torna in gioco non si rifà niente.
 const mini24 = {};

@@ -34,7 +34,32 @@ export const PADS = [
   { id: 'bronzo', n: 'PORTA DI BRONZO', d: 'LA LEVA È IL BATTENTE. BUSSATE E VI SARÀ APERTO. FORSE.', t: 'bronzo', s: ['leva', 2.35], p: { a: [.24, .86, 1.2], b: [-.86, .28, 1.08], c: [-.3, -.76, .9], d: [.76, -.44, 1.04], e: [-1.02, 1.38, .8], g: [-1.1, -.6, .68] } },
   { id: 'aria', n: 'INVISIBILE', d: 'SOLO I CONTORNI: SI VEDE TUTTO IL GIOCO.', t: 'aria', s: ['disco', 2.3], p: ROMBO },
 ];
+// I posti nuovi (0.1.29), calcolati da tools/arte/posti_pad.mjs: nessun tasto e nessuna targhetta ne tocca un altro, super e mossa stanno in alto, lontani dal salto. Quelli di prima restano nell'opzione «Posto dei tasti».
+const POSTI29 = {
+  classico: { a: [.62, .84, 1.1], b: [-.66, .91, 1], c: [.14, -.22, .86], g: [-.94, -.12, .76], e: [-.6, -1.2, .82], d: [.56, -1.24, .84] },
+  facile: { a: [.47, .62, 1.45], b: [-.85, .86, 1.07], g: [-.98, -.24, .7], c: [-.1, -.56, .76], e: [-.68, -1.37, .8], d: [.64, -1.36, .8] },
+  avanzato: { a: [.64, .87, 1.06], b: [-.6, .94, .96], c: [.02, -.12, .84], g: [-.96, -.02, .74], f: [.99, -.16, .74], e: [-.62, -1.12, .8], d: [.5, -1.2, .82] },
+  gigante: { a: [.56, .76, 1.23], b: [-.82, .82, 1.14], c: [.3, -.38, .88], g: [-.86, -.3, .74], e: [-.56, -1.36, .84], d: [.62, -1.4, .88] },
+  cabinato: { b: [-.9, .41, .94], a: [.1, .87, 1.06], c: [.06, -.22, .86], f: [.97, .1, .8], g: [-.96, -.6, .74], e: [-.27, -1.28, .8], d: [.72, -1.14, .82] },
+  chitarra: { a: [-.88, .91, 1], b: [.04, .21, 1], c: [.28, -.82, .87], d: [.98, -1.55, .77], g: [-.96, -.16, .74], e: [.95, .62, .84] },
+  nuvola: { a: [.7, .75, 1.24], b: [-.74, .88, 1.04], g: [-1, -.04, .66], c: [-.16, -.16, .86], e: [-.75, -1.03, .82], d: [.5, -1.16, .84] },
+  tasca: { a: [.72, .5, 1.24], b: [-.56, .82, 1.14], g: [-.96, -.19, .74], c: [-.12, -.42, .84], e: [-.86, -1.09, .82], d: [.6, -1.17, .84] },
+  timone: { a: [.56, .79, 1.18], b: [-.78, .8, 1.06], c: [.2, -.34, .86], g: [-.9, -.26, .74], e: [-.52, -1.26, .84], d: [.68, -1.36, .84] },
+  astronave: { a: [.6, .87, 1.06], b: [-.64, .9, .98], c: [-.06, -.1, .84], g: [-.96, -.08, .74], f: [.96, -.18, .74], e: [-.58, -1.16, .82], d: [.56, -1.2, .82] },
+  unamano: { a: [.47, .58, 1.5], b: [-.87, .89, 1.02], g: [-.98, -.16, .7], c: [-.12, -.56, .76], e: [-.69, -1.37, .8], d: [.64, -1.34, .8] },
+}; POSTI29.bronzo = POSTI29.timone;
 export const padOra = () => PADS.find(p => p.id === save.pad) || PADS[0];
+// Dove stanno i tasti adesso: { a: [x, y, grandezza] … } in unità di un tasto.
+export const postiOra = (P = padOra()) => save.posti29 === 'prima' ? P.p : POSTI29[P.id] || POSTI29.classico;
+// Croce, levetta e compagnia: quella del pad, oppure un tipo a scelta, oppure quella presa da un altro pad (0.1.29). z = grandezza, t = vestito.
+const MISD29 = { croce: 2.3, disco: 2.35, leva: 2.35, pomello: 2.3, frecce: 2.4, verso: 2.3 };
+export const DIRE29 = [{ v: '', n: 'QUELLA DEL PAD', d: 'OGNI PAD PORTA LA SUA.' }, { v: 'croce', n: 'CROCE', d: 'QUATTRO FRECCE, UN PEZZO SOLO.' }, { v: 'leva', n: 'LEVETTA', d: 'SEGUE IL POLLICE. ANCHE QUANDO SBAGLIA.' }, { v: 'pomello', n: 'POMELLO', d: 'ROSSO, LUCIDO, DA SALA GIOCHI.' }, { v: 'disco', n: 'ROSONE', d: 'TONDO, CON QUATTRO PETALI.' }, { v: 'frecce', n: 'DUE FRECCE', d: 'GRANDI. SU E GIÙ SONO PICCOLE.' }];
+export const direOra = () => DIRE29.find(q => q.v === (save.dire29 || '')) || DIRE29[0], daPad29 = () => PADS.find(p => p.id === save.dada29) || null;
+export function dirOra() { const P = daPad29() || padOra(), tipo = save.dire29 || (P.s[0] === 'verso' && P !== padOra() ? 'croce' : P.s[0]); return { tipo, z: save.dire29 || P !== padOra() ? MISD29[tipo] : P.s[1], t: P.t, id: P.id }; }
+export const POSTIN29 = [{ v: '', n: 'NUOVO', d: 'TASTI STACCATI. SUPER E MOSSA LONTANE DAL SALTO.' }, { v: 'prima', n: 'COME PRIMA', d: 'TUTTI VICINI VICINI, IN ROMBO.' }], SICURA29 = [{ v: '', n: 'TOCCO PRECISO', d: 'PARTONO SOLO SE TOCCHI PROPRIO IL TASTO.' }, { v: 'lungo', n: 'TOCCO LUNGO', d: 'TIENI IL DITO UN ATTIMO, POI PARTONO.' }, { v: 'doppio', n: 'DOPPIO TOCCO', d: 'DUE TOCCHI SVELTI, COME BUSSARE.' }, { v: 'libera', n: 'COME PRIMA', d: 'BASTA SFIORARLE. ANCHE PER SBAGLIO.' }];
+const gira29 = (L, k, d) => { const i = L.findIndex(q => q.v === (save[k] || '')); save[k] = L[(Math.max(0, i) + d + L.length) % L.length].v; for (const z in disegnati) delete disegnati[z]; storeSave(); if (app.fit) app.fit(); };
+export const cambiaDire = d => gira29(DIRE29, 'dire29', d), cambiaPosti = d => gira29(POSTIN29, 'posti29', d), cambiaSicura = d => gira29(SICURA29, 'sicura29', d), postinOra = () => POSTIN29.find(q => q.v === (save.posti29 || '')) || POSTIN29[0], sicuraOra = () => SICURA29.find(q => q.v === (save.sicura29 || '')) || SICURA29[0];
+export function cambiaDada(d) { const L = ['', ...PADS.filter(p => p.s[0] !== 'verso').map(p => p.id)], i = Math.max(0, L.indexOf(save.dada29 || '')); save.dada29 = L[(i + d + L.length) % L.length]; for (const z in disegnati) delete disegnati[z]; storeSave(); if (app.fit) app.fit(); }
 export function mettiPad(id) { save.pad = id; for (const k in disegnati) delete disegnati[k]; storeSave(); if (app.fit) app.fit(); }
 export function cambiaPad(d) { const i = PADS.indexOf(padOra()); mettiPad(PADS[(i + d + PADS.length) % PADS.length].id); }
 
@@ -95,6 +120,9 @@ function targa2(q, [s1, s2], cx, y, T, col, spento) { const r1 = s1 + ' +', m = 
 const PARI = { 'icone/pagina': 'libro', 'icone/fioretto': 'fioretto' };
 export const bella9 = n => { const k = PARI[n] || n.replace('icone/', '').replace('ritratti/', 'v_'), im = immagini['ic_' + k]; return im && im.width ? im : null; };
 const ultIcona = {};
+// Quanto posto c'è dentro a ogni forma: [di quanto si sposta il centro, raggio], in quarantesimi di tasto.
+const SPAZIO29 = { gomma: [0, 14.8], neon: [0, 13.2], plettro: [-2, 13], ceralacca: [0, 13.2], nuvola: [0, 13.4], roccia: [0, 13.4], gemma: [0, 13.8], doblone: [0, 13], scaglia: [-1.4, 13], borchia: [0, 14.4], girone: [0, 13.8], oro: [0, 12], cabina: [0, 12] };
+function scritte29(k) { const c = el('j' + k); if (!c) return null; c.width = 320; c.height = 352; const q = c.getContext('2d'); q.scale(8, 8); return q; }
 // Un tasto: 40x44 unità, otto punti per unità, disco al centro in (20, 19). e = { icona, nome, giu, spento, quota (carica della mossa), taglio }
 export function tastoPad(k, e) {
   const c = el('t' + k), key = JSON.stringify(e) + save.pad + sedici() + usuraDi(k) + lettere27() + disegno27().v + corpo27().v + stato27.n; if (!c || disegnati[k] === key) return; disegnati[k] = key; const ic = (e.icona || '') + (e.nome || ''); if (ultIcona[k] !== undefined && ultIcona[k] !== ic && e.nome) { c.classList.remove('cambia'); void c.offsetWidth; c.classList.add('cambia'); } ultIcona[k] = ic;
@@ -125,8 +153,9 @@ export function tastoPad(k, e) {
     if (pieno) { q.lineWidth = 1.8; q.strokeStyle = '#ffffff'; q.shadowColor = h; q.shadowBlur = 30; forma(q, X, y, R); q.stroke(); q.shadowBlur = 0; }
     drawUsura(q, k, X, y, R, forma); if (e.spento && e.quota === undefined) { q.fillStyle = 'rgba(10,6,18,.5)'; forma(q, X, y, R + .4); q.fill(); }
   }
-  // Il disegno: grande, al centro della parte libera, con la sua ombra.
-  const nome = e.nome || '', due = nome.includes(' + '), L27 = e.lettera || '', dentro = L27 && lettere27() === 'dentro', su9 = 2.4 + (e.giu ? 1.8 : 0), giu9 = (dentro ? due ? 24.4 : nome ? 26.4 : 27.6 : due ? 29 : nome ? 31.6 : 33) + (e.giu ? .8 : 0), nuovo27 = sopra27(k, e, { y: (su9 + giu9) / 2, h: giu9 - su9 });
+  // Il disegno sta dentro alla forma del tasto e sopra alla lettera: mai fuori dal bordo, mai sopra alle scritte (0.1.29). Targhetta e lettera hanno un foglio loro, in cima a tutto.
+  const nome = e.nome || '', due = nome.includes(' + '), L27 = e.lettera || '', dentro = L27 && lettere27() === 'dentro', dg = e.giu ? .8 : 0, mL = due ? 5.6 : nome ? 6 : 6.6, yL = (due ? 24.1 : nome ? 26.1 : 27.3) + dg, Z9 = FC ? [0, 12.8] : SPAZIO29[F] || [0, 14.2], q2 = scritte29(k) || q;
+  const nuovo27 = sopra27(k, e, { x: X, y: y + Z9[0], r: Z9[1], giu: dentro ? yL - 1.5 : (due ? 28.8 : nome ? 31.4 : 32.8) + dg });
   const iy = y - (due ? dentro ? 7.2 : 4.6 : dentro ? nome ? 6 : 4.6 : nome ? 2.6 : 0), largo = dentro ? 18 : F === 'plettro' ? 21 : 22, alto = dentro ? due ? 12 : 14 : nome ? 17.5 : 21, pic = dentro ? .74 : 1; q.globalAlpha = e.spento ? .5 : 1;
   const tratto = (f, z, w) => { q.save(); q.translate(X, iy); q.scale(pic, pic); q.translate(-X, -iy); q.lineCap = q.lineJoin = 'round'; q.lineWidth = w + 2.4; q.strokeStyle = 'rgba(0,0,0,.75)'; q.beginPath(); f(0, .5); q.stroke(); q.lineWidth = w; q.strokeStyle = z; q.beginPath(); f(0, 0); q.stroke(); q.restore(); };
   if (nuovo27) { /* il disegno sta sul foglio sopra, e si muove */ }
@@ -139,10 +168,10 @@ export function tastoPad(k, e) {
     if (volto) { const R = dentro ? 7.6 : nome ? 9.6 : 11; q.save(); disco(q, X, iy, R + 1.1, '#000'); disco(q, X, iy, R + .4, h); q.beginPath(); q.arc(X, iy, R - .4, 0, 7); q.clip(); q.fillStyle = b; q.fillRect(0, 0, 40, 40); q.drawImage(u[0], u[1] + sx * w, u[2] + sy * w, sw * w, sh * w, X - R - .6, iy - R - .4, R * 2 + 1.2, (R * 2 + 1.2) * sh / sw); q.restore(); }
     else { const z = Math.min(largo / sw, alto / sh, 1.7), D = (dx, dy) => q.drawImage(u[0], u[1] + sx * w, u[2] + sy * w, sw * w, sh * w, X - sw * z / 2 + dx, iy - sh * z / 2 + dy, sw * z, sh * z); q.shadowColor = 'rgba(0,0,0,.8)'; q.shadowBlur = 5; q.shadowOffsetY = 6; D(0, 0); q.shadowBlur = 0; q.shadowOffsetY = 0; q.shadowColor = 'transparent'; }
   }
-  q.globalAlpha = 1; const spen = e.spento && e.quota === undefined, tY = 32.6 + (e.giu ? .8 : 0); if (due) targa2(q, nome.split(' + '), X, tY - 2.6, tema.targa, col, spen); else if (nome) targa(q, L27 && lettere27() === 'targa' ? L27 + ' ' + nome : nome, X, tY, tema.targa, col, 40, spen, pieno);
+  q.globalAlpha = 1; const spen = e.spento && e.quota === undefined, tY = 32.6 + (e.giu ? .8 : 0); if (due) targa2(q2, nome.split(' + '), X, tY - 2.6, tema.targa, col, spen); else if (nome) targa(q2, L27 && lettere27() === 'targa' ? L27 + ' ' + nome : nome, X, tY, tema.targa, col, 40, spen, pieno);
   // La lettera del tasto (0.1.27), la stessa che si legge nei consigli: dentro sotto al disegno, su una medaglietta, o davanti al nome.
-  if (dentro) { const m = due ? 5.6 : nome ? 6 : 6.6, Y = giu9 - .3; q.globalAlpha = spen ? .55 : 1; q.drawImage(glifo27(L27), X + .3 - m * .75, Y - m * .25, m * 1.5, m * 1.5); q.globalAlpha = 1; }
-  else if (L27 && lettere27() === 'medaglia') { const MX = 8.2, MY = 7.4; q.globalAlpha = spen ? .7 : 1; disco(q, MX, MY + .8, 7.3, 'rgba(0,0,0,.5)'); disco(q, MX, MY, 7.1, '#000'); disco(q, MX, MY, 6.3, '#fff8e8'); disco(q, MX, MY, 5.5, misto(b, '#000000', .25)); q.drawImage(glifo27(L27), MX + .3 - 5.1, MY - 5.1, 10.2, 10.2); q.globalAlpha = 1; }
+  if (dentro) { q2.globalAlpha = spen ? .55 : 1; q2.drawImage(glifo27(L27), X + .3 - mL * .75, yL - mL * .25, mL * 1.5, mL * 1.5); q2.globalAlpha = 1; }
+  else if (L27 && lettere27() === 'medaglia') { const MX = 8.2, MY = 7.4, q = q2; q.globalAlpha = spen ? .7 : 1; disco(q, MX, MY + .8, 7.3, 'rgba(0,0,0,.5)'); disco(q, MX, MY, 7.1, '#000'); disco(q, MX, MY, 6.3, '#fff8e8'); disco(q, MX, MY, 5.5, misto(b, '#000000', .25)); q.drawImage(glifo27(L27), MX + .3 - 5.1, MY - 5.1, 10.2, 10.2); q.globalAlpha = 1; }
 }
 export const LETTERE27 = [['dentro', 'DENTRO AL TASTO'], ['medaglia', 'SU UNA MEDAGLIETTA'], ['targa', 'DAVANTI AL NOME'], ['no', 'NESSUNA']], lettere27 = () => save.lettere27 || 'dentro';
 // Stemma al centro della croce: un segno piccolo che dice che pad è.
@@ -178,7 +207,7 @@ function levaBella(q, tema, X, Y, dx, dy) {
 }
 // Croce, disco, frecce, leva, pomello e interruttore di verso: stesso posto, disegni diversi. 64x64 unità (72x48 per frecce e verso).
 export function direzioni(giu, leva) {
-  const P = padOra(), tipo = P.s[0], key = tipo + giu.join() + P.id + (leva ? leva.map(v => Math.round(v * 12)).join() : '') + (app.verso || 0); if (disegnati.croce === key) return; disegnati.croce = key; const c = el('croce'), largo = tipo === 'frecce' || tipo === 'verso'; c.width = largo ? 576 : 512; c.height = largo ? 384 : 512; const q = c.getContext('2d'); q.scale(8, 8); const tema = TEMI[P.t], [m, l, s, f] = tema.croce, filo = tema.forma === 'filo', acc = '#f04020', LG = (x0, y0, x1, y1, ...z) => { const w = q.createLinearGradient(x0, y0, x1, y1); z.forEach(([p, k]) => w.addColorStop(p, k)); return w; };
+  const P = dirOra(), tipo = P.tipo, key = tipo + giu.join() + P.id + (leva ? leva.map(v => Math.round(v * 12)).join() : '') + (app.verso || 0); if (disegnati.croce === key) return; disegnati.croce = key; const c = el('croce'), largo = tipo === 'frecce' || tipo === 'verso'; c.width = largo ? 576 : 512; c.height = largo ? 384 : 512; const q = c.getContext('2d'); q.scale(8, 8); const tema = TEMI[P.t], [m, l, s, f] = tema.croce, filo = tema.forma === 'filo', acc = '#f04020', LG = (x0, y0, x1, y1, ...z) => { const w = q.createLinearGradient(x0, y0, x1, y1); z.forEach(([p, k]) => w.addColorStop(p, k)); return w; };
   const tri = (cx, cy, a, b, z = 6, k = f) => { q.lineJoin = 'round'; q.beginPath(); if (a) { q.moveTo(cx + a * z, cy); q.lineTo(cx - a * z * .6, cy - z); q.lineTo(cx - a * z * .6, cy + z); } else { q.moveTo(cx, cy + b * z); q.lineTo(cx - z, cy - b * z * .6); q.lineTo(cx + z, cy - b * z * .6); } q.closePath(); q.lineWidth = z * .36; q.strokeStyle = k; q.fillStyle = k; q.stroke(); q.fill(); };
   // Un tasto rettangolare con spessore: serve a frecce e verso.
   const mattone = (x, y, w, h, su, r = 5) => { q.fillStyle = 'rgba(0,0,0,.4)'; tondo(q, x - .6, y + 1.6, w + 1.2, h + 1, r); q.fill(); q.fillStyle = '#000'; tondo(q, x, y, w, h, r); q.fill(); if (filo) { q.clearRect(x - 2, y - 2, w + 4, h + 6); q.globalAlpha = .3; tondo(q, x, y, w, h, r); q.fill(); q.globalAlpha = 1; } q.fillStyle = s; tondo(q, x + 1.2, y + 3.4, w - 2.4, h - 4.6, r - 1); if (!filo) q.fill(); const Y = y + 1.2 + (su ? 1.8 : 0), H = h - 5; q.fillStyle = su ? LG(0, Y, 0, Y + H, [0, '#ff8060'], [1, acc]) : LG(0, Y, 0, Y + H, [0, misto(m, l, .6)], [.4, m], [1, misto(m, s, .5)]); tondo(q, x + 1.2, Y, w - 2.4, H, r - 1); if (!filo || su) q.fill(); q.lineWidth = .8; q.strokeStyle = l; q.globalAlpha = .7; tondo(q, x + 1.8, Y + .6, w - 3.6, H - 1.2, r - 1.6); q.stroke(); q.globalAlpha = 1; return su ? 1.8 : 0; };
