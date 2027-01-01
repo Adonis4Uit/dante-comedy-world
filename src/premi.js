@@ -1,5 +1,6 @@
 // Quello che si vede e si sblocca fuori dai livelli: giornale del gufo, album segreto, livelli PLUS, juke-box, cartolina, sfida a un amico.
 import { Cartoline } from './cartoline.js';
+import { dueM } from './lingua.js';
 import { DEMO, VERSIONE, g, W, H, PAL, buf, spr, sprFeet, sprBody, sprPart, rect, text, textC, wrap, panel, fade, hit, pad, save, storeSave, clamp, rnd, hasFrame, frameSize, scalda } from './core.js';
 import { play, sfx, SONGS } from './audio.js';
 import { tasto, tastoW, avvisi } from './quadri.js';
@@ -78,7 +79,7 @@ export function classica(r) {
 // Disegna la cartolina scelta nel foglio di gioco, la copia in grande e rimette tutto com'era.
 export function spedisci9(r, f) {
   const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; const tieni = document.createElement('canvas'); tieni.width = buf.width; tieni.height = buf.height; tieni.getContext('2d').drawImage(buf, 0, 0); f(r);
-  q.drawImage(buf, 0, 0, 1280, 720); g.drawImage(tieni, 0, 0, W, H); const nome = 'dante-comedy-world-' + r.id + '.png'; trofeo('postino'); consegna(c, nome, 'Il mio viaggio in Dante Comedy World: ' + r.punti + ' punti in «' + r.nome + '». ' + SITO);
+  q.drawImage(buf, 0, 0, 1280, 720); g.drawImage(tieni, 0, 0, W, H); const nome = 'dante-comedy-world-' + r.id + '.png'; trofeo('postino'); consegna(c, nome, dueM('Il mio viaggio in Dante Comedy World: ', 'My journey in Dante Comedy World: ') + r.punti + dueM(' punti in «', ' points in «') + r.nome + '». ' + SITO);
 }
 // Condivisione: menu del telefono dove c'è, altrimenti si salva il file.
 async function consegna(c, nome, frase) {
@@ -88,7 +89,7 @@ async function consegna(c, nome, frase) {
 }
 export const firma = (i, p, n) => { let h = 7; for (const c of i + '.' + p + '.' + n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 1296).toString(36).padStart(2, '0'); };
 export async function sfida(r) {
-  const n = (save.nome || 'UN AMICO').replace(/[^A-Z0-9 ]/g, '').slice(0, 10), l = SITO + '#s=' + r.i + '.' + r.punti + '.' + encodeURIComponent(n) + '.' + firma(r.i, r.punti, n), frase = 'Ti sfido a Dante Comedy World! ' + r.punti + ' punti in «' + r.nome + '». Fai di meglio: ' + l; trofeo('duellante');
+  const n = (save.nome || 'UN AMICO').replace(/[^A-Z0-9 ]/g, '').slice(0, 10), l = SITO + 'game#s=' + r.i + '.' + r.punti + '.' + encodeURIComponent(n) + '.' + firma(r.i, r.punti, n), frase = dueM('Ti sfido a Dante Comedy World! ', 'I challenge you at Dante Comedy World! ') + r.punti + dueM(' punti in «', ' points in «') + r.nome + dueM('». Fai di meglio: ', '». Beat that: ') + l; trofeo('duellante');
   const N = window.DCWApp; if (N && N.testo) { N.testo(frase); return; } try { if (navigator.share) { await navigator.share({ text: frase }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(frase); nota2('SFIDA', 'LINK COPIATO'); } catch (e) { nota2('SFIDA', 'COPIA NON PERMESSA QUI'); }
 }
 export function leggiSfida(h) { const m = /^#s=(\d)\.(\d{1,6})\.([^.]{1,40})\.(\w{2})$/.exec(h || ''); if (!m) return null; let n = 'UN AMICO'; try { n = decodeURIComponent(m[3]).toUpperCase().replace(/[^A-Z0-9 ]/g, '').slice(0, 10) || n; } catch (e) { return null; } const i = +m[1], p = +m[2]; return i < LEVELS.length && firma(i, p, n) === m[4] ? { i, p, n } : null; }

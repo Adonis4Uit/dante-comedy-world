@@ -171,6 +171,7 @@ export function fontCanvas(color) {
 }
 export function text(s, x, y, color = 'w', shadow = null) {
   s = String(s).toUpperCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
+  if (window.SPIA9) window.SPIA9(s, x, y, g.getTransform(), Z); // solo nelle prove: chi scrive, dove (tools/prove/fuori27.mjs)
   if (shadow) text(s, x + 1, y + 1, shadow);
   const c = fontCanvas(PAL[color] || color);
   x = Math.round(x); y = Math.round(y);

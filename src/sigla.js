@@ -46,7 +46,7 @@ export class Sigla {
     const N = 'ADONIS4U'; for (let i = 0; i < N.length; i++) { const k = t - 6 - i * 7; if (k > 0) big(N[i], 52 + i * 27, 62 - Math.max(0, 8 - k) * 12); }
     if (t > 74 && t < 92) { drawBolt(160, 60, t); if (t < 80 && t & 1) { g.globalAlpha = .45; g.fillStyle = '#fcfcfc'; g.fillRect(0, -4, W, H + 8); g.globalAlpha = 1; } }
     if (t > 80) { bigText('PRESENTA', 96, 104, (t >> 3) & 1 ? 'w' : 'c'); const [a] = frameSize('scena/chitarrar'); spr('scena/chitarrar', 26 - (a >> 1), 58 + ((t >> 3) & 1)); spr('scena/chitarraf', 294 - (a >> 1), 58 + ((t >> 3) & 1)); }
-    if (t > 100) textC('UN GIOCO DI ADONIS GAGLIARDI', 138, 'y');
+    if (t > 100) textC('UN GIOCO DI ADONIS4U', 138, 'y');
   }
   carta([id, nome, dice, c1, c2], k, i) {
     const f = 'sigla/' + id, [a, b] = frameSize(f), dx = i & 1 ? 1 : -1, q = k < 10 ? (10 - k) ** 2 * 2.2 : 0; rect(0, -4, W, H + 8, c2);

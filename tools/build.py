@@ -1,5 +1,5 @@
 """Impacchetta assets/ in un solo foglio, genera src/atlas.js e index.html (un file unico, senza dipendenze)."""
-import base64, glob, io, json, os, re
+import base64, glob, io, json, os, re, subprocess
 from PIL import Image
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); A = os.path.join(R, 'assets')
 anc = json.load(open(A + '/ancore.json'))
@@ -55,8 +55,8 @@ print('sfondi dipinti', len(hdsrc) - n0, sum(len(v) for v in hdsrc[n0:]) // 1024
 # La cornice da sala giochi (insegna, pannello, fiancate) resta fuori dal foglio: serve solo alla pagina.
 pelle = {os.path.basename(f).rsplit('.', 1)[0]: f"data:image/{f.rsplit('.', 1)[1]};base64," + base64.b64encode(open(f, 'rb').read()).decode() for f in sorted(glob.glob(A + '/pelle/*.png') + glob.glob(A + '/pelle/*.webp'))}
 open(R + '/src/atlas.js', 'w').write('// Generato da tools/build.py: non modificare a mano.\nexport const FRAMES = ' + json.dumps(frames, separators=(',', ':')) + ';\nexport const ATLAS_SRC = "' + src + '";\nexport const HD_SRC = ' + json.dumps(hdsrc) + ';\nexport const HDF = ' + json.dumps(hdf, separators=(',', ':')) + ';\nexport const TESTE = ' + open(A + '/teste.json').read() + ';\nexport const PELLE = ' + json.dumps(pelle) + ';\nexport const CASA = ' + json.dumps([json.load(open(f)) for f in sorted(glob.glob(R + '/dlc/*.dcw'))], ensure_ascii=False, separators=(',', ':')) + ';\n')
-order = ['atlas', 'core', 'eroe', 'pacchi', 'audio', 'levels', 'cerchi', 'voci', 'world', 'quadri', 'seguito', 'scatto_gag', 'scatto_fx', 'scatto', 'actors', 'gente', 'compagni', 'mostri', 'bosses', 'capi', 'capi2', 'scenes', 'armi', 'coda', 'scenette', 'folla', 'ambienti', 'ospiti', 'duello', 'premi', 'regia', 'basso', 'extra', 'messaggi', 'energia', 'rapida', 'botteghe', 'battute', 'mondi', 'tappe', 'portali', 'giochi', 'menu', 'bonus', 'incontri', 'aiuti', 'finezze', 'cella', 'amici', 'nemesi', 'affari', 'strade', 'vignette', 'carattere', 'liuteria', 'torneo', 'segreti', 'cura', 'mira', 'consigli', 'supera', 'orbite', 'lente', 'abilita', 'viaggi', 'epoche', 'risate', 'trovate', 'mimo', 'giuria', 'intermezzi', 'scelte', 'prima', 'partite', 'barra', 'blocco', 'sigla', 'nuvola', 'officina', 'laboratorio', 'chiavi', 'filmati', 'icone_elenco', 'pelle', 'icone', 'cartoline', 'pad', 'sala', 'main']
-js = []
+order = ['atlas', 'lingua', 'core', 'eroe', 'pacchi', 'audio', 'levels', 'cerchi', 'voci', 'world', 'quadri', 'seguito', 'scatto_gag', 'scatto_fx', 'scatto', 'actors', 'gente', 'compagni', 'mostri', 'bosses', 'capi', 'capi2', 'scenes', 'armi', 'coda', 'scenette', 'folla', 'ambienti', 'ospiti', 'duello', 'premi', 'regia', 'basso', 'extra', 'messaggi', 'energia', 'rapida', 'botteghe', 'battute', 'mondi', 'tappe', 'portali', 'giochi', 'menu', 'bonus', 'incontri', 'aiuti', 'finezze', 'cella', 'amici', 'nemesi', 'affari', 'strade', 'vignette', 'carattere', 'liuteria', 'torneo', 'segreti', 'cura', 'mira', 'consigli', 'supera', 'orbite', 'lente', 'abilita', 'viaggi', 'epoche', 'risate', 'trovate', 'mimo', 'giuria', 'intermezzi', 'scelte', 'scelta_lingua', 'prima', 'partite', 'barra', 'blocco', 'sigla', 'nuvola', 'officina', 'laboratorio', 'chiavi', 'filmati', 'icone_elenco', 'pelle', 'icone', 'cartoline', 'pad', 'sala', 'main']
+mod = {}
 for m in order:
     p = f'{R}/src/{m}.js'
     if not os.path.exists(p): continue
@@ -64,7 +64,12 @@ for m in order:
     for q in re.findall(r'^import [^;]*\bas\b[^;]*;', s, flags=re.M): raise SystemExit('import con «as» in ' + p + ': i file si uniscono, gli alias spariscono. ' + q[:90])
     s = re.sub(r"^import .*?;\s*$", '', s, flags=re.M | re.S); s = re.sub(r'^export (?=const|let|function|class|async)', '', s, flags=re.M)
     if m == 'filmati': s = s.replace('/*BALOO*/', '@font-face{font-family:Baloo26;font-weight:400 800;src:url(data:font/woff2;base64,' + base64.b64encode(open(R + '/tre/dati/baloo.woff2', 'rb').read()).decode() + ') format("woff2")}')
-    js.append(f'// ==== {m}.js ====\n' + s)
+    mod[m] = s
+# Le lingue: i testi diventano trM(n, '…') e trG(n, '…'), e le righe inglesi (lingue/en.json) vanno in EN9. Un testo senza inglese resta in italiano e si vede nell'elenco qui sotto.
+if os.environ.get('SOLO_IT') != '1':
+    L = json.loads(subprocess.run(['node', R + '/tools/lingue/lingue.mjs', 'applica'], input=json.dumps(mod), capture_output=True, text=True, check=True).stdout); mod = L['moduli']; mod['lingua'] = mod['lingua'].replace('/*EN9*/[]', json.dumps(L['en'], ensure_ascii=False, separators=(',', ':')))
+    print('inglese:', len(L['en']), 'testi,', 'mancano ' + str(len(L['senza'])) + ' (node tools/lingue/lingue.mjs manca)' if L['senza'] else 'completo')
+js = [f'// ==== {m}.js ====\n' + s for m, s in mod.items()]
 # Due funzioni con lo stesso nome in moduli diversi si coprirebbero in silenzio: meglio fermarsi subito.
 visti = {}
 for blocco in js:

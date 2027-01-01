@@ -39,7 +39,7 @@ jobs:
           V=${{ steps.v.outputs.v }}
           awk "/^## $V/{f=1;next} /^## /{f=0} f" CHANGELOG.md > note.md; [ -s note.md ] || echo "Dante Comedy World $V" > note.md
           gh release delete "v$V" -y --cleanup-tag 2>/dev/null || true; sleep 4
-          for i in 1 2 3; do gh release create "v$V" --prerelease --title "Dante Comedy World $V" --notes-file note.md --target "$GITHUB_SHA" && exit 0; sleep $((i*15)); done; exit 1
+          for i in 1 2 3; do gh release create "v$V" --latest --title "Dante Comedy World $V" --notes-file note.md --target "$GITHUB_SHA" && exit 0; sleep $((i*15)); done; exit 1
 
   web:
     needs: prepara

@@ -32,6 +32,8 @@ export const SKIN = [
   { id: 'pirata', x: 1, n: 'PIRATI DELLO STIGE', d: 'MAL DI MARE, MAPPA AL CONTRARIO E CHITARRA A PRUA.', luci: ['corda', '#d8a860', '#ffc040', '#fff0c0'], fondo: '#0c2024', aria: 'fari' },
   { id: 'spazio', x: 1, n: 'DIVINA GALASSIA', d: 'NOVE PIANETI, UN NASO E UN CASCO TROPPO PICCOLO.', luci: ['comete', '#b070ff', '#50e0ff', '#ffffff'], fondo: '#0c0428', aria: 'neve' },
   { id: 'drago', x: 1, n: 'IL TESORO DEL DRAGO', d: 'ORO, SCAGLIE E TOAST ALLA FIAMMA.', luci: ['scaglie', '#f0c030', '#38a048', '#fff8c0'], fondo: '#0c1c0c', aria: 'oro' },
+  // 0.1.27: la copertina di prima, con Beatrice a due code. Resta come seconda.
+  { id: 'drago0', pc: 'drago', x: 1, n: 'IL DRAGO A DUE CODE', d: 'LA VERSIONE DI PRIMA. BEATRICE AVEVA UNA CODA DI SCORTA.', luci: ['scaglie', '#f0c030', '#38a048', '#fff8c0'], fondo: '#0c1c0c', aria: 'oro' },
   { id: 'pizzeria', x: 1, n: 'DA CERBERO, FORNO A LEGNA', d: 'TITOLO FILANTE. L\'ANANAS È UN PECCATO, GIRONE SETTIMO.', luci: ['tovaglia', '#e03020', '#fff8f0', '#30a040'], fondo: '#5c1c0c', aria: 'braci' },
   { id: 'castello', x: 1, n: 'MANIERO INFESTATO', d: 'FANTASMI GENTILI, MELMA VERDE E UNO SVENIMENTO.', luci: ['lanterne', '#a0ff40', '#b060ff', '#ffffff'], fondo: '#180828', aria: 'raggi' },
 ].filter(q => !q.id || q.x || PELLE['sk_' + q.id]);

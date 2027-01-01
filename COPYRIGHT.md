@@ -1,6 +1,6 @@
 # Copyright
 
-**Dante Comedy World** · © 2026 AdoniS4U (Adonis Gagliardi). Tutti i diritti riservati.
+**Dante Comedy World** · © 2026-2027 AdoniS4U. Tutti i diritti riservati.
 
 Il codice, i testi, i livelli, la musica e la grafica di questo repository non possono essere copiati, modificati,
 ridistribuiti o venduti senza il permesso scritto dell'autore. Si può scaricare e giocare gratis alle versioni

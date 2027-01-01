@@ -7,6 +7,7 @@ import { tasto, tastoW } from './quadri.js';
 import { GRAFICHE, mettiGrafica } from './scelte.js';
 import { caricaSuper, statoS, accendiSuper } from './supera.js';
 import { rifai } from './pacchi.js';
+import { SceltaLingua27 } from './scelta_lingua.js';
 
 const MODI16 = [8, 16, 32], ETICH = { 8: '8 BIT', 16: '16 BIT', 32: 'SUPER 2.5D' };
 const DICE16 = {
@@ -23,7 +24,8 @@ const TARGA18 = {
 const NOMI5 = ['sfondi/selva', 'selva_top', 'selva_fill', 'scena/luna', 'scena/albero', 'scena/funghi', 'scena/cespuglio', 'scena/lampione', 'scena/lapide', 'moneta0', 'moneta1', 'moneta2', 'moneta3', 'moneta4', 'moneta5', 'dante/impreca', 'dante/salto', 'bea/salto', 'virgilio/salto', 'bea/chitarra', 'dante/vittoria', 'bea/vittoria', 'virgilio/boh', 'nemici/tronco0', 'nemici/tronco1', 'dante/corsa0', 'dante/corsa1', 'dante/corsa2', 'dante/corsa3', 'bea/corsa0', 'bea/corsa1', 'bea/corsa2', 'bea/corsa3', 'virgilio/corsa0', 'virgilio/corsa1', ...['dante', 'virgilio', 'bea'].flatMap(w => [0, 1, 2, 3].map(i => 'ritratti/' + w + i))];
 // Serve? Mai aperto prima, oppure aperto con una versione diversa. In prova e nelle demo no.
 export const vuoleScelta = () => location.hash !== '#prova' && save.vers !== VERSIONE;
-export const conScelta = poi => vuoleScelta() ? new PrimaVolta(poi) : poi();
+// Chi non ha mai aperto il gioco sceglie prima la lingua, poi la grafica.
+export const conScelta = poi => vuoleScelta() ? (!save.linguaScelta && nuovo16() ? new SceltaLingua27(() => new PrimaVolta(poi), 1) : new PrimaVolta(poi)) : poi();
 const nuovo16 = () => !save.vers && !save.level && !save.faints && !Object.keys(save.stat || {}).length && !save.graficaScelta;
 
 export class PrimaVolta {
