@@ -40,8 +40,9 @@ export const SKIN = [
   { id: 'pizzeria', x: 1, n: 'DA CERBERO, FORNO A LEGNA', d: 'TITOLO FILANTE. L\'ANANAS È UN PECCATO, GIRONE SETTIMO.', luci: ['tovaglia', '#e03020', '#fff8f0', '#30a040'], fondo: '#5c1c0c', aria: 'braci' },
   { id: 'castello', x: 1, n: 'MANIERO INFESTATO', d: 'FANTASMI GENTILI, MELMA VERDE E UNO SVENIMENTO.', luci: ['lanterne', '#a0ff40', '#b060ff', '#ffffff'], fondo: '#180828', aria: 'raggi' },
 ].filter(q => !q.id || q.x || PELLE['sk_' + q.id]);
-export const skinOra = () => (!save.skin && save.cart30 && save.grafica === 32 && !save.skin30 && SKIN.find(q => q.id === 'cartone')) || SKIN.find(q => q.id === save.skin) || SKIN[0];
-export function cambiaSkin(d) { const i = SKIN.indexOf(skinOra()); save.skin = SKIN[(i + d + SKIN.length) % SKIN.length].id; save.skin30 = 1; ultInsegna = ''; storeSave(); if (ganciSkin.fatto) ganciSkin.fatto(); }
+const nelCart31 = () => !!save.cart30 && save.grafica === 32, scelta31 = v => typeof v === 'string' ? v : 'cartone'; // ogni grafica ricorda la sua copertina (0.1.31)
+export const skinOra = () => { const k = nelCart31() ? scelta31(save.skin30) : save.skin; return SKIN.find(q => q.id === k) || SKIN[0]; };
+export function cambiaSkin(d) { const i = SKIN.indexOf(skinOra()), k31 = SKIN[(i + d + SKIN.length) % SKIN.length].id; if (nelCart31()) save.skin30 = k31; else save.skin = k31; ultInsegna = ''; storeSave(); if (ganciSkin.fatto) ganciSkin.fatto(); }
 export const ganciSkin = { fatto: null };
 // Luci attorno ai due riquadri: tutte, solo la copertina, solo lo schermo, nessuna (0.1.18). La fascia di colore resta, così il gioco ha sempre un bordo pulito.
 export const LUCI18 = [{ v: '', n: 'TUTTE E DUE', d: 'ATTORNO ALLA COPERTINA E ALLO SCHERMO.' }, { v: 'sopra', n: 'SOLO SOPRA', d: 'ATTORNO ALLA COPERTINA. LO SCHERMO RESTA PULITO.' }, { v: 'sotto', n: 'SOLO SOTTO', d: 'ATTORNO ALLO SCHERMO. LA COPERTINA RESTA PULITA.' }, { v: 'no', n: 'SPENTE', d: 'NIENTE LUCI. VIRGILIO RINGRAZIA PER LA BOLLETTA.' }];

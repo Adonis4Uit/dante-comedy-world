@@ -1,6 +1,6 @@
 // La barra in alto (0.1.15): più grande, con scritto cosa sono le cose. Sul telefono in verticale sta fuori dallo schermo di gioco e non copre niente,
 // messaggi compresi; sul computer e in orizzontale resta dentro, in una riga sola.
-import { g, W, H, Z, buf, PAL, spr, sprPart, sprFeet, rect, text, textC, wrap, dev, save, storeSave, clamp, hasFrame, frameSize, app, fonte, cartone } from './core.js';
+import { stringi31, intera31, g, W, H, Z, buf, PAL, spr, sprPart, sprFeet, rect, text, textC, wrap, dev, save, storeSave, clamp, hasFrame, frameSize, app, fonte, cartone } from './core.js';
 import { ARMI, centra, inMano, tasca, DI } from './armi.js';
 import { Play, TROFEI, nPagine } from './scenes.js';
 import { messaggio, CORNICE, mettiAlto } from './messaggi.js';
@@ -85,7 +85,7 @@ function barraGioco(gm) {
   cella15(180, 1, 59, 18, 'PUNTI'); text(String(gm.score).padStart(6, '0'), 186, 8, gm.comboT > 60 && (t >> 3) & 1 ? 'y' : 'w'); if (gm.combo > 1 && gm.comboT > 0) { mini9('COMBO X' + gm.combo, 206, 3, 'yorp'[Math.min(3, gm.combo - 2)]); }
   const a = armaDi(p), id = tasca(); cella15(36, 20, 68, 18, null); if (a) { centra(a[2], 45, 29); mini9('ARMA', 56, 22, VB9.s); wrap(a[1], 11).slice(0, 2).forEach((s, i) => mini9(s, 56, 27 + i * 5, 'w')); }
   cella15(104, 20, 66, 18, null); mini9('OGGETTO', 122, 22, VB9.s); if (id) { centra(DI(id)[2], 113, 29); wrap(DI(id)[1], 11).slice(0, 2).forEach((s, i) => mini9(s, 122, 27 + i * 5, 'w')); mini9('X' + save.borsa[id], 156, 22, 'y'); } else { rect(109, 28, 8, 2, VB9.c); mini9('NIENTE', 122, 28, 'l'); }
-  cella15(170, 20, 28, 18, 'PAGINE'); pagine(gm, 174, 28); cella15(198, 20, 41, 18, 'FIORINI'); const f = String(save.florins); if (f.length < 4) spr('soldo', 201, 27); text(f, 237 - f.length * 8, 28, 'y');
+  cella15(170, 20, 28, 18, 'PAGINE'); pagine(gm, 174, 28); cella15(198, 20, 41, 18, 'FIORINI'); const f = String(save.florins); if (f.length < 4 && !intera31('soldo', 206, 32.4, 10, 10)) spr('soldo', 201, 27); text(f, 237 - f.length * 8, 28, 'y');
   // Terza riga: chi parla, il boss, oppure dove sei.
   rect(1, 40, BW - 2, 21, C); rect(2, 41, BW - 4, 19, VB9.f); const m = app.zitto || gm.talk || gm.scheda ? null : messaggio(gm);
   if (m && !(m.da && save.testi !== 'striscia')) { rigaMessaggio(gm, m); return; } gm.riga9 = null;
@@ -116,7 +116,7 @@ function barraMenu(s) {
   cella15(1, 23, BW - 2, 38, null); mini9('CROCE: SCEGLI', 6, 27, VB9.s); mini9('I TASTI ADESSO', BW - 62, 27, VB9.s); const E = etichette(), L = ['a', 'b', 'c', 'd', 'e'].filter(k => E[k] && E[k].nome); let x = 6, y = 36; for (const k of L) { const n = E[k].nome, w = n.length * 8 + 17; if (x + w > BW - 4) { x = 6; y += 13; if (y > 52) break; } rect(x + 1, y - 1, 8, 10, 'k'); rect(x, y, 10, 8, 'k'); rect(x + 1, y, 8, 8, COLT[k][0]); rect(x + 2, y + 1, 3, 2, 'w'); text(n, x + 13, y, 'w'); x += w; }
 }
 export function disegnaBarra() {
-  const c = el('barra'), z = 4; if (c.width !== BW * z || c.height !== BH * z) { c.width = BW * z; c.height = BH * z; } const q = c.getContext('2d'); q.imageSmoothingEnabled = false; g.save(); g.setTransform(Z, 0, 0, Z, 0, 0); g.globalAlpha = 1; VB9 = vesteQui27(); giro9b = 0; rect(0, 0, BW, BH, VB9.v === undefined || VB9.v && VB9.v !== 'notte' ? VB9.f : '#0c0814'); const s = app.scene; if (s instanceof Play) barraGioco(s); else barraMenu(s); g.restore(); q.drawImage(buf, 0, 0, BW * Z, BH * Z, 0, 0, c.width, c.height);
+  stringi31(true);  const c = el('barra'), z = 4; if (c.width !== BW * z || c.height !== BH * z) { c.width = BW * z; c.height = BH * z; } const q = c.getContext('2d'); q.imageSmoothingEnabled = false; g.save(); g.setTransform(Z, 0, 0, Z, 0, 0); g.globalAlpha = 1; VB9 = vesteQui27(); giro9b = 0; rect(0, 0, BW, BH, VB9.v === undefined || VB9.v && VB9.v !== 'notte' ? VB9.f : '#0c0814'); const s = app.scene; if (s instanceof Play) barraGioco(s); else barraMenu(s); g.restore(); q.drawImage(buf, 0, 0, BW * Z, BH * Z, 0, 0, c.width, c.height);
 }
 // Dito sulla barra: arma, oggetto, faccia.
 export function toccaBarra(x, y) { const s = app.scene; if (!(s instanceof Play)) return ''; if (y > 20 && y < 39) return x < 36 ? 'cambio' : x < 104 ? 'armi' : x < 170 ? 'borsa' : x > 198 ? 'negozio' : ''; return x < 36 ? 'cambio' : ''; }

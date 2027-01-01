@@ -144,6 +144,9 @@ export const mancanti = {};
 // La coda viva di Beatrice: chi la porta mette qui il filo prima di disegnarla (coda.js).
 let filoB = null, codaB = null;
 export const mettiCoda25 = f => { codaB = f; }, codaViva25 = f => { filoB = f; };
+// Nei menu e nella barra i disegnini Rubber hose con braccia e piedi si stringono nella loro casella, centrati; nel mondo restano grandi (0.1.31).
+let stretti31 = false;
+export const stringi31 = v => { stretti31 = !!v; };
 export function spr(name, x, y, flip = false, tint = null, flipY = false) {
   name = AL9[name] || name;
   const f = FRAMES[name];
@@ -153,7 +156,7 @@ export function spr(name, x, y, flip = false, tint = null, flipY = false) {
   if (x > W || y > H || x + f[2] < 0 || y + f[3] < 0) return;
   const q = fonte(name); let src = tint ? tinted(name, tint) : q[0], m = q[4]; if (balla30 && balla30.m && !tint) { m = balla30.m; src = SUP.img[m[0]]; }
   if (filoB && codaB && !flipY && name.startsWith('bea/')) { g.save(); g.translate(x + (flip ? f[2] : 0), y); if (flip) g.scale(-1, 1); const z = m ? 4 : q[3], fatto = m ? (m[7] || 4) === 4 && codaB(name, filoB, src, tint ? 0 : m[1], tint ? 0 : m[2], m[3], m[4], 4, -m[5] / 4, -m[6] / 4, m[3] / 4, m[4] / 4) : codaB(name, filoB, src, tint ? 0 : q[1], tint ? 0 : q[2], f[2] * z, f[3] * z, z, 0, 0, f[2], f[3]); g.restore(); if (fatto) return; }
-  if (m) { if ((nitido9 || fine9) && !tint && superG() && src === SUP.img[m[0]]) { const h = otto9(name, m); if (h) { src = SUP.img[h[0]]; m = h; } } const z9 = m[7] || 4, a = m[5] / z9, b = m[6] / z9, w = m[3] / z9, h = m[4] / z9, X = tint ? 0 : m[1], Y = tint ? 0 : m[2]; if (!flip && !flipY) { g.drawImage(src, X, Y, m[3], m[4], x - a, y - b, w, h); if (m.oc && !tint) { g.save(); g.translate(x - a, y - b); apre30su(m, false); g.restore(); } return; } g.save(); g.translate(x + (flip ? f[2] : 0), y + (flipY ? f[3] : 0)); g.scale(flip ? -1 : 1, flipY ? -1 : 1); g.drawImage(src, X, Y, m[3], m[4], -a, -b, w, h); if (m.oc && !tint) { g.translate(-a, -b); apre30su(m, flip); } g.restore(); return; }
+  if (m) { if ((nitido9 || fine9) && !tint && superG() && src === SUP.img[m[0]]) { const h = otto9(name, m); if (h) { src = SUP.img[h[0]]; m = h; } } const z9 = m[7] || 4, a = m[5] / z9, b = m[6] / z9, w = m[3] / z9, h = m[4] / z9, X = tint ? 0 : m[1], Y = tint ? 0 : m[2]; if (stretti31 && m.c30 && f[2] <= 24 && f[3] <= 24 && (w > f[2] * 1.14 || h > f[3] * 1.14 || a > 2.5 || b > 2.5)) { const k = Math.min(f[2] * 1.06 / w, f[3] * 1.06 / h), q9 = g.imageSmoothingEnabled; g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.translate(x + f[2] / 2, y + f[3] / 2); g.scale(flip ? -k : k, flipY ? -k : k); g.drawImage(src, X, Y, m[3], m[4], -w / 2, -h / 2, w, h); g.restore(); g.imageSmoothingEnabled = q9; return; } if (!flip && !flipY) { g.drawImage(src, X, Y, m[3], m[4], x - a, y - b, w, h); if (m.oc && !tint) { g.save(); g.translate(x - a, y - b); apre30su(m, false); g.restore(); } return; } g.save(); g.translate(x + (flip ? f[2] : 0), y + (flipY ? f[3] : 0)); g.scale(flip ? -1 : 1, flipY ? -1 : 1); g.drawImage(src, X, Y, m[3], m[4], -a, -b, w, h); if (m.oc && !tint) { g.translate(-a, -b); apre30su(m, flip); } g.restore(); return; }
   const sx = tint ? 0 : q[1], sy = tint ? 0 : q[2], sw = f[2] * q[3], sh = f[3] * q[3];
   if (!flip && !flipY) { g.drawImage(src, sx, sy, sw, sh, x, y, f[2], f[3]); return; }
   g.save();
@@ -202,6 +205,8 @@ export function text(s, x, y, color = 'w', shadow = null) {
 export function scriviSu(q, s, x, y, c = 'w') { const f = fontCanvas(PAL[c] || c); s = String(s).toUpperCase(); for (let i = 0; i < s.length; i++) { const k = FONT_ORDER.indexOf(s[i]); if (k > 0) { const u = f.z * 8; q.drawImage(f, (k % 16) * u, (k >> 4) * u, u, u, x + i * 8, y, 8, 8); } } }
 // Testo col contorno intero: si legge su qualunque sfondo.
 export function scritta9(s, x, y, c) { for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) text(s, x + a, y + b, 'k'); text(s, x, y, c); }
+// Un disegno Rubber hose tutto intero dentro a una casella della barra: braccia e piedi compresi (0.1.31). Torna false se il disegno è di un'altra grafica.
+export function intera31(n, cx, cy, w, h) { const q = cartone() && fonte(n), m = q && q[4]; if (!m || !m.c30) return false; const z = Math.min(w / m[3], h / m[4]); g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(q[0], m[1], m[2], m[3], m[4], cx - m[3] * z / 2, cy - m[4] * z / 2, m[3] * z, m[4] * z); g.restore(); return true; }
 export function textC(s, y, color, shadow, cx = W / 2) { text(s, cx - String(s).length * 4, y, color, shadow); }
 export function wrap(s, cols) {
   const out = []; let line = '';

@@ -1,4 +1,5 @@
 // Regia del livello: vento, noia di Virgilio, spoiler, doppiaggio sbagliato, ombre delle torce, ballo finale, recensioni, lezione in palestra.
+import { adesso31, striscia31 } from './lezioni31.js';
 import { conFilm26 } from './filmati.js';
 import { DEMO, g, W, H, PAL, spr, sprFeet, sprBody, rect, text, textC, panel, pad, hit, save, clamp, sign, rnd, hasFrame, frameSize, overlap, scalda } from './core.js';
 import { sfx, tempo } from './audio.js';
@@ -106,8 +107,9 @@ Object.assign(Play.prototype, {
   lezione() {
     const p = this.p, L = LEZIONI, k = this.lez = this.lez || { i: 0, x: p.cx, n: 0, t: 0, cambi: save.stat.cambi | 0, libri: save.stat.libri | 0 }; if (k.ok > 0) { if (--k.ok === 0) { k.i++; k.n = 0; k.x = p.cx; k.cambi = save.stat.cambi | 0; k.libri = save.stat.libri | 0; } return; } const q = L[k.i]; if (!q) return; if (q[1](this, p, k)) { k.ok = 50; sfx('terzina'); this.pop(p.cx, p.y - 12, ['BRAVO!', 'PERFETTO!', 'COSÌ!', 'OTTIMO!'][k.i & 3], 'y'); }
   },
-  drawLezione() { const k = this.lez, q = k && LEZIONI[k.i]; if (!q) return; const h = ricco(q[0], 0, 0, 276, 'w', true) + 24; panel(8, 26, W - 16, h, 'y', 'n'); ricco(q[0], 22, 34, 276, k.ok ? 'g' : 'w'); for (let i = 0; i < LEZIONI.length; i++) rect(W / 2 - LEZIONI.length * 5 + i * 10, 26 + h - 9, 6, 4, i < k.i || (i === k.i && k.ok) ? 'g' : i === k.i ? 'y' : 'd'); },
+  drawLezione() { if (save.lezioni31 !== 'prima') { const q31 = adesso31(this, LEZIONI); if (q31) striscia31(this, q31); return; } const k = this.lez, q = k && LEZIONI[k.i]; if (!q) return; const h = ricco(q[0], 0, 0, 276, 'w', true) + 24; panel(8, 26, W - 16, h, 'y', 'n'); ricco(q[0], 22, 34, 276, k.ok ? 'g' : 'w'); for (let i = 0; i < LEZIONI.length; i++) rect(W / 2 - LEZIONI.length * 5 + i * 10, 26 + h - 9, 6, 4, i < k.i || (i === k.i && k.ok) ? 'g' : i === k.i ? 'y' : 'd'); },
 });
+export const lezioneDi31 = gm => adesso31(gm, LEZIONI);
 const LEZIONI = [
   ['BENVENUTO IN PALESTRA. {sx} {dx} CAMMINI. FAI DUE PASSI.', (gm, p, k) => Math.abs(p.cx - k.x) > 50],
   ['{salto} SALTI. TIENI PREMUTO E SALTI PIÙ IN ALTO. SUPERA I GRADINI.', (gm, p) => p.cx > 47 * 16],

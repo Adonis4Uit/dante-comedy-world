@@ -50,7 +50,8 @@ const POSTI29 = {
   unamano: { a: [.47, .58, 1.5], b: [-.87, .89, 1.02], g: [-.98, -.16, .7], c: [-.12, -.56, .76], e: [-.69, -1.37, .8], d: [.64, -1.34, .8] },
 }; POSTI29.bronzo = POSTI29.timone;
 // Col cartone si gioca col pad del cartone, finché non se ne sceglie un altro; «scelto» lo ricorda (0.1.30).
-export const padOra = () => ((!save.pad || save.pad === 'classico') && !save.pad30 && save.cart30 && save.grafica === 32 && PADS.find(p => p.id === 'cartone')) || PADS.find(p => p.id === save.pad) || PADS[0];
+const nelPad31 = () => !!save.cart30 && save.grafica === 32;
+export const padOra = () => { const k = nelPad31() ? typeof save.pad30 === 'string' ? save.pad30 : 'cartone' : save.pad; return PADS.find(p => p.id === k) || PADS[0]; };
 // Dove stanno i tasti adesso: { a: [x, y, grandezza] … } in unità di un tasto.
 export const postiOra = (P = padOra()) => save.posti29 === 'prima' ? P.p : POSTI29[P.id] || POSTI29.classico;
 // Croce, levetta e compagnia: quella del pad, oppure un tipo a scelta, oppure quella presa da un altro pad (0.1.29). z = grandezza, t = vestito.
@@ -62,7 +63,7 @@ export const POSTIN29 = [{ v: '', n: 'NUOVO', d: 'TASTI STACCATI. SUPER E MOSSA 
 const gira29 = (L, k, d) => { const i = L.findIndex(q => q.v === (save[k] || '')); save[k] = L[(Math.max(0, i) + d + L.length) % L.length].v; for (const z in disegnati) delete disegnati[z]; storeSave(); if (app.fit) app.fit(); };
 export const cambiaDire = d => gira29(DIRE29, 'dire29', d), cambiaPosti = d => gira29(POSTIN29, 'posti29', d), cambiaSicura = d => gira29(SICURA29, 'sicura29', d), postinOra = () => POSTIN29.find(q => q.v === (save.posti29 || '')) || POSTIN29[0], sicuraOra = () => SICURA29.find(q => q.v === (save.sicura29 || '')) || SICURA29[0];
 export function cambiaDada(d) { const L = ['', ...PADS.filter(p => p.s[0] !== 'verso').map(p => p.id)], i = Math.max(0, L.indexOf(save.dada29 || '')); save.dada29 = L[(i + d + L.length) % L.length]; for (const z in disegnati) delete disegnati[z]; storeSave(); if (app.fit) app.fit(); }
-export function mettiPad(id) { save.pad = id; save.pad30 = 1; for (const k in disegnati) delete disegnati[k]; storeSave(); if (app.fit) app.fit(); }
+export function mettiPad(id) { if (nelPad31()) save.pad30 = id; else save.pad = id; for (const k in disegnati) delete disegnati[k]; storeSave(); if (app.fit) app.fit(); }
 export function cambiaPad(d) { const i = PADS.indexOf(padOra()); mettiPad(PADS[(i + d + PADS.length) % PADS.length].id); }
 
 // ---------- aspetto ----------

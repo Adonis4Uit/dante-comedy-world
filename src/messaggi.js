@@ -23,6 +23,7 @@ export function mettiAlto(v) { ALTO = v; }
 // ---------- striscia dei messaggi: un posto solo, sotto la barra; se lì c'è chi gioca, scende in basso ----------
 export function messaggio(gm) {
   if (gm.annuncio) return { id: gm.annuncio, f: 'nemici/segretaria0', s: gm.annuncio.s, col: 'r', nome: 'ANNUNCIO' };
+  if (gm.def.palestra && gm.lez && save.lezioni31 !== 'prima') return gm.hint ? { id: gm.hint, f: 'scena/cartello', s: gm.hint, col: 'B' } : null; // in palestra i personaggi stanno zitti: si legge la lezione (0.1.31)
   if (gm.fac && !gm.p.dead) { const q = gm.fac; return { id: q, f: q.f, s: q.s, col: q.who === 'bea' ? 'p' : q.who === 'dante' ? 'o' : 'c', k: Math.floor((q.t - 6) * 1.2), fine: q.dur - q.t, da: gm.def.viaggio ? undefined : 'eroe', who: q.who }; }
   if (gm.fumo && gm.fumo.s) { const q = gm.fumo; return { id: q.s, f: q.f || 'nemici/ciacco0', s: q.s, col: 'e', k: q.n, da: 'altri', x: q.x, y: q.y }; }
   if (gm.voce) { const v = gm.voce, due = v.t > 170; return { id: v.r[due ? 1 : 0], f: 'comparse/narratore0', s: v.r[due ? 1 : 0], col: 'e', k: (due ? v.t - 170 : v.t) >> 1, fine: 330 - v.t }; }

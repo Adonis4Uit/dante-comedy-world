@@ -1,5 +1,5 @@
 // Armi da cambiare e oggetti da tasca (0.1.4). Ogni arma dice cosa succede quando si preme B; gli oggetti si usano con SU + D.
-import { g, W, H, PAL, spr, sprFeet, sprBody, rect, text, textC, wrap, panel, hit, pad, save, storeSave, clamp, sign, rnd, overlap, hasFrame, frameSize, clearInput } from './core.js';
+import { intera31, g, W, H, PAL, spr, sprFeet, sprBody, rect, text, textC, wrap, panel, hit, pad, save, storeSave, clamp, sign, rnd, overlap, hasFrame, frameSize, clearInput } from './core.js';
 import { sfx, nota, play } from './audio.js';
 import { tasto, tastoW } from './quadri.js';
 import { Player, Enemy, Item, PRESI, USA } from './actors.js';
@@ -181,7 +181,7 @@ export function sopraEroe(p, X, Y) {
 export function hudArmi(p, gm) {
   const id = tasca(), a = inMano(p.who); let y = 28; if (a && !gm.boss || id) { if (a) { const q = ARMI[p.who].find(z => z[0] === a); if (q) { rect(2, y, 18, 18, 'k'); rect(3, y + 1, 16, 16, 'd'); centra(q[2], 11, y + 9); y += 20; } } if (id) { rect(2, y, 18, 18, 'k'); rect(3, y + 1, 16, 16, 'n'); centra(DI(id)[2], 11, y + 9); text(String(save.borsa[id]), 14, y + 11, 'w', 'k'); } }
 }
-export const centra = (n, x, y) => { const f = icona(n); if (!hasFrame(f)) return; const [w, h] = frameSize(f); if (w > 17 || h > 17) { const k = 15 / Math.max(w, h); g.save(); g.translate(Math.round(x - w * k / 2), Math.round(y - h * k / 2)); g.scale(k, k); spr(f, 0, 0); g.restore(); } else spr(f, x - (w >> 1), y - (h >> 1)); };
+export const centra = (n, x, y) => { const f = icona(n); if (!hasFrame(f)) return; if (intera31(f, x, y, 15, 15)) return; const [w, h] = frameSize(f); if (w > 17 || h > 17) { const k = 15 / Math.max(w, h); g.save(); g.translate(Math.round(x - w * k / 2), Math.round(y - h * k / 2)); g.scale(k, k); spr(f, 0, 0); g.restore(); } else spr(f, x - (w >> 1), y - (h >> 1)); };
 
 // ---------- la borsa: si apre dalla pausa, dalla mappa e dalla bottega ----------
 export class Borsa {
