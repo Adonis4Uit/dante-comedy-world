@@ -6,7 +6,7 @@ CARTELLO = '<a href="index.html" style="position:fixed;z-index:2147483647;top:en
 PAG = {}
 for n, c in SALE.items():
     h = subprocess.run(['git', 'show', f'{c}:index.html'], cwd=R, capture_output=True, text=True, check=True).stdout
-    assert "'dcw1'" in h; h = h.replace("'dcw1'", f"'dcw-museo-{n}'"); h = h.replace("['ADONIS GAGLIARDI', 'y'], ['(ADONIS4U)', 'y']", "['ADONIS4U', 'y'], ['', 'y']").replace(' (ADONIS GAGLIARDI)', '').replace('ADONIS MICKAEL GAGLIARDI', 'ADONIS4U').replace('ADONIS GAGLIARDI', 'ADONIS4U');  # nei crediti c'è solo AdoniS4U, anche nelle versioni vecchie
+    assert "'dcw1'" in h; h = h.replace("'dcw1'", f"'dcw-museo-{n}'"); h = h.replace('name="claude:search"', 'name="description"'); h = h.replace("['ADONIS GAGLIARDI', 'y'], ['(ADONIS4U)', 'y']", "['ADONIS4U', 'y'], ['', 'y']").replace(' (ADONIS GAGLIARDI)', '').replace('ADONIS MICKAEL GAGLIARDI', 'ADONIS4U').replace('ADONIS GAGLIARDI', 'ADONIS4U');  # nei crediti c'è solo AdoniS4U, anche nelle versioni vecchie
     v = '0.1.' + n[2:]; assert h.count('</body>') == 1
     # Ogni sala ha il suo archivio e il suo codice: niente tocca la partita vera, neanche quella salvata sul sito.
     h = h.replace("'dcw1_codice'", f"'dcw-museo-{n}-codice'").replace("indexedDB.open('dcw-officina'", f"indexedDB.open('dcw-museo-{n}'")
