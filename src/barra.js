@@ -23,7 +23,8 @@ const FACCIA = (gm, p) => p.dead ? (p.who === 'dante' ? 4 : p.who === 'bea' ? 7 
 const NOMEP = { dante: 'DANTE', bea: 'BEATRICE', virgilio: 'VIRGILIO' }, SFONDOP = { bea: 'p', dante: 'o', virgilio: 'c' }, COLE = { dante: ['R', 'r', 'o'], bea: ['v', 'p', 'w'], virgilio: ['n', 'u', 'c'] };
 // I vestiti della barra (0.1.17): stesso contenuto, cornici e colori diversi. orn = quello che spunta sotto alla barra stretta.
 export const VESTIB = [
-  { v: '', n: 'NOTTE VIOLA', d: 'QUELLA DI SEMPRE.', c: '#40305c', f: '#120c1c', s: '#b8a8d8' },
+  { v: '', n: 'COME IL CERCHIO', d: 'OGNI CERCHIO HA LA SUA. NEI MENU RESTA VIOLA.', c: '#40305c', f: '#120c1c', s: '#b8a8d8' },
+  { v: 'notte', n: 'NOTTE VIOLA', d: 'QUELLA DI SEMPRE.', c: '#40305c', f: '#120c1c', s: '#b8a8d8' },
   { v: 'gironi', n: 'NOVE GIRONI', d: 'OGNI CASELLA HA IL COLORE DI UN CERCHIO.', c: '#c04028', f: '#180a0c', s: '#f0c8a0', orn: 'smalti', arco: ['#7c98b8', '#c0408c', '#68a048', '#d8a828', '#388878', '#c04028', '#e07020', '#8048b8', '#80d0f0'] },
   { v: 'bronzo', n: 'PORTA DI BRONZO', d: 'BORCHIE E ALLORO, COME LA PORTA DELL\'INFERNO.', c: '#a8682c', f: '#1c0c06', s: '#f0c080', orn: 'borchie' },
   { v: 'codice', n: 'CODICE MINIATO', d: 'ORO E BLU OLTREMARE, CON LE FOGLIOLINE.', c: '#d0a030', f: '#141c4c', s: '#f8e0a0', orn: 'foglie' },
@@ -31,8 +32,14 @@ export const VESTIB = [
   { v: 'cocito', n: 'GHIACCIO DI COCITO', d: 'GHIACCIOLI CHE GOCCIOLANO SUI NEMICI. QUASI.', c: '#5c9ccc', f: '#081c30', s: '#c0ecff', orn: 'ghiaccio' },
   { v: 'marmo', n: 'MARMO DEL PARADISO', d: 'BIANCO, ORO E MOLTA PUZZA SOTTO AL NASO.', c: '#c8c0b0', f: '#343044', s: '#fff4d8', orn: 'perle' },
 ];
+// Un vestito per cerchio (0.1.27): il materiale è quello del posto.
+const CERCHIB27 = {
+  paradiso: { c: '#d8c890', f: '#3c4468', s: '#fff8e0', orn: 'nuvole' }, selva: { c: '#5c7c34', f: '#141c10', s: '#c8e0a0', orn: 'rami' }, acheronte: { c: '#4c8090', f: '#0c1c24', s: '#b0dce8', orn: 'gocce' }, limbo: { c: '#4868b0', f: '#101834', s: '#c0d0f8', orn: 'greca' }, lussuria: { c: '#c04080', f: '#280c20', s: '#ffc0dc', orn: 'cuori' },
+  gola: { c: '#b86020', f: '#200c04', s: '#f8d0a0', orn: 'sugo' }, avarizia: { c: '#d0a028', f: '#201804', s: '#fff0a8', orn: 'monete' }, dite: { c: '#d04810', f: '#1c0804', s: '#ffb868', orn: 'fiamme' }, malebolge: { c: '#8048b0', f: '#180c20', s: '#e0c0f8', orn: 'catena' }, cocito: { c: '#5c9ccc', f: '#081c30', s: '#c0ecff', orn: 'ghiaccio' },
+};
 let VB9 = VESTIB[0], giro9b = 0;
 export const vesteBarra = () => VESTIB.find(q => q.v === (save.vestebar || '')) || VESTIB[0];
+const vesteQui27 = () => { const v = vesteBarra(), s = app.scene; return v.v || !(s instanceof Play) ? v : CERCHIB27[s.def.cerchio || s.def.id] || CERCHIB27[s.def.biome] || v; };
 export function cambiaVeste(d) { const i = VESTIB.indexOf(vesteBarra()); save.vestebar = VESTIB[(i + d + VESTIB.length) % VESTIB.length].v; storeSave(); }
 // Il bordo di sotto: pochi punti, animati, mai più bassi di sei.
 function orloBarra(t) {
@@ -41,6 +48,14 @@ function orloBarra(t) {
   else if (o === 'borchie') { rect(0, Y + 1, W, 2, '#6c3c14'); for (let x = 5; x < W; x += 16) { rect(x - 2, Y, 5, 4, 'k'); rect(x - 1, Y, 3, 3, '#e0a050'); rect(x - 1, Y, 1, 1, '#fff0c0'); } }
   else if (o === 'smalti') { for (let x = 4, i = 0; x < W; x += 9, i++) { rect(x - 3, Y, 6, 4, 'k'); rect(x - 2, Y, 4, 3, VB9.arco[i % 9]); if (((t >> 3) + i) % 24 === 0) rect(x - 2, Y, 4, 3, 'w'); } }
   else if (o === 'foglie') { rect(0, Y + 1, W, 1, '#f0d060'); for (let x = 3, i = 0; x < W; x += 11, i++) { rect(x, Y + 1, 1, 3, '#2848b8'); rect(x - 2, Y + 2, 2, 2, i & 1 ? '#d03828' : '#38a048'); rect(x + 1, Y + 3, 2, 2, i & 1 ? '#38a048' : '#d03828'); if (i % 4 === 0) rect(x, Y + 4, 1, 1, '#f0d060'); } }
+  else if (o === 'nuvole') { for (let x = 0, i = 0; x < W; x += 9, i++) { const h = 3 + (i * 7 % 3); rect(x, Y + 1, 8, h - 1, '#fff'); rect(x + 1, Y + h, 6, 1, '#d8e0f8'); if (i % 5 === 2) { rect(x + 3, Y, 2, 2, '#f8d838'); } } }
+  else if (o === 'rami') { rect(0, Y + 1, W, 2, '#4c3018'); for (let x = 4, i = 0; x < W; x += 9, i++) { const d = i & 1, v = Math.sin(t * .05 + i) > .6 ? 1 : 0; rect(x + v, Y + 2, 3, 3, d ? '#3c8028' : '#6cac38'); rect(x + 1 + v, Y + 5, 1, 1, '#2c6018'); if (i % 6 === 3) rect(x + 5, Y + 3, 2, 2, '#d83020'); } }
+  else if (o === 'gocce') { rect(0, Y + 1, W, 2, '#3c90a8'); for (let x = 3, i = 0; x < W; x += 12, i++) { const k = (t + i * 47) % 150, h = Math.min(4, k >> 4); rect(x, Y + 3, 2, h, '#70c8e0'); if (k > 100) rect(x, Y + 5 + (k - 100) * .5, 1, 2, '#a8ecff'); } }
+  else if (o === 'greca') { for (let x = 0; x < W; x += 8) { rect(x, Y + 1, 7, 1, '#e0d8b8'); rect(x, Y + 1, 1, 4, '#e0d8b8'); rect(x, Y + 4, 5, 1, '#e0d8b8'); rect(x + 4, Y + 3, 1, 1, '#e0d8b8'); rect(x + 2, Y + 3, 2, 1, '#e0d8b8'); } }
+  else if (o === 'cuori') { rect(0, Y + 1, W, 1, '#f080b0'); for (let x = 6, i = 0; x < W; x += 14, i++) { const b = Math.sin(t * .09 - i * .5) > .7 ? 1 : 0; rect(x - 2, Y + 2, 2, 2, '#f03c70'); rect(x + 1, Y + 2, 2, 2, '#f03c70'); rect(x - 2, Y + 3 + b, 5, 1, '#f03c70'); rect(x - 1, Y + 4 + b, 3, 1, '#c02058'); rect(x, Y + 5 + b, 1, 1, '#c02058'); } }
+  else if (o === 'sugo') { rect(0, Y + 1, W, 2, '#c83818'); for (let x = 2, i = 0; x < W; x += 10, i++) { const h = 1 + Math.round((Math.sin(t * .02 + i * 1.7) + 1) * 2.2); rect(x, Y + 3, 4, h, '#c83818'); rect(x + 1, Y + 3 + h, 2, 1, '#982008'); rect(x + 1, Y + 2, 1, h, '#f07850'); } }
+  else if (o === 'monete') { for (let x = 4, i = 0; x < W; x += 9, i++) { const k = ((t >> 3) + i) % 30, w = k < 4 ? [4, 2, 1, 3][k] : 5; rect(x - w / 2 - 1, Y, w + 2, 6, '#604008'); rect(x - w / 2, Y + 1, w, 4, '#f8c830'); rect(x - w / 2, Y + 1, 1, 2, '#fff4a8'); } }
+  else if (o === 'catena') { for (let x = 0, i = 0; x < W; x += 6, i++) { if (i & 1) rect(x, Y + 2, 6, 2, '#a090b0'); else { rect(x, Y + 1, 6, 4, '#8878a0'); rect(x + 2, Y + 2, 2, 2, '#180c20'); } } }
   else for (let x = 3; x < W; x += 8) { rect(x - 1, Y + 1, 4, 3, '#8c8474'); rect(x, Y, 2, 3, '#ffffff'); if (x % 40 === 3) { rect(x - 1, Y, 4, 4, '#e0b030'); rect(x, Y, 1, 1, '#fff8c0'); } }
 }
 const cella15 = (x, y, w, h, s, col = VB9.arco ? VB9.arco[giro9b++ % 9] : VB9.c) => { rect(x, y, w, h, col); rect(x + 1, y + 1, w - 2, h - 2, VB9.f); if (s) mini9(s, x + 3, y + 2, VB9.s); };
@@ -97,7 +112,7 @@ function barraMenu(s) {
   cella15(1, 23, BW - 2, 38, null); mini9('CROCE: SCEGLI', 6, 27, VB9.s); mini9('I TASTI ADESSO', BW - 62, 27, VB9.s); const E = etichette(), L = ['a', 'b', 'c', 'd', 'e'].filter(k => E[k] && E[k].nome); let x = 6, y = 36; for (const k of L) { const n = E[k].nome, w = n.length * 8 + 17; if (x + w > BW - 4) { x = 6; y += 13; if (y > 52) break; } rect(x + 1, y - 1, 8, 10, 'k'); rect(x, y, 10, 8, 'k'); rect(x + 1, y, 8, 8, COLT[k][0]); rect(x + 2, y + 1, 3, 2, 'w'); text(n, x + 13, y, 'w'); x += w; }
 }
 export function disegnaBarra() {
-  const c = el('barra'), z = 4; if (c.width !== BW * z || c.height !== BH * z) { c.width = BW * z; c.height = BH * z; } const q = c.getContext('2d'); q.imageSmoothingEnabled = false; g.save(); g.setTransform(Z, 0, 0, Z, 0, 0); g.globalAlpha = 1; VB9 = vesteBarra(); giro9b = 0; rect(0, 0, BW, BH, VB9.v ? VB9.f : '#0c0814'); const s = app.scene; if (s instanceof Play) barraGioco(s); else barraMenu(s); g.restore(); q.drawImage(buf, 0, 0, BW * Z, BH * Z, 0, 0, c.width, c.height);
+  const c = el('barra'), z = 4; if (c.width !== BW * z || c.height !== BH * z) { c.width = BW * z; c.height = BH * z; } const q = c.getContext('2d'); q.imageSmoothingEnabled = false; g.save(); g.setTransform(Z, 0, 0, Z, 0, 0); g.globalAlpha = 1; VB9 = vesteQui27(); giro9b = 0; rect(0, 0, BW, BH, VB9.v === undefined || VB9.v && VB9.v !== 'notte' ? VB9.f : '#0c0814'); const s = app.scene; if (s instanceof Play) barraGioco(s); else barraMenu(s); g.restore(); q.drawImage(buf, 0, 0, BW * Z, BH * Z, 0, 0, c.width, c.height);
 }
 // Dito sulla barra: arma, oggetto, faccia.
 export function toccaBarra(x, y) { const s = app.scene; if (!(s instanceof Play)) return ''; if (y > 20 && y < 39) return x < 36 ? 'cambio' : x < 104 ? 'armi' : x < 170 ? 'borsa' : x > 198 ? 'negozio' : ''; return x < 36 ? 'cambio' : ''; }
@@ -107,7 +122,7 @@ const KB9 = { c: 'C', b: 'X', borsa: 'Q', d: 'V', e: 'E' }, PD9 = { c: 'Y', b: '
 // Il tasto da premere sta in una linguetta che pende sotto alla casella: non copre facce, armi e oggetti (0.1.20). Sul telefono non serve.
 const tastino = (k, cx, su) => { if (dev.k === 'tocco') return; const x = Math.round(cx) - 4; g.save(); g.globalAlpha = .92; rect(x, 22, 9, 6, 'k'); rect(x + 1, 28, 7, 1, 'k'); rect(x + 1, 22, 7, 5, su ? 'y' : VB9.c); rect(x + 2, 27, 5, 1, su ? 'y' : VB9.c); g.restore(); mini9((dev.k === 'pad' ? PD9 : KB9)[k], x + 2.5, 22.6, su ? 'k' : 'w'); };
 export function barraDentro(gm) {
-  const p = gm.p, t = gm.t, C = CORNICE[gm.def.id] || 'r'; VB9 = vesteBarra(); giro9b = 0; rect(0, 0, W, 22, 'k'); rect(0, 22, W, 1, C); orloBarra(t); volto9(gm, 0, 0, 26, 22); let x = 26; const N = (w, s) => { const a = x; cella15(x, 0, w, 22, s); x += w - 1; return a; }; let a = N(46, 'VITA'); cuori(p, a + 4, 10, 39, t);
+  const p = gm.p, t = gm.t, C = CORNICE[gm.def.id] || 'r'; VB9 = vesteQui27(); giro9b = 0; rect(0, 0, W, 22, 'k'); rect(0, 22, W, 1, C); orloBarra(t); volto9(gm, 0, 0, 26, 22); let x = 26; const N = (w, s) => { const a = x; cella15(x, 0, w, 22, s); x += w - 1; return a; }; let a = N(46, 'VITA'); cuori(p, a + 4, 10, 39, t);
   a = N(42, 'SUPER'); superi(p, a + 5, 10, t); tacche(p, a + 27, 2); if (p.terz > 0) tastino('d', a + 21, 1); a = N(38, null); { const pieno = mossa(gm, a + 4, 11, 30, 6); mini9(pieno ? 'PRONTA!' : 'MOSSA', a + 3, 2, pieno && (t >> 4) & 1 ? 'y' : VB9.s); if (pieno) tastino('e', a + 19, 1); }
   a = N(22, null); CASELLE.compagno = [a, 22]; mini9('CON', a + 5, 2, VB9.s); if (p.partner) { icona9({ f: 'ritratti/' + p.partner + 0, col: 'n' }, a + 2, 7, 18, 14); tastino('c', a + 11); if (gm.boss && p.partner === 'virgilio') { rect(a + 3, 19, 16, 1, 'd'); rect(a + 3, 19, Math.round(16 * gm.noia), 1, 'c'); } } else rect(a + 8, 13, 6, 1, VB9.c);
   const q = armaDi(p), id = tasca(); a = N(22, 'ARMA'); CASELLE.arma = [a, 22]; if (q) { g.save(); g.translate(a + 10, 14); g.scale(.85, .85); centra(q[2], 0, 0); g.restore(); } tastino('b', a + 11); a = N(31, null); mini9('OGGETTO', a + 2, 2, VB9.s); CASELLE.tasca = [a, 31]; CASELLE.borsa = [a, 31]; if (id) { g.save(); g.translate(a + 10, 14); g.scale(.85, .85); centra(DI(id)[2], 0, 0); g.restore(); mini9('X' + save.borsa[id], a + 20, 8, 'w'); } else rect(a + 8, 13, 5, 1, VB9.c); tastino('borsa', a + 15);
