@@ -14,5 +14,11 @@
  "svenimenti": [
   "UN PICCOLO PASSO PER UN POETA.",
   "SONO CADUTO, MA PIANISSIMO."
- ]
+ ],
+ "en": {
+  "Luna storta": "Moody moon",
+  "Gravità da passeggiata lunare e testoni. Si salta altissimo, si atterra con calma.": "Moonwalk gravity and big heads. Jump sky-high, land when you feel like it.",
+  "UN PICCOLO PASSO PER UN POETA.": "ONE SMALL STEP FOR A POET.",
+  "SONO CADUTO, MA PIANISSIMO.": "I FELL, BUT VERY SLOWLY."
+ }
 }

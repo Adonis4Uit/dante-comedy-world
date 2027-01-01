@@ -1,5 +1,6 @@
 // Officina degli asset: varianti, pacchetti (mod e DLC) e cronologia. Niente si cancella: ogni cosa sostituita resta e si può rimettere.
 // Un pacchetto è solo dati (immagini, colori, testi, valori, livelli, brani): non contiene mai codice.
+import { inglese, menuInglese } from './lingua.js';
 import { FRAMES, CASA, TESTE } from './atlas.js';
 import { TESTE24, CAPPELLI24, VISI24, VESTI24, PELLI24, CAPELLI24, SCARPE24, indossa, suMisura } from './eroe.js';
 import { prontaS, base, setAtlas, save, storeSave, ganci, clamp, SUP, mettiVestiS, scambiaV, svuota } from './core.js';
@@ -84,7 +85,16 @@ export function controlla(o) {
   for (const k of Object.keys(o.brani || {}).slice(0, 12)) { const b = o.brani[k]; if (!/^\w{2,20}$/.test(k) || !b) continue; const q = { t: clamp(b.t | 0, 3, 14), d1: [.125, .25, .5].includes(b.d1) ? b.d1 : .25, d2: [.125, .25, .5].includes(b.d2) ? b.d2 : .125 }; let ok = true; for (const c of ['p1', 'p2', 'tr']) { const s = testo(b[c], 4000); if (!/^(([A-G][#b]?[1-7]|\.)(\/\d{1,2})?[ |]*)+$/.test(s)) ok = false; q[c] = s; } q.no = testo(b.no, 2000); if (!/^[khs.]+$/.test(q.no)) ok = false; if (ok) p.brani[k] = q; }
   for (const l of (Array.isArray(o.livelli) ? o.livelli : []).slice(0, 12)) { const q = livello(l, p); if (q.e) return no('LIVELLO: ' + q.e); q.l.ospiti = p.ospiti; p.livelli.push(q.l); }
   if (EFFETTI_OK.includes(o.effetto)) p.effetto = o.effetto;
+  // Un pacchetto può portarsi l'inglese: «en» è un elenco «testo italiano: testo inglese».
+  if (o.en && typeof o.en === 'object') { p.en = {}; for (const k of Object.keys(o.en).slice(0, 900)) { const v = testo(o.en[k], 160); if (v) p.en[testo(k, 160)] = v; } }
   return { p };
+}
+// Il pacchetto come si legge nella lingua scelta. Quello in archivio resta com'è: si traduce solo una copia.
+const tradotti = new WeakMap();
+function inLingua(p) {
+  if (!p.en || !inglese() && !menuInglese()) return p; let q = tradotti.get(p); if (q) return q; const M = {}; for (const k in p.en) M[k.toUpperCase()] = p.en[k];
+  const T = s => M[s.toUpperCase()] || s, giro = (o, k) => typeof o === 'string' ? T(o) : Array.isArray(o) ? k === 'map' ? o : o.map(z => giro(z)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([a, b]) => [a, giro(b, a)])) : o;
+  q = { ...p }; if (menuInglese()) { q.nome = T(p.nome); q.dice = T(p.dice); } if (inglese()) { for (const k of ['voci', 'svenimenti', 'vociDi', 'cibo', 'cartelliDi', 'ospiti']) q[k] = giro(p[k]); q.livelli = p.livelli.map(l => ({ ...l, name: T(l.name), sub: T(l.sub), signs: l.signs.map(T), ospiti: q.ospiti })); } tradotti.set(p, q); return q;
 }
 function livello(l, p) {
   // Va bene sia il formato scritto a mano sia quello già controllato, che si rilegge dall'archivio.
@@ -98,7 +108,7 @@ function livello(l, p) {
 
 // ---------- pacchetti: carica, accendi, spegni ----------
 export const DI_CASA = CASA.map(o => controlla({ ...o, serie: true }).p).filter(Boolean); // pacchetti che arrivano già col gioco: i file in dlc/
-export const tuttiPacchi = () => [...DI_CASA, ...archivio.pacchi.filter(p => !DI_CASA.some(q => q.id === p.id))];
+export const tuttiPacchi = () => [...DI_CASA, ...archivio.pacchi.filter(p => !DI_CASA.some(q => q.id === p.id))].map(inLingua);
 export const acceso = id => !!save.pacchi[id];
 export const attivi = () => tuttiPacchi().filter(p => acceso(p.id));
 export async function installa(dati) {

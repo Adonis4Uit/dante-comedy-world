@@ -97,6 +97,8 @@ export class TueVoci {
   }
 }
 // ---------- negozio delle mod ----------
+// Un nome più lungo del posto: fermo si vede tagliato, scelto scorre avanti e torna.
+const corre27 = (s, n, t) => { const z = s.length - n; if (z <= 0) return s; const f = t ? clamp(((t >> 4) % (z + 8)) - 4, 0, z) : 0; return s.slice(f, f + n); };
 export class Negozio {
   constructor(torna) { this.torna = torna || (() => new Laboratorio(2)); this.t = 0; this.i = 0; app.ui = 'menu'; play('mappa'); this.fai(); }
   fai() { this.L = tuttiPacchi(); }
@@ -112,7 +114,7 @@ export class Negozio {
     if (p.effetto) { const c = { bn: ['saturation', '#808080'], fumetto: ['saturation', '#808080'], seppia: ['color', '#c0a070'], tramonto: ['multiply', '#f8b070'], neon: ['multiply', '#a080f8'], notte: ['multiply', '#6878d8'], viola: ['hue', '#a030f0'] }[p.effetto]; if (c) { g.globalCompositeOperation = c[0]; g.fillStyle = c[1]; g.fillRect(X + 1, Y + 1, 134, 74); g.globalCompositeOperation = 'source-over'; } } if (p.valori.neve) for (let i = 0; i < 22; i++) rect(X + 2 + (i * 37 + this.t) % 132, Y + 2 + (i * 23 + this.t) % 72, 1, 1, 'w'); g.restore();
   }
   draw() {
-    fondo(this.t, '#28201c'); testata('NEGOZIO DELLE MOD'); const L = this.L, a = this.a; for (let j = 0; j < 9 && a + j <= L.length; j++) { const i = a + j, p = L[i], y = 22 + j * 13, s = i === this.i, on = p && acceso(p.id); if (s) rect(4, y - 1, 168, 13, '#58483c'); if (s) spr('cursore', 6, y + 2); rect(17, y + 1, 9, 9, 'k'); if (p) rect(18, y + 2, 7, 7, on ? 'g' : 'd'); text(p ? p.nome.toUpperCase().slice(0, 17) : 'CARICA O CREA…', 30, y + 2, s ? 'w' : on ? 'y' : 'l'); }
+    fondo(this.t, '#28201c'); testata('NEGOZIO DELLE MOD'); const L = this.L, a = this.a; for (let j = 0; j < 9 && a + j <= L.length; j++) { const i = a + j, p = L[i], y = 22 + j * 13, s = i === this.i, on = p && acceso(p.id); if (s) rect(4, y - 1, 168, 13, '#58483c'); if (s) spr('cursore', 6, y + 2); rect(17, y + 1, 9, 9, 'k'); if (p) rect(18, y + 2, 7, 7, on ? 'g' : 'd'); text(p ? corre27(p.nome.toUpperCase(), 17, s ? this.t : 0) : 'CARICA O CREA…', 30, y + 2, s ? 'w' : on ? 'y' : 'l'); }
     const p = L[this.i]; if (p) { this.vetrina(p, 178, 22); text((p.tipo === 'dlc' ? 'DLC' : 'MOD') + (p.autore ? ' DI ' + p.autore.toUpperCase().slice(0, 9) : ''), 178, 103, 'c'); text(acceso(p.id) ? 'ACCESO' : 'SPENTO', 178, 114, acceso(p.id) ? 'g' : 'l'); if (p.livelli.length) { const k = tasto('d', 178, 125); text('GIOCA', 180 + k, 127, 'y'); } }
     panel(4, 141, W - 8, 36, 'l', 'k'); wrap(p ? (p.dice || 'NESSUNA DESCRIZIONE.').toUpperCase() : 'APRI IL FILE DI UN AMICO O IL GESTORE PER FARNE UNO TUO.', 37).slice(0, 3).forEach((s, i) => text(s, 11, 145 + i * 10, 'w'));
   }

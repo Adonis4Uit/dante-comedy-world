@@ -68,6 +68,7 @@ for m in order:
 # Le lingue: i testi diventano trM(n, '…') e trG(n, '…'), e le righe inglesi (lingue/en.json) vanno in EN9. Un testo senza inglese resta in italiano e si vede nell'elenco qui sotto.
 if os.environ.get('SOLO_IT') != '1':
     L = json.loads(subprocess.run(['node', R + '/tools/lingue/lingue.mjs', 'applica'], input=json.dumps(mod), capture_output=True, text=True, check=True).stdout); mod = L['moduli']; mod['lingua'] = mod['lingua'].replace('/*EN9*/[]', json.dumps(L['en'], ensure_ascii=False, separators=(',', ':')))
+    if L['senza']: print('  senza inglese:', [str(q)[:90] for q in L['senza'][:5]])
     print('inglese:', len(L['en']), 'testi,', 'mancano ' + str(len(L['senza'])) + ' (node tools/lingue/lingue.mjs manca)' if L['senza'] else 'completo')
 js = [f'// ==== {m}.js ====\n' + s for m, s in mod.items()]
 # Due funzioni con lo stesso nome in moduli diversi si coprirebbero in silenzio: meglio fermarsi subito.
@@ -86,4 +87,4 @@ print(len(items), 'fotogrammi, foglio', sheet.size, len(b.getvalue()) // 1024, '
 def modulo(m):
     s = open(f'{R}/src/{m}.js').read(); s = re.sub(r"^import .*?;\s*$", '', s, flags=re.M | re.S); return re.sub(r'^export (?=const|let|function|class|async)', '', s, flags=re.M)
 ges = open(R + '/src/gestore.html').read().split('/*GESTORE*/')
-open(R + '/gestore.html', 'w').write(ges[0] + '(() => {\n"use strict";\n' + '\n'.join(re.sub(r'const HD_SRC = .*?;\n', 'const HD_SRC = [];\n', modulo(m), count=1) if m == 'atlas' else modulo(m) for m in ('atlas', 'core', 'eroe', 'pacchi', 'blocco', 'gestore')) + '\n})();' + ges[1])
+open(R + '/gestore.html', 'w').write(ges[0] + '(() => {\n"use strict";\n' + '\n'.join(re.sub(r'const HD_SRC = .*?;\n', 'const HD_SRC = [];\n', modulo(m), count=1) if m == 'atlas' else modulo(m) for m in ('atlas', 'lingua', 'core', 'eroe', 'pacchi', 'blocco', 'gestore')) + '\n})();' + ges[1])

@@ -8,7 +8,7 @@ const R = path.resolve(import.meta.dirname, '../..'), DIZ = R + '/lingue/en.json
 const EN = fs.existsSync(DIZ) ? JSON.parse(fs.readFileSync(DIZ, 'utf8')) : {}, SALTA = new Set(fs.existsSync(NO) ? JSON.parse(fs.readFileSync(NO, 'utf8')) : []);
 // Che cosa è «menu» (prima lingua) e che cosa è «gioco» (seconda). Un file intero, oppure solo alcune classi o funzioni.
 const MENU = JSON.parse(fs.readFileSync(R + '/lingue/menu.json', 'utf8'));
-const pare = s => !/[#.=]{5}/.test(s) && !/gl_FragColor|precision |#version|uniform /.test(s) && !/^(Key|Digit|Arrow|Numpad)[A-Z]/.test(s) && !/^(Escape|Enter|Shift|Backspace|Error|Top|Bottom|Left|Right)$/.test(s) && (/[A-ZÀ-Ý]{2}/.test(s) && !/^#[0-9A-F]{3,8}$/i.test(s) || /(^|[ «(])[A-ZÀ-Ý][a-zà-ù]{2,}/.test(s) || /[a-zà-ù]{3,} [a-zà-ù]{2,}/.test(s));
+const pare = s => !/^@font-face/.test(s) && !/[#.=]{5}/.test(s) && !/gl_FragColor|precision |#version|uniform /.test(s) && !/^(Key|Digit|Arrow|Numpad)[A-Z]/.test(s) && !/^(Escape|Enter|Shift|Backspace|Error|Top|Bottom|Left|Right)$/.test(s) && (/[A-ZÀ-Ý]{2}/.test(s) && !/^#[0-9A-F]{3,8}$/i.test(s) || /(^|[ «(])[A-ZÀ-Ý][a-zà-ù]{2,}/.test(s) || /[a-zà-ù]{3,} [a-zà-ù]{2,}/.test(s));
 const lit = n => n.type === 'Literal' && typeof n.value === 'string', haAttesa = s => /\b(await|yield)\b/.test(s);
 export function unita(src, file) {
   const albero = acorn.parse(src, { ecmaVersion: 'latest', sourceType: 'script', allowAwaitOutsideFunction: true }), U = [], M = MENU[file], tuttoMenu = M === true; let dentro = [];
