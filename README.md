@@ -28,17 +28,17 @@ Presentazione, trailer e libretto: **https://adonisgagliardi.com/dantecomedyworl
 | Potere: terzina, chitarra, scudo di luce | **D** | V, Maiusc | B |
 | Borsa veloce: il gioco aspetta | Pulsante con la borsa | Q, Tab | Select |
 | Entrare, parlare, leggere | Su | Su | Su |
-| Usare l'oggetto in tasca | Su + D | Su + V | Su + B |
+| Scegliere e usare un oggetto (il gioco aspetta) | Su + **G** | Su + R | Su + LT |
 | Beatrice: amplificatore, lancio nel pubblico (in aria) | Giù + B | Giù + X | Giù + X |
 | Scendere da una passerella | Giù + A | Giù + Spazio | Giù + A |
 | Pausa, salta scena | II | Invio, Esc | Start |
 | Scatto e super velocità | due colpetti nella stessa direzione, poi tieni | lo stesso, oppure N, H, O | lo stesso, oppure RB |
 | Mossa speciale (energia piena) | E | E, B | RT |
-| Cambio arma veloce (il gioco aspetta) | tasto sopra **B** | R | LT |
+| Cambio arma veloce (il gioco aspetta) | **G**, «Arma + Oggetto» | R | LT |
 | Oggetto in tasca | pad avanzato | G | LB |
 | Schermo intero | Opzioni | F, F11 | |
 
-Sul telefono ci sono **venti controller**, **diciassette copertine del cabinato** e **otto vestiti per la barra in alto** (di serie cambia col cerchio), con le luci attorno che si accendono dove si vuole: si cambiano col tondo «Pad», mentre il gioco aspetta. I tasti cambiano disegno con chi guida e, nei menu, dicono cosa fanno.
+Sul telefono ci sono **venti controller**, **diciassette copertine del cabinato** e **otto vestiti per la barra in alto** (di serie cambia col cerchio), con le luci attorno che si accendono dove si vuole: si cambiano col tasto «Pad & Skin», mentre il gioco aspetta. I tasti hanno **otto pacchetti di disegni** (dipinti, pixel, fumetto, neon, vetrata, adesivi, incisioni, come prima), **sei skin** oltre a quelle dei pad, e la lettera che si legge nei consigli. I tasti cambiano disegno con chi guida e, nei menu, dicono cosa fanno.
 
 ## Al computer
 

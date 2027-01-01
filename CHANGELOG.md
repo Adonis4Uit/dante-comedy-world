@@ -18,6 +18,12 @@
 - **Passeggiata zen** (nei Giochi): nessun nemico, nessuna fretta, un maestro su un sasso.
 - Ognuna si spegne dalle opzioni.
 
+### I tasti
+- **Su + Arma apre gli oggetti**: un riquadro in mezzo allo schermo, il gioco si ferma, destra e sinistra scelgono, A usa. Lo stesso riquadro cambia anche l'arma: su e giù passano dall'una all'altro. Non si usa più un oggetto a caso con Su e Super (chi lo vuole lo riaccende nelle opzioni).
+- **Disegni nuovi su tutti i tasti**, grandi, dipinti e un po' animati. «Cambio» fa vedere chi esce e chi entra.
+- **La lettera sul tasto** (A, B, C, D, E, G), la stessa dei consigli. Dentro, su una medaglietta, davanti al nome, o niente.
+- **Pad & Skin**: il tasto d'oro ora dice quello che fa. Dentro, otto pacchetti di disegni (dipinti, pixel, fumetto, neon, vetrata, adesivi, incisioni e quelli di prima) e sei skin per i tasti (gelatina, legno e ottone, pietra dei dannati, velluto, cromo e luci, corona d'alloro), che valgono per tutti i pad.
+
 ### Da vedere
 - **La barra in alto cambia col cerchio**: ogni girone ha la sua. Quella viola di prima è fra i vestiti della barra, col nome «Notte viola».
 - **I film stanno dentro lo schermo del gioco**, coi bordi del cabinato, e li introduce un cartello come al cinema.

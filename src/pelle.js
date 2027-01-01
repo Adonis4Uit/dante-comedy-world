@@ -1,4 +1,5 @@
 // La cornice da sala giochi: insegna, pannello di pietra, fiancate e tasti disegnati a pixel.
+import { pezzo27 } from './tasti.js';
 import { FRAMES, PELLE } from './atlas.js';
 import { fonte } from './core.js';
 import { bigCanvas } from './scenes.js';
@@ -105,7 +106,7 @@ export function luci9(Q, t, scena) {
 }
 // Disegnini del menu dei comandi: uno per pulsante.
 const VECCHI = { borsa: 'icone/sacco', armi: 'icone/fioretto', zaino: 'icone/m_album', negozio: 'icone/schiacciata', pausa: '' };
-export function icone9() { for (const c of document.querySelectorAll('.pillola canvas')) { const k = c.dataset.ic, q = c.getContext('2d'), im = immagini['ic_' + k]; q.clearRect(0, 0, 96, 96); if (im && im.width) { q.imageSmoothingQuality = 'high'; const z = Math.min(96 / im.width, 96 / im.height); q.drawImage(im, 48 - im.width * z / 2, 48 - im.height * z / 2, im.width * z, im.height * z); } else if (VECCHI[k] && FRAMES[VECCHI[k]]) { const f = FRAMES[VECCHI[k]], u = fonte(VECCHI[k]), z = Math.min(92 / f[2], 92 / f[3]); q.imageSmoothingEnabled = false; q.drawImage(u[0], u[1], u[2], f[2] * u[3], f[3] * u[3], 48 - f[2] * z / 2, 48 - f[3] * z / 2, f[2] * z, f[3] * z); } else { q.fillStyle = '#f8d838'; q.fillRect(22, 14, 20, 68); q.fillRect(54, 14, 20, 68); } } }
+export function icone9() { for (const c of document.querySelectorAll('.pillola canvas')) { const k = c.dataset.ic, q = c.getContext('2d'), im = immagini['ic_' + k], z27 = pezzo27(k); q.clearRect(0, 0, 96, 96); if (z27 && z27[0] !== im) { const m = Math.min(96 / z27[3], 96 / z27[4]); q.imageSmoothingQuality = 'high'; q.drawImage(z27[0], z27[1], z27[2], z27[3], z27[4], 48 - z27[3] * m / 2, 48 - z27[4] * m / 2, z27[3] * m, z27[4] * m); continue; } if (im && im.width) { q.imageSmoothingQuality = 'high'; const z = Math.min(96 / im.width, 96 / im.height); q.drawImage(im, 48 - im.width * z / 2, 48 - im.height * z / 2, im.width * z, im.height * z); } else if (VECCHI[k] && FRAMES[VECCHI[k]]) { const f = FRAMES[VECCHI[k]], u = fonte(VECCHI[k]), z = Math.min(92 / f[2], 92 / f[3]); q.imageSmoothingEnabled = false; q.drawImage(u[0], u[1], u[2], f[2] * u[3], f[3] * u[3], 48 - f[2] * z / 2, 48 - f[3] * z / 2, f[2] * z, f[3] * z); } else { q.fillStyle = '#f8d838'; q.fillRect(22, 14, 20, 68); q.fillRect(54, 14, 20, 68); } } }
 // Pannello: angoli interi in alto e in basso, il centro si adatta all'altezza del telefono.
 let ultPan = '';
 const BORDI = { oro: '#f8d860', lava: '#ff7818', nuvola: '#f0b8d0', libro: '#c89860', vetrata: '#c8b068', chitarra: '#ffdc60', neon: '#48b8ff', ghiaccio: '#b8ecff', gomma: '#f8d8b0', cabina: '#d0d0e0', tasca: '#a8a498', aria: '#c0c0c0', pirata: '#d8a040', spazio: '#8c78ff', drago: '#e0b038', gironi: '#c07838', bronzo: '#c88840' };

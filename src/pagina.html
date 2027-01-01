@@ -39,9 +39,10 @@ canvas{display:none;image-rendering:crisp-edges;image-rendering:pixelated;pointe
 .esce9 #ts canvas,#ts svg{display:none}.esce9 #ts svg{display:block}.esce9 #ts i{color:#ffe0d8}.esce9.cabinato #ts svg{height:calc(100% - 31px);width:100%;margin-top:4px}
 .pillola.giu{background:linear-gradient(#f05030,#981808);opacity:1;transform:translateY(2px);box-shadow:0 1px 0 #000}
 .pillola.giu i{color:#fff}
-#tp{border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff6c8,#f0b830 42%,#8c5400);border-color:#3c1c04;color:#2c1404}
-#tp b{text-shadow:none;font-size:10px;margin-top:0}
-#tp svg{margin-top:6px;height:19px;width:19px}
+#tp{border-radius:14px;background:linear-gradient(#fff2b0,#f0b830 45%,#a86808);border-color:#3c1c04;color:#2c1404;display:none;flex-direction:column;align-items:center;justify-content:center;gap:3px;container-type:size}
+#tp span{display:flex;gap:6px;align-items:center;justify-content:center;pointer-events:none;height:46%}
+#tp svg{margin:0;height:100%;width:auto}
+#tp b{text-shadow:none;margin:0;font-size:clamp(7px,min(24cqh,15.4cqw),14px);letter-spacing:-.03em}
 .leggo:not(.cabinato) .solo-gioco{visibility:hidden}
 .leggo .solo-gioco{opacity:.3!important}
 @keyframes cambiaT{0%{transform:scale(.72) rotate(-9deg)}55%{transform:scale(1.13) rotate(3deg)}100%{transform:none}}
@@ -54,16 +55,34 @@ canvas{display:none;image-rendering:crisp-edges;image-rendering:pixelated;pointe
 #scelta strong{display:block;color:#f8d838;font-size:16px}
 #scelta p{margin:2px 0 0;font-size:11.5px;font-weight:500;color:#e8e0f8}
 #scelta u{text-decoration:none;display:grid;place-items:center;flex:none;width:48px;height:52px;border-radius:10px;background:linear-gradient(#f8d838,#b07800);color:#201000;font-size:24px;font-weight:900;box-shadow:0 3px 0 #000}
+#scelta.corta p{display:none}#scelta.corta .r{margin:3px 0;padding:3px 4px}#scelta.corta u{height:42px}#scelta.corta .s27 u{height:30px}#scelta.corta .ok{height:36px;margin-top:4px}#scelta.corta .prova27 canvas{width:32px;height:32px}#scelta.corta .prova27{padding:3px;margin:3px 0}
+#scelta .s27{display:flex;gap:6px;margin:0 0 6px}#scelta .s27 u{flex:1;width:auto;height:36px;font-size:13px;background:#2a1c44;color:#cfc4ec;box-shadow:none}#scelta .s27 u.su{background:linear-gradient(#f8d838,#b07800);color:#201000}
+.prova27{display:flex;justify-content:space-evenly;background:#1a1030;border-radius:10px;padding:5px;margin:4px 0}.prova27 canvas{display:block;width:40px;height:40px;image-rendering:auto}
 #scelta .ok{width:auto;height:44px;margin:8px 4px 0;font-size:16px;background:linear-gradient(#38d050,#087020);color:#fff}
 #scelta i{display:inline-block;width:62px;height:35px;border-radius:5px;background:#000 center/cover;margin-top:3px;border:2px solid #000}
-canvas.t{transition:opacity .2s}.cine9:not(.cabinato) canvas.t{opacity:.1!important}
+canvas.t,.strato{transition:opacity .2s}.cine9:not(.cabinato) canvas.t,.cine9:not(.cabinato) .strato{opacity:.1!important}
+.strato{display:none;pointer-events:none}.strato canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto;transform-origin:50% var(--cy,36%)}
+/* i disegni dei tasti si muovono poco e di rado: solo spostamenti e giri, che la scheda grafica fa da sola */
+@keyframes k-salta{0%,72%,100%{transform:none}80%{transform:translateY(-11%) scale(1.05,1.08)}88%{transform:scale(1.08,.9)}94%{transform:translateY(-3%)}}
+@keyframes k-vola{0%,60%,100%{transform:none}66%{transform:rotate(-13deg) translateY(-5%)}72%{transform:rotate(7deg)}78%{transform:rotate(-13deg) translateY(-6%)}86%{transform:rotate(5deg)}}
+@keyframes k-plana{0%,100%{transform:rotate(-6deg) translateY(1%)}50%{transform:rotate(6deg) translateY(-4%)}}
+@keyframes k-colpisce{0%,76%,100%{transform:none}81%{transform:rotate(-24deg)}86%{transform:rotate(20deg) scale(1.1)}92%{transform:rotate(-5deg)}}
+@keyframes k-dondola{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes k-super{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes k-piena{0%,100%{transform:scale(1.04) rotate(-5deg)}25%{transform:scale(1.14) rotate(4deg)}50%{transform:scale(1.04) rotate(-3deg)}75%{transform:scale(1.14) rotate(5deg)}}
+@keyframes k-gira{0%,58%{transform:rotate(0)}82%,100%{transform:rotate(360deg)}}
+@keyframes k-viene{0%,58%,100%{transform:none}70%{transform:translate(-20%,-9%) scale(.72)}84%{transform:translate(2%,1%) scale(1.07)}}
+@keyframes k-va{0%,58%,100%{transform:none}70%{transform:translate(20%,9%) scale(1.3)}84%{transform:none}}
+.an-salta canvas{animation:k-salta 3.1s ease-in-out infinite}.an-vola canvas{animation:k-vola 3.4s ease-in-out infinite}.an-plana canvas{animation:k-plana 2.6s ease-in-out infinite}.an-colpisce canvas{animation:k-colpisce 4.3s ease-in-out infinite}.an-dondola canvas{animation:k-dondola 2.4s ease-in-out infinite}.an-super canvas{animation:k-super .9s ease-in-out infinite}.an-piena canvas{animation:k-piena .6s linear infinite}
+.an-scambia canvas:nth-child(1){animation:k-gira 4.6s ease-in-out infinite}.an-scambia canvas:nth-child(2){animation:k-va 4.6s ease-in-out infinite}.an-scambia canvas:nth-child(3){animation:k-viene 4.6s ease-in-out infinite}
+@keyframes premi27{0%{transform:scale(1)}45%{transform:scale(1.16)}100%{transform:scale(1)}}.premi27{animation:premi27 .2s ease-out}
 #legenda{display:none;color:#f0e0b0;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;pointer-events:none;text-align:center;white-space:normal}
 #legenda b{display:inline-block;background:#fcfcfc;color:#000;border-radius:3px;box-shadow:0 2px 0 #a0a0a8;padding:0 6px;margin:0 5px 0 12px;font-weight:700;line-height:1.35}
 #legenda.colonna{text-align:left;background:rgba(10,4,20,.72);border-radius:10px;padding:10px 8px 4px 12px;box-sizing:border-box}#legenda.colonna div{margin:0 0 7px}#legenda.colonna b{margin-left:0}
 #fxpad{display:none}
 @keyframes botta{20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(2px,2px)}}
 #gioco.botta{animation:botta .22s linear}
-@media(prefers-reduced-motion:reduce){#gioco.botta,.t.cambia{animation:none}}
+@media(prefers-reduced-motion:reduce){#gioco.botta,.t.cambia,.strato canvas{animation:none!important}}
 .cinema:not(.cabinato) .t{visibility:hidden}
 /* la sala del computer */
 #sala{display:none;inset:0;background:#0c0814 center/cover no-repeat;transition:background-image .3s}#ora{position:absolute;inset:0;pointer-events:none}#quadro9{position:absolute;top:0;height:100%;box-sizing:border-box;border:0 solid transparent}
@@ -100,8 +119,9 @@ canvas.t{transition:opacity .2s}.cine9:not(.cabinato) canvas.t{opacity:.1!import
 <canvas class="t" id="te"></canvas>
 <canvas class="t" id="tf"></canvas>
 <canvas class="t" id="tg"></canvas>
+<div class="t strato" id="ia"></div><div class="t strato" id="ib"></div><div class="t strato" id="ic"></div><div class="t strato" id="id"></div><div class="t strato" id="ie"></div><div class="t strato" id="if"></div><div class="t strato" id="ig"></div>
 <div class="pillola" id="pieno" role="button" aria-label="Schermo intero"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="#fcfcfc" fill-rule="evenodd"><path d="M0 0h3v1H1v2H0zM5 0h3v3H7V1H5zM0 5h1v2h2v1H0zM7 5h1v3H5V7h2z"/></svg><b>Schermo</b></div>
-<div class="pillola" id="tp" role="button" aria-label="Cambia pad e copertina"><svg viewBox="0 0 20 14" fill="#2c1404"><path d="M5 1h10a5 5 0 0 1 4.6 7l-1.2 3.6a2 2 0 0 1-3.4.8L12.600 10H7.400L5 12.400a2 2 0 0 1-3.400-.8L.400 8A5 5 0 0 1 5 1z"/><path fill="#ffe890" d="M5 3.500h1.400V5H8v1.400H6.400V8H5V6.400H3.500V5H5zM13 4.300a1 1 0 1 1 .01 0zM15 6.800a1 1 0 1 1 .01 0z"/></svg><b>Pad</b></div>
+<div class="pillola" id="tp" role="button" aria-label="Cambia pad e skin"><span><svg viewBox="0 0 20 14" fill="#2c1404"><path d="M5 1h10a5 5 0 0 1 4.6 7l-1.2 3.6a2 2 0 0 1-3.4.8L12.600 10H7.400L5 12.400a2 2 0 0 1-3.400-.8L.400 8A5 5 0 0 1 5 1z"/><path fill="#ffe890" d="M5 3.500h1.400V5H8v1.400H6.400V8H5V6.400H3.500V5H5zM13 4.300a1 1 0 1 1 .01 0zM15 6.800a1 1 0 1 1 .01 0z"/></svg><svg viewBox="0 0 20 18"><path fill="#2c1404" d="M10 .6C4.600.6.5 4.300.5 9s4 8.400 8.800 8.400c1.700 0 2.500-1 2.300-2.300-.2-1.500.7-2.400 2.200-2.400h2.300c2 0 3.400-1.600 3.400-3.900C19.500 4 15.400.6 10 .6z"/><circle cx="5" cy="9.400" r="1.700" fill="#e84428"/><circle cx="6.800" cy="5.200" r="1.700" fill="#ffe890"/><circle cx="11.200" cy="3.900" r="1.700" fill="#38b048"/><circle cx="15.300" cy="6.300" r="1.700" fill="#3c8cf0"/></svg></span><b>Pad &amp; Skin</b></div>
 <div class="pillola" id="tz" role="button" aria-label="Borsa: usa un oggetto"><canvas width="96" height="96" data-ic="borsa"></canvas><b>Borsa</b><i>oggetti</i></div>
 <div class="pillola" id="tar" role="button" aria-label="Armi: cambia arma"><canvas width="96" height="96" data-ic="armi"></canvas><b>Armi</b><i>cambia</i></div>
 <div class="pillola" id="tv" role="button" aria-label="Zaino: tutto quello che hai"><canvas width="96" height="96" data-ic="zaino"></canvas><b>Zaino</b><i>tutto</i></div>

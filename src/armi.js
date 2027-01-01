@@ -133,7 +133,7 @@ export function usaOggetto(p, gm) {
   const id = tasca(); if (!id) { sfx('no'); gm.pop(p.cx, p.y - 12, 'BORSA VUOTA', 'l'); return; } if (!FA[id](p, gm)) { sfx('no'); return; } save.borsa[id]--; gm.stat('oggetti'); if ((save.stat.oggetti | 0) >= 10) gm.trofeo('tascapane'); storeSave();
 }
 // Oggetti trovati in giro: escono dai libri e dai nemici.
-PRESI['*'] = (gm, it) => { const id = it.s.ogg; save.borsa[id] = (save.borsa[id] | 0) + 1; if (!save.tasca) save.tasca = id; sfx('pagina'); gm.pop(gm.p.cx, gm.p.y - 8, DI(id)[1], 'c'); if (!save.visti.tasca) { save.visti.tasca = 1; gm.guidaV = { t: 300, r: ['oggetto', 'UN OGGETTO! {su} + {d} LO USI. IN PAUSA, ALLA VOCE BORSA, SCEGLI QUALE.'] }; } };
+PRESI['*'] = (gm, it) => { const id = it.s.ogg; save.borsa[id] = (save.borsa[id] | 0) + 1; if (!save.tasca) save.tasca = id; sfx('pagina'); gm.pop(gm.p.cx, gm.p.y - 8, DI(id)[1], 'c'); if (!save.visti.tasca) { save.visti.tasca = 1; gm.guidaV = { t: 300, r: ['oggetto', 'UN OGGETTO! {su} + {g} APRE LE TASCHE: SCEGLI E USI.'] }; } };
 export function regalo(gm, x, y) { const q = OGGETTI[Math.floor(rnd(OGGETTI.length))], it = new Item({ c: '*', ogg: q[0], x, y, temp: true }, icona(q[2]), [rnd(1.4) - .7, -3.4]); gm.wd.ents.push(it); return it; }
 
 // ---------- ogni passo: effetti che durano ----------
@@ -160,7 +160,7 @@ export function dopoPasso(p, gm) {
 // Prima dell'attacco: mosse speciali e cose che si annullano a vicenda.
 export function primaDiAttacco(p, gm) {
   if (p.riavvolge > 0 || p.gancio || p.martello) return true; if (p.gallina > 0) { if (hit.b) { sfx('miao'); gm.pop(p.cx, p.y - 8, 'COCCODÈ!', 'y'); } return true; }
-  if (hit.d && pad.up && !p.angel && p.charge === 0) { hit.d = false; p.niente = 12; usaOggetto(p, gm); return true; } if (p.niente > 0) { p.niente--; if (pad.d) { p.niente = 2; return true; } }
+  if (hit.d && pad.up && save.suD27 && !p.angel && p.charge === 0) { hit.d = false; p.niente = 12; usaOggetto(p, gm); return true; } if (p.niente > 0) { p.niente--; if (pad.d) { p.niente = 2; return true; } }
   if (p.who === 'bea' && hit.b && pad.down && save.armi.tuffo && !p.ground && !p.tuffo) { hit.b = false; p.tuffo = 1; p.vy = Math.max(p.vy, 1.5); sfx('ululato'); gm.pop(p.cx, p.y - 12, 'PRENDETEMI!', 'p'); return true; }
   if (p.who === 'bea' && hit.b && pad.down && p.ground && save.armi.ampli) { hit.b = false; const v = gm.wd.ents.find(e => e.ampli && !e.gone); if (v) { v.gone = true; gm.wd.part(v.x + 10, v.y + 10, 0, 0, 16, { f: 'fumo' }); } if (!v || Math.abs(v.x + 10 - p.cx) > 40) gm.wd.ents.push(new Ampli(p.cx + p.face * 18, p.feet)); sfx('leva'); return true; }
   if (p.tuffo > 0 || p.aereo > 0) return p.tuffo > 0; if ((hit.b || hit.d) && p.invis > 0) { p.invis = 0; sfx('schiuma'); gm.pop(p.cx, p.y - 12, 'CRUNCH! TI HANNO SENTITO', 'o'); } return false;
