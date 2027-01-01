@@ -10,6 +10,12 @@ for f in sorted(os.listdir(A)):
 taglia('f-imbuto-alto', 'ap-tuffo-a', 900, 1592, 72); taglia('f-imbuto', 'ap-tuffo-l', 1600, 905, 74); taglia('f-firenze-alto', 'ap-stelle-a', 1000, 1571, 76, 1); taglia('f-firenze', 'ap-stelle-l', 1600, 905, 76, 1)
 piccolo('f-costellazione', 'ap-stelle-c', 640); piccolo('f-d-tuffo', 'ap-tuffo-d', 620); piccolo('f-b-salta', 'ap-tuffo-b', 560); piccolo('f-v-plana', 'ap-tuffo-v', 560)
 piccolo('f-d-corre', 'ap-corre', 190); piccolo('f-d-sviene', 'ap-sviene', 190); piccolo('ap-logo', 'ap-logo', 400, 88, A)
+# Chi corre sulla barra (0.1.31): lo sprite vero di ogni grafica, in quattro passi. A 8 e 16 bit punto per punto, in 2.5D dal suo foglio.
+import json
+def passi(nome, L, ms=85): L[0].save(M + 'ap-' + nome + '.webp', save_all=True, append_images=L[1:], duration=ms, loop=0, lossless=True, method=6) if len(L) > 1 else L[0].save(M + 'ap-' + nome + '.webp', lossless=True, method=6)
+def uguali(L): W, H = max(i.width for i in L), max(i.height for i in L); O = [Image.new('RGBA', (W, H)) for _ in L]; [o.paste(i, ((W - i.width) // 2, H - i.height)) for o, i in zip(O, L)]; return O
+for n, d, e in (('otto', R + '/assets/', '.png'), ('sedici', R + '/assets/hd/', '.png')): passi(n + '-corre', uguali([Image.open(f'{d}dante/corsa{i}{e}').convert('RGBA') for i in range(4)])); passi(n + '-sviene', [Image.open(f'{d}dante/colpito{e}').convert('RGBA')])
+SJ = json.load(open(R + '/assets/super/super.json')); S0 = Image.open(R + '/assets/super/s0.webp').convert('RGBA'); K = lambda n: S0.crop((SJ[n][1], SJ[n][2], SJ[n][1] + SJ[n][3], SJ[n][2] + SJ[n][4])); passi('super-corre', uguali([K(f'dante/corsa{i}') for i in range(4)])); passi('super-sviene', [K('dante/colpito')])
 t = 0
 for f in sorted(os.listdir(M)):
     if f.startswith('ap-'): n = os.path.getsize(M + f); t += n; print(f, n // 1024, end=' | ')

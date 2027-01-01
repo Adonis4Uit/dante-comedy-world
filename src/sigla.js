@@ -29,7 +29,7 @@ const CARTE = [
 ];
 const BAR = 80, T1 = BAR * 2, T2 = T1 + BAR * CARTE.length, T3 = T2 + BAR * 3, FINE = T3 + 290;
 export class Sigla {
-  constructor(then) { this.cinema = true; this.then = then; this.t = 0; this.shake = 0; app.ui = 'menu'; play('sigla'); apparecchia([...CARTE.map(c => 'sigla/' + c[0]), 'sfondi/carica', 'sfondi/discesa', 'titolo/luci', 'titolo/logo']); }
+  constructor(then) { this.cinema = true; this.then = then; this.t = 0; this.shake = 0; app.ui = 'menu'; play('sigla'); apparecchia([...CARTE.map(c => 'sigla/' + c[0]), 'sfondi/carica', 'sfondi/discesa', 'titolo/luci', 'titolo/logo', ...[1, 2, 3, 4, 5, 6].map(n => 'sfondi/fumetto' + n)]); }
   tap() { return true; }
   step() {
     const t = ++this.t; if (this.shake) this.shake--;
