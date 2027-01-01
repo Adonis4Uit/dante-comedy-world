@@ -1,6 +1,6 @@
 # Piano di lavoro
 
-Ultimo aggiornamento: 1 gennaio 2027. Versione: **0.1.28**. Adesso: quello che Adonis segnala dopo la prova, poi le idee spuntate a gruppi, **sempre in italiano e in inglese**. Il 3D è in pausa.
+Ultimo aggiornamento: 1 gennaio 2027. Versione: **0.1.29**. Adesso: la quarta grafica, **«Cartone anni '30»** (sotto, «Il cartone»), poi le idee spuntate a gruppi, **sempre in italiano e in inglese**. Il 3D è in pausa.
 
 **Piano con le caselle da spuntare** (quello che resta, 100 idee nuove 101–200, idee già approvate, idee da rivedere): https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6. Le idee nuove stanno anche in `docs/IDEE-101-200.md`.
 
@@ -34,6 +34,26 @@ Con la 0.1.27 (Made in Hell): tutto in inglese (gioco, menu, pacchetti, home, ma
 
 Con la 0.1.28 (Forma fisica): al computer il cabinato dipinto non si stira più; home sul telefono rifatta; fine della home con la costellazione di Dante e Firenze; le tre locandine al posto delle foto dei modelli 3D; indirizzi giusti nel manuale.
 
+Con la 0.1.29 (Signori, si va in scena): scala mobile viva, ciambella, zia di Dante col maglione, ombra staccabile, scarpe scambiate, otto arrivi da attore, tutto con un tasto solo; tasti del telefono ridistribuiti su tutti i pad, croce o levetta a scelta, pillole che funzionano dappertutto; sei aperture dipinte, foglio fra le schermate e palchetto di fine livello; eroe colorato sul disegno vero di ogni grafica, Armadio, i due film nel Mazzo di San Pietro; copertine del drago rifatte. Idee fatte: 13, 17, 49, 63, 64, 83, 95.
+
+## Il cartone (quarta grafica, chiesta da Adonis il 1 gennaio 2027) → cuore della 0.1.30
+Una modalità in più accanto a 8 bit, 16 bit e 2.5D, nello stile dei cartoni animati degli anni '20 e '30: arti di gomma, guanti bianchi, occhi a spicchio, inchiostro, acquerelli, pellicola. Lo stile è quello dell'epoca; **personaggi, boss e mondi sono i nostri**, niente di riconoscibile da altri giochi o cartoni.
+- **Scelta di Adonis** (fra quindici prove): i **personaggi della prova 6** (Serio e scuro) dentro il **mondo della prova 15** (Tutto è vivo). Poi sei colorazioni da cui scegliere. Le prove stanno nel ramo `arte`, cartella `cartone30/`.
+- **Tutto è vivo**: alberi, lapidi, luna, monete, piattaforme e terreno hanno faccia e mani e ballano a tempo di musica.
+- **Boss diversi** dalle altre grafiche: a più fasi, e a ogni fase si trasformano. Cartello prima dello scontro, pagella alla fine.
+- **Pellicole** da scegliere nelle opzioni, con gli stessi disegni: a colori, noir (bianco e nero, pioggia, ombre lunghe), inchiostro (macchie che diventano nemici, piattaforme disegnate con la penna).
+- Musica ragtime originale, cartelli da cinema muto, cerchio nero che si chiude fra le scene, copertine e apertura nello stesso stile.
+- **Come si fa**: pacchetto a parte come la super grafica (`museo/`), caricato solo quando serve. Chi non ha ancora il disegno nuovo usa quello 2.5D passato in automatico all'inchiostro: così si gioca tutto dal primo giorno, e si ridisegna a gruppi (eroi, primi livelli, boss, poi il resto).
+
+## Da far provare ad Adonis (0.1.29)
+- [ ] Pad del telefono: distanze, croce o levetta, lettere. Super e mossa partono ancora per sbaglio?
+- [ ] Sorprese: scala mobile, ciambella e zia capitano troppo spesso o troppo poco?
+- [ ] Ombra staccabile e scarpe scambiate (si comprano in bottega o si trovano nei libri)
+- [ ] Arrivi da attore: quale fa più ridere?
+- [ ] Tutto con un tasto solo: Opzioni, Gioco, Altri aiuti
+- [ ] Aperture: quale resta quella preferita?
+- [ ] Il tuo eroe in 8 e 16 bit coi colori cambiati, e l'Armadio
+
 ## Da far provare ad Adonis (0.1.28)
 - [ ] Cabinato del computer: a tutta finestra, a finestra piccola, con + e -. Lo schermo del gioco è abbastanza grande di serie (quasi il 60% dell'altezza) o lo vuole più grande anche se i disegni si tagliano di più?
 - [ ] Home dal telefono: prima schermata e fondo
@@ -52,7 +72,7 @@ Con la 0.1.28 (Forma fisica): al computer il cabinato dipinto non si stira più;
 - [ ] Barra in alto che cambia col cerchio: meglio così o la viola di prima? (Opzioni, vestito della barra, «Notte viola»)
 
 ## Prossime idee (spuntate)
-Dall'elenco vecchio: 13, 17, 26, 39, 49, 63, 64, 83, 95. Poi i gruppi di `docs/IDEE-101-200.md`: ogni volta qualche risata, un mostro, un boss, un livello e un oggetto.
+Dall'elenco vecchio restano la 26 (due boss in causa) e la 39 (matrimonio di Paolo e Francesca). Poi i gruppi di `docs/IDEE-101-200.md`: ogni volta qualche risata, un mostro, un boss, un livello e un oggetto.
 
 ## Da far provare ad Adonis (0.1.26)
 - [ ] Scatto: due colpetti nella stessa direzione. Parte quando serve, o anche per sbaglio?
