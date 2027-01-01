@@ -11120,7 +11120,7 @@ void main(){
  else if(k==7){vec2 n=V/max(1.,A.x);r=C((floor(p*n)+.5)/n);}
  else if(k==8){vec2 v=p*2.-1.;v*=1.+dot(v.yx*v.yx,vec2(.055,.075))*A.x;vec2 w=v*.5+.5;float d=.0016*A.y;r=vec3(C(w+vec2(d,0)).r,C(w).g,C(w-vec2(d,0)).b);r*=.84+.16*sin(w.y*V.y*6.2831853);r*=step(0.,w.x)*step(w.x,1.)*step(0.,w.y)*step(w.y,1.);r*=1.12-.35*dot(v,v)*.5;}
  else if(k==9){float y=Y(c)+(B(floor(p*V*2.))-.5)*.5;r=y>.5?vec3(.96,.93,.84):vec3(.07,.05,.08);}
- else if(k==10){vec2 v=p*V;float y0=Y(c),sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)),y=clamp(pow(y0,.52)*1.06+sat*.05,0.,1.);float e=E(p,.45),nero=smoothstep(.34,.6,e)*(1.-step(.8,y0));mat2 M=mat2(.7071,-.7071,.7071,.7071);vec2 a=fract(M*v/1.75)-.5;float n=1.-y,R0=sqrt(n)*.66,pt=smoothstep(R0+.13,R0-.13,length(a));if(y>.84)pt=0.;if(y<.2)pt=1.;r=mix(vec3(.985,.975,.945),vec3(.06,.05,.08),max(pt,nero*.95));}
+ else if(k==10){vec2 v=p*V;float y0=Y(c),sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)),y=clamp(pow(y0,.52)*1.06+sat*.05,0.,1.);float e=E(p,.45),nero=smoothstep(.34,.6,e)*(1.-step(.8,y0));mat2 M=mat2(.7071,-.7071,.7071,.7071);vec2 a=fract(M*v/1.75)-.5;float n=1.-y,R0=sqrt(n)*.66,pt=smoothstep(R0+.13,R0-.13,length(a));if(y>.82)pt=0.;if(y<.33)pt=1.;r=mix(vec3(.985,.975,.945),vec3(.06,.05,.08),max(pt,nero*.95));}
  float f=F;if(L.z>0.){float x=p.x*320.-L.x-(p.y-.5)*L.y;f*=L.z>1.5?step(0.,x):step(x,0.);}
  o=vec4(mix(c,r,f),1.);}`;
 let cv9 = null, gl = null, pr = null, tx = null, U = {}, rotta = false;
