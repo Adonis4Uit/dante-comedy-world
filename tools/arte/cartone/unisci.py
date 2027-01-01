@@ -12,4 +12,7 @@ PIGRI = len(F)   # da qui in poi i fogli si aprono solo quando servono
 for src, nome in (('c4', 'nemici'), ('c5', 'boss'), ('c6', 'gente'), ('c7', 'celebri'), ('c8', 'oggetti'), ('c9', 'oggetti2')):
     if not os.path.exists(f'{A}/{src}.webp'): continue
     i = metti(src, nome); J.update({k: [i, *v] for k, v in json.load(open(f'{A}/{src}.json')).items()})
+# Gli sfondi: uno per foglio, 1280x720 (quattro punti per punto). Quello della Selva è nel suo foglio, più fine.
+for n in sorted(os.listdir(f'{A}/sf')) if os.path.isdir(f'{A}/sf') else []:
+    k = n[:-5]; shutil.copy(f'{A}/sf/{n}', D + 'sf_' + n); F.append('sf_' + k); J['sfondi/' + k] = [len(F) - 1, 0, 0, 1280, 720, 0, 0, 4]
 json.dump({'fogli': F, 'pigri': PIGRI, 'f': J}, open(D + 'cartone.json', 'w'), separators=(',', ':')); print(len(J), F)

@@ -335,8 +335,10 @@ function dimentica(w) { const mio = k => k.startsWith(w + '/') || k.startsWith('
 // Il disegno com'era prima di vestire l'eroe: serve a chi lo ricolora (0.1.29).
 let vera29 = false;
 function fonteVera(k) { const M9 = epoca ? fontiE[epoca] : fonti, v = M9[k]; delete M9[k]; vera29 = true; let r; try { r = fonte(k); } finally { vera29 = false; } if (v) M9[k] = v; else delete M9[k]; return r; }
+// Foglio del cartone ancora chiuso: per un attimo si usa il disegno com'era, senza ricordarselo (0.1.30).
+const provv30 = {};
 function fonte(k) {
-  const M9 = epoca ? fontiE[epoca] : fonti; if (M9[k]) return M9[k]; if (cart30 && superG()) { const s = SUP.f[k], b = SUP.base && SUP.base.f[k]; if (s && s.c30 && b && !prontaS(s) && SUP.img[b[0]] && typeof SUP.img[b[0]] !== 'string' && !/^(dante|bea|virgilio)\//.test(k)) return [SUP.img[b[0]], b[1] + b[5], b[2] + b[6], b[7] || 4, b]; }
+  const M9 = epoca ? fontiE[epoca] : fonti; if (M9[k]) return M9[k]; if (cart30 && superG()) { const s = SUP.f[k]; if (s && s.c30 && !/^(dante|bea|virgilio)\//.test(k) && !prontaS(s)) { const b = SUP.base && SUP.base.f[k], i = b && SUP.img[b[0]]; return i && typeof i !== 'string' ? [i, b[1] + b[5], b[2] + b[6], b[7] || 4, b] : provv30[k] || fonteNuda(k, provv30); } }
   const v = fonteNuda(k, M9); return cart30 && inch30 && superG() && !(v[4] && v[4].c30) ? (M9[k] = inch30(k, v)) : v;
 }
 function fonteNuda(k, M9) {
