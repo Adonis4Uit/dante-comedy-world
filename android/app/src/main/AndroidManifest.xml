@@ -11,7 +11,7 @@
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
     <application
         android:label="${nomeApp}"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/ic26_urlo"
         android:allowBackup="true"
         android:appCategory="game"
         android:isGame="true"
@@ -27,6 +27,114 @@
             android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" />
         <!-- icone: scritte da tools/icone.py, non cambiarle a mano -->
+        <activity-alias android:name=".MainActivity" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_urlo" android:roundIcon="@mipmap/ic26_urlo" android:label="${nomeApp}" android:enabled="true" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_trio" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_trio" android:roundIcon="@mipmap/ic26_trio" android:label="${nomeApp}" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_gomma" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_gomma" android:roundIcon="@mipmap/ic26_gomma" android:label="${nomeApp}" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_virgilio" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_virgilio" android:roundIcon="@mipmap/ic26_virgilio" android:label="${nomeApp}" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_imbuto" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_imbuto" android:roundIcon="@mipmap/ic26_imbuto" android:label="${nomeApp}" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_svenuto" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_svenuto" android:roundIcon="@mipmap/ic26_svenuto" android:label="${nomeApp}" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_lucifero" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_lucifero" android:roundIcon="@mipmap/ic26_lucifero" android:label="${nomeApp}" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_lettera" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_lettera" android:roundIcon="@mipmap/ic26_lettera" android:label="${nomeApp}" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_fumetto" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_fumetto" android:roundIcon="@mipmap/ic26_fumetto" android:label="${nomeApp}" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_beafumetto" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_beafumetto" android:roundIcon="@mipmap/ic26_beafumetto" android:label="${nomeApp}" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_virgfumetto" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_virgfumetto" android:roundIcon="@mipmap/ic26_virgfumetto" android:label="${nomeApp}" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_triofumetto" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_triofumetto" android:roundIcon="@mipmap/ic26_triofumetto" android:label="${nomeApp}" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_pixel" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_pixel" android:roundIcon="@mipmap/ic26_pixel" android:label="${nomeApp}" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_beapixel" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_beapixel" android:roundIcon="@mipmap/ic26_beapixel" android:label="${nomeApp}" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_triopixel" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_triopixel" android:roundIcon="@mipmap/ic26_triopixel" android:label="${nomeApp}" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_ottobit" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_ottobit" android:roundIcon="@mipmap/ic26_ottobit" android:label="${nomeApp}" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_beaotto" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_beaotto" android:roundIcon="@mipmap/ic26_beaotto" android:label="${nomeApp}" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_prima" android:targetActivity=".Gioco" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:label="${nomeApp}" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <!-- fine icone -->
     </application>
 </manifest>

@@ -1,32 +1,31 @@
-"""Icone di tutte le app (Android, Windows, Linux, Mac), ricavate dagli sprite del gioco."""
-import math, os
-from PIL import Image
-R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); A = R + '/assets/'
-GIALLO, ARANCIO, ORO, NERO = (248, 216, 56, 255), (228, 132, 24, 255), (252, 252, 252, 255), (0, 0, 0, 255)
-def raggi(n):
-    im = Image.new('RGBA', (n, n))
-    for y in range(n):
-        for x in range(n):
-            a = math.atan2(y - n * .56, x - n / 2); im.putpixel((x, y), GIALLO if int((a + math.pi) / math.pi * 10 + .5) % 2 else ARANCIO)
-    return im
-dante = Image.open(A + 'sigla/dante.png').convert('RGBA')
-testa = dante.crop((0, 0, 88, 76)); testa = testa.crop(testa.getbbox())
-def quadro(n, dy=0):
-    q = raggi(n); x = (n - testa.width) // 2; q.alpha_composite(testa, (x, n - testa.height - dy)); return q
-# Icona piena, con bordo nero e oro.
-base = quadro(96, 3)
-for i in range(96):
-    for k in (0, 1, 2):
-        for p in ((i, k), (i, 95 - k), (k, i), (95 - k, i)): base.putpixel(p, NERO if k == 0 else ORO)
-def salva(im, f, s): os.makedirs(os.path.dirname(f), exist_ok=True); im.resize((s, s), 0 if s % im.width == 0 else Image.LANCZOS).save(f, optimize=True)
-grande = base.resize((960, 960), 0)
-for d, s in (('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)):
-    salva(grande, f'{R}/android/app/src/main/res/mipmap-{d}/ic_launcher.png', s)
-# Icona adattiva: 108 unità, il centro (66) è sempre visibile.
-fondo = raggi(144); davanti = Image.new('RGBA', (144, 144)); davanti.alpha_composite(testa, ((144 - testa.width) // 2 + 2, 144 - 22 - testa.height))
-salva(fondo, R + '/android/app/src/main/res/drawable-nodpi/icona_fondo.png', 432); salva(davanti, R + '/android/app/src/main/res/drawable-nodpi/icona_davanti.png', 432)
-os.makedirs(R + '/desktop', exist_ok=True)
-grande.resize((512, 512), Image.LANCZOS).save(R + '/desktop/icona.png', optimize=True)
-grande.resize((256, 256), Image.LANCZOS).save(R + '/desktop/icona.ico', sizes=[(s, s) for s in (16, 24, 32, 48, 64, 128, 256)])
-grande.resize((1024, 1024), Image.LANCZOS).save(R + '/desktop/icona.icns')
-print('icone fatte')
+"""Le icone dell'app (0.1.26). Ogni icona è un quadrato 1024 in assets/appicone/ID.webp; l'elenco è in assets/appicone/icone.json: [[id, nome], …], la prima è quella di serie.
+python3 tools/icone.py   scrive: ingressi nel manifesto Android e i loro disegni, desktop/icona.png, .ico, icona-ID.png, le miniature per la pagina di scelta (assets/pelle/ic26_ID.webp).
+Su Android la maschera mostra solo il centro: il disegno si rimpicciolisce all'84% e attorno si allunga il suo bordo, sfocato."""
+import json, os, re, glob
+from PIL import Image, ImageFilter
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); A = R + '/assets/appicone'; L = json.load(open(A + '/icone.json')); RES = R + '/android/app/src/main/res'
+def apri(k): return Image.open(f'{A}/{k}.webp').convert('RGB').resize((1024, 1024), Image.LANCZOS)
+def adatta(im, n=432, k=.84):
+    f = im.resize((n, n), Image.LANCZOS).filter(ImageFilter.GaussianBlur(14)); m = round(n * k); g = im.resize((m, m), Image.LANCZOS); o = (n - m) // 2
+    bordo = Image.new('L', (m, m), 255); s = 10; q = Image.new('L', (m, m), 0); q.paste(255, (s, s, m - s, m - s)); q = q.filter(ImageFilter.GaussianBlur(5)); f.paste(g, (o, o), q); return f
+def tonda(im, n, r=.22):
+    z = 4; from PIL import ImageDraw; m = Image.new('L', (n * z, n * z), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, n * z - 1, n * z - 1), r * n * z, fill=255); o = im.resize((n, n), Image.LANCZOS).convert('RGBA'); o.putalpha(m.resize((n, n), Image.LANCZOS)); return o
+for f in glob.glob(RES + '/drawable-nodpi/icona26_*') + glob.glob(RES + '/mipmap-*/ic26_*') + glob.glob(R + '/desktop/icona-*.png') + glob.glob(R + '/assets/pelle/ic26_*'): os.remove(f)
+ALIAS = []
+def alias(nome, ic, acceso): ALIAS.append(f'''        <activity-alias android:name=".{nome}" android:targetActivity=".Gioco" android:icon="@mipmap/{ic}" android:roundIcon="@mipmap/{ic}" android:label="${{nomeApp}}" android:enabled="{str(acceso).lower()}" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>''')
+for i, (k, n) in enumerate(L):
+    im = apri(k); tonda(im, 128).save(f'{R}/assets/pelle/ic26_{k}.webp', quality=82, method=6); tonda(im, 256).save(f'{R}/desktop/icona-{k}.png', optimize=True)
+    if k == 'prima':  # quella della 0.1.25: i suoi file ci sono già
+        alias('Icona_prima', 'ic_launcher', False); continue
+    adatta(im).save(f'{RES}/drawable-nodpi/icona26_{k}.webp', quality=86, method=6); open(f'{RES}/mipmap-anydpi-v26/ic26_{k}.xml', 'w').write(f'<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@drawable/icona26_{k}" />\n    <foreground android:drawable="@android:color/transparent" />\n</adaptive-icon>\n')
+    os.makedirs(RES + '/mipmap-xxhdpi', exist_ok=True); tonda(im, 144).save(f'{RES}/mipmap-xxhdpi/ic26_{k}.webp', quality=86)
+    if not i: alias('MainActivity', f'ic26_{k}', True)
+    else: alias('Icona_' + k, f'ic26_{k}', False)
+m = R + '/android/app/src/main/AndroidManifest.xml'; s = open(m).read(); s = re.sub(r'(<!-- icone:[^\n]*-->\n).*?(        <!-- fine icone -->)', lambda q: q[1] + '\n'.join(ALIAS) + '\n' + q[2], s, flags=re.S); s = re.sub(r'(<application\s+android:label="[^"]*"\s+android:icon=")[^"]*"', lambda q: q[1] + '@mipmap/ic26_' + L[0][0] + '"', s); open(m, 'w').write(s)
+p = apri(L[0][0]); tonda(p, 512).save(R + '/desktop/icona.png', optimize=True); tonda(p, 256).save(R + '/desktop/icona.ico', sizes=[(q, q) for q in (16, 24, 32, 48, 64, 128, 256)])
+js = R + '/src/icone_elenco.js'; open(js, 'w').write('// Generato da tools/icone.py: non modificare a mano.\nexport const ICONE26 = ' + json.dumps(L, ensure_ascii=False).replace('"', "'") + ';\n'); print(len(L), 'icone,', sum(os.path.getsize(f) for f in glob.glob(RES + '/drawable-nodpi/icona26_*')) // 1024, 'KB nell\'app')
