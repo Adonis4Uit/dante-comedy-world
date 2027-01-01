@@ -8,8 +8,10 @@ set -e; cd "$(dirname "$0")/../.."; export DATI=${DATI:-/tmp/guida} LIBRI=${LIBR
 [ -f "$FOTO/sc_32_dante_super.png" ] || node tests/scatto.mjs "$FOTO" > /dev/null
 # le risate della 0.1.27: le foto le fa la prova, in tutte e due le lingue
 [ -f "$FOTO/n27/posta.png" ] || node tests/nuove27.mjs "$FOTO/n27" 32 > /dev/null
+[ -f "$FOTO/n29/scarpe.png" ] || node tests/nuove29.mjs "$FOTO/n29" 32 > /dev/null  # le sorprese della 0.1.29
 [ -f "$FOTO/pacchi27.png" ] || node tools/prove/tasti27.mjs "$FOTO" > /dev/null
 [ -n "$FOTO_EN" ] && [ ! -f "$FOTO_EN/pacchi27.png" ] && DCW_LINGUA=en node tools/prove/tasti27.mjs "$FOTO_EN" > /dev/null
+[ -n "$FOTO_EN" ] && [ ! -f "$FOTO_EN/n29/scarpe.png" ] && { mkdir -p "$FOTO_EN"; DCW_LINGUA=en node tests/nuove29.mjs "$FOTO_EN/n29" 32 > /dev/null; }
 [ -n "$FOTO_EN" ] && [ ! -f "$FOTO_EN/n27/posta.png" ] && { mkdir -p "$FOTO_EN"; DCW_LINGUA=en node tests/nuove27.mjs "$FOTO_EN/n27" 32 > /dev/null; }
 rm -rf "$U"; mkdir -p "$U"; cp assets/hd/scena/logo.webp "$U/logo-dcw.webp"  # il sito serve solo file nella stessa cartella, e i caratteri devono stare dentro la pagina
 libro() { [ -n "$VELOCE" ] || rm -rf "$LIBRI"; mkdir -p "$LIBRI" "$DATI"; node tools/guida/dati.mjs "$DATI" > /dev/null; python3 tools/guida/manuale.py; python3 tools/guida/strategica.py; node tools/guida/stampa.mjs "$LIBRI" manuale:A5 guida:A4

@@ -114,6 +114,14 @@ pag(f"""<h2 style="margin-bottom:3mm">Imprevisti, e come guadagnarci</h2><p styl
 ('sciopero', 'Il giorno di sciopero', 'Chi ha il cartello non fa male e non si colpisce. È la tappa giusta per cercare quello che manca: segreti, pagine, gatti.'),
 ('compleanno', 'Il compleanno', 'State vicini al festeggiato finché finisce di cantare e non colpite nessuno: la torta vale un cuore e otto fiorini.'),
 ('posta', 'La posta dei boss', 'Nove lettere nei Ricordi, una per ogni boss battuto. Col tasto della rivincita si torna subito nell’arena, senza rifare il livello: il modo più veloce di allenarsi.')))}""", '#1f5fd0', 11, 'Imprevisti', 'Imprevisti e come guadagnarci')
+# ---------- imprevisti della 0.1.29 ----------
+n9 = lambda w, l=900: quadro(f'{FO}/n29/{w}.png', 'n9_' + w, 88, None, l)
+pag(f"""<h2 style="margin-bottom:3mm">Altri imprevisti</h2><p style="font-size:12pt">Regola generale: davanti a qualcosa che parla, premete Su.</p>{''.join(f'<div style="display:grid;grid-template-columns:62mm 1fr;gap:6mm;align-items:center;border-top:.4mm solid #1c1420;padding:2.6mm 0"><img src="{n9(f)}" style="width:62mm;border:.5mm solid #1c1420;border-radius:1.5mm"><div><h3 style="margin:0 0 .8mm">{t}</h3><p style="margin:0;font-size:12pt">{d}</p></div></div>' for f, t, d in (
+('scala2', 'La scala mobile viva', 'Salutatela prima di salirci: da quel momento va dove andate voi, al doppio. È il modo più veloce di prendere la rincorsa per un salto lungo.'),
+('ciambella2', 'La ciambella', 'Una volta per tappa, e non sempre. Ringraziatela subito: tre fiorini in tasca. Dopo quattordici secondi si offende e se li prende lei.'),
+('zia3', 'La zia di Dante', 'Deve guidare Dante, da fermo o quasi, vicino a lei. Il maglione para tre colpi di qualunque tipo, spine comprese. Tenetelo per il boss: resta addosso fino alla fine della tappa.'),
+('ombra1', 'L’ombra staccabile', 'Apre il portone anche se siete da soli. I nemici che spaventa restano fermi tre secondi: il tempo di passare. Per il trofeo deve aprire o spaventare qualcosa, e poi va richiamata con Su.'),
+('scarpe', 'Le scarpe scambiate', 'Usatele sul piano, lontano dai burroni. Per il trofeo basta non farsi male per dieci secondi: va bene anche restare fermi, ma non ditelo in giro.')))}""", '#1f5fd0', 11, 'Imprevisti', 'Altri imprevisti: scala, ciambella, zia, ombra, scarpe')
 # ---------- bestiario ----------
 BE = [q for q in D['CHI'] if q[0] in T.NEM]; per = 24
 for a in range(0, len(BE), per):

@@ -21,11 +21,11 @@ Le hai approvate tutte il 31 dicembre 2026: arrivano a gruppi nelle prossime ver
 
 - [x] 11. **Postino in ritardo**: consegna lettere del 1300; se ne prendi una al volo dentro c'è qualcosa.
 - [x] 12. **Zanzara tenore**: canta all'orecchio e ti copre i suoni, finché non la fai stonare.
-- [x] 13. **Scala mobile viva**: va sempre dalla parte sbagliata, ma se la saluti cambia idea.
+- [x] 13. **Scala mobile viva**: va sempre dalla parte sbagliata, ma se la saluti cambia idea. *Fatta nella 0.1.29.*
 - [x] 14. **Il selfista**: si mette in posa davanti a te; il lampo abbaglia tutti, nemici compresi.
 - [x] 15. **Porta girevole**: entri da una parte ed esci dall'altra, a volte con un mostro in più.
 - [x] 16. **Statua che bara**: si muove solo quando sbatti le palpebre, e giura di no. Fatta nella 0.1.23.
-- [x] 17. **Ciambella di salvataggio**: ti salva dal fiume e poi pretende i ringraziamenti.
+- [x] 17. **Ciambella di salvataggio**: ti salva dal fiume e poi pretende i ringraziamenti. *Fatta nella 0.1.29.*
 - [x] 18. **Diavolo apprendista mago**: sbaglia tutti gli incantesimi: a volte ti aiuta per errore.
 - [x] 19. **Il commentatore**: racconta la partita dal bordo e porta sfortuna a chi loda.
 - [x] 20. **Bruco sfilata**: venti piedi e venti scarpe da togliere una per una.
@@ -66,7 +66,7 @@ Le hai approvate tutte il 31 dicembre 2026: arrivano a gruppi nelle prossime ver
 
 ## Personaggi
 
-- [x] 49. **La zia di Dante**: pizzica le guance e regala maglioni che proteggono davvero.
+- [x] 49. **La zia di Dante**: pizzica le guance e regala maglioni che proteggono davvero. *Fatta nella 0.1.29.*
 - [x] 50. **Il notaio volante**: certifica tutto quello che fai, anche le cadute.
 - [x] 51. **Il gemello buono di Lucifero**: gentilissimo, porta sempre i biscotti. Fa più paura.
 - [x] 52. **Farinata ospite fisso**: esce da tombe, cassetti e forni per dire la sua.
@@ -83,8 +83,8 @@ Le hai approvate tutte il 31 dicembre 2026: arrivano a gruppi nelle prossime ver
 - [x] 60. **Lente d'ingrandimento**: le cose piccole diventano grandi, i problemi anche.
 - [x] 61. **Forbici da vignetta**: si taglia il bordo del fumetto e si passa di là.
 - [x] 62. **Megafono al contrario**: toglie la voce ai boss.
-- [x] 63. **Ombra staccabile**: la mandi avanti ad aprire le porte, poi va richiamata.
-- [x] 64. **Scarpe scambiate**: destra è sinistra, ma si corre il doppio.
+- [x] 63. **Ombra staccabile**: la mandi avanti ad aprire le porte, poi va richiamata. *Fatta nella 0.1.29.*
+- [x] 64. **Scarpe scambiate**: destra è sinistra, ma si corre il doppio. *Fatta nella 0.1.29.*
 - [x] 65. **Colla di farina**: i nemici si appiccicano fra loro.
 - [x] 66. **Virgola gigante**: un boomerang che dà una pausa a tutti. Fatta nella 0.1.23.
 - [x] 67. **Lista degli scongiuri**: prima del boss scegli tre portafortuna.
@@ -109,7 +109,7 @@ Le hai approvate tutte il 31 dicembre 2026: arrivano a gruppi nelle prossime ver
 
 - [x] 81. **In due nello stesso livello**: due pad, o tastiera divisa a metà, sullo stesso schermo.
 - [x] 82. **Senza farsi vedere**: si passa dietro alle guardie, con Dante che trattiene lo starnuto.
-- [x] 83. **Tutto con un tasto**: corre da solo e si salta soltanto: per chi ha una mano libera.
+- [x] 83. **Tutto con un tasto**: corre da solo e si salta soltanto: per chi ha una mano libera. *Fatta nella 0.1.29.*
 - [x] 84. **Contro il tuo fantasma**: corri contro la tua partita migliore, che ti prende in giro. Fatta nella 0.1.23.
 - [x] 85. **Cronometro serio**: tempi per ogni tappa, senza scherzi. Quasi.
 - [x] 86. **Maestro zen**: nessun nemico, solo passeggiata, musica e fumetti.
@@ -124,7 +124,7 @@ Le hai approvate tutte il 31 dicembre 2026: arrivano a gruppi nelle prossime ver
 - [x] 92. **Mantelli, code e fiamme**: stoffa e capelli che si muovono davvero.
 - [x] 93. **Ogni cerchio cambia la barra**: in alto cambiano cornice, colori e materiali.
 - [x] 94. **Impronte**: neve, sabbia e fango ricordano dove sei passato. Fatta nella 0.1.23.
-- [x] 95. **Arrivi da vero attore**: ogni personaggio entra in scena a modo suo.
+- [x] 95. **Arrivi da vero attore**: ogni personaggio entra in scena a modo suo. *Fatta nella 0.1.29.*
 - [x] 96. **Notte americana**: ogni tappa può capitare di giorno o di notte.
 - [x] 97. **Riflessi nelle pozzanghere**: e il riflesso ogni tanto fa altro.
 - [x] 98. **Colori per chi li vede male**: tre scelte e un aiuto a forme e disegni. Fatta nella 0.1.23.

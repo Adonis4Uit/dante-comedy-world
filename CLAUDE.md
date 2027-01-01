@@ -72,6 +72,11 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `mimo.js` | il Gran Mimo: muro, corda, scala e cassa invisibili |
 | `giuria.js` | gara di svenimenti (id `sveni`), undicesimo gioco |
 | `intermezzi.js` | fra una tappa e l'altra: pubblicità finte (`Spot23`) e sipario (`Sipario23`); si chiama con `intermezzo23(poi, forza)` |
+| `nuove27.js`, `nuove29.js` | sorprese: scommessa, barzellette, assemblea, compleanni; scala mobile, ciambella, zia, ombra, scarpe |
+| `attori.js` | arrivi da vero attore |
+| `untasto.js` | tutto con un tasto solo |
+| `tinte.js`, `armadio.js` | colori dell'eroe su ogni grafica; che cosa hanno addosso e come toglierlo |
+| `palco.js`, `passaggi.js` | fogli fra le schermate, palchetto di fine livello |
 | `cartoline.js` | scelta della cartolina a fine livello |
 | `scatto.js`, `scatto_fx.js`, `scatto_gag.js` | scatto, super velocità, frenate, incidenti |
 | `filmati.js` | film animati, sottotitoli, Cinema Inferno |
@@ -84,6 +89,18 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `laboratorio.js`, `officina.js`, `blocco.js` | laboratorio, officina segreta, password |
 | `nuvola.js` | salvataggi col codice (sito e app) |
 | `main.js` | impaginazione, tocchi, pulsanti fuori dal gioco. Le misure in `luce` sono sempre in punti della pagina: sui telefoni con la fascia in alto (`#bordi`) ogni sottrazione doppia sposta le luci (`tests/luci.mjs` controlla) |
+
+## Da ricordare (0.1.29)
+- **Sorprese** (`src/nuove29.js`): scala mobile, ciambella, zia, ombra, scarpe. Lo stato sta in `gm.scala29`, `gm.ciamb29`, `gm.zia29`, `gm.ombra29`, `p.scarpe29`; si disegnano con `sottoSorprese29` (prima delle persone) e `sopraSorprese29` (subito dopo l'eroe). `piano29(gm, x0, x1, n)` trova un tratto piatto dove non c'è nessuno: usarlo per tutto quello che si mette nei livelli senza toccare le mappe. Il maglione è una tela che segue il disegno vero (`tesse29`), agganciata a `sprBody` con `ganci.maglia29`.
+- **Arrivi da attore** (`src/attori.js`): un elenco per eroe, ognuno con `dur`, `passo`, `disegna`. Uno nuovo si aggiunge in fondo al suo elenco. Si parte sempre vicino al bordo sinistro: gli ingressi spettacolari arrivano **da destra**, se no non si vedono.
+- **Un tasto solo** (`src/untasto.js`, `save.unsolo29`): si chiama subito dopo `stepInput()` e riscrive i comandi di quel passo. Una schermata nuova deve andare avanti con «giù» e confermare con A, altrimenti chi gioca così ci resta chiuso dentro.
+- **Prova e foto**: `node tests/nuove29.mjs CARTELLA 8|16|32`; le stesse foto finiscono nei libri (`$FOTO/n29`). Nelle altre prove le sorprese sono spente (`tests/comune.mjs`).
+- **Colori dell'eroe** (`src/tinte.js`): in ogni grafica si ricolora il disegno vero, zona per zona (`tingi29`). Il manichino serve solo per teste, cappelli e visi diversi. Mai rimpicciolire il manichino 2.5D per fare gli 8 bit.
+- **Fogli dei passaggi e palchetto** (`src/palco.js`): dipinti in `assets/fogli29/`, chiusi da `python3 tools/fogli29.py` in `museo/fogli.js`.
+- **Aperture** (`src/apertura.html`, messa nella pagina prima del gioco): disegni `museo/ap-*.webp`, fatti da `python3 tools/aperture.py`. Un'apertura nuova va in `STILI`, in `APERTURE29` (`scenes.js`) e nei disegni, larga e in piedi.
+- **Pad** (`src/pad.js`): i posti dei tasti sono in `POSTI29`, calcolati da `tools/arte/posti_pad.mjs`; croce o levetta con `dirOra()`. Un pad nuovo va provato con `node tests/pad29.mjs` (venti pad per sette schermi).
+- **Pillole** (`apriRapido` in `main.js`): Borsa, Armi, Zaino, Negozio e Pausa si aprono sopra a qualunque schermata e poi si ritrova la stessa, con la sua musica. Chi non le vuole mette `cinema = true`.
+- **Disegni nuovi dal foglio dipinto ai tre stili**: `tools/arte/sandbox/zia29.py` taglia, fa la versione 2.5D (4 punti per punto) e quella a 16 bit coi colori della tavolozza; `tools/arte/nuovi23.py CARTELLA` li mette nel gioco e fa gli 8 bit. È la strada più veloce trovata finora.
 
 ## Da ricordare (0.1.28)
 - **Cabinato del computer** (`piazza28` in `src/sala.js`): l'illustrazione `pc-<id>.webp` non si stira **mai** (al massimo il 3,5%); è il gioco che si siede nel suo riquadro scuro (`PC9`). Se il disegno è più grande della finestra si taglia ai bordi, dal lato scelto in `SU28` (dove non c'è Beatrice). Prova: `node tests/cabina.mjs`. Foto: `node tools/prove/pc28.mjs CARTELLA copertine misure [misura]`.
