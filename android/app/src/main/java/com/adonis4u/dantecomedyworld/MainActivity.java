@@ -3,9 +3,11 @@ package com.adonis4u.dantecomedyworld;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
@@ -52,6 +54,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean rete() { return true; }
         @JavascriptInterface public void apri(String l) { if (l != null && l.startsWith(SITO)) runOnUiThread(() -> avvia(new Intent(Intent.ACTION_VIEW, Uri.parse(l)))); }
         @JavascriptInterface public void testo(String s) { runOnUiThread(() -> avvia(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, s), null))); }
+        /** Cambia l'icona dell'app: ognuna è un ingresso diverso nel manifesto, se ne lascia acceso uno solo. */
+        @JavascriptInterface public boolean icona(String id) {
+            try {
+                PackageManager pm = getPackageManager(); String base = MainActivity.class.getPackage().getName() + ".", scelta = base + (id == null || id.isEmpty() ? "MainActivity" : "Icona_" + id);
+                ActivityInfo[] tutte = pm.getPackageInfo(getPackageName(), PackageManager.GET_ACTIVITIES | PackageManager.MATCH_DISABLED_COMPONENTS).activities;
+                boolean c = false; for (ActivityInfo a : tutte) if (a.name.equals(scelta)) c = true; if (!c) return false;
+                pm.setComponentEnabledSetting(new ComponentName(getPackageName(), scelta), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+                for (ActivityInfo a : tutte) if ((a.name.startsWith(base + "Icona_") || a.name.equals(base + "MainActivity")) && !a.name.equals(scelta)) pm.setComponentEnabledSetting(new ComponentName(getPackageName(), a.name), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+                return true;
+            } catch (Exception e) { return false; }
+        }
         /** Cartolina: si salva fra le immagini e si apre il menu Condividi. */
         @JavascriptInterface public boolean condividi(String dati, String nome, String frase) {
             if (Build.VERSION.SDK_INT < 29) { testo(frase); return true; }

@@ -18,9 +18,9 @@ android {
         targetSdk = 36
         versionCode = n[0] * 10000 + n[1] * 100 + n[2]
         versionName = ver
-        // Finché non c'è la firma definitiva l'app di prova ha un nome suo, così quella vera non ci litigherà.
+        // Finché non c'è la firma definitiva l'app ha un identificativo suo: così quella del negozio, un domani, non ci litigherà. Il nome che si vede è sempre quello vero.
         if (!definitiva) { applicationIdSuffix = '.prova' }
-        manifestPlaceholders = [nomeApp: definitiva ? 'Dante Comedy World' : 'Dante Comedy World (prova)']
+        manifestPlaceholders = [nomeApp: 'Dante Comedy World']
     }
     signingConfigs {
         release {

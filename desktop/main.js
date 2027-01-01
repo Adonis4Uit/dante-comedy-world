@@ -10,16 +10,19 @@ const leggi = () => { try { return JSON.parse(fs.readFileSync(file(), 'utf8')); 
 const scrivi = o => { try { fs.writeFileSync(file(), JSON.stringify(o)); } catch (e) { /* cartella non scrivibile */ } };
 function crea() {
   const s = leggi(); Menu.setApplicationMenu(null);
-  win = new BrowserWindow({ width: 1280, height: 720, minWidth: 480, minHeight: 270, backgroundColor: '#000000', show: false, title: 'Dante Comedy World', icon: path.join(__dirname, 'icona.png'), fullscreen: s.pieno !== false, autoHideMenuBar: true,
+  win = new BrowserWindow({ width: 1280, height: 720, minWidth: 480, minHeight: 270, backgroundColor: '#000000', show: false, title: 'Dante Comedy World', icon: fs.existsSync(icona(s.icona || '')) ? icona(s.icona || '') : path.join(__dirname, 'icona.png'), fullscreen: s.pieno !== false, autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, backgroundThrottling: true } });
   win.once('ready-to-show', () => { win.show(); win.focus(); });
-  const di = () => { if (win) { win.webContents.send('pieno', win.isFullScreen()); scrivi({ pieno: win.isFullScreen() }); } };
+  const di = () => { if (win) { win.webContents.send('pieno', win.isFullScreen()); scrivi({ ...leggi(), pieno: win.isFullScreen() }); } };
   win.on('enter-full-screen', di); win.on('leave-full-screen', di); win.webContents.on('did-finish-load', () => win && win.webContents.send('pieno', win.isFullScreen()));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); win.webContents.on('will-navigate', (e, u) => { if (!PAGINE.includes(String(u).split('#')[0])) e.preventDefault(); }); win.on('closed', () => { win = null; });
   win.loadFile(path.join(__dirname, 'index.html'));
 }
 ipcMain.on('schermo', () => { if (win) win.setFullScreen(!win.isFullScreen()); });
 ipcMain.on('esci', () => app.quit());
+// L'icona della finestra e della barra: resta quella scelta anche la prossima volta.
+const icona = id => path.join(__dirname, /^[a-z0-9]{1,20}$/.test(id) ? 'icona-' + id + '.png' : 'icona.png');
+ipcMain.on('icona', (e, id) => { const f = icona(id); if (!win || !fs.existsSync(f)) return; try { if (process.platform === 'darwin') app.dock.setIcon(f); else win.setIcon(f); } catch (x) { /* non si può su questo sistema */ } scrivi({ ...leggi(), icona: id }); });
 ipcMain.on('apri', (e, l) => { if (l.startsWith(SITO)) shell.openExternal(l); });
 ipcMain.handle('chiedi', async (e, cosa, metodo, corpo) => {
   if (!/^(stato|versione|pacchetti|nuovo|salva|carica|pacchetto\/[a-z0-9-]{2,40}\.\d{10,16})$/.test(cosa) || corpo.length > 60000) return { s: 0 };

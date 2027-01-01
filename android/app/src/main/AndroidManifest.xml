@@ -20,16 +20,13 @@
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Gioco">
         <activity
-            android:name=".MainActivity"
+            android:name=".Gioco"
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="fullUser"
             android:resizeableActivity="true"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" />
+        <!-- icone: scritte da tools/icone.py, non cambiarle a mano -->
+        <!-- fine icone -->
     </application>
 </manifest>
