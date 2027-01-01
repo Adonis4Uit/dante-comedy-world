@@ -11,7 +11,7 @@
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
     <application
         android:label="${nomeApp}"
-        android:icon="@mipmap/ic26_urlo"
+        android:icon="@mipmap/ic26_svenuto"
         android:allowBackup="true"
         android:appCategory="game"
         android:isGame="true"
@@ -27,7 +27,19 @@
             android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" />
         <!-- icone: scritte da tools/icone.py, non cambiarle a mano -->
-        <activity-alias android:name=".MainActivity" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_urlo" android:roundIcon="@mipmap/ic26_urlo" android:label="${nomeApp}" android:enabled="true" android:exported="true">
+        <activity-alias android:name=".MainActivity" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_svenuto" android:roundIcon="@mipmap/ic26_svenuto" android:label="${nomeApp}" android:enabled="true" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_svenutonoia" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_svenutonoia" android:roundIcon="@mipmap/ic26_svenutonoia" android:label="${nomeApp}" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icona_urlo" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_urlo" android:roundIcon="@mipmap/ic26_urlo" android:label="${nomeApp}" android:enabled="false" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -52,12 +64,6 @@
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".Icona_imbuto" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_imbuto" android:roundIcon="@mipmap/ic26_imbuto" android:label="${nomeApp}" android:enabled="false" android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-        <activity-alias android:name=".Icona_svenuto" android:targetActivity=".Gioco" android:icon="@mipmap/ic26_svenuto" android:roundIcon="@mipmap/ic26_svenuto" android:label="${nomeApp}" android:enabled="false" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
