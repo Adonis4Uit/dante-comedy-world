@@ -9,7 +9,8 @@ import { app, go, Play, Title, bigText } from './scenes.js';
 import { bollino, ALTO, scheda } from './messaggi.js';
 import { CASELLE } from './barra.js';
 
-const NOMI3 = { dante: 'DANTE', bea: 'BEATRICE', virgilio: 'VIRGILIO' };
+// Quanto è larga una casella: con tanti oggetti si stringono, così la fila sta sempre nello schermo.
+const largoR29 = n => Math.min(30, Math.floor(314 / n)), NOMI3 = { dante: 'DANTE', bea: 'BEATRICE', virgilio: 'VIRGILIO' };
 export class Rapida {
   constructor(gm, riga = 1) { this.gm = gm; this.t = 0; this.riga = riga; this.i = 0; this.w = gm.p.who; this.ms = null; this.allinea(); }
   chi() { const p = this.gm.p; return p.partner ? [p.who, p.partner] : [p.who]; }
@@ -24,7 +25,7 @@ export class Rapida {
   compra(q, fa) { if (save.florins < q[3]) { sfx('no'); this.dice('MANCANO ' + (q[3] - save.florins) + ' FIORINI', 1); return; } save.florins -= q[3]; fa(); sfx('moneta'); this.dice('COMPRATO!'); }
   tap(x, y) {
     if (y > 150 && x > 220) { this.chiudi(); return false; } if (y > 28 && y < 48) { const C = this.chi(); if (C.length > 1 && !this.riga) { this.w = this.w === C[0] ? C[1] : C[0]; this.allinea(); sfx('menu'); } return false; }
-    for (const r of [0, 1]) { const Y = r ? 92 : 50; if (y >= Y && y < Y + 30) { const n = (r ? OGGETTI : ARMI[this.w]).length, X0 = (W - n * 30) >> 1, k = Math.floor((x - X0) / 30); if (k >= 0 && k < n) { if (this.riga === r && this.i === k) return true; this.riga = r; this.i = k; sfx('menu'); } return false; } } return false;
+    for (const r of [0, 1]) { const Y = r ? 92 : 50; if (y >= Y && y < Y + 30) { const n = (r ? OGGETTI : ARMI[this.w]).length, L29 = largoR29(n), X0 = (W - n * L29) >> 1, k = Math.floor((x - X0) / L29); if (k >= 0 && k < n) { if (this.riga === r && this.i === k) return true; this.riga = r; this.i = k; sfx('menu'); } return false; } } return false;
   }
   step() {
     this.t++; if (this.ms && --this.ms.t < 0) this.ms = null; if (this.t < 6) return; const n = this.L().length; if (hit.borsa || hit.start) { this.chiudi(); return; }
@@ -35,7 +36,7 @@ export class Rapida {
   draw() {
     const k = Math.min(1, this.t / 7), Y = Math.round((1 - k) * -30); fade(.6 * k); g.save(); g.translate(0, Y); panel(4, 10, W - 8, 164, 'B', '#1c1410'); text('BORSA VELOCE', 14, 17, 'y'); spr('soldo', 122, 16); text(String(save.florins), 132, 17, 'w'); textC('IL GIOCO ASPETTA', 17, 'l', null, 244);
     const C = this.chi(); C.forEach((w, i) => { const x = 14 + i * 98, su = w === this.w; rect(x, 30, 92, 16, su ? 'R' : 'k'); rect(x + 1, 31, 15, 14, 'n'); sprPart('ritratti/' + w + '0', 7, w === 'bea' ? 9 : 5, 15, 14, x + 1, 31); text(NOMI3[w], x + 20, 35, su ? 'w' : 'l'); }); if (C.length > 1) { const z = tasto('c', 214, 32); text('ALTRO', 214 + z + 3, 34, 'l'); }
-    [ARMI[this.w], OGGETTI].forEach((Q, r) => { const y = r ? 92 : 50, X0 = (W - Q.length * 30) >> 1; Q.forEach((q, i) => { const x = X0 + i * 30, sel = this.riga === r && this.i === i, n = save.borsa[q[0]] | 0, ho = r ? n > 0 : !q[0] || save.armi[q[0]], inUso = r ? tasca() === q[0] && ho : inMano(this.w) === q[0]; rect(x + 1, y, 28, 30, sel ? 'y' : inUso ? 'g' : 'd'); rect(x + 2, y + 1, 26, 28, 'k'); rect(x + 3, y + 2, 24, 26, inUso ? '#103818' : sel ? '#4c3420' : '#241a14'); if (!ho) g.globalAlpha = .45; centra(q[2], x + 15, y + 13); g.globalAlpha = 1; if (!ho) { const s = String(q[3]); text(s, x + 26 - s.length * 8, y + 20, save.florins >= q[3] ? 'y' : 'r', 'k'); } else if (r) text(String(n), x + 18, y + 20, 'w', 'k'); if (inUso) { rect(x + 21, y + 3, 5, 5, 'k'); rect(x + 22, y + 4, 3, 3, 'g'); } if (sel) spr('cursore', x + 11, y - 9 - ((this.t >> 3) & 1)); }); });
+    [ARMI[this.w], OGGETTI].forEach((Q, r) => { const y = r ? 92 : 50, L29 = largoR29(Q.length), X0 = (W - Q.length * L29) >> 1; Q.forEach((q, i) => { const x = X0 + i * L29, sel = this.riga === r && this.i === i, n = save.borsa[q[0]] | 0, ho = r ? n > 0 : !q[0] || save.armi[q[0]], inUso = r ? tasca() === q[0] && ho : inMano(this.w) === q[0]; rect(x + 1, y, L29 - 2, 30, sel ? 'y' : inUso ? 'g' : 'd'); rect(x + 2, y + 1, L29 - 4, 28, 'k'); rect(x + 3, y + 2, L29 - 6, 26, inUso ? '#103818' : sel ? '#4c3420' : '#241a14'); if (!ho) g.globalAlpha = .45; centra(q[2], x + (L29 >> 1), y + 13); g.globalAlpha = 1; if (!ho) { const s = String(q[3]); text(s, x + L29 - 4 - s.length * 8, y + 20, save.florins >= q[3] ? 'y' : 'r', 'k'); } else if (r) text(String(n), x + L29 - 12, y + 20, 'w', 'k'); if (inUso) { rect(x + L29 - 9, y + 3, 5, 5, 'k'); rect(x + L29 - 8, y + 4, 3, 3, 'g'); } if (sel) spr('cursore', x + (L29 >> 1) - 4, y - 9 - ((this.t >> 3) & 1)); }); });
     const q = this.L()[this.i], ho = this.riga ? (save.borsa[q[0]] | 0) > 0 : !q[0] || save.armi[q[0]]; rect(8, 124, W - 16, 32, 'k'); text(q[1], 13, 126, 'y'); if (this.ms) text(this.ms.s.slice(0, 34), 13, 138, this.ms.no ? 'r' : 'g'); else { const s = q[4].replace(/\{b\}/g, 'B').replace(/\{su\} \{giu\}/g, 'SU E GIÙ').replace(/\{\w+\} ?/g, ''), L = wrap(s, 37), n = Math.floor(this.t / 200) % Math.ceil(L.length / 2) * 2; L.slice(n, n + 2).forEach((r, i) => text(r, 13, 136 + i * 10, 'w')); if (L.length > 2) text('…', W - 22, 126, 'l'); }
     let x = 14; const v = (kk, s) => { x += tasto(kk, x, 158) + 3; text(s, x, 160, 'w'); x += s.length * 8 + 8; }; v('a', ho ? (this.riga ? 'IN TASCA' : 'IN MANO') : 'COMPRA'); if (this.riga && ho) v('b', 'USA ORA'); text('CHIUDI', W - 64, 160, 'y'); bollino('borsa', W - 78, 158); g.restore();
   }

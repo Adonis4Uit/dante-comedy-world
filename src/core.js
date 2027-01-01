@@ -285,5 +285,5 @@ export function sprBody(name, x, y, flip, tint) {
   name = AL9[name] || name;
   const f = FRAMES[name]; if (!f) return spr(name, x, y);
   const ax = f[4] === undefined ? f[2] >> 1 : f[4];
-  spr(name, Math.round(x) - (flip ? f[2] - 1 - ax : ax), Math.round(y) - f[3], flip, tint); if (ganci.testona) ganci.testona(name, x, y, flip);
+  spr(name, Math.round(x) - (flip ? f[2] - 1 - ax : ax), Math.round(y) - f[3], flip, tint); if (ganci.maglia29 && !tint) ganci.maglia29(name, Math.round(x) - (flip ? f[2] - 1 - ax : ax), Math.round(y) - f[3], flip); if (ganci.testona) ganci.testona(name, x, y, flip);
 }

@@ -11,7 +11,7 @@ import { Domanda } from './compagni.js';
 import { CartaTappa, tappaMax } from './tappe.js';
 
 TROFEI.push(['scom27', 'BANCO SBANCATO', 'VINCI TRE SCOMMESSE CON VIRGILIO', 'icone/fiorino'], ['barz27', 'HA RISO', 'ASCOLTA TUTTE LE BARZELLETTE DI VIRGILIO', 'icone/m_guida'], ['assem27', 'PAROLA ALLA DIFESA', 'CONVINCI L\'ASSEMBLEA DEI NEMICI A SCIOPERARE', 'icone/m_guida'], ['festa27', 'TANTI AUGURI', 'LASCIA FESTEGGIARE UN NEMICO', 'icone/fiorino'], ['zen27', 'IL SASSO HA CAPITO', 'FINISCI UNA PASSEGGIATA ZEN', 'icone/m_guida'], ['posta27', 'POSTA IN ARRIVO', 'LEGGI NOVE LETTERE DEI BOSS', 'icone/pagina']);
-const vera27 = gm => gm.i > 0 && gm.tappa && !gm.arena && !gm.sfida && !gm.zen27 && !gm.def.viaggio && !gm.def.stanza && !gm.def.veloce, quieto27 = gm => gm.control && !gm.talk && !gm.win && !gm.p.dead && !gm.taglio && !gm.finale && !gm.domanda && !gm.boss && !gm.scheda && !gm.entrata;
+export const vera27 = gm => gm.i > 0 && gm.tappa && !gm.arena && !gm.sfida && !gm.zen27 && !gm.def.viaggio && !gm.def.stanza && !gm.def.veloce, quieto27 = gm => gm.control && !gm.talk && !gm.win && !gm.p.dead && !gm.taglio && !gm.finale && !gm.domanda && !gm.boss && !gm.scheda && !gm.entrata;
 const conVirgilio27 = gm => gm.p.partner === 'virgilio' || gm.p.who === 'virgilio', parla27 = (gm, w, n, s) => { gm.fac = new Faccia(w, n, s, 1); gm.facT = 240; }, uno27 = L => L[Math.floor(rnd(L.length))];
 const fotogramma27 = (e, gm) => { let f = null; try { f = typeof e.fr === 'function' ? e.fr(gm) : e.fr; } catch (x) { /* senza disegno fisso */ } return typeof f === 'string' ? hasFrame(f) ? f : hasFrame(f + '0') ? f + '0' : null : null; };
 

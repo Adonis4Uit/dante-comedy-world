@@ -38,7 +38,7 @@ const HERO = {
 };
 // Cosa fa ogni arma quando si preme B: le riempie armi.js.
 export const USA = {};
-const LOW = 19; // altezza di chi striscia: passa sotto una lastra bassa (24 pixel)
+export const LOW = 19; // altezza di chi striscia: passa sotto una lastra bassa (24 pixel)
 export class Player {
   constructor(gm, who) {
     this.orme = new Orme(); this.scia = new Seguace(this.orme, 17); Object.assign(this, HERO[who]); this.gm = gm; this.who = who; this.partner = null; this.x = 0; this.y = 0; this.vx = 0; this.vy = 0; this.face = 1; this.nudge = true;

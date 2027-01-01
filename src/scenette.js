@@ -13,7 +13,7 @@ import { filo25 } from './coda.js';
 
 const scelto = L => L[Math.floor(rnd(L.length))];
 // ---------- 1. entrate in scena: una per livello ----------
-const ENTRATE = { paradiso: 'corda', selva: 'albero', acheronte: 'tuffo', limbo: 'libro', lussuria: 'vento', gola: 'budino' };
+export const ENTRATE = { paradiso: 'corda', selva: 'albero', acheronte: 'tuffo', limbo: 'libro', lussuria: 'vento', gola: 'budino' };
 Object.assign(Play.prototype, {
   entra() { if (this.arena || this.def.stanza || this.def.palestra || this.carry) return; this.entrata = { t: 0, tipo: ENTRATE[this.def.id] || (this.def.hero === 'bea' ? 'corda' : 'cammina') }; this.control = false; if (this.entrata.tipo === 'vento') sfx('vento'); },
   stepEntrata() {
