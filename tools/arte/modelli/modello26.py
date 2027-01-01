@@ -84,14 +84,15 @@ def pezzo(Z):
     if 'capelli' in Z:  # le ciocche davanti prendono solo il colore dei capelli, la fronte solo quello della pelle (x, y visti da davanti)
         XX = X3 + sp; xi = ((X3[:, 0] - v[:, 0].min()) * R / (alto * 1.02)).astype(int); yi = ((alto - X3[:, 1]) * R / (alto * 1.02)).astype(int); zf = Zf[yi.clip(0, Zf.shape[0] - 1), xi.clip(0, Zf.shape[1] - 1)]; dav = (X3[:, 2] > zf - Z.get('spessore', .035)) & (HN[:, 2] > -.55); cap = np.zeros(len(X3), bool)
         for g in Z['capelli']: cap |= dentro_a(g, XX[:, :2])
-        cap &= dav
-        for x0, x1, y0, y1, z0, z1 in Z.get('tempie', []): cap |= (XX[:, 0] > x0) & (XX[:, 0] < x1) & (XX[:, 1] > y0) & (XX[:, 1] < y1) & (XX[:, 2] > z0) & (XX[:, 2] < z1)
+        cap &= dav; te = np.zeros(len(X3), bool)
+        for x0, x1, y0, y1, z0, z1 in Z.get('tempie', []): te |= (XX[:, 0] > x0) & (XX[:, 0] < x1) & (XX[:, 1] > y0) & (XX[:, 1] < y1) & (XX[:, 2] > z0) & (XX[:, 2] < z1)
         ro = C[:, 2] / np.maximum(C[:, 0], 1); bio = (ro < .5) & (C[:, 0] > 168) & (C[:, 1] > .58 * C[:, 0]); x0, x1, y0, y1 = Z['fronte']; fr = dav & ~cap & (XX[:, 0] > x0) & (XX[:, 0] < x1) & (XX[:, 1] > y0) & (XX[:, 1] < y1) & (HN[:, 2] > .1); pel = (ro > .47) & (C[:, 0] > 150) & (ro < .72); gu = np.zeros(len(X3), bool)
         for x0, x1, y0, y1, z0, z1 in Z.get('guance', []): gu |= ~cap & (XX[:, 0] > x0) & (XX[:, 0] < x1) & (XX[:, 1] > y0) & (XX[:, 1] < y1) & (XX[:, 2] > z0) & (XX[:, 2] < z1)
         fe = np.concatenate([X3, HN * .02 * alto], 1)
-        for zona, male, bene in ((cap, cap & ~bio, cap & bio), (fr, fr & (ro < .42) & (C[:, 0] > 140), fr & pel), (gu, gu & (ro < .47), gu & pel)):
+        cap |= te; puro = (ro < .43) & (C[:, 0] > 175) & (C[:, 1] > .6 * C[:, 0]); pulita = (ro > .5) & (ro < .67) & (C[:, 0] > 188)
+        for zona, male, bene in ((cap, cap & ~bio | te & ~puro, cap & puro), (fr, fr & (ro < .42) & (C[:, 0] > 140), fr & pel), (gu, gu & ~pulita & ((ro < .5) | (ro > .7) | (C[:, 0] < 180)) & (XX[:, 2] > -.06), (gu | fr) & pulita)):
             if not male.any() or not bene.any(): continue
-            kk = cKDTree(fe[bene]); dd, j = kk.query(fe[male], k=8); w = 1 / (dd + 2e-3) ** 2; C[male] = (C[bene][j] * w[..., None]).sum(1) / w.sum(1, keepdims=True); dice('ciocche', male.sum(), bene.sum())
+            kk = cKDTree(fe[bene]); nk = 48 if zona is gu else 24; dd, j = kk.query(fe[male], k=nk); w = 1 / (dd + .006) ** 2; C[male] = (C[bene][j] * w[..., None]).sum(1) / w.sum(1, keepdims=True); dice('ciocche', male.sum(), bene.sum())
     def tela(val, base): o = np.zeros((T, T, val.shape[1])) + base; o[su] = val; ix = nd.distance_transform_edt(~su, return_distances=False, return_indices=True); return o[ix[0], ix[1]]
     col = np.clip(tela(C, 0) * Z.get('luce', 1), 0, 255).astype(np.uint8); tn = nm((Tg[ti] * bw).sum(1)); tn = nm(tn - LN * (tn * LN).sum(1, keepdims=True)); bn = np.cross(LN, tn) * seg[ti[:, 0]][:, None]; nt = nm(np.stack([(HN * tn).sum(1), (HN * bn).sum(1), np.maximum((HN * LN).sum(1), .15)], -1)); nor = np.clip(tela(nt, 0) * 127.5 + 127.5, 0, 255).astype(np.uint8); orm = np.dstack([tela(ao[:, None], 1)[..., 0] * 255, np.full((T, T), Z.get('ruvido', .62) * 255), np.zeros((T, T))]).astype(np.uint8)
     P = P + sp; OS = Z['pesi']; D = np.zeros((len(P), len(OS)))
