@@ -1,9 +1,10 @@
 // Cartone anni '30 (0.1.30): la quarta grafica. Il motore è quello della 2.5D, ma i disegni sono d'inchiostro, tutto balla a tempo e sopra passa la pellicola.
 // Chi ha il disegno nuovo usa quello (museo/cartone.js); chi non ce l'ha viene inchiostrato qui, partendo dal disegno 2.5D.
-import { g, W, H, TILE, save, storeSave, SUP, mettiSuper, mettiCart30, mettiInchiostro, mettiVivo30, cartone, fonte, frameSize, hasFrame, FRAMES, mettiZ, setAtlas, atlas, leggera, svuota, rnd } from './core.js';
+import { g, W, H, TILE, save, storeSave, SUP, mettiSuper, mettiCart30, mettiInchiostro, mettiVivo30, mettiOcchi30, text, textC, spr, wrap, clamp, cartone, fonte, frameSize, hasFrame, FRAMES, mettiZ, setAtlas, atlas, leggera, svuota, rnd } from './core.js';
 import { app } from './scenes.js';
 import { tempo, grammofono30 } from './audio.js';
 import { caricaSuper } from './supera.js';
+import { avvisi } from './quadri.js';
 
 export const INK30 = '#1a1018';
 // ---------- il pacchetto dei disegni ----------
@@ -22,10 +23,10 @@ export function caricaCartone() {
   return attesa30;
 }
 // Accende o spegne i disegni del cartone. Si chiama ogni volta che cambia la grafica.
-export function accendi30(si) { const v = !!(si && SUP30); mettiCart30(v); if (SUP30) mettiSuper(v ? SUP30 : SUP00); suono30(); }
+export function accendi30(si, zitto) { const v = !!(si && SUP30); mettiCart30(v); if (SUP30) mettiSuper(v ? SUP30 : SUP00); if (!zitto) suono30(); }
 export const suono30 = () => grammofono30(cartone() && !save.nogrammo30);
 export const vuole30 = () => save.grafica === 32 && !!save.cart30;
-export function sincrono30(poi) { if (!vuole30()) { accendi30(false); return true; } if (SUP30) { accendi30(true); return true; } accendi30(false); caricaCartone().then(ok => { if (!ok) { save.cart30 = 0; storeSave(); } if (poi) poi(ok); }); return false; }
+export function sincrono30(poi) { if (!vuole30()) { accendi30(false); return true; } if (SUP30) { accendi30(true); return true; } accendi30(false); caricaCartone().then(ok => { if (!ok) { save.cart30 = 0; storeSave(); avvisi.push({ sopra: 'CARTONE', n: 'DISEGNI NON TROVATI', i: 'icone/ingranaggio', t: 0 }); } if (poi) poi(ok); }); return false; }
 // Quale grafica è accesa, col numero che si vede nei menu: 8, 16, 32 o 30.
 export const graficaOra = () => save.grafica === 32 ? (save.cart30 ? 30 : 32) : save.grafica === 8 ? 8 : 16;
 export function segnaGrafica(v) { save.cart30 = v === 30 ? 1 : 0; save.grafica = v === 30 ? 32 : v; }
@@ -54,7 +55,7 @@ function china30(im, X, Y, w, h, z, pieno) {
 const PIENI = /^(sfondi|speciale|copertine|tagli)\//;
 mettiInchiostro((k, v) => {
   if (k === 'font' || k.startsWith('tasti')) return v; const m = v[4], z = v[3], f = FRAMES[k], X = m ? m[1] : v[1], Y = m ? m[2] : v[2], w = m ? m[3] : f[2] * z, h = m ? m[4] : f[3] * z, pieno = PIENI.test(k);
-  try { const [c, P] = china30(v[0], X, Y, w, h, z, pieno), ml = (m ? m[5] : 0) + P, mt = (m ? m[6] : 0) + P, s = [-1, 0, 0, c.width, c.height, ml, mt, z]; s.c30 = 2; return [c, ml, mt, z, s]; } catch (e) { return v; }
+  try { const [c, P] = china30(v[0], X, Y, w, h, z, pieno), ml = (m ? m[5] : 0) + P, mt = (m ? m[6] : 0) + P, s = [-1, 0, 0, c.width, c.height, ml, mt, z]; s.c30 = 2; s.oc = apreOcchi30(k, c, P, z); return [c, ml, mt, z, s]; } catch (e) { return v; }
 });
 // Un pezzo che non è un fotogramma (cosa/…, _cima_…, _muro_…): il disegno del cartone, oppure quello 2.5D inchiostrato.
 const SCIOLTI = {}; svuota.push(() => { for (const k in SCIOLTI) delete SCIOLTI[k]; });
@@ -94,17 +95,49 @@ export function asse30(wd, tx, ty, X, Y, primo) {
 export const FILM30 = [['', 'A COLORI'], ['nero', 'NERO SERIO'], ['seppia', 'SEPPIA 1928']];
 export const film30 = () => FILM30.find(q => q[0] === (save.film30 || '')) || FILM30[0];
 const PEL = {}; svuota.push(() => { for (const k in PEL) delete PEL[k]; });
-function grana30() { const c = document.createElement('canvas'); c.width = 480; c.height = 270; const q = c.getContext('2d'), I = q.createImageData(480, 270), d = I.data; for (let i = 0; i < d.length; i += 4) { const v = Math.random(); d[i] = d[i + 1] = d[i + 2] = v < .5 ? 0 : 255; d[i + 3] = Math.random() * 30; } q.putImageData(I, 0, 0); return c; }
+function grana30() { const c = document.createElement('canvas'); c.width = 960; c.height = 540; const q = c.getContext('2d'), I = q.createImageData(960, 540), d = I.data; for (let i = 0; i < d.length; i += 4) { const v = Math.random(); d[i] = d[i + 1] = d[i + 2] = v < .5 ? 0 : 255; d[i + 3] = Math.random() * Math.random() * 46; } q.putImageData(I, 0, 0); return c; }
 function cornice30() { const c = document.createElement('canvas'); c.width = 640; c.height = 360; const q = c.getContext('2d'), G = q.createRadialGradient(320, 180, 190, 320, 180, 400); G.addColorStop(0, 'rgba(26,14,22,0)'); G.addColorStop(.6, 'rgba(26,14,22,.14)'); G.addColorStop(1, 'rgba(20,8,16,.66)'); q.fillStyle = G; q.fillRect(0, 0, 640, 360); return c; }
 export function pellicola30() {
   finto30++; if (!cartone()) return; const t = app.t, F = Math.floor(t / 5), f = save.film30 || ''; g.save(); g.setTransform(g.getTransform());
   if (f) { g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H); if (f === 'seppia') { g.globalCompositeOperation = 'color'; g.globalAlpha = .62; g.fillStyle = '#a8743c'; g.fillRect(0, 0, W, H); } else { g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .5; g.fillStyle = '#20141c'; g.fillRect(0, 0, W, H); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
   if (!save.nograffi30) {
-    const V = n => { const s = Math.sin(F * 12.9898 + n * 78.233) * 43758.5453; return s - Math.floor(s); }, A = PEL.grana || (PEL.grana = grana30()), ox = V(1) * 160, oy = V(2) * 90; g.globalAlpha = leggera ? .5 : .8; g.drawImage(A, ox, oy, 320, 180, 0, 0, W, H); g.globalAlpha = 1;
+    const V = n => { const s = Math.sin(F * 12.9898 + n * 78.233) * 43758.5453; return s - Math.floor(s); }, A = PEL.grana || (PEL.grana = grana30()), ox = V(1) * 160, oy = V(2) * 90; g.globalAlpha = leggera ? .5 : .8; g.drawImage(A, ox, oy, 800, 450, 0, 0, W, H); g.globalAlpha = 1;
     // Graffi dritti, peli e macchioline: pochi, e mai fermi nello stesso posto.
     for (let i = 0; i < 2; i++) if (V(10 + i) > .62) { g.fillStyle = V(20 + i) > .5 ? 'rgba(255,246,224,.3)' : 'rgba(20,8,14,.34)'; g.fillRect(V(30 + i) * W, 0, .45, H); } for (let i = 0; i < 4; i++) if (V(40 + i) > .55) { g.fillStyle = V(50 + i) > .4 ? 'rgba(24,10,18,.55)' : 'rgba(255,248,230,.5)'; g.beginPath(); g.arc(V(60 + i) * W, V(70 + i) * H, .4 + V(80 + i) * .9, 0, 7); g.fill(); }
     if (V(90) > .8) { const x = V(91) * W, y = V(92) * H; g.strokeStyle = 'rgba(24,10,18,.5)'; g.lineWidth = .4; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 6, y - 7 * V(93), x + 12 * V(94), y + 5); g.stroke(); }
     if (!save.still) { g.fillStyle = `rgba(20,8,14,${V(95) * .045})`; g.fillRect(0, 0, W, H); } g.drawImage(PEL.cornice || (PEL.cornice = cornice30()), 0, 0, W, H);
   }
   g.restore();
+}
+
+// Lo sfondo resta lontano: un velo di carta rosa lo separa da chi gioca.
+export function velo30() { if (!cartone()) return; g.fillStyle = 'rgba(226,176,186,.2)'; g.fillRect(0, 0, W, H); }
+
+// ---------- occhi a spicchio ----------
+// La regola numero uno del cartone: ovale bianco, pupilla nera con la fetta tagliata. x, y = in mezzo ai due occhi, r = mezza larghezza di un occhio, v = da che parte guardano.
+export function occhi30(x, y, r, v = 1, chiusi = false) {
+  const h = r * 1.55, d = r * 1.02; if (chiusi) { g.strokeStyle = INK30; g.lineWidth = Math.max(.5, r * .34); g.lineCap = 'round'; for (const s of [-1, 1]) { g.beginPath(); g.arc(x + s * d, y + r * .4, r * .7, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); } return; }
+  const b = Math.max(.35, r * .22); for (const s of [-1, 1]) { const X = x + s * d; g.fillStyle = INK30; g.beginPath(); g.ellipse(X, y, r + b, h + b, 0, 0, 7); g.fill(); g.fillStyle = '#fffdf4'; g.beginPath(); g.ellipse(X, y, r, h, 0, 0, 7); g.fill(); }
+  for (const s of [-1, 1]) { const X = x + s * d + v * r * .2, Y = y + h * .14, pr = r * .62, ph = h * .66, a = v > 0 ? -.75 : Math.PI + .75; g.fillStyle = INK30; g.beginPath(); g.moveTo(X, Y); for (let i = 0; i <= 16; i++) { const q = a + .42 + (6.283 - .84) * i / 16; g.lineTo(X + Math.cos(q) * pr, Y + Math.sin(q) * ph); } g.closePath(); g.fill(); }
+}
+// Tutto è vivo: anche gli oggetti che non hanno ancora il disegno nuovo aprono gli occhi. Il posto lo trova l'inchiostratore: il punto più largo nella metà di sopra.
+const CIECHI30 = /^scena\/(portale|porta|ponte|scala|binari|parete|finestra|strato|fuoco|ragnatela|nuvola|fumo|cielo|luna|insegna|scritta|graffito|cartellone|tenda|sipario|rotaia|corda|catena|acqua|onda|vetrata|quadro|foto|poster)/;
+function posto30(c, P, z, w, h) {
+  const q = c.getContext('2d'), L = c.width, A = c.height, d = q.getImageData(0, 0, L, A).data; let m = null; for (let y = Math.round(A * .16); y < A * .58; y += 2) { let x0 = -1; for (let x = 0; x <= L; x++) { const su = x < L && d[(y * L + x) * 4 + 3] > 200; if (su && x0 < 0) x0 = x; if (!su && x0 >= 0) { const l = x - x0, v = l * (1 - Math.abs(y / A - .34) * .9); if (!m || v > m[0]) m = [v, (x0 + x) / 2, y, l]; x0 = -1; } } }
+  if (!m || m[3] < 7 * z) return null; const r = Math.max(1.5, Math.min(4.4, m[3] / z * .115, h * .075)); return [(m[1]) / z, m[2] / z, r];
+}
+export const apreOcchi30 = (k, c, P, z) => { if (!/^scena\//.test(k) || CIECHI30.test(k)) return null; const [w, h] = frameSize(k); if (w < 9 || h < 9) return null; try { return posto30(c, P, z, w, h); } catch (e) { return null; } };
+mettiOcchi30((m, flip) => { const o = m.oc, t = app.t, k = (t + Math.round(o[0] * 37 + o[1] * 91)) % 260; occhi30(o[0], o[1], o[2], flip ? -1 : 1, k < 7); });
+
+// ---------- iride e cartelli del cinema muto ----------
+// Fra una schermata e l'altra lo schermo si chiude a cerchio sul naso del protagonista; la battuta sta su un cartello bianco e nero.
+export const iride30su = () => cartone() && !save.noiride30;
+export function iride30(q, chiude) {
+  const s = app.scene, p = s && s.p, v = s && s.wd && s.wd.view ? s.wd.view() : null, x = chiude && p && v ? clamp(p.cx - v.cx + 4, 40, W - 40) : W / 2, y = chiude && p && v ? clamp(p.y + 8 - v.cy, 50, H - 40) : H / 2, k = 1 - q, r = Math.max(0, k * k * 30 + k * 200 - 6); g.save(); g.fillStyle = INK30; g.beginPath(); g.rect(-2, -2, W + 4, H + 4); if (r > .5) for (let i = 0; i <= 96; i++) { const a = -i / 96 * 6.2832, R = r + Math.sin(a * 9 + (app.t >> 2)) * Math.min(.8, r * .02), X = x + Math.cos(a) * R, Y = y + Math.sin(a) * R; i ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.closePath(); g.fill('evenodd'); g.restore();
+}
+export function cartello30(B, q, nome) {
+  const a = clamp((q - .72) / .28, 0, 1); if (!B || a <= 0) return; const C = '#f6ecd2', R = wrap(B.s, 26), j = (app.t >> 2) % 3 * .2; g.save(); g.globalAlpha = a; g.translate(j, -j); g.strokeStyle = C; g.lineWidth = 1.6; g.strokeRect(12, 12, W - 24, H - 24); g.lineWidth = .6; g.strokeRect(16, 16, W - 32, H - 32);
+  for (const [x, y, sx, sy] of [[16, 16, 1, 1], [W - 16, 16, -1, 1], [16, H - 16, 1, -1], [W - 16, H - 16, -1, -1]]) { g.save(); g.translate(x, y); g.scale(sx, sy); g.fillStyle = INK30; g.fillRect(-6, -6, 21, 21); g.lineWidth = 1.3; g.beginPath(); g.moveTo(15, -4); g.quadraticCurveTo(-4, -4, -4, 15); g.moveTo(15, 0); g.bezierCurveTo(4, 0, 0, 4, 4, 9); g.bezierCurveTo(8, 13, 13, 9, 9, 6); g.stroke(); g.restore(); }
+  const y0 = 92 - R.length * 7 + 20; g.fillStyle = C; g.beginPath(); g.ellipse(W / 2, 50, 21, 23, 0, 0, 7); g.fill(); g.fillStyle = '#8c8478'; g.beginPath(); g.ellipse(W / 2, 50, 19.4, 21.4, 0, 0, 7); g.fill(); g.save(); g.beginPath(); g.ellipse(W / 2, 50, 19.4, 21.4, 0, 0, 7); g.clip(); const [w, h] = frameSize(B.f); g.translate(W / 2, 53); g.scale(1.15, 1.15); spr(B.f, -w / 2, -h / 2); g.restore(); textC(nome, 78, '#b8ac90'); R.forEach((r, i) => textC(r, y0 + i * 14, C));
+  g.fillStyle = C; for (const d of [-1, 1]) g.fillRect(W / 2 + d * 46 - 26, H - 29, 52, .7); g.beginPath(); g.moveTo(W / 2, H - 32); g.lineTo(W / 2 + 4, H - 28.6); g.lineTo(W / 2, H - 25.2); g.lineTo(W / 2 - 4, H - 28.6); g.fill(); g.restore();
 }

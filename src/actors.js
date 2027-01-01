@@ -1,3 +1,4 @@
+import { passoColpi30 } from './luna30.js';
 import { TESTE } from './atlas.js';
 // Protagonisti, nemici, oggetti e proiettili.
 import { suMisura } from './eroe.js';
@@ -335,6 +336,7 @@ export function stepShots(gm) {
       if (s.kind !== 'riff') for (const q of wd.shots) if (q.from === 'e' && !q.hard && overlap(s, q)) { q.life = 0; gm.add(20); if (!s.pierce) s.life = 0; wd.part(q.x + 4, q.y + 4, 0, 0, 10, { f: 'scintilla' }); sfx('colpo'); }
     } else if (overlap(s, { x: p.x + 1, y: p.y + 3, w: p.w - 2, h: p.h - 4 })) { if (s.tocca) { s.tocca(gm, p, s); continue; } if (p.inv <= 0) gm.chi = s.chi || s.kind; p.hurt(1, sign(s.vx)); if (!s.hard) s.life = 0; }
   }
+  if (gm.boss30) passoColpi30(gm);
   wd.shots = wd.shots.filter(s => s.life > 0 && s.x > wd.cam.x - 90 && s.x < wd.cam.x + W + 90 && s.y < wd.h * 16 + 40);
   if (p.haloOut && !wd.shots.some(s => s.kind === 'aureola')) p.haloOut = false;
 }

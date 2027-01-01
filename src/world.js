@@ -1,5 +1,5 @@
 // Mondo: mappa, urti, telecamera, particelle, disegno dello sfondo.
-import { asse30 } from './cartone.js';
+import { asse30, velo30 } from './cartone.js';
 import { terraS, ombreMuri, alone, volumeS, buioS, cosaS } from './supera.js';
 import { drawAcqua9, drawAcquaS } from './cura.js';
 import { g, W, H, TILE, PAL, spr, sprPart, sprFeet, sprBody, rect, text, hasFrame, frameSize, clamp, rnd, overlap, save, svuota, sedici, superG, pulviscolo, cartone } from './core.js';
@@ -139,7 +139,7 @@ export class World {
     // Lo sfondo scorre più piano e si ripete specchiato, così non si vede la giunta.
     const off = Math.floor(cx * .25 + (d.treno ? this.t * 1.1 : 0)), n = Math.floor(off / W);
     for (let i = n; i <= n + 1; i++) spr(d.bg, i * W - off, 0, (i & 1) === 1);
-    if (d.bg === 'sfondi/selva' && d.strato !== '' && hasFrame('scena/luna')) { const [a, b] = frameSize('scena/luna'); spr('scena/luna', 236 - (cx * .03) % 260, 28); }
+    velo30(); if (d.bg === 'sfondi/selva' && d.strato !== '' && !this.senzaLuna && hasFrame('scena/luna')) { const [a, b] = frameSize('scena/luna'); spr('scena/luna', 236 - (cx * .03) % 260, 28); }
     // Secondo strato, più vicino: si muove al doppio della velocità dello sfondo.
     const st = 'sfondi/strato_' + d.id, { cy } = this.view();
     if (d.id === 'acheronte' && d.strato !== '' && this.t % 640 < 9 && !save.still) drawBolt(60 + (Math.floor(this.t / 640) * 83) % 200, 104, this.t);
