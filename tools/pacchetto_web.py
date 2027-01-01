@@ -17,7 +17,7 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.a
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||e.request.url.includes('/api/')||/\\.(mp4|pdf)$/.test(new URL(e.request.url).pathname))return;e.respondWith(fetch(e.request).then(r=>{if(r.ok&&new URL(e.request.url).origin===location.origin){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))))});
 """ % ver
 leg = f"""DANTE COMEDY WORLD {ver} · versione web
-(c) 2026 AdoniS4U (Adonis Gagliardi)
+(c) 2026-2027 AdoniS4U
 
 Carica tutti questi file in una cartella del tuo sito (con https) e apri l'indirizzo.
 Da telefono e da computer il browser propone «Installa» o «Aggiungi a schermata Home»: poi si gioca anche senza rete.

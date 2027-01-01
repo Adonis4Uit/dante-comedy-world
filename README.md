@@ -4,7 +4,7 @@ Platform comico in tre grafiche: 8 bit, 16 bit e super 2.5D (si sceglie alla pri
 
 ![Dante Comedy World](docs/copertina.png)
 
-© 2026 AdoniS4U (Adonis Gagliardi) · tutti i diritti riservati ([COPYRIGHT.md](COPYRIGHT.md))
+© 2026-2027 AdoniS4U · tutti i diritti riservati ([COPYRIGHT.md](COPYRIGHT.md))
 
 ## Come si gioca
 

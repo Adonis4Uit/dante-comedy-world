@@ -5176,7 +5176,7 @@ const CONTO9 = 190; // quando compare il resoconto: prima c'è la festa
 function startLevel(i, n) { if (!save.interi) { const k = n || 1; const via = () => new CartaTappa(i, k, () => { const g2 = new Play(i, { tappa: k }); g2.entra(); if (stelle('terzina')) g2.p.terz = Math.max(1, g2.p.terz); if (stelle('alloro')) g2.p.shield = true; return g2; }); return k === 1 ? new Copertina(i, () => passaTavola(i, via)) : via(); } const d = LEVELS[i]; return new Card(d, () => { const g2 = new Play(i); g2.entra(); if (stelle('terzina')) g2.p.terz = Math.max(1, g2.p.terz); if (stelle('alloro')) g2.p.shield = true; return g2; }); }
 
 // ---------- caricamento ----------
-const CREDITO = '© 2026 ADONIS4U (ADONIS GAGLIARDI)';
+const CREDITO = '© 2026-2027 ADONIS4U';
 const TIPS = ['ACCORDO LA CHITARRA…', 'SVEGLIO VIRGILIO…', 'SCALDO L\'INFERNO…', 'SMARRISCO LA DIRITTA VIA…', 'LUCIDO L\'AUREOLA…', 'PAGO CARONTE…', 'PRONTI!'];
 class Loading {
   constructor() { this.cinema = true; this.t = 0; this.p = 0; app.ui = 'menu'; }
