@@ -3,7 +3,7 @@ import os, sys
 import numpy as np
 from PIL import Image
 U, C = sys.argv[1:3]; os.makedirs(U, exist_ok=True)
-G = {'sa': '- spiaggia acheronte3 limbo', 'sb': 'posta limbo3 lussuria tunnel', 'sc': 'lussuria3 gola cucina gola3', 'sd': 'avarizia miniera avarizia3 dite', 'se': 'mercato dite3 malebolge lunapark', 'sf': 'malebolge3 ghiaccio pista cocito3', 'sg': 'firenze selva3 paradiso stelle', 'sh': 'teatro biblioteca autogrill quinte', 'si': 'fogne treno sogno epoche', 'sj': 'scalata sabbione purgatorio binari', 'sk': 'stige lava volo secoli', 'sl': 'circuiti terzine pennarello acheronte', 'sm': 'bottega mappa titolo palco', 'sn': 'cielo tavola sala cella', 'so': 'asta patente silenzio studio', 'sp': 'ovest futuro carica discesa'}
+G = {'sa': '- spiaggia acheronte3 limbo', 'sb': 'posta limbo3 lussuria tunnel', 'sc': 'lussuria3 gola cucina gola3', 'sd': 'avarizia miniera avarizia3 dite', 'se': 'mercato dite3 malebolge lunapark', 'sf': 'malebolge3 ghiaccio pista cocito3', 'sg': 'firenze selva3 paradiso stelle', 'sh': 'teatro biblioteca autogrill quinte', 'si': 'fogne treno sogno epoche', 'sj': 'scalata sabbione purgatorio binari', 'sk': 'stige lava volo secoli', 'sl': 'circuiti terzine pennarello acheronte', 'sm': 'bottega mappa titolo palco', 'sn': 'cielo tavola sala cella', 'so': 'asta patente silenzio studio', 'sp': 'ovest futuro - -'}
 for n, L in G.items():
     p = f'{C}/{n}.png'
     if not os.path.exists(p): continue
