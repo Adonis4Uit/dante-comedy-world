@@ -19,6 +19,9 @@ for f in glob.glob(R + '/assets/fumetto/*.webp'): shutil.copy(f, f'{U}/home-' + 
 for a, b in (('fumetto', 'i-dante'), ('beafumetto', 'i-bea'), ('virgfumetto', 'i-virg')): salva(Image.open(f'{R}/assets/appicone/{a}.webp').convert('RGB'), b, 78)
 for k in 'paradiso selva acheronte limbo lussuria gola avarizia dite malebolge cocito'.split(): p = f'{R}/assets/copertine/{k}.png'; im = Image.open(p).convert('RGB'); im = im.crop((0, 0, im.width, round(im.width * 298 / 640))); im.save(f'{U}/home-8-{k}.webp', lossless=True, method=6)
 salva(Image.open(f'{FT}/d12.png').convert('RGB').resize((1280, 720), Image.LANCZOS), 'd12', 82)
+# il cartone anni '30 (0.1.30): la copertina e le foto di tools/prove/foto30.mjs
+salva(Image.open(f'{R}/assets/pelle/sk_cartone.webp').convert('RGB').resize((1440, 810), Image.LANCZOS), '30-cop', 84)
+for k in 'luna0 gram2 tort0 sveg1 gola divi2 cocito nero'.split(): salva(Image.open(f'{FT}/n30/{k}.png').convert('RGB').resize((960, 540), Image.LANCZOS), '30-' + k, 82)
 PZ = {'corre0': 'dante/corsa0', 'corre1': 'dante/corsa1', 'corre2': 'dante/corsa2', 'corre3': 'dante/corsa3', 'salta': 'dante/salto', 'giu': 'dante/svenuto', 'tronco0': 'nemici/tronco0', 'tronco1': 'nemici/tronco1', 'valigia0': 'nemici/valigia0', 'valigia1': 'nemici/valigia1', 'vola0': 'nemici/pipistrello0', 'vola1': 'nemici/pipistrello1', 'rima': 'icone/rima'}; SPR = []
 for e in range(3):
     T = {}; x = 0; h = 0; L = []

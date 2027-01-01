@@ -9,6 +9,8 @@ set -e; cd "$(dirname "$0")/../.."; export DATI=${DATI:-/tmp/guida} LIBRI=${LIBR
 # le risate della 0.1.27: le foto le fa la prova, in tutte e due le lingue
 [ -f "$FOTO/n27/posta.png" ] || node tests/nuove27.mjs "$FOTO/n27" 32 > /dev/null
 [ -f "$FOTO/n29/scarpe.png" ] || node tests/nuove29.mjs "$FOTO/n29" 32 > /dev/null  # le sorprese della 0.1.29
+[ -f "$FOTO/n30/sveg2.png" ] || node tools/prove/foto30.mjs "$FOTO/n30" > /dev/null  # il cartone della 0.1.30
+[ -n "$FOTO_EN" ] && [ ! -f "$FOTO_EN/n30/sveg2.png" ] && { mkdir -p "$FOTO_EN"; DCW_LINGUA=en node tools/prove/foto30.mjs "$FOTO_EN/n30" > /dev/null; }
 [ -f "$FOTO/pacchi27.png" ] || node tools/prove/tasti27.mjs "$FOTO" > /dev/null
 [ -n "$FOTO_EN" ] && [ ! -f "$FOTO_EN/pacchi27.png" ] && DCW_LINGUA=en node tools/prove/tasti27.mjs "$FOTO_EN" > /dev/null
 [ -n "$FOTO_EN" ] && [ ! -f "$FOTO_EN/n29/scarpe.png" ] && { mkdir -p "$FOTO_EN"; DCW_LINGUA=en node tests/nuove29.mjs "$FOTO_EN/n29" 32 > /dev/null; }

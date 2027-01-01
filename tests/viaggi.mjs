@@ -23,7 +23,7 @@ for (const n of ['stige', 'lava', 'volo', 'binari']) {
 Object.assign(R, await pg.evaluate(async () => {
   const D = DCW, R = {}; const gm = new D.Play(1, { tappa: 1 }); D.app.scene = gm; D.app.next = null; gm.entrata = null;
   R['i viaggi partono una volta sola'] = (() => { D.save.visti.viaggi = {}; D.save.plus = {}; const a = D.passaViaggio(6, () => 'poi'), b2 = D.passaViaggio(6, () => 'poi'), c = D.passaViaggio(1, () => 'poi'); return a !== 'poi' && b2 === 'poi' && c === 'poi'; })();
-  R['venti controller'] = new Set(D.PADS.map(p => p.id)).size === 20; for (const p of D.PADS) { D.mettiPad(p.id); D.fit(); D.disegna(); } R['diciassette copertine'] = D.SKIN.length === 18;
+  R['venti controller'] = new Set(D.PADS.map(p => p.id)).size === 20; for (const p of D.PADS) { D.mettiPad(p.id); D.fit(); D.disegna(); } R['tutte le copertine'] = D.SKIN.length === 19;
   for (const v of D.VESTIB) { D.save.vestebar = v.v; for (const q of ['', 'grande']) { D.save.barra = q; D.disegna(); } } D.save.vestebar = D.save.barra = ''; R['nove vestiti della barra'] = D.VESTIB.length === 9;
   const r = { id: 'selva', nome: 'LA SELVA OSCURA', punti: 12340, nemici: 7, balla: [], i: 1 }, C = new D.Cartoline(r, gm); D.app.scene = C; for (let i = 0; i < 5; i++) { D.disegna(); C.gira(1); } R['cinque cartoline'] = C.i === 0; await new Promise(r => setTimeout(r, 1500)); const T = Object.keys(D.tagli16); R['copertine e cartoline caricate'] = ['cerchi_n', 'porta_w', 'spazio_t', 'car_codice', 'car_posta', 'car_inferno', 'car_bronzo'].every(k => T.includes(k)); return R;
 }));

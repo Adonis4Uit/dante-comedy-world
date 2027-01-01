@@ -9,7 +9,7 @@ import { prepara30 } from './capi30.js';
 import { vera27, quieto27 } from './nuove27.js';
 import { piano29 } from './nuove29.js';
 
-TROFEI.push(['divi30', 'LA DOLCE VITA (ETERNA)', 'FAI ESIBIRE TUTTI E SETTE I DIVI DEL CARTONE', 'icone/m_titolo']);
+TROFEI.push(['divi30', 'LA DOLCE VITA (ETERNA)', 'FAI ESIBIRE TUTTI E SETTE I DIVI DEL CARTONE', 'icone/m_sala']);
 // [primo disegno, guarda a destra?, battute mentre passi, il numero]
 const DIVI30 = [
   { f: 0, suono: 'ahi', dice: ['IO NON PARLO. SONO MUTA DAL VENTISEI.', 'SVENGO MEGLIO DI LEI, SIGNOR DANTE.', 'LA LUCE, CARO. DA SINISTRA.'], fa: 'OH! IL MIO PUBBLICO! …SVENGO!' },

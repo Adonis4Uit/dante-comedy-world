@@ -29,6 +29,12 @@ def fig(n, h=20, cls='', specchio=False, stile='', largo=0):  # <img> alto h mil
         if im is None: print('manca il disegno', n); return ''
         b = im.getbbox(); im = im.crop(b) if b else im; im = im.transpose(0) if specchio else im; im.thumbnail((900, 900), Image.LANCZOS); im.save(p, optimize=True)
     w, a = Image.open(p).size; h = min(h, largo * a / w) if largo else h; return f'<img class="{cls}" src="{f}" style="height:{h:.2f}mm;width:{h * w / a:.2f}mm;{stile}" alt="">'
+_C30 = {}
+def fig30(n, h=20, cls='', stile=''):  # un disegno del cartone (assets/cartone), alto h millimetri
+    if not _C30: _C30.update(json.load(open(f'{R}/assets/cartone/cartone.json')))
+    q = _C30['f'][n]; f = f'i/c30_{n.replace("/", "_")}.png'
+    if not os.path.exists(f'{OUT}/{f}'): os.makedirs(f'{OUT}/i', exist_ok=True); Image.open(f'{R}/assets/cartone/{_C30["fogli"][q[0]]}.webp').convert('RGBA').crop((q[1], q[2], q[1] + q[3], q[2] + q[4])).save(f'{OUT}/{f}')
+    return f'<img src="{f}" class="{cls}" style="height:{h}mm;{stile}">'
 def quadro(f, nome=None, q=88, taglio=None, largo=None):  # un'illustrazione intera, come jpeg
     n = nome or os.path.basename(f).rsplit('.', 1)[0]; p = f'{OUT}/i/q_{n}.jpg'
     if not os.path.exists(p):

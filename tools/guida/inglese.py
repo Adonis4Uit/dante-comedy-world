@@ -2,6 +2,17 @@
 import re, os, sys
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 COPPIE = '''
+E poi si balla|And then everybody dances
+La quarta grafica è un cartone degli anni Trenta, tutto a inchiostro. Ogni cosa ha gli occhi e balla a tempo, anche il sole. Quattro boss sono solo suoi, e cambiano forma tre volte.|The fourth graphics mode is a cartoon from the Thirties, all in ink. Everything has eyes and dances to the beat, even the sun. Four bosses live only here, and they change shape three times.
+Dante, Beatrice e Virgilio come in un cartone degli anni Trenta, davanti a un sole che ride|Dante, Beatrice and Virgil as in a Thirties cartoon, in front of a laughing sun
+La Luna suona la tromba nella Selva|The Moon playing the trumpet in the Dark Wood
+L’Uomo Orchestra spalanca la bocca|The One-Man Band opening its mouth wide
+La Torta soffia le candeline accese|The Cake blowing its lit candles
+Il cucù allunga il collo a molla|The cuckoo stretching its spring neck
+La Gola, coi biscotti nel terreno|Gluttony, with biscuits in the ground
+Uno strillone e una radio che balla|A news seller and a dancing radio
+Cocito, dove sorride anche il ghiaccio|Cocytus, where even the ice smiles
+La pellicola in bianco e nero|The black and white film
 La Divina Commedia come non l’avete studiata: Beatrice scappa dal Paradiso con una chitarra elettrica, Dante sviene, Virgilio fa la guida. Si gioca subito, gratis.|The Divine Comedy as you were never taught it: Beatrice escapes from Heaven with an electric guitar, Dante faints, Virgil is the tour guide. Play right now, free.
 Un Inferno a fumetti, a 8 bit, a 16 bit, in 2.5D e in 3D.|A comic-book Hell in 8-bit, 16-bit, 2.5D and 3D.
 Virgilio, tocca|Virgil, tap
