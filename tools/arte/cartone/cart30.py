@@ -29,6 +29,7 @@ for f in sys.argv[4:]:
         if n0.startswith('bea/') and len(tieni) == 1: tieni += [i for i in gr[g] if i != g and area[i] > 2500 and cen(i)[1] < s[0].start + alt * .2]
         m = np.isin(lab, [i + 1 for i in tieni]); ys, xs = np.where(m & (a > 20)); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1; c = A[y0:y1, x0:x1].copy(); c[..., 3] = np.where(m[y0:y1, x0:x1], c[..., 3], 0)
         mg = (lab == g + 1) & (a > 70); yy = s[0].start + int(alt * .45); q = np.where(mg[yy:s[0].stop])[1]; eroe = n0.split('/')[0] in ('dante', 'bea', 'virgilio'); ax = (q.mean() if eroe and lar < 1.5 * alt else (s[1].start + s[1].stop) / 2) - x0; piede = fondo - y0 - 2
+        if N.get('specchia'): c = c[:, ::-1]; ax = c.shape[1] - ax
         # Si moltiplica per la trasparenza prima di rimpicciolire: i bordi restano puliti.
         r = Image.fromarray(c); w2, h2 = max(1, round(r.width * sc)), max(1, round(r.height * sc)); p = np.asarray(r).astype(float); al = p[..., 3:] / 255; p[..., :3] *= al; ch = [Image.fromarray(p[..., j].astype('float32'), 'F').resize((w2, h2), Image.LANCZOS) for j in range(4)]; o = np.stack([np.asarray(t) for t in ch], -1); al = np.clip(o[..., 3:], 0, 255); o[..., :3] = np.where(al > 1, o[..., :3] / np.maximum(al / 255, 1e-3), 0); o[..., 3:] = al; r = Image.fromarray(np.clip(o, 0, 255).astype('uint8'))
         P.append((nome, r, ax * sc, piede * sc, z, N['misure']))
