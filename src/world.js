@@ -1,5 +1,6 @@
 // Mondo: mappa, urti, telecamera, particelle, disegno dello sfondo.
-import { asse30, velo30 } from './cartone.js';
+import { velo30 } from './cartone.js';
+import { pedana31, lastra31, tonda31 } from './pedane31.js';
 import { terraS, ombreMuri, alone, volumeS, buioS, cosaS } from './supera.js';
 import { drawAcqua9, drawAcquaS } from './cura.js';
 import { g, W, H, TILE, PAL, spr, sprPart, sprFeet, sprBody, rect, text, hasFrame, frameSize, clamp, rnd, overlap, save, svuota, sedici, superG, pulviscolo, cartone } from './core.js';
@@ -153,8 +154,9 @@ export class World {
     for (const [a, y, b] of this.fogli) { const X = a - cx, Y = y - cy, w = b - a, h = this.h * TILE - 40 - y; if (X > W || X + w < 0) continue; rect(X + 3, Y + 3, w, h, '#100820'); rect(X, Y, w, h, 'k'); rect(X + 1, Y + 1, w - 2, h - 2, '#d8c898'); rect(X + 2, Y + 2, w - 5, h - 5, 'e'); for (let k = 12; k < h - 6; k += 8) rect(X + 14, Y + k, w - 24 - (k * 7) % 40, 1, '#c0b080'); rect(X + 9, Y + 2, 1, h - 5, 'p'); }
     const lus = superG() ? [] : null; let ac = false; for (let ty = y0; ty <= y0 + 12; ty++) for (let tx = x0; tx <= x0 + 21; tx++) {
       const c = tx < 0 || tx >= this.w ? '.' : this.at(tx, ty); if (c === '.') continue;
-      const X = tx * TILE - cx, Y = ty * TILE - cy; if (lus && VOLUME[c]) { if (c !== '[' && c !== ']' || (c === ']') === (this.fase === 1)) lus.push([X, Y, 16, VOLUME[c]]); }
+      const X = tx * TILE - cx, Y = ty * TILE - cy;
       if (corrente(c)) { if (d.viaggio) { flusso9(c, X, Y, this.t + tx * 3 + ty * 7, d.lava); continue; } drawCorrente(c, X, Y, this.t, !corrente(this.at(tx, ty - 1)) && c !== '˅'); continue; } if (d.pennarello && drawPennarello(this, c, tx, ty, X, Y)) continue; if (d.treno && c === '#') { drawVagone(this, tx, ty, X, Y); continue; }
+      if (lus) { if (pedana31(this, c, tx, ty, X, Y, tx === x0) || c === 'v' && lastra31(this, tx, ty, X, Y, tx === x0)) continue; if (VOLUME[c] && (c !== '[' && c !== ']' || (c === ']') === (this.fase === 1))) lus.push([X, Y, 16, VOLUME[c]]); }
       if (c === '⇒' || c === '⇐') { const v = c === '⇒' ? 1 : -1, k = ((this.t * v >> 1) % 8 + 8) % 8; rect(X, Y, 16, 16, 'k'); rect(X, Y + 1, 16, 6, 'd'); for (let i = -8; i < 16; i += 8) { const x = X + i + k; if (x >= X && x < X + 14) { rect(x, Y + 2, 2, 4, 'y'); rect(x + (v > 0 ? 2 : -1), Y + 3, 1, 2, 'y'); } } rect(X, Y + 7, 16, 1, 'l'); sprPart(d.biome + '_fill', (tx & 1) * 16, 0, 16, 7, X, Y + 9); rect(X + 6, Y + 9, 5, 5, 'k'); rect(X + 7, Y + 10, 3, 3, 'l'); continue; }
       if (c === '♪') { const v = this.suono, su = v > 0, lamp = v < 46 && (this.t >> 2) & 1, y = Y + Math.round(Math.sin(this.t * .1 + tx * .8) * (su ? 1 : 0)); if (su && !lamp) { rect(X, y, 16, 7, 'k'); rect(X, y + 1, 16, 5, 'yocp'[tx & 3]); rect(X, y + 1, 16, 1, 'w'); rect(X + 7, y + 3, 2, 2, 'k'); } else for (let i = 0; i < 16; i += 5) rect(X + i, Y + 2, 2, 1, su ? 'y' : '#7c7cb0'); continue; }
       if (c === '#') {
@@ -181,7 +183,7 @@ export class World {
         if (c === '?') { rect(X, Y, 16, 1, 'w'); rect(X, Y + 1, 16, 4, (this.t >> 3) & 1 ? 'c' : 'y'); rect(X, Y + 5, 16, 1, 'k'); continue; }
         if (d.plat === 'nuvola') {
           let l = 0, n = 1; while (this.at(tx - l - 1, ty) === '=') l++; while (this.at(tx + n, ty) === '=') n++; n += l; const q = nuvolone(n); g.drawImage(q, l * 16 * q.z, 0, 16 * q.z, 16 * q.z, X, Y - 2, 16, 16);
-        } else if (c === '=' && cartone() && asse30(this, tx, ty, X, Y, tx === x0)) continue; else { const l = this.at(tx - 1, ty) === '=', r = this.at(tx + 1, ty) === '='; sprPart(d.plat, l && r ? 16 : l ? 32 : 0, 0, 16, 8, X, Y); }
+        } else { const l = this.at(tx - 1, ty) === '=', r = this.at(tx + 1, ty) === '='; if (!l && lus) { let n = 1; while (this.at(tx + n, ty) === '=') n++; if (tonda31(d.plat, X, Y, n)) continue; } else if (lus && tx > x0 && tonda31(d.plat, X, Y, 0)) continue; else if (lus && tx === x0) { let l2 = 0, n = 1; while (this.at(tx - l2 - 1, ty) === '=') l2++; while (this.at(tx + n, ty) === '=') n++; if (tonda31(d.plat, X - l2 * 16, Y, n + l2)) continue; } sprPart(d.plat, l && r ? 16 : l ? 32 : 0, 0, 16, 8, X, Y); }
       } else if (c === '^') spr(d.spike || 'spine1', X, Y);
       else if (c === 'w') { if (superG()) ac = true; else drawAcqua9(this, tx, ty, X, Y); }
       else if (c === 'X') spr('crepa', X, Y);

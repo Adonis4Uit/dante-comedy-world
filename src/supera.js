@@ -1,9 +1,9 @@
 // Super grafica 2.5D (0.1.16): il pacchetto a parte, il terreno con la faccia di sopra, le ombre morbide, la luce, le cose in primo piano.
 import { naso9 } from './pacchi.js';
-import { g, W, H, TILE, save, storeSave, SUP, mettiSuper, mettiZ, setAtlas, atlas, hasFrame, svuota, frameSize, fonte, text, leggera, cartone } from './core.js';
+import { g, W, H, TILE, save, storeSave, SUP, mettiSuper, mettiZ, setAtlas, atlas, hasFrame, svuota, frameSize, fonte, text, leggera, cartone, prontaS } from './core.js';
 import { app } from './scenes.js';
 import { avvisi } from './quadri.js';
-import { bordo31, timbra31, tratto31, secchi31 } from './bordi31.js';
+import { bordo31, timbra31, tratto31, secchi31, pieno31, buio31, lembo31 } from './bordi31.js';
 import { alone30, ombra30, nera30, terra30, pezzo30 } from './cartone.js';
 
 // ---------- si carica una volta sola, quando serve ----------
@@ -35,17 +35,30 @@ function sbuffo(x, y, r, a) { let c = PEN.sbuffo; if (!c) { c = PEN.sbuffo = doc
 // ---------- terreno: faccia di sopra, muro che si scurisce scendendo, bordi arrotondati dalla luce ----------
 // Dove il terreno finisce (0.1.31): spigoli tondi, fianchi che seguono il materiale, luce da una parte e ombra dall'altra. I pezzi interni restano quelli di sempre.
 function terraTonda31(wd, B, M, tx, ty, X, Y, su, k) {
-  const d = wd.def, A = (x, y) => wd.at(x, y) === '#', L = { s: tx > 0 && !A(tx - 1, ty), d: tx < wd.w - 1 && !A(tx + 1, ty), su, giu: ty < wd.h - 1 && !A(tx, ty + 1) }; if (!L.s && !L.d && !L.giu) return false; let n = 0; while (n < 6 && A(tx, ty - 1 - n)) n++; const nube = d.biome === 'paradiso';
+  const d = wd.def, A = (x, y) => wd.at(x, y) === '#', L = { s: tx > 0 && !pieno31(wd, tx - 1, ty), d: tx < wd.w - 1 && !pieno31(wd, tx + 1, ty), su: su && !pieno31(wd, tx, ty - 1), giu: ty < wd.h - 1 && !pieno31(wd, tx, ty + 1) }; let n = 0; while (n < 2 && A(tx, ty - 1 - n)) n++; const nube = d.biome === 'paradiso', lembi = () => { if (su || nube || ty < 1) return; for (const s of [-1, 1]) if (A(tx + s, ty) && !A(tx + s, ty - 1)) lembo31(d.biome, k, s, 3, 's', X, Y, (q, x) => q.drawImage(SUP.img[B[0]], B[1] + k * 64, B[2], 64, 76, x, -3, 16, 19)); }, notte = () => buio31(wd, tx, ty, X, Y, nube ? [70, 120, 190] : [4, 0, 16], nube ? .034 : .075, .46);
+  // Le nuvole sono fatte di sbuffi: coprono le giunte, i fianchi e gli spigoli.
+  if (nube) { g.save(); g.translate(X, Y); sotto31(g, B, M, k, ty, su, 2, nube, 0); g.restore(); notte(); nuvola31(L, tx, ty, X, Y, su, n, wd); return true; }
+  if (!L.s && !L.d && !L.giu) { const q = g; q.save(); q.translate(X, Y); sotto31(q, B, M, k, ty, su, n, nube, 0); q.restore(); notte(); lembi(); return true; }
   const c = bordo31(d.biome, k, ty, L, su ? 3 : 0, 's' + n, q => {
-    for (const j of [-1, 1, 0]) { const kk = ((k + j) % 5 + 5) % 5; if (su) q.drawImage(SUP.img[B[0]], B[1] + kk * 64, B[2], 64, 76, j * 16, -3, 16.1, 19.1); else q.drawImage(SUP.img[M[0]], M[1] + kk * 64, M[2] + (((ty % 3) + 3) % 3) * 64, 64, 64, j * 16, 0, 16.1, 16.1); }
-    if (!su && n === 1) { const G = q.createLinearGradient(0, 0, 0, 5); G.addColorStop(0, nube ? 'rgba(70,120,190,.16)' : 'rgba(0,0,10,.32)'); G.addColorStop(1, 'rgba(0,0,10,0)'); q.fillStyle = G; q.fillRect(-8, 0, 32, 5); } if (n > 1) { q.fillStyle = nube ? `rgba(70,120,190,${(n - 1) * .028})` : `rgba(4,0,16,${(n - 1) * .07})`; q.fillRect(-8, -8, 32, 32); }
+    sotto31(q, B, M, k, ty, su, n, nube, 1);
   }, (q, o) => {
     // La luce viene da sinistra: filo chiaro di qua, ombra che gira di là e sotto; un contorno scuro sottile come quello dei personaggi.
     const T = (P, col, w, dx, dy) => { q.save(); q.globalCompositeOperation = 'source-atop'; q.strokeStyle = col; q.lineWidth = w; q.lineJoin = q.lineCap = 'round'; q.translate(dx, dy); if (P === 'giu') o.giu(); else tratto31(q, P); q.stroke(); q.restore(); };
     if (o.D) { for (const [w, a] of [[9, .07], [6, .09], [3.4, .13]]) T(o.D, nube ? `rgba(70,116,186,${a})` : `rgba(4,0,18,${a * 1.5})`, w, 0, 0); } if (L.giu) for (const [w, a] of [[7, .09], [4, .13]]) T('giu', nube ? `rgba(70,116,186,${a})` : `rgba(4,0,18,${a * 1.5})`, w, 0, 0);
     if (o.S) { T(o.S, nube ? 'rgba(255,255,255,.5)' : 'rgba(255,240,208,.16)', 4, 0, 0); T(o.S, nube ? 'rgba(255,255,255,.7)' : 'rgba(255,240,208,.34)', 1.7, .2, 0); }
     const orlo = nube ? 'rgba(92,136,196,.55)' : 'rgba(18,6,20,.8)'; for (const P of [o.S, o.D, L.giu ? 'giu' : null]) if (P) T(P, orlo, 1.1, 0, 0);
-  }); timbra31(c, X, Y); return true;
+  }); timbra31(c, X, Y); notte(); lembi(); return true;
+}
+function nuvola31(L, tx, ty, X, Y, su, n, wd) {
+  const A = (x, y) => wd.at(x, y) === '#', s = (x, y, r, i, a = .95) => { const q = ((ty * 5 + tx * 3 + i * 7) % 5 + 5) % 5; sbuffo(X + x + (q - 2) * .4, Y + y, r + q * .7, a); };
+  if (!su) { if (n === 1) for (let i = 0; i < 3; i++) s(1 + i * 7, 0, 7, i, .7); else s(4 + (tx * 7 + ty * 5) % 9, 1, 8, 1, .32); }
+  if (!su) for (const d of [-1, 1]) if (A(tx + d, ty) && !A(tx + d, ty - 1)) { s(d < 0 ? 1 : 15, 1, 6.5, 2); s(d < 0 ? 4 : 12, 5, 5, 3, .8); }
+  if (L.s) { s(2.5, su ? 7 : 4, 6, 0); s(2, 12, 6.4, 1); if (su) s(5.5, 4.2, 5.4, 2); } if (L.d) { s(13.5, su ? 7 : 4, 6, 3); s(14, 12, 6.4, 4); if (su) s(10.5, 4.2, 5.4, 5); } if (L.giu) { s(4, 12.5, 6, 6); s(12, 12.5, 6, 7); }
+}
+// La pittura di una mattonella, con quelle accanto quando serve a un pezzo di bordo.
+function sotto31(q, B, M, k, ty, su, n, nube, vicine) {
+  for (const j of vicine ? [-1, 1, 0] : [0]) { const kk = ((k + j) % 5 + 5) % 5, w = vicine ? 16.1 : 16; if (su) q.drawImage(SUP.img[B[0]], B[1] + kk * 64, B[2], 64, 76, j * 16, -3, w, w + 3); else q.drawImage(SUP.img[M[0]], M[1] + kk * 64, M[2] + (((ty % 3) + 3) % 3) * 64, 64, 64, j * 16, 0, w, w); }
+  if (!nube && (su || n === 1)) { const a = su ? 9 : 0, b = su ? 16 : 8, G = q.createLinearGradient(0, a, 0, b); G.addColorStop(su ? 0 : 1, 'rgba(0,0,10,0)'); G.addColorStop(su ? 1 : 0, 'rgba(0,0,10,.3)'); q.fillStyle = G; q.fillRect(vicine ? -8 : 0, a, vicine ? 32 : 16, b - a); }
 }
 export function terraS(wd, c, tx, ty, X, Y) {
   if (cartone()) return terra30(wd, tx, ty, X, Y);
@@ -61,15 +74,24 @@ export function terraS(wd, c, tx, ty, X, Y) {
   return true;
 }
 // Ombra che i blocchi e le passerelle gettano sullo sfondo: dà distanza.
-export function ombreMuri(wd, x0, y0, cx, cy) { g.fillStyle = 'rgba(0,0,14,.2)'; for (let ty = y0; ty <= y0 + 12; ty++) for (let tx = x0 - 1; tx <= x0 + 21; tx++) { if (tx < 0 || tx >= wd.w) continue; const c = wd.at(tx, ty); if (c === '#') { if (wd.at(tx + 1, ty) !== '#' || wd.at(tx, ty + 1) !== '#') { g.fillRect(tx * TILE - cx + 4, ty * TILE - cy + 3, 16, 16); } } else if (c === '=') g.fillRect(tx * TILE - cx + 3, ty * TILE - cy + 5, 16, 6); } }
+export function ombreMuri(wd, x0, y0, cx, cy) {
+  g.fillStyle = cartone() ? 'rgba(20,6,20,.2)' : 'rgba(0,0,14,.2)'; const T = save.spigoli31, M = (a, b) => a >= 0 && a < wd.w && wd.at(a, b) === '#';
+  for (let ty = y0; ty <= y0 + 12; ty++) for (let tx = x0 - 1; tx <= x0 + 21; tx++) {
+    if (tx < 0 || tx >= wd.w || wd.at(tx, ty) !== '#') continue; const d = M(tx + 1, ty), b = M(tx, ty + 1); if (d && b) continue; const X = tx * TILE - cx + 4, Y = ty * TILE - cy + 3;
+    // Dove il muro è tondo anche la sua ombra è tonda.
+    if (T || !g.roundRect) g.fillRect(X, Y, 16, 16); else { g.beginPath(); g.roundRect(X, Y, 16, 16, [0, !d && !M(tx, ty - 1) ? 6 : 0, !d && !b ? 6 : 0, !b && !M(tx - 1, ty) ? 6 : 0]); g.fill(); }
+  }
+}
 
 // Oggetti che nelle altre grafiche sono disegnati a mano dal codice: qui hanno il loro disegno, stirato nel riquadro chiesto.
-export function cosaS(n, x, y, w, h, a = 1) { const m = SUP && save.grafica === 32 && SUP.f['cosa/' + n]; if (!m) return false; if (a < 1) { g.save(); g.globalAlpha *= a; } const p = cartone() && pezzo30('cosa/' + n); if (p) g.drawImage(p[0], p[1], p[2], p[3], p[4], x, y, w, h); else g.drawImage(SUP.img[m[0]], m[1], m[2], m[3], m[4], x, y, w, h); if (a < 1) g.restore(); return true; }
+// Se il foglio è ancora chiuso (si apre quando serve) per un attimo si usa il disegno del 2.5D.
+export function cosaM(k) { const m = SUP.f[k]; if (!m) return null; if (prontaS(m)) return m; const p = Object.getPrototypeOf(SUP.f)[k]; return p && prontaS(p) ? p : null; }
+export function cosaS(n, x, y, w, h, a = 1) { const m = SUP && save.grafica === 32 && cosaM('cosa/' + n); if (!m) return false; if (a < 1) { g.save(); g.globalAlpha *= a; } const p = cartone() && m.c30 && pezzo30('cosa/' + n); if (p) { if (m.c30 && m[10]) { const sx = w / m[10], sy = h / m[11]; x -= m[8] * sx; y -= m[9] * sy; w = m[3] * sx; h = m[4] * sy; } g.drawImage(p[0], p[1], p[2], p[3], p[4], x, y, w, h); } else g.drawImage(SUP.img[m[0]], m[1], m[2], m[3], m[4], x, y, w, h); if (a < 1) g.restore(); return true; }
 // I colpi disegnati a rettangoli: al loro posto l'oggetto vero, girato come vola.
 const girato = (n, x, y, w, h, a, sx = 1) => { if (!SUP.f['cosa/' + n]) return false; g.save(); g.translate(x, y); if (a) g.rotate(a); if (sx < 0) g.scale(-1, 1); cosaS(n, -w / 2, -h / 2, w, h); g.restore(); return true; };
 const COLPI = {
-  chiave: (s, X, Y, t) => girato('chiavona', X + 11, Y + 4, 30, 14, t * .2 * (s.vx < 0 ? -1 : 1)), coda: (s, X, Y, t) => { const m = SUP.f['cosa/coda']; if (!m) return false; for (let i = 0; i < 15; i++) { const w = m[3] / 15, k = s.vx < 0 ? i : 14 - i, dy = Math.sin(t * .3 + i * .5) * 1.8; g.save(); g.translate(X - 6 + i * 4.4 + 2.2, 0); if (s.vx > 0) g.scale(-1, 1); g.drawImage(SUP.img[m[0]], m[1] + k * w, m[2], w, m[4], -2.3, Y - 5 + dy, 4.7, 18); g.restore(); } return true; },
-  foglio: (s, X, Y, t) => girato('modulo', X + 5, Y + 4, 13, 12, Math.sin(t * .15) * .7), bava: (s, X, Y, t) => girato('bava', X + 3.5, Y + 3.5, 10, 10, t * .1), monetona: (s, X, Y, t) => { const m = SUP.f['icone/fiorino']; if (!m) return false; g.save(); g.translate(X + 13, Y + 13); g.rotate(t * .12 * (s.vx < 0 ? -1 : 1)); g.drawImage(SUP.img[m[0]], m[1], m[2], m[3], m[4], -14, -14, 28, 28); g.restore(); return true; },
+  chiave: (s, X, Y, t) => girato('chiavona', X + 11, Y + 4, 30, 14, t * .2 * (s.vx < 0 ? -1 : 1)), coda: (s, X, Y, t) => { const m = cosaM('cosa/coda'); if (!m) return false; for (let i = 0; i < 15; i++) { const w = m[3] / 15, k = s.vx < 0 ? i : 14 - i, dy = Math.sin(t * .3 + i * .5) * 1.8; g.save(); g.translate(X - 6 + i * 4.4 + 2.2, 0); if (s.vx > 0) g.scale(-1, 1); g.drawImage(SUP.img[m[0]], m[1] + k * w, m[2], w, m[4], -2.3, Y - 5 + dy, 4.7, 18); g.restore(); } return true; },
+  foglio: (s, X, Y, t) => girato('modulo', X + 5, Y + 4, 13, 12, Math.sin(t * .15) * .7), bava: (s, X, Y, t) => girato('bava', X + 3.5, Y + 3.5, 10, 10, t * .1), monetona: (s, X, Y, t) => { const m = cosaM('icone/fiorino'); if (!m) return false; g.save(); g.translate(X + 13, Y + 13); g.rotate(t * .12 * (s.vx < 0 ? -1 : 1)); g.drawImage(SUP.img[m[0]], m[1], m[2], m[3], m[4], -14, -14, 28, 28); g.restore(); return true; },
   pungolo: (s, X, Y) => girato('pungolo', X + 7, Y + 3.5, 20, 9, 0, s.vx > 0 ? -1 : 1), sasso: (s, X, Y, t) => girato('masso', X + 6.5, Y + 6, 17, 16, t * .06), caffe: (s, X, Y, t) => girato('caffe', X + 4, Y + 4, 11, 11, t * .1), cialda: (s, X, Y, t) => girato('cialda', X + 4.5, Y + 4.5, 12, 12, t * .15), stalattite: (s, X, Y) => girato('stalattite', X + 4, Y + 8, 12, 21, 0),
   pugno: (s, X, Y) => cosaS('pugno', X - 6, Y - 78, 40, 114), fiocco: (s, X, Y, t) => girato('fiamma', X + 3.5, Y + 4, 11, 13, Math.sin(t * .2) * .3), tasto: (s, X, Y) => { if (!girato('tasto', X + 4, Y + 3.5, 13, 13, 0)) return false; text(s.ch, X, Y, 'k'); return true; }
 };
