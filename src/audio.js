@@ -396,7 +396,8 @@ const FX = {
   vento: { n: [...sweep(.25, .7, 24, 2, 9), ...sweep(.7, .3, 26, 9, 1)] }, inchiostro: { n: sweep(.3, .12, 8, 7, 1) }, gomma: { d: .5, p: sweep(160, 620, 12, 12, 3) }, pagina2: { n: [...sweep(1.4, .9, 7, 8, 3), ...sweep(.8, 1.3, 7, 7, 1)] }, sbadiglio: { d: .125, p: [...sweep(180, 320, 18, 5, 10), ...sweep(320, 110, 26, 9, 2)] }, ghianda: { d: .5, p: sweep(260, 120, 6, 13, 3), n: sweep(.5, .1, 8, 12, 1) }, telefono: { d: .125, p: [...seq('A5 C#6 A5 C#6 A5 C#6', 2), ...Array(8).fill([20, 0]), ...seq('A5 C#6 A5 C#6 A5 C#6', 2)] },
 };
 export const SFX_NAMES = Object.keys(FX);
-export function sfx(name) { if (CAMP[name] && campione(name)) return; suona(FX[name]); }
+// Un suono rotto non deve mai fermare il gioco: era così che si bloccava il Gran Premio (0.1.25).
+export function sfx(name) { try { if (CAMP[name] && campione(name)) return; suona(FX[name]); } catch (e) { console.error('suono ' + name + ': ' + e.message); } }
 // ---------- voci registrate: otto kilohertz, sedici livelli, come una scheda sonora di una volta ----------
 const CAMP = {}, dove = {};
 const apri4 = b => { const s = atob(b), o = new Float32Array(s.length * 2); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); o[i * 2] = ((c >> 4) - 7.5) / 7.5; o[i * 2 + 1] = ((c & 15) - 7.5) / 7.5; } return o; };
@@ -423,7 +424,7 @@ function suona(f) {
   if (!ac || ac.state !== 'running' || !f) return;
   const T = ac.currentTime + .005;
   if (f.p) {
-    const v = sfxCh.p; v.gain.cancelScheduledValues(T); v.src.frequency.cancelScheduledValues(T); v.src.setPeriodicWave(duties[f.d]);
+    const v = sfxCh.p; v.gain.cancelScheduledValues(T); v.src.frequency.cancelScheduledValues(T); v.src.setPeriodicWave(duties[f.d] || duties[f.d < .19 ? .125 : f.d < .38 ? .25 : .5]);
     f.p.forEach(([a, b], i) => { v.src.frequency.setValueAtTime(a, T + i / 60); v.gain.setValueAtTime(Math.round(b) / 15 * .3, T + i / 60); });
     v.gain.setValueAtTime(0, T + f.p.length / 60); duckUntil = T + f.p.length / 60;
   }
