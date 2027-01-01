@@ -1,4 +1,5 @@
 // Fra una tappa e l'altra (0.1.23): dieci pubblicità finte su Tele Dite e il sipario che non riesce a chiudersi, perché qualcuno non vuole uscire di scena.
+import { dueM } from './lingua.js';
 import { g, W, H, save, storeSave, spr, sprFeet, sprBody, rect, text, textC, bigText, wrap, tondaS, scritta9, fade, hit, clamp, rnd, frameSize, apparecchia, superG } from './core.js';
 import { sfx, play, orchestra } from './audio.js';
 import { TROFEI } from './voci.js';
@@ -39,7 +40,7 @@ TROFEI.push(['spot23', 'CLIENTE MODELLO', 'GUARDA TUTTE LE PUBBLICITÀ', 'icone/
 const T_PR = 118, T_DO = 232, T_PZ = 356, T_FI = 456;
 class Spot23 {
   constructor(i, poi) { this.cinema = true; this.i = i % SPOT23.length; this.S = SPOT23[this.i]; this.poi = poi; this.t = 0; this.no = 0; app.ui = 'menu'; play(''); if (superG()) apparecchia(['spot/' + this.S.id]); save.stat.spot23 = (save.stat.spot23 | 0) | 1 << this.i; if (save.stat.spot23 === (1 << SPOT23.length) - 1) { trofeo('spot23'); save.stat.spot23 = 0; } storeSave(); }
-  get tasti() { return { a: 'SALTA', b: 'COMPRO!' }; }
+  get tasti() { return { a: dueM('SALTA', 'SKIP'), b: 'COMPRO!' }; }
   tap(x, y) { if (y > 161 && x > 100 && x < 240) { this.compra(); return false; } return true; }
   compra() { if (this.t > 24 && !this.no) { this.no = 80; sfx('no'); } }
   esci() { if (this.via) return; this.via = 1; play(''); go(this.poi); }
@@ -83,7 +84,7 @@ const RESTA23 = [
 ];
 class Sipario23 {
   constructor(i, poi) { this.cinema = true; this.i = i % RESTA23.length; this.S = RESTA23[this.i]; this.poi = poi; this.t = 0; this.P = []; this.x = 160; this.k = 0; app.ui = 'menu'; orchestra(0); play('sipario'); if (superG()) apparecchia(['spot/gancio', 'spot/popcorn']); save.stat.sip23 = (save.stat.sip23 | 0) | 1 << this.i; if (save.stat.sip23 === (1 << RESTA23.length) - 1) { trofeo('sipario23'); save.stat.sip23 = 0; } storeSave(); }
-  get tasti() { return { a: 'SALTA' }; }
+  get tasti() { return { a: dueM('SALTA', 'SKIP') }; }
   tap() { return true; }
   esci() { if (this.via) return; this.via = 1; go(this.poi); }
   polvere(x, n = 10) { for (let i = 0; i < n; i++) this.P.push({ x: x + rnd(30) - 15, y: 146, vx: rnd(2) - 1, vy: -rnd(1.2), l: 40, c: i & 1 ? '#c8a878' : '#a07848' }); }

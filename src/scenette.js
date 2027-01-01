@@ -1,4 +1,5 @@
 // Animazioni e comicità della 0.1.4: entrate in scena, scivolate, combo finale, gallina, litigi, oroscopo, assicurazione, gare di sguardi, titoli di coda.
+import { dueM } from './lingua.js';
 import { codaViva25, DEMO, g, W, H, PAL, buf, superG, spr, sprFeet, sprBody, sprPart, rect, text, textC, wrap, panel, fade, pad, hit, save, storeSave, clamp, sign, rnd, overlap, hasFrame, frameSize, clearInput } from './core.js';
 import { BOSSES } from './bosses.js';
 import { sfx, play, nota } from './audio.js';
@@ -122,7 +123,7 @@ const OSPITI9 = {
   gatto: ['IL GATTO', 'PROPRIETARIO DEL POSTO', ['LEI CHI È, IN QUESTA STORIA?', '…', 'POSSIAMO ACCAREZZARLA?', '…NO.', 'GRAZIE PER LA DISPONIBILITÀ.', 'IL MICROFONO È MIO, ORA.']],
 };
 export class Intervista {
-  get tasti() { return { a: 'AVANTI', b: 'SALTA' }; }
+  get tasti() { return { a: 'AVANTI', b: dueM('SALTA', 'SKIP') }; }
   constructor(torna, chi) { this.torna = torna; this.t = 0; this.k = 0; this.n = 0; this.cinema = true; app.ui = 'menu'; play('fumetto'); save.stat.interviste = (save.stat.interviste | 0) + 1; storeSave(); const N = Object.keys(OSPITI9), q = ((chi || '').match(/\/([a-z]+)/) || [])[1]; this.id = OSPITI9[q] ? q : N[save.stat.interviste % N.length]; this.chi = (this.id === 'gatto' ? 'comparse/' : 'nemici/') + this.id; [this.nome, this.fa, this.D] = OSPITI9[this.id]; this.mic = 0; trofeo('intervista'); }
   tap() { return true; }
   step() { this.t++; const s = this.D[this.k]; if (this.t > 50) this.n++; const q = this.k & 1; this.mic += ((q ? 1 : 0) - this.mic) * .14; if (this.n && this.n < s.length * 2 && this.n % 5 === 0) sfx(q ? 'voce3' : 'voce1'); if (hit.start || hit.b) { go(this.torna); return; } if (hit.a && this.t > 50) { if (this.n < s.length * 2) this.n = 999; else { this.k++; this.n = 0; sfx('menu'); if (this.k >= this.D.length) { this.k--; go(this.torna); } } } }

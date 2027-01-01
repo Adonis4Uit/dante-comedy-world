@@ -1,6 +1,6 @@
 // Scene: titolo, filmati, gioco, mappa, bottega, galleria.
 import { conFilm26, Sala26 } from './filmati.js';
-import { inglese, menuInglese } from './lingua.js';
+import { inglese, menuInglese, dueM } from './lingua.js';
 import { SceltaLingua27 } from './scelta_lingua.js';
 import { DEMO, VERSIONE, mettiLeggera, g, W, H, PAL, spr, sprFeet, sprBody, sprPart, rect, text, scritta9, textC, wrap, panel, fade, pad, hit, save, storeSave, clamp, sign, rnd, hasFrame, frameSize, clearInput, fontCanvas, FONT_ORDER, scalda, ganci } from './core.js';
 import { FRAMES } from './atlas.js';
@@ -151,7 +151,7 @@ export class Cut {
     if (this.o.over) this.o.over(this);
     for (const p of this.parts) spr(p.f, p.x, p.y);
     g.restore(); if (this.talk) this.talk.draw();
-    if (this.t < 170 && this.t > 30) { const y = this.talk && this.o.top ? H - 13 : 3, w = tastoW('start'); rect(W - w - 52, y - 1, w + 50, 13, 'k'); text('SALTA', W - w - 48, y + 2, 'l'); tasto('start', W - w - 4, y); }
+    if (this.t < 170 && this.t > 30) { const y = this.talk && this.o.top ? H - 13 : 3, w = tastoW('start'); rect(W - w - 52, y - 1, w + 50, 13, 'k'); text(dueM('SALTA', 'SKIP'), W - w - 48, y + 2, 'l'); tasto('start', W - w - 4, y); }
   }
 }
 const clouds = y => { for (let x = 0; x < W; x += 32) { sprPart('paradiso_top', 0, 0, 32, 16, x, y); sprPart('paradiso_fill', 0, 0, 32, 32, x, y + 16); } };
@@ -549,7 +549,7 @@ export class Fumetto {
     if (t > 14) { const n = Math.min(P.cap.length, (t - 14) * .8); const w = P.cap.length * 8 + 10; rect(6, 6, w, 14, 'k'); rect(7, 7, w - 2, 12, 'y'); text(P.cap.slice(0, n), 11, 9, 'k'); }
     let last = null; for (const s of P.say) if (t > s[0] + 14) last = s; if (last) { const k = t - last[0] - 14; balloon(last[1], last[2], last[3], last[4], last[5], k, t); }
     g.restore();
-    if (t < 240 || (t >> 5) & 1) { const w = tastoW('start'); rect(W - 52 - w, H - 17, 48 + w, 14, 'k'); text('SALTA', W - 48 - w, H - 13, 'w'); tasto('start', W - 5 - w, H - 15); }
+    if (t < 240 || (t >> 5) & 1) { const w = tastoW('start'); rect(W - 52 - w, H - 17, 48 + w, 14, 'k'); text(dueM('SALTA', 'SKIP'), W - 48 - w, H - 13, 'w'); tasto('start', W - 5 - w, H - 15); }
   }
 }
 

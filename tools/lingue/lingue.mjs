@@ -5,7 +5,7 @@
 // Un testo è una stringa, oppure una somma intera: 'COSTA ' + n + ' FIORINI' diventa «COSTA {0} FIORINI», così l'inglese può cambiare ordine alle parole.
 import * as acorn from './acorn.mjs'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), DIZ = R + '/lingue/en.json', NO = R + '/lingue/non-testo.json';
-const EN = fs.existsSync(DIZ) ? JSON.parse(fs.readFileSync(DIZ, 'utf8')) : {}, SALTA = new Set(fs.existsSync(NO) ? JSON.parse(fs.readFileSync(NO, 'utf8')) : []);
+export const EN = fs.existsSync(DIZ) ? JSON.parse(fs.readFileSync(DIZ, 'utf8')) : {}, SALTA = new Set(fs.existsSync(NO) ? JSON.parse(fs.readFileSync(NO, 'utf8')) : []);
 // Che cosa è «menu» (prima lingua) e che cosa è «gioco» (seconda). Un file intero, oppure solo alcune classi o funzioni.
 const MENU = JSON.parse(fs.readFileSync(R + '/lingue/menu.json', 'utf8'));
 const pare = s => !/^@font-face/.test(s) && !/[#.=]{5}/.test(s) && !/gl_FragColor|precision |#version|uniform /.test(s) && !/^(Key|Digit|Arrow|Numpad)[A-Z]/.test(s) && !/^(Escape|Enter|Shift|Backspace|Error|Top|Bottom|Left|Right)$/.test(s) && (/[A-ZÀ-Ý]{2}/.test(s) && !/^#[0-9A-F]{3,8}$/i.test(s) || /(^|[ «(])[A-ZÀ-Ý][a-zà-ù]{2,}/.test(s) || /[a-zà-ù]{3,} [a-zà-ù]{2,}/.test(s));
@@ -19,6 +19,7 @@ export function unita(src, file) {
   const vai = (n, padre, ruolo) => {
     if (!n || typeof n !== 'object') return; if (Array.isArray(n)) { n.forEach(q => vai(q, padre, ruolo)); return; } if (!n.type) return;
     if (n.type === 'CallExpression' && n.callee.type === 'Identifier' && /^due[MG]$/.test(n.callee.name)) return; // già nelle due lingue
+    if (n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && lit(n.callee.object) && /^(includes|indexOf|charCodeAt)$/.test(n.callee.property.name)) { vai(n.arguments, n, 'confronto'); return; } // 'SVE!'.includes(c): è una sigla, non un testo
     let nome = null; if (n.type === 'ClassDeclaration' || n.type === 'FunctionDeclaration') nome = n.id && n.id.name; else if (n.type === 'VariableDeclarator' && n.id.type === 'Identifier') nome = n.id.name; else if (n.type === 'MethodDefinition' && n.key.type === 'Identifier') nome = '.' + n.key.name; else if (n.type === 'AssignmentExpression' && n.left.type === 'MemberExpression') nome = src.slice(n.left.start, n.left.end);
     if (nome) dentro.push(nome);
     if (n.type === 'BinaryExpression' && n.operator === '+') { const L = pezzi(n); if (L && L.some(q => lit(q) && pare(q.value) || q.type === 'TemplateLiteral' && q.quasis.some(k => pare(k.value.cooked)))) { const [s, E] = unisci(L); U.push({ s, a: n.start, b: n.end, E: E.map(q => [q.start, q.end]), m: menu(), ruolo }); E.forEach(q => q.type === 'Grezzo' ? vai(q.figli, n, '') : vai(q, n, '')); if (nome) dentro.pop(); return; } }

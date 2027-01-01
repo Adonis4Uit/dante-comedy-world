@@ -2,7 +2,7 @@
 // sottotitoli e tasto «Salta» li mette il gioco sopra, così si possono cambiare, spegnere e tradurre. Se il video non si apre si va avanti senza dire niente.
 // Dalla 0.1.27 il film sta dentro lo schermo del gioco: sipario chiuso, letterone (PROLOGO, GRAN FINALE), si apre, film, si chiude, e si torna a giocare.
 import { g, W, H, rect, text, textC, scritta9, fade, save, hit, storeSave, sprFeet, sprBody, clamp, rnd, superG, sedici } from './core.js';
-import { inglese, dueG } from './lingua.js';
+import { inglese, dueG, dueM } from './lingua.js';
 import { immagini, el } from './pelle.js';
 import { tasto, tastoW } from './quadri.js';
 import { sfx, play, initAudio, orchestra } from './audio.js';
@@ -50,7 +50,7 @@ function lettera27(im, L, k, x, y, rot = 0, px = .5, py = 1, sx = 1, sy = 1) {
 }
 export class Film26 {
   constructor(k, poi) { Object.assign(this, { k, poi, t: 0, cinema: true, D: FILM26[k], st: 'annuncio', P: [] }); app.ui = 'menu'; orchestra(0); play('sipario'); this.prepara(); this.apri(); }
-  get tasti() { return { a: 'SALTA', b: 'SALTA' }; }
+  get tasti() { return { a: dueM('SALTA', 'SKIP'), b: dueM('SALTA', 'SKIP') }; }
   prepara() {
     const en = inglese(), N = this.k === 'fuga' ? en ? 'PROLOGUE' : 'PROLOGO' : en ? 'GRANDFINALE' : 'GRANFINALE', L = this.L = LET27[en ? 'en' : 'it'][N]; this.im = immagini['let27_' + (en ? 'en' : 'it')]; this.N = N; const x0 = Math.min(...L.map(q => q[4])), x1 = Math.max(...L.map(q => q[4] + q[2])), base = Math.max(...L.map(q => q[5] + q[3])); this.z = Math.min(.2, 272 / (x1 - x0));
     this.X = L.map(q => (W - (x1 - x0) * this.z) / 2 + (q[4] - x0) * this.z); this.Y = L.map(q => 104 - (base - q[5]) * this.z); const fuga = this.k === 'fuga'; this.au = fuga ? L.reduce((m, q, i) => q[3] > L[m][3] ? i : m, 0) : -1; this.fD = fuga ? -1 : N.indexOf('F'); this.corna = fuga ? -1 : N.indexOf('A'); let c = 0; this.via = L.map((q, i) => i === this.au ? 0 : 24 + c++ * (fuga ? 8 : 6)); if (fuga) this.via[this.au] = 24 + c * 8 + 20; this.fineL = 24 + c * (fuga ? 8 : 6);
@@ -58,7 +58,7 @@ export class Film26 {
   }
   apri() {
     if (!document.getElementById('stile26')) { const s = document.createElement('style'); s.id = 'stile26'; s.textContent = '/*BALOO*/' + STILE26; document.head.append(s); } const old = document.getElementById('film26'); if (old) old.remove();
-    const d = this.d = document.createElement('div'); d.id = 'film26'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', this.D.n); d.innerHTML = '<video playsinline webkit-playsinline preload="auto"></video><div class="s"></div><p aria-live="polite"></p><button type="button"></button>'; el('schermo').after(d); this.v = d.querySelector('video'); this.b = d.querySelector('button'); this.b.textContent = 'SALTA'; this.posa(); const v = this.v;
+    const d = this.d = document.createElement('div'); d.id = 'film26'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', this.D.n); d.innerHTML = '<video playsinline webkit-playsinline preload="auto"></video><div class="s"></div><p aria-live="polite"></p><button type="button"></button>'; el('schermo').after(d); this.v = d.querySelector('video'); this.b = d.querySelector('button'); this.b.textContent = dueM('SALTA', 'SKIP'); this.posa(); const v = this.v;
     const ferma = e => { e.stopPropagation(); }; for (const n of ['touchstart', 'touchend', 'touchmove', 'mousedown', 'mouseup', 'pointerdown', 'pointerup']) d.addEventListener(n, ferma, { passive: true }); d.addEventListener('click', e => { e.stopPropagation(); if (this.st === 'annuncio') { this.salta(); return; } if (e.target === this.b) this.fine(0, 1); else this.mostra(); if (v.paused && this.st === 'film') v.play().catch(() => {}); });
     const vol = Math.max(save.mus === undefined ? 4 : save.mus, save.fx === undefined ? 4 : save.fx) / 4; this.vol = clamp(vol, 0, 1); this.zitto = !!save.mute || vol <= 0; v.volume = this.vol; v.muted = true; v.addEventListener('ended', () => this.fine()); v.addEventListener('playing', () => { this.pronto = true; if (this.st === 'annuncio') { try { v.pause(); v.currentTime = 0; } catch (e) { /* ancora niente */ } } });
     // Il video si prepara dietro al sipario: muto, così può partire senza aspettare un altro tocco, e poi si ferma.

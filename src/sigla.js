@@ -1,4 +1,5 @@
 // Sigla d'apertura: chi presenta, i personaggi uno per uno, la gran corsa e il titolo. Si salta con qualsiasi tasto.
+import { dueM } from './lingua.js';
 import { conScelta } from './prima.js';
 import { g, W, H, PAL, spr, sprBody, sprFeet, sprPart, rect, text, textC, wrap, fade, hit, rnd, frameSize, clamp, apparecchia, superG } from './core.js';
 import { play, sfx, initAudio } from './audio.js';
@@ -39,7 +40,7 @@ export class Sigla {
   draw() {
     const t = this.t, s = this.shake ? ((this.shake >> 1) & 1 ? 2 : -2) : 0; g.save(); g.translate(0, s);
     if (t < T1) this.presenta(t); else if (t < T2) this.carta(CARTE[Math.floor((t - T1) / BAR)], (t - T1) % BAR, Math.floor((t - T1) / BAR)); else if (t < T3) this.corsa(t - T2); else this.titolo(t - T3);
-    g.restore(); if (t < 200) { const w = tastoW('start'); text('SALTA', W - 48 - w, H - 13, 'l'); tasto('start', W - 5 - w, H - 15); }
+    g.restore(); if (t < 200) { const w = tastoW('start'); text(dueM('SALTA', 'SKIP'), W - 48 - w, H - 13, 'l'); tasto('start', W - 5 - w, H - 15); }
   }
   presenta(t) {
     for (let i = 0; i < 50; i++) if ((t + i * 7) % 60 > 12) rect((i * 71) % W, (i * 43) % H, 1, 1, 'wcy'[i % 3]);

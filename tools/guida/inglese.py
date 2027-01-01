@@ -1,0 +1,112 @@
+"""La home in inglese: python3 tools/guida/inglese.py fa sito/home-en.html da sito/home.html. Se la home italiana cambia, qui si ferma e dice quale riga non trova più o quale testo è rimasto senza inglese."""
+import re, os, sys
+R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+COPPIE = '''
+La Divina Commedia come non l’avete studiata: Beatrice scappa dal Paradiso con una chitarra elettrica, Dante sviene, Virgilio fa la guida. Si gioca subito, gratis.|The Divine Comedy as you were never taught it: Beatrice escapes from Heaven with an electric guitar, Dante faints, Virgil is the tour guide. Play right now, free.
+Un Inferno a fumetti, a 8 bit, a 16 bit, in 2.5D e in 3D.|A comic-book Hell in 8-bit, 16-bit, 2.5D and 3D.
+Virgilio, tocca|Virgil, tap
+Virgilio scende piano, con la toga a paracadute|Virgil floats down gently, his toga as a parachute
+Beatrice, tocca|Beatrice, tap
+Beatrice salta con la chitarra elettrica|Beatrice leaping with her electric guitar
+Dante, tocca|Dante, tap
+Dante cade verso di te, con le mani avanti|Dante falling towards you, hands first
+Gioca adesso|Play now
+Guarda il film|Watch the film
+È andata così|Here’s what happened
+San Pietro dirige un coro di angeli con l’arpa|Saint Peter conducting a choir of angels with harps
+Beatrice si annoia e fa un pallone con la gomma|Beatrice, bored, blowing a bubble with her gum
+In Paradiso si suonava l’arpa. Tutti i giorni. Da settecento anni.|In Heaven they played the harp. Every day. For seven hundred years.
+Beatrice colpisce le corde|Beatrice hitting the strings
+Sbraaang!|Skraaang!
+'Sbrang!'|'Skrang!'
+'Ahi!'|'Ouch!'
+'Svengo!'|'I faint!'
+'Rima!'|'Rhyme!'
+'Wooow!'|'Wooow!'
+Lei provò con un accordo solo.|She tried just one chord.
+San Pietro urla, l’aureola vola via|Saint Peter screaming, his halo flying off
+Bastò.|It was enough.
+Lucifero canta con tre teste in un solo microfono|Lucifer singing with three heads into one microphone
+Beatrice corre via|Beatrice running away
+Nove cerchi più sotto, qualcuno cercava una chitarrista. Con urgenza.|Nine circles down, somebody needed a guitarist. Urgently.
+Dante trema nella selva oscura, circondato da occhi|Dante trembling in the dark forest, surrounded by eyes
+A riprenderla mandarono lui.|To bring her back, they sent him.
+Dante sviene|Dante fainting
+Virgilio indica la strada, stanco|Virgil pointing the way, tired
+E una guida turistica, per tenerlo in piedi.|And a tour guide, to keep him upright.
+Trenta secondi. Nessuna arpa è stata salvata.|Thirty seconds. No harps were saved.
+Ogni sei ostacoli cambia secolo: 8 bit, 16 bit, 2.5D. Tocca, clicca o premi spazio per saltare. Prima o poi sviene.|Every six obstacles the century changes: 8-bit, 16-bit, 2.5D. Tap, click or press space to jump. Sooner or later he faints.
+Giochino: tocca per saltare|Mini-game: tap to jump
+Tocca per partire|Tap to start
+I tre protagonisti|The three leads
+Combatte a parole, letteralmente: tira rime, terzine e qualche insulto in volgare. Sviene per un nonnulla, e a volte conviene.|He fights with words, literally: he throws rhymes, tercets and the odd medieval insult. He faints at nothing, and sometimes it pays.
+Santa in fuga. Chitarra sempre elettrica, doppio salto, aureola che torna indietro. Del Paradiso non le manca niente.|Saint on the run. Guitar always electric, double jump, a halo that comes back. She misses nothing about Heaven.
+Guida turistica dal 19 avanti Cristo. Fa luce dove è buio, plana con la toga e non ride mai. Una volta, forse.|Tour guide since 19 BC. He lights up the dark, glides in his toga and never laughs. Maybe once.
+Dieci piani, tutti in discesa|Ten floors, all going down
+Passa la lente sulle vignette: sotto c’è il gioco com’era a 8 bit.|Move the magnifying glass over the panels: underneath is the game as it was in 8-bit.
+E poi esce dalla pagina|And then it jumps off the page
+C’è anche tutto in 3D: la selva a 360 gradi, la bufera, la scalata di Lucifero e un Gran Premio con la pecora.|There’s a full 3D version too: a 360-degree forest, the storm, the climb up Lucifer and a Grand Prix with a sheep.
+Dante in 3D, spaventato|Dante in 3D, terrified
+Dante, di solito|Dante, usually
+Beatrice in 3D con la chitarra|Beatrice in 3D with her guitar
+Beatrice, con le lentiggini|Beatrice, freckles included
+Virgilio in 3D con la lanterna|Virgil in 3D with his lantern
+Virgilio, entusiasta|Virgil, thrilled
+La selva in 3D|The forest in 3D
+La bufera in 3D|The storm in 3D
+La scalata di Lucifero|Climbing Lucifer
+Il Gran Premio|The Grand Prix
+E quindi uscimmo|And so we came out
+I tre, seduti sul bordo di un tombino, guardano le stelle|The three of them, sitting on the edge of a manhole, looking at the stars
+Scarica l’app|Get the app
+Altre pagine|Other pages
+Manuale e guida strategica|Manual and strategy guide
+Tutto il gioco, con calma|The whole game, slowly (in Italian)
+Un gioco di AdoniS4U|A game by AdoniS4U
+San Pietro tiene le chiavi. E non le presta.|Saint Peter keeps the keys. And he doesn’t lend them.
+Tre fiere che fanno i turni.|Three beasts working in shifts.
+Caronte è in sciopero. Si paga lo stesso.|Charon is on strike. You still pay.
+L’ufficio postale dell’aldilà. Il numero è esaurito.|The afterlife’s post office. They’ve run out of numbers.
+Paolo e Francesca volano abbracciati da secoli. Litigano.|Paolo and Francesca have been flying in each other’s arms for centuries. Arguing.
+Un cane con tre opinioni sul menù.|One dog with three opinions on the menu.
+Pluto ha aperto una banca. Le commissioni sono eterne.|Plutus has opened a bank. The fees are eternal.
+Le Furie in tournée. Chi sbaglia il passo diventa statua.|The Furies on tour. Miss a step and you turn to stone.
+Luna park, labirinto e un volo con Gerione. Solo andata.|Funfair, maze and a flight on Geryon. One way.
+Ghiaccio. In fondo qualcuno prova il microfono.|Ice. Down at the bottom, someone is testing a mic.
+ punti, poi svenne| points, then he fainted
+È il tuo record. Tocca per rifare|It’s your record. Tap to try again
+Il tuo record è ${rec}. Tocca per rifare|Your record is ${rec}. Tap to try again
+Tocca per ricominciare|Tap to carry on
+'Selva oscura'|'Dark forest'
+'Città di Dite'|'City of Dis'
+'Paradiso', '|'Heaven', '
+'Acheronte', '|'Acheron', '
+'Lussuria', '|'Lust', '
+'Gola', '|'Gluttony', '
+'Avarizia', '|'Greed', '
+'Cocito', '|'Cocytus', '
+>Il film<|>The film<
+>Corri, Dante<|>Run, Dante<
+>Pronti?<|>Ready?<
+>Virgilio<|>Virgil<
+>Libretto<|>Booklet (in Italian)<
+'Pausa'|'Pause'
+'Tonf!'|'Thud!'
+<html lang="it">|<html lang="en">
+href="game"|href="game?lang=en"
+href="manual"|href="manual-en"
+home-film.mp4|home-film-en.mp4
+'''.strip('\n').split('\n')
+def fai():
+    s = open(R + '/sito/home.html').read(); male = []
+    for c in COPPIE:
+        a, b = c.split('|', 1)
+        if a not in s: male.append(a)
+        s = s.replace(a, b)
+    s = s.replace('<a class="lin" href="en" hreflang="en" lang="en">English</a>', '<a class="lin" href="./" hreflang="it" lang="it">Italiano</a>')
+    t = re.sub(r'<style.*?</style>|/\*.*?\*/|//[^\n]*', '', s, flags=re.S); resti = sorted(set(re.findall(r'[^<>"\'`]*\b(?:della|nella|sono|perché|tocca|con la|del|gli|che|una|più|quindi|senza|è)\b[^<>"\'`]*', t, re.I)))
+    return s, male, [r.strip() for r in resti if len(r.strip()) > 3]
+if __name__ == '__main__':
+    s, male, resti = fai(); pari = '--prova' not in sys.argv or open(R + '/sito/home-en.html').read() == s
+    if '--prova' not in sys.argv: open(R + '/sito/home-en.html', 'w').write(s)
+    print('home-en', len(s), 'non trovati:', male, 'rimasti in italiano:', resti[:20]); sys.exit(1 if male or resti or not pari else 0)

@@ -9,7 +9,7 @@ const R = await pg.evaluate(() => {
   // Schede la prima volta.
   D.save.schede = 1; D.save.lette = {}; D.save.boss9 = {}; let g = play(0, { tappa: 2 }); let visto = ''; for (let i = 0; i < 200 && !visto; i++) { passi(1); if (window.S.scheda) visto = window.S.scheda.titolo || window.S.scheda.id || 'x'; } R['scheda del silenzio'] = !!visto;
   // Boss: la spiegazione arriva, poi «colpisci ora».
-  g = play(0, { arena: true }); let sch = 0; for (let i = 0; i < 1600 && !sch; i++) { passi(1, () => window.S.talk && i % 12 === 0 ? ['a'] : []); if (window.S.scheda && window.S.boss) sch = 1; } R['come si batte San Pietro'] = !!sch && !!D.save.boss9['SAN PIETRO'];
+  g = play(0, { arena: true }); let sch = 0; for (let i = 0; i < 1600 && !sch; i++) { passi(1, () => window.S.talk && i % 12 === 0 ? ['a'] : []); if (window.S.scheda && window.S.boss) sch = 1; } R['come si batte San Pietro'] = !!sch && !!D.save.boss9[IN('SAN PIETRO')];
   // Battute di inizio tappa: tutte leggibili, con facce che esistono.
   R['battute per ventisei tappe'] = Object.keys(D.APRE).length >= 26 && Object.values(D.APRE).every(L => L.every(q => q[2].length < 95));
   // Partite: copia, apri, cancella; le impostazioni restano.
