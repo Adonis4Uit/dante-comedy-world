@@ -190,5 +190,5 @@ Servono Node e Playwright.
 
 ## Crediti
 
-Un gioco di **AdoniS4U (Adonis Gagliardi)**: idea, storia e direzione. Codice, livelli, musica e testi: Claude. Illustrazioni di partenza generate con Higgsfield e riportate sulla griglia di pixel con i nostri script.
+Un gioco di **AdoniS4U (Adonis Mickael Gagliardi)**.
 Personaggi e versi vengono dalla *Commedia* di Dante Alighieri.

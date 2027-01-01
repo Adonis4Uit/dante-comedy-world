@@ -84,7 +84,7 @@ video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;bor
 <section class="g" style="padding-top:0"><h2>Non si va solo a destra</h2><div class="cer">{''.join(f'<figure>{foto(n, t, True)}<figcaption><h3>{t}</h3><p>{d}</p></figcaption></figure>' for n, t, d in ALTRI)}</div></section>
 <section class="g" style="padding-top:0"><h2>Dentro c'è anche</h2><ul class="dent">{''.join(f'<li>{I(i)}<span>{e(t)}</span></li>' for i, t in dent)}</ul></section></main>
 <section class="sca" id="scarica"><div class="g"><h2>Portatelo via</h2><p>Versione {ver}, ancora in prova: si attraversa tutto l'Inferno, da San Pietro a Lucifero. Le app si aprono a tutto schermo e funzionano senza rete; la connessione serve solo per il codice di salvataggio e gli aggiornamenti.</p><div class="bot" style="justify-content:flex-start"><a class="b o" href="{REL}">Android, Windows, Linux</a><a class="b" href="https://github.com/Adonis4Uit/dante-comedy-world/blob/main/docs/INSTALLARE.md">Quale file scelgo?</a><a class="b" href="libretto.html">Libretto di istruzioni</a></div></div></section>
-<footer class="g pie"><p style="margin-top:28px">© 2026 AdoniS4U (Adonis Gagliardi). Tutti i diritti riservati. Parodia originale: nessun poeta è stato maltrattato, tranne uno.</p></footer></body></html>"""
+<footer class="g pie"><p style="margin-top:28px">© 2026 AdoniS4U (Adonis Mickael Gagliardi). Tutti i diritti riservati. Parodia originale: nessun poeta è stato maltrattato, tranne uno.</p></footer></body></html>"""
 
 # ---------- libretto, come quello delle cartucce di una volta ----------
 def libretto():
