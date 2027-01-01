@@ -9,6 +9,10 @@ for i, r in enumerate(L):
     if n > m: break
 open(p, 'w').write('\n'.join(L[:i + 1]).rstrip(',') + "};\ndocument.write('<script src=\"museo-immagini-2.js\"><\\/script>');\n")
 open(D + '/museo-immagini-2.js', 'w').write('Object.assign(window.MUSEO_IMG,{' + '\n'.join(L[i + 1:]).rstrip().rstrip(';') + ');\n')
+# il cartone: i fogli in due file, il secondo si aggiunge in fondo all'elenco (caricaCartone lo chiama da solo)
+import json
+p = D + '/cartone.js'; J = json.loads(open(p).read()[len('window.DCW_CARTONE='):].rstrip().rstrip(';')); k = len(J['img']) // 2; due = J['img'][k:]; J['img'] = J['img'][:k]; J['altro'] = 'cartone-2.js'
+open(p, 'w').write('window.DCW_CARTONE=' + json.dumps(J, separators=(',', ':')) + ';\n'); open(D + '/cartone-2.js', 'w').write('window.DCW_CARTONE.img.push(...' + json.dumps(due) + ');\n')
 for f in sorted(os.listdir(D)):
     if os.path.getsize(f'{D}/{f}') > 32 << 20: print('TROPPO GRANDE', f)
 print(len(os.listdir(D)), 'file')
