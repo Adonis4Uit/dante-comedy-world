@@ -8,7 +8,7 @@ testa = '<link rel="manifest" href="app.webmanifest">\n<link rel="icon" href="ic
 # La versione web prova a usare i salvataggi del sito (se il server li tiene).
 h = h.replace('<script>', '<script>window.DCWNuvola=1;</script>\n<script>', 1)
 h = h.replace('<style>', testa, 1).replace('</body>', '<script>if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});</script>\n</body>', 1)
-man = dict(name='Dante Comedy World', short_name='Dante Comedy', description='Gioco a piattaforme a 8 bit, parodia della Divina Commedia.', lang='it', start_url='./', scope='./', display='fullscreen', orientation='any', background_color='#000000', theme_color='#000000', categories=['games'],
+man = dict(name='Dante Comedy World', short_name='Dante Comedy', description='Gioco a piattaforme a 8 bit, parodia della Divina Commedia.', lang='it', id='/dantecomedyworld/', start_url='index.html', scope='./', display='fullscreen', orientation='any', background_color='#000000', theme_color='#000000', categories=['games'],
            icons=[dict(src=f'icona-{s}.png', sizes=f'{s}x{s}', type='image/png', purpose='any') for s in (192, 512)])
 sw = """// Il gioco resta giocabile anche senza rete.
 const C='dcw-%s',F=['./','index.html','gestore.html','app.webmanifest','icona-192.png','icona-512.png'];

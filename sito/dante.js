@@ -14,6 +14,11 @@ const ALFA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', FORMA = /^[A-HJ-NP-Z2-9]{8}$/, 
 // Il gioco è un file solo: può usare soltanto sé stesso e l'indirizzo dei salvataggi.
 const CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 
+// Indirizzo corto → file, e indirizzi di prima → quelli nuovi.
+const CORTI = { game: 'index.html', manual: 'dcw-manual.html', en: 'home-en.html' }, VECCHI = { 'index.html': 'game', gioca: 'game', gioco: 'game', 'home.html': '', home: '', 'home-en.html': 'en', 'dcw-manual.html': 'manual', 'dcw-manual': 'manual', manuale: 'manual' };
+// Solo chi apre una pagina viene spostato: l'app installata che si fa la copia dei file riceve il file e basta.
+const naviga = req => { const m = req.headers['sec-fetch-mode']; return !m || m === 'navigate'; };
+
 module.exports = function ({ dir, percorso = '/dantecomedyworld', log = () => { } }) {
   const GIOCO = path.join(dir, 'gioco'), PARTITE = path.join(dir, 'salvataggi'), PACCHI = path.join(dir, 'pacchetti'), pronti = new Map(), conta = new Map(), chiavi = new Map();
   fs.mkdirSync(PARTITE, { recursive: true });
@@ -118,6 +123,11 @@ module.exports = function ({ dir, percorso = '/dantecomedyworld', log = () => { 
     const p = reqPath.slice(percorso.length + 1);
     if (p.startsWith('api/')) { api(req, res, p.slice(4)); return true; }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, testa({})); res.end(); return true; }
-    manda(req, res, p || 'index.html'); return true;
+    // Gli indirizzi corti: la porta è la home a fumetti, il gioco sta in /game e i libri in /manual. Le pagine restano tutte nella stessa cartella, quindi i file accanto si trovano da soli.
+    const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '', vai = d => { res.writeHead(302, testa({ Location: percorso + '/' + d + qs, 'Cache-Control': 'no-store' })); res.end(); return true; }, n = p.replace(/\/$/, '').toLowerCase();
+    if (!fs.existsSync(path.join(GIOCO, 'home.html'))) { manda(req, res, !p || n === 'game' ? 'index.html' : p); return true; }  // senza la home il gioco resta alla porta
+    if (!p) { if (/[?&]demo\b/.test(qs)) return vai('game'); manda(req, res, 'home.html'); return true; }
+    if (p !== n && CORTI[n]) return vai(n); if (VECCHI[n] !== undefined && VECCHI[n] !== p && (naviga(req) || !path.extname(n))) return vai(VECCHI[n]);
+    manda(req, res, CORTI[p] || p); return true;
   };
 };

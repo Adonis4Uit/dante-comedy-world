@@ -70,7 +70,7 @@ export class Salvataggio {
   metti(c) { if (c.length === 1 && ALFABETO.includes(c) && this.scrive.length < 8) { this.scrive += c; sfx('bla2'); } }
   via() { this.scrive = this.scrive.slice(0, -1); sfx('menu'); }
   async conferma() { if (this.scrive.length < 8) { this.msg = 'SERVONO 8 LETTERE'; sfx('no'); return; } if (this.att) return; this.att = true; this.msg = 'CERCO…'; const e = await riprendi(this.scrive); this.att = false; if (e) { this.msg = e; sfx('no'); } else { this.chiudi(); this.msg = 'PARTITA RIPRESA!'; sfx('trofeo'); } }
-  async copia() { const l = (APP ? SITO_API : location.origin + location.pathname) + '#c=' + nube.codice; try { await navigator.clipboard.writeText(l); this.msg = 'LINK COPIATO'; sfx('ok'); } catch (e) { this.msg = 'COPIA NON PERMESSA: SEGNA IL CODICE'; sfx('no'); } }
+  async copia() { const l = (APP ? SITO_API + 'game' : location.origin + location.pathname) + '#c=' + nube.codice; try { await navigator.clipboard.writeText(l); this.msg = 'LINK COPIATO'; sfx('ok'); } catch (e) { this.msg = 'COPIA NON PERMESSA: SEGNA IL CODICE'; sfx('no'); } }
   fuori() { sfx('menu'); go(() => new Title()); }
   tap(x, y) {
     if (this.scrive === null) { const k = Math.floor((y - 116) / 14); if (k >= 0 && k < 3 && x > 70 && x < 250) { this.i = k; return true; } return false; }
