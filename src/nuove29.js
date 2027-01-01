@@ -17,7 +17,7 @@ TROFEI.push(['scala29', 'BUONGIORNO, SCALA', 'SALUTA LA SCALA MOBILE', 'icone/m_
 OGGETTI.push(['ombra', 'OMBRA STACCABILE', 'ombra29', 10, 'LA MANDI AVANTI: APRE PORTE E LIBRI E SPAVENTA I NEMICI. POI LA RICHIAMI CON {su}.'], ['scarpe', 'SCARPE SCAMBIATE', 'scarpe29', 8, 'PER DIECI SECONDI DESTRA È SINISTRA. MA SI CORRE IL DOPPIO.']);
 const uno29 = L => L[Math.floor(rnd(L.length))], dice29 = (gm, w, n, s) => { gm.fac = new Faccia(w, n, s, 1); gm.facT = 240; }, colore29 = { dante: 'o', bea: 'p', virgilio: 'c' };
 // Un tratto di terreno piatto e libero, lungo n mattonelle, fra le colonne x0 e x1. Le persone e i meccanismi del livello non si coprono mai.
-function piano29(gm, x0, x1, n) {
+export function piano29(gm, x0, x1, n) {
   const wd = gm.wd, L = []; for (let ty = 5; ty < wd.h; ty++) { let k = 0; for (let tx = Math.max(3, x0); tx < Math.min(wd.w - 3, x1); tx++) { k = wd.at(tx, ty) === '#' && [1, 2, 3].every(j => wd.at(tx, ty - j) === '.') ? k + 1 : 0; if (k >= n) L.push([tx - n + 1, ty]); } }
   return L.filter(([a, ty]) => !wd.spawns.some(s => !'$o'.includes(s.c) && !DECO[s.c] && !ENEMY_CHARS.includes(s.c) && s.x > a * 16 - 14 && s.x < (a + n) * 16 + 14 && Math.abs(s.y - ty * 16) < 60));
 }

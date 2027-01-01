@@ -26,6 +26,8 @@ export const SKIN = [
   { id: 'ghiaccio', n: 'GHIACCIO DI COCITO', d: 'STALATTITI, NEVE E UN NASO CONGELATO.', luci: ['cristalli', '#a8ecff', '#3888d8', '#ffffff'], fondo: '#0c2c50', aria: 'neve' },
   { id: 'vetrata', n: 'CATTEDRALE', d: 'VETRI COLORATI E LUCE CHE CAMBIA.', luci: ['vetri', '#e84040', '#3080f0', '#f8c820'], fondo: '#10142c', aria: 'raggi' },
   { id: 'cinema', n: 'PRIMA VISIONE', d: 'SIPARIO ROSSO, RIFLETTORI E PELLICOLA CHE CORRE.', luci: ['pellicola', '#f8f0e0', '#181414', '#ffd860'], fondo: '#181010', aria: 'fari' },
+  // 0.1.30: il cartone anni '30. Quando si gioca col cartone è quella di serie, finché non se ne sceglie un'altra.
+  { id: 'cartone', n: 'PELLICOLA E CAUCCIÙ', d: 'GLI ANNI TRENTA, TUTTO BALLA. ANCHE IL SOLE.', luci: ['pellicola', '#ffe9a8', '#5a2440', '#ffffff'], fondo: '#3c1830', aria: 'note' },
   // 0.1.17: cinque nuove e tre dantesche. Stanno tutte in copertine.js, anche il taglio normale (x: 1).
   { id: 'cerchi', x: 1, n: 'I NOVE CERCHI', d: 'L\'INFERNO VISTO DALL\'ALTO, IN BRONZO E SMALTO.', luci: ['gironi', '#e8a050', '#c04028', '#fff0c0'], fondo: '#1c0a08', aria: 'braci' },
   { id: 'porta', x: 1, n: 'PORTA DELL\'INFERNO', d: 'LASCIATE OGNI SPERANZA. E ANCHE L\'OMBRELLO.', luci: ['borchie', '#d89040', '#ff3020', '#ffe8b0'], fondo: '#180806', aria: 'braci' },
@@ -38,8 +40,8 @@ export const SKIN = [
   { id: 'pizzeria', x: 1, n: 'DA CERBERO, FORNO A LEGNA', d: 'TITOLO FILANTE. L\'ANANAS È UN PECCATO, GIRONE SETTIMO.', luci: ['tovaglia', '#e03020', '#fff8f0', '#30a040'], fondo: '#5c1c0c', aria: 'braci' },
   { id: 'castello', x: 1, n: 'MANIERO INFESTATO', d: 'FANTASMI GENTILI, MELMA VERDE E UNO SVENIMENTO.', luci: ['lanterne', '#a0ff40', '#b060ff', '#ffffff'], fondo: '#180828', aria: 'raggi' },
 ].filter(q => !q.id || q.x || PELLE['sk_' + q.id]);
-export const skinOra = () => SKIN.find(q => q.id === save.skin) || SKIN[0];
-export function cambiaSkin(d) { const i = SKIN.indexOf(skinOra()); save.skin = SKIN[(i + d + SKIN.length) % SKIN.length].id; ultInsegna = ''; storeSave(); if (ganciSkin.fatto) ganciSkin.fatto(); }
+export const skinOra = () => (!save.skin && save.cart30 && save.grafica === 32 && !save.skin30 && SKIN.find(q => q.id === 'cartone')) || SKIN.find(q => q.id === save.skin) || SKIN[0];
+export function cambiaSkin(d) { const i = SKIN.indexOf(skinOra()); save.skin = SKIN[(i + d + SKIN.length) % SKIN.length].id; save.skin30 = 1; ultInsegna = ''; storeSave(); if (ganciSkin.fatto) ganciSkin.fatto(); }
 export const ganciSkin = { fatto: null };
 // Luci attorno ai due riquadri: tutte, solo la copertina, solo lo schermo, nessuna (0.1.18). La fascia di colore resta, così il gioco ha sempre un bordo pulito.
 export const LUCI18 = [{ v: '', n: 'TUTTE E DUE', d: 'ATTORNO ALLA COPERTINA E ALLO SCHERMO.' }, { v: 'sopra', n: 'SOLO SOPRA', d: 'ATTORNO ALLA COPERTINA. LO SCHERMO RESTA PULITO.' }, { v: 'sotto', n: 'SOLO SOTTO', d: 'ATTORNO ALLO SCHERMO. LA COPERTINA RESTA PULITA.' }, { v: 'no', n: 'SPENTE', d: 'NIENTE LUCI. VIRGILIO RINGRAZIA PER LA BOLLETTA.' }];

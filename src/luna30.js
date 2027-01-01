@@ -1,5 +1,5 @@
 // I boss del cartone anni '30 (0.1.30): sono altri rispetto alle altre grafiche, e cambiano forma tre volte. Il primo, nella Selva, è la Luna: è scesa a terra, ha le scarpe e suona la tromba.
-import { g, W, H, save, SUP, PAL, sign, clamp, rnd, rect, text, cartone } from './core.js';
+import { g, W, H, save, SUP, PAL, sign, clamp, rnd, rect, text, cartone, prontaS } from './core.js';
 import { Boss, BOSSES } from './bosses.js';
 import { sfx, play } from './audio.js';
 import { battito30, occhi30, INK30 } from './cartone.js';
@@ -7,15 +7,15 @@ import { battito30, occhi30, INK30 } from './cartone.js';
 const TERRA30 = 160;
 // Un disegno del cartone che non è un fotogramma del gioco: x al centro, y ai piedi.
 export function figura30(n, x, y, flip, sx = 1, sy = 1, rot = 0, bianco = false, a = 1) {
-  const m = SUP && SUP.f['cart/' + n]; if (!m) return false; const z = m[7], im = SUP.img[m[0]], w = m[3] / z, h = m[4] / z, ax = m[5] / z + 32, ay = m[6] / z + 64; g.save(); g.globalAlpha *= a; g.translate(x, y); if (rot) { g.translate(0, -30); g.rotate(rot); g.translate(0, 30); } g.scale(flip ? -sx : sx, sy); g.drawImage(im, m[1], m[2], m[3], m[4], -ax, -ay, w, h);
+  const m = SUP && SUP.f['cart/' + n]; if (!m || !prontaS(m)) return false; const z = m[7], im = SUP.img[m[0]], w = m[3] / z, h = m[4] / z, ax = m[5] / z + 32, ay = m[6] / z + 64; g.save(); g.globalAlpha *= a; g.translate(x, y); if (rot) { g.translate(0, -30); g.rotate(rot); g.translate(0, 30); } g.scale(flip ? -sx : sx, sy); g.drawImage(im, m[1], m[2], m[3], m[4], -ax, -ay, w, h);
   if (bianco) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .55 * a; g.drawImage(im, m[1], m[2], m[3], m[4], -ax, -ay, w, h); } g.restore(); return true;
 }
 // Note, stelle e macchie d'inchiostro: piccole, nere di contorno e con gli occhi.
-const nota30 = (s, X, Y, t) => { const x = X + 5, y = Y + 7, k = Math.sin(t * .3) * .25; g.save(); g.translate(x, y); g.rotate(k); g.fillStyle = INK30; g.beginPath(); g.ellipse(0, 2, 7, 5.4, -.3, 0, 7); g.fill(); g.fillRect(4.6, -15, 2, 17); g.beginPath(); g.moveTo(5, -15); g.quadraticCurveTo(13, -12, 11, -4); g.quadraticCurveTo(10, -9, 5, -9.5); g.fill(); occhi30(0, 1.6, 2, s.vx < 0 ? -1 : 1); g.restore(); };
+export const nota30 = (s, X, Y, t) => { const x = X + 5, y = Y + 7, k = Math.sin(t * .3) * .25; g.save(); g.translate(x, y); g.rotate(k); g.fillStyle = INK30; g.beginPath(); g.ellipse(0, 2, 7, 5.4, -.3, 0, 7); g.fill(); g.fillRect(4.6, -15, 2, 17); g.beginPath(); g.moveTo(5, -15); g.quadraticCurveTo(13, -12, 11, -4); g.quadraticCurveTo(10, -9, 5, -9.5); g.fill(); occhi30(0, 1.6, 2, s.vx < 0 ? -1 : 1); g.restore(); };
 const stella30 = (s, X, Y, t) => { g.save(); g.translate(X + 6, Y + 6); g.rotate(t * .12 * (s.vx < 0 ? -1 : 1)); for (const [r, c] of [[9.4, INK30], [7.4, '#f4b62c']]) { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * .6283 - 1.57, q = i & 1 ? r * .52 : r; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fill(); } g.rotate(-t * .12 * (s.vx < 0 ? -1 : 1)); occhi30(0, -.4, 1.9, s.vx < 0 ? -1 : 1); g.restore(); };
-const macchia30 = (s, X, Y, t) => { const k = Math.min(1.35, 1 + Math.abs(s.vy) * .09); g.save(); g.translate(X + 6, Y + 6); g.rotate(Math.atan2(s.vy, s.vx)); g.scale(k, 1 / k); g.fillStyle = INK30; g.beginPath(); g.arc(0, 0, 7, 0, 7); g.fill(); g.beginPath(); g.arc(-8, 1 + Math.sin(t * .4), 2.6, 0, 7); g.fill(); g.restore(); occhi30(X + 6, Y + 5, 2, s.vx < 0 ? -1 : 1); };
+export const macchia30 = (s, X, Y, t) => { const k = Math.min(1.35, 1 + Math.abs(s.vy) * .09); g.save(); g.translate(X + 6, Y + 6); g.rotate(Math.atan2(s.vy, s.vx)); g.scale(k, 1 / k); g.fillStyle = INK30; g.beginPath(); g.arc(0, 0, 7, 0, 7); g.fill(); g.beginPath(); g.arc(-8, 1 + Math.sin(t * .4), 2.6, 0, 7); g.fill(); g.restore(); occhi30(X + 6, Y + 5, 2, s.vx < 0 ? -1 : 1); };
 // La pozza d'inchiostro: resta a terra un poco, scotta.
-const pozza30 = (s, X, Y) => { const k = Math.min(1, s.life / 30, (s.t || 0) / 6); g.fillStyle = INK30; g.beginPath(); g.ellipse(X + s.w / 2, Y + s.h, s.w * .6 * k, 3.4 * k, 0, 0, 7); g.fill(); for (let i = 0; i < 3; i++) { const u = ((s.t || 0) * .05 + i * .33) % 1; g.beginPath(); g.arc(X + 3 + i * 6, Y + s.h - 1 - u * 5, 1.6 * (1 - u) * k, 0, 7); g.fill(); } };
+export const pozza30 = (s, X, Y) => { const k = Math.min(1, s.life / 30, (s.t || 0) / 6); g.fillStyle = INK30; g.beginPath(); g.ellipse(X + s.w / 2, Y + s.h, s.w * .6 * k, 3.4 * k, 0, 0, 7); g.fill(); for (let i = 0; i < 3; i++) { const u = ((s.t || 0) * .05 + i * .33) % 1; g.beginPath(); g.arc(X + 3 + i * 6, Y + s.h - 1 - u * 5, 1.6 * (1 - u) * k, 0, 7); g.fill(); } };
 
 export class Luna30 extends Boss {
   constructor(gm) { super(gm, { name: 'LA LUNA PIENA', hp: 7, w: 40, h: 46, x: 226, y: -70, face: -1, st: 'scende', vuln: false }); this.fase = 1; this.n = 0; this.sq = 0; this.nofin = true; this.fr = 0; this.rot = 0; this.buio = 0; gm.wd.senzaLuna = true; }
@@ -87,4 +87,4 @@ export const capiDi = gm => gm.boss30 ? BOSS30[gm.boss30] : BOSSES[gm.def.boss];
 export function scegliBoss30(gm) { gm.boss30 = cartone() && !gm.def.alt && SUP.f['cart/luna0'] ? DOVE30[gm.def.id] || '' : ''; return gm.boss30; }
 export const DETTI30 = { luna: [['DANTE', 'dante3', 'LA LUNA È SCESA A TERRA. E HA LE SCARPE.'], ['VIRGILIO', 'virgilio0', 'SUONA LA TROMBA DA STANOTTE. I VICINI HANNO FATTO UN ESPOSTO.'], ['DANTE', 'dante7', 'E PERCHÉ GUARDA ME?'], ['VIRGILIO', 'virgilio1', 'CERCA UN TAMBURO.']] };
 // Ogni passo: le note ondeggiano, le macchie che toccano terra diventano pozze.
-export function passoColpi30(gm) { for (const s of gm.wd.shots) { if (s.onda30) s.y = s.y0 + Math.sin((s.t || 0) * .13) * s.onda30; if (s.macchia && s.life <= 0) { sfx('bolla9'); gm.wd.shots.push({ kind: 'pozza30', art: pozza30, hard: true, x: s.x - 4, y: TERRA30 - 7, w: 20, h: 7, vx: 0, vy: 0, life: 130, from: 'e', chi: 'boss' }); s.macchia = 0; } } }
+export function passoColpi30(gm) { for (const s of gm.wd.shots) { if (s.torna30) s.vx += s.torna30; if (s.onda30) s.y = s.y0 + Math.sin((s.t || 0) * .13) * s.onda30; if (s.macchia && s.life <= 0) { sfx('bolla9'); if (s.pozza === 'fuoco') gm.wd.shots.push({ kind: 'vampa30', art: s.art, alta: 15, hard: true, x: s.x - 2, y: TERRA30 - 13, w: 14, h: 13, vx: 0, vy: 0, life: 80, from: 'e', chi: 'boss' }); else gm.wd.shots.push({ kind: 'pozza30', art: pozza30, hard: true, x: s.x - 4, y: TERRA30 - 7, w: 20, h: 7, vx: 0, vy: 0, life: 130, from: 'e', chi: 'boss' }); s.macchia = 0; } } }

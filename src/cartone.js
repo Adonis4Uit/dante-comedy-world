@@ -80,7 +80,11 @@ export function nera30(n) { const q = fonte(n), m = q[4], [w, h] = frameSize(n),
 // Strisce larghe dieci mattonelle: l'erba sta sopra al muro, così la giunta non si vede. Dove non c'è la striscia nuova si inchiostra quella 2.5D.
 export function terra30(wd, tx, ty, X, Y) {
   const d = wd.def, S = SUP.f['_terra30_' + d.biome], su = ty > 0 && wd.at(tx, ty - 1) !== '#'; let n = 0; while (n < 7 && wd.at(tx, ty - 1 - n) === '#') n++;
-  if (S) { const im = SUP.img[S[0]], z = S[7], T = 16 * z, k = ((tx % 10) + 10) % 10; g.drawImage(im, S[1] + k * T, S[2] + 22 * z + ((ty % 3) + 3) % 3 * T, T, T, X, Y, 16, 16); if (n > 1) { g.fillStyle = `rgba(34,10,34,${Math.min(.5, (n - 1) * .1)})`; g.fillRect(X, Y, 16, 16); } if (su) g.drawImage(im, S[1] + k * T, S[2], T, 22 * z, X, Y - 6, 16, 22); }
+  if (S && prontaS(S)) {
+    // alto = righe del bordo, sopra = quante stanno sopra al piano, file = quante mattonelle è alto il muro. Le gocce lunghe scendono anche sulla mattonella di sotto.
+    const im = SUP.img[S[0]], z = S[7], T = 16 * z, k = ((tx % 10) + 10) % 10, sopra = S[6] ? S[6] / z : 6, alto = S[6] ? 38 : 22, file = Math.round((S[4] / z - alto) / 16); g.drawImage(im, S[1] + k * T, S[2] + alto * z + ((ty % file) + file) % file * T, T, T, X, Y, 16, 16); if (n > 1) { g.fillStyle = `rgba(34,10,34,${Math.min(.5, (n - 1) * .1)})`; g.fillRect(X, Y, 16, 16); }
+    if (su) g.drawImage(im, S[1] + k * T, S[2], T, Math.min(alto, sopra + 16) * z, X, Y - sopra, 16, Math.min(alto, sopra + 16)); else if (n === 2 && alto > sopra + 16) g.drawImage(im, S[1] + k * T, S[2] + (sopra + 16) * z, T, (alto - sopra - 16) * z, X, Y, 16, alto - sopra - 16);
+  }
   else { const B = pezzo30('_cima_' + d.biome), M = pezzo30('_muro_' + d.biome); if (!B || !M) return false; const k = ((tx % 5) + 5) % 5; if (su) g.drawImage(B[0], B[1] + k * 64, B[2], 64, 76, X, Y - 3, 16, 19); else { g.drawImage(M[0], M[1] + k * 64, M[2] + ((ty % 3) + 3) % 3 * 64, 64, 64, X, Y, 16, 16); if (n > 1) { g.fillStyle = `rgba(34,10,34,${Math.min(.5, (n - 1) * .1)})`; g.fillRect(X, Y, 16, 16); } } }
   // I bordi che si vedono sono una riga di china, che ogni tanto trema.
   g.fillStyle = INK30; const e = su ? 2 : 0, j = (tx * 7 + ty * 13) % 3 * .25; if (tx > 0 && wd.at(tx - 1, ty) !== '#') g.fillRect(X - .5, Y + e, 1.5 + j, 16 - e); if (tx < wd.w - 1 && wd.at(tx + 1, ty) !== '#') g.fillRect(X + 15 - j, Y + e, 1.5 + j, 16 - e); if (ty < wd.h - 1 && wd.at(tx, ty + 1) !== '#') g.fillRect(X - .5, Y + 15 - j, 17, 1.5 + j); return true;
