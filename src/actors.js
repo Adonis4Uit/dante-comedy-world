@@ -3,7 +3,7 @@ import { suMisura } from './eroe.js';
 import { viaggio9, drawViaggiatori } from './viaggi.js';
 import { superSalto, salita9, planaLibro, drawAbilita } from './abilita.js';
 import { cosaS, alone, colpoS } from './supera.js';
-import { codaViva25, AL9, g, W, H, PAL, atlas, fonte, svuota, spr, sprBody, sprFeet, rect, text, textC, pad, hit, rel, save, clamp, sign, rnd, overlap, frameSize, superG, tondaS, lustroS } from './core.js';
+import { codaViva25, AL9, g, W, H, PAL, atlas, fonte, svuota, spr, sprBody, sprFeet, rect, text, textC, pad, hit, rel, save, clamp, sign, rnd, overlap, frameSize, superG, tondaS, lustroS, colpettoSu } from './core.js';
 import { FRAMES } from './atlas.js';
 import { Orme, Seguace } from './seguito.js';
 import { sfx, play, nota } from './audio.js';
@@ -24,11 +24,12 @@ import { inMano, dopoPasso, primaDiAttacco, amplifica, pesoBorsa, sottoEroe, sop
 import { primaDelPasso, caduta, inAria, frenata, potereVuoto, litigio, posaBuffa, capelli, drawLite, festaNemici, bugiardino, sinistro, segnaSvenimento, cartello, stelle } from './scenette.js';
 
 import { ono } from './ospiti.js';
+import { scatto26, intoccabile26, inclina26, fiato26 } from './scatto.js';
 import { CIBI } from './scenes.js';
 import { ambiente, scivola, suScala, dopoCaduta } from './ambienti.js';
 
 const HERO = {
-  dante: { w: 10, h: 27, max: 1.5, acc: .1, fric: .14, jump: -4.4, up: .19, down: .3, cut: .5, dbl: 0 },
+  dante: { w: 10, h: 27, max: 1.5, acc: .1, fric: .14, jump: -4.55, up: .19, down: .3, cut: .5, dbl: 0 },
   bea: { w: 10, h: 28, max: 1.85, acc: .14, fric: .16, jump: -4.4, up: .19, down: .3, cut: .5, dbl: -3.9 },
   virgilio: { w: 10, h: 27, max: 1.35, acc: .09, fric: .13, jump: -4.4, up: .19, down: .28, cut: .5, dbl: 0 },
 };
@@ -73,6 +74,7 @@ export class Player {
       else if (this.low && (!D || !this.ground) && this.canStand()) this.setLow(false);
       let dir = (R ? 1 : 0) - (L ? 1 : 0), m = this.max * (this.auto ? .8 : 1) * MODI.corsa * (this.gallina > 0 ? 1.15 : 1);
       if (this.low) { m = .72; if (this.who === 'virgilio' && dir) { this.face = dir; dir = 0; gm.comment('striscia'); } else if (dir) { if (this.anim % 16 === 0) sfx('struscia'); if (!gm.tunnel && wd.low(Math.floor(this.cx / 16), Math.floor((this.feet - 20) / 16))) { gm.tunnel = true; gm.stat('cunicoli'); gm.comment('cunicolo'); } } }
+      m = scatto26(this, gm, dir, m, free);
       if (dir) { frenata(this, gm, dir); this.face = dir; this.vx += dir * this.acc * (this.vx * dir < 0 ? 2 : 1) * (scivola(this, gm) ? .5 : 1); this.vx = clamp(this.vx, -m, m); this.idle = 0; }
       else { this.vx = Math.abs(this.vx) < this.fric * (scivola(this, gm) ? .16 : 1) ? 0 : this.vx - sign(this.vx) * this.fric * (scivola(this, gm) ? .16 : this.ground ? 1 : .5); this.idle++; }
       if (free && pad.up && this.ground && !dir && !this.low) { this.look = true; this.idle = 0; }
@@ -87,7 +89,7 @@ export class Player {
           else this.buf = 0;
         } else if ((this.dbl && this.jumps < 1) || T.salti) { this.vy = (this.dbl || -3.9) * MODI.salto; this.jumps++; this.buf = 0; this.spin = 24; sfx('doppio'); for (let i = 0; i < 5; i++) wd.part(this.cx + rnd(10) - 5, this.feet, rnd(1) - .5, .6 + rnd(1), 18, { f: 'piuma' }); }
       }
-      if (this.vy < -1 && !AH && !this.bounced && free) this.vy *= this.cut;
+      if (this.vy < -1 && !AH && !this.bounced && free) this.vy *= save.secco26 ? this.cut : .86;
       if (free) { const t18 = this.throwT; this.attack(); if (this.throwT > t18) this.m18 = mira(this); if (hit.c) this.swap(); }
     }
     if (this.vy >= 0) this.bounced = false;
@@ -215,7 +217,7 @@ export class Player {
 
   // ---------- danni ----------
   hurt(n, dir, spike) {
-    if (this.inv > 0 || this.dead || this.gm.over || save.trucchi.eterno) return; if (spike) this.gm.chi = 'spine'; if (this.gm.scudoAmico && this.gm.scudoAmico(this)) return;
+    if (this.inv > 0 || this.dead || this.gm.over || save.trucchi.eterno || intoccabile26(this, spike)) return; if (spike) this.gm.chi = 'spine'; if (this.gm.scudoAmico && this.gm.scudoAmico(this)) return;
     if (this.shield) { this.shield = false; this.inv = 70; sfx('svanisce'); this.gm.wd.burst(this.cx, this.cy, 8, 'foglia'); return; }
     if (this.guard > 0) { this.guard--; if (!this.guard) this.guardT = 0; this.inv = 60; sfx('luce'); this.gm.wd.burst(this.cx, this.cy, 8); return; }
     this.gm.hits++; this.gm.dannoT = this.gm.t; if (!save.easy && !save.trucchi.cuori) this.hp -= n;
@@ -290,7 +292,7 @@ export class Player {
     if (this.lite > 0) { drawLite(this, X - 8, Y); return; } if (this.invis > 0 && !this.dead) { if (this.invis < 90 && (this.invis >> 2) & 1) { /* sta per finire */ } else g.globalAlpha = .38; } if (this.inv > 0 && !this.dead && !this.angel && this.swapT === 0 && !this.hurtT && (this.inv >> 3) & 1) g.globalAlpha = .5; sottoEroe(this, X, Y); capelli(this, this.gm, X, Y, flip);
     const lv = this.charge > 0 ? this.level() : 0, tint = lv && (this.anim >> 2) & 1 ? (B ? [PAL.y, PAL.o, PAL.w][lv - 1] : this.charge >= 30 ? PAL.y : null) : this.hurtT > 16 && !this.dead ? PAL.w : null;
     if (f.endsWith('/gira')) { const k = (this.spin >> 2) & 3; const [a] = frameSize(f); spr(f, X - (a >> 1), Y - 30, k === 1 || k === 2 ? !flip : flip, tint, k >= 2); }
-    else if (this.nudo && this.who === 'dante' && !tint && !suMisura('dante')) spoglio(f, X, Y, flip); else if (tint || !rovinato(this, f, X, Y, flip)) sprBody(f, X, Y, flip, tint); codaViva25(null);
+    else if (this.nudo && this.who === 'dante' && !tint && !suMisura('dante')) spoglio(f, X, Y, flip); else { const in26 = inclina26(this); if (in26) { g.save(); g.transform(1, 0, -in26, 1, in26 * Y, 0); } if (tint || !rovinato(this, f, X, Y, flip)) sprBody(f, X, Y, flip, tint); if (in26) g.restore(); } codaViva25(null);
     if (MODI.testa > 1) testona(f, X, Y, flip, tint); drawBollo(this, X, Y); g.globalAlpha = 1; if (this.gm.cappello && !this.low && !this.dead) spr('icone/giullare', X - 10, Y - (B ? 42 : 38) + ((this.anim >> 3) & 1 && Math.abs(this.vx) > .3 ? 1 : 0), flip); sopraEroe(this, X, Y);
     orbite9(this, X, Y - 16, this.anim, 1);
     segnoCarica(this, X, Y); drawAbilita(this, X, Y); if (this.suT > 0) this.suT--;
@@ -299,7 +301,7 @@ export class Player {
       for (let i = 0; i < n; i++) rect(X - wT / 2 + i * 16, Y - 47, clamp((this.charge - i * 30) / 30, 0, 1) * 15, 3, 'yow'[i]);
       if (B) { const ic = 'scena/chitarra' + ['r', 'f', 'a'][lv - 1], [q, h] = frameSize(ic); spr(ic, X - (q >> 1), Y - 52 - h + ((this.anim >> 3) & 1)); }
     }
-    if (this.angel > 0) { rect(X - 17, Y - 52, 34, 4, 'k'); rect(X - 16, Y - 51, 32 * this.angel / 660, 2, (this.anim >> 2) & 1 ? 'y' : 'w'); }
+    fiato26(this, X, Y); if (this.angel > 0) { rect(X - 17, Y - 52, 34, 4, 'k'); rect(X - 16, Y - 51, 32 * this.angel / 660, 2, (this.anim >> 2) & 1 ? 'y' : 'w'); }
   }
 }
 
@@ -426,8 +428,8 @@ class Plat {
 class Vanish {
   constructor(s) { this.plat = true; this.s = s; this.x = s.x - 8; this.y = s.y - 14; this.w = 32; this.h = 8; this.dx = this.dy = 0; this.t = -1; this.gone = false; }
   onRide() { if (this.t < 0) { this.t = 0; sfx('svanisce'); } }
-  step(gm) { if (this.t >= 0) { this.t++; if (this.t === 46) { this.gone = true; gm.wd.part(this.x + 16, this.y + 5, 0, 0, 14, { f: 'fumo' }); } if (this.t > 150) { this.t = -1; this.gone = false; } } }
-  draw(gm, cx, cy) { if (this.gone) return; const j = this.t > 0 && this.t < 46 ? (this.t >> 1) & 1 : 0; spr(this.t > 26 && (this.t >> 2) & 1 ? 'nuvola2' : 'nuvola', this.x - cx + j, this.y - 2 - cy); }
+  step(gm) { if (this.t >= 0) { this.t++; if (this.t === (save.duri26 ? 46 : 84)) { this.gone = true; gm.wd.part(this.x + 16, this.y + 5, 0, 0, 14, { f: 'fumo' }); } if (this.t > 180) { this.t = -1; this.gone = false; } } }
+  draw(gm, cx, cy) { if (this.gone) return; const j = this.t > 30 && this.t < 84 ? (this.t >> 1) & 1 : 0; spr(this.t > 50 && (this.t >> 2) & 1 ? 'nuvola2' : 'nuvola', this.x - cx + j, this.y - 2 - cy); }
 }
 // ---------- arredi con funzione ----------
 class Prop {
@@ -456,7 +458,7 @@ export const DECO = { C: 'scena/colonna', k: 'scena/cespuglio', a: 'scena/albero
 // ---------- guide: chi spiega i comandi ----------
 class Guida {
   constructor(s, gm) { this.k = 'A'; this.s = s; this.x = s.x; this.y = s.y; this.w = 1; this.h = 1; this.t = Math.floor(s.x); this.info = (gm.def.guide || [])[s.gui] || null; }
-  step(gm) { this.t++; const p = gm.p, d = Math.abs(p.cx - this.x); this.near = d < 30 && !p.dead && p.feet > this.y - 60; if (this.near && this.info) { if (!this.s.letta) { this.s.letta = true; gm.stat('guide'); } if (!gm.apriGuida(this.info, 'g' + gm.def.id + this.s.gui) && hit.up && p.ground && gm.control && !gm.scheda) { hit.up = false; gm.mostraGuida(this.info); } } }
+  step(gm) { this.t++; const p = gm.p, d = Math.abs(p.cx - this.x); this.near = d < 30 && !p.dead && p.feet > this.y - 60; if (this.near && this.info) { if (!this.s.letta) { this.s.letta = true; gm.stat('guide'); } if (!gm.apriGuida(this.info, 'g' + gm.def.id + this.s.gui) && colpettoSu() && p.ground && gm.control && !gm.scheda) gm.mostraGuida(this.info); } }
   draw(gm, cx, cy) {
     const b = Math.round(Math.sin(this.t * .06) * 3), X = this.x - cx, Y = this.y - cy - 30 + b; if (X < -40 || X > W + 40) return;
     spr('nuvola', X - 16, Y + 1); sprFeet(gm.def.guidaSpr + ((this.t >> 4) & 1), X, Y + 5, gm.p.cx > this.x);

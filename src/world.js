@@ -78,7 +78,7 @@ export class World {
     if (dx) {
       e.x += dx; const y0 = Math.floor((e.y + .01) / TILE), y1 = Math.floor((e.y + e.h - .01) / TILE);
       const tx = Math.floor((dx > 0 ? e.x + e.w - .001 : e.x) / TILE);
-      for (let ty = y0; ty <= y1; ty++) if (this.hitBox(tx, ty, e.y + .01, e.y + e.h - .01)) { e.x = dx > 0 ? tx * TILE - e.w : (tx + 1) * TILE; e.hitX = Math.sign(dx); break; }
+      for (let ty = y0; ty <= y1; ty++) if (this.hitBox(tx, ty, e.y + .01, e.y + e.h - .01)) { const sp = ty * TILE; if (e.nudge && !save.duri26 && !wasGround && e.vy > -1.6 && ty === y1 && !this.low(tx, ty) && e.y + e.h - sp <= 6 && this.fits(e.x, sp, e.w, e.h)) { e.y = sp - e.h; continue; } e.x = dx > 0 ? tx * TILE - e.w : (tx + 1) * TILE; e.hitX = Math.sign(dx); break; }
     }
     const oldB = e.y + e.h; e.y += dy;
     if (dy < 0) {
@@ -92,14 +92,14 @@ export class World {
         else { e.y = bot; e.head = true; }
       }
     } else {
-      const B = e.y + e.h, ty = Math.floor(B / TILE), a = Math.floor((e.x + .01) / TILE), b = Math.floor((e.x + e.w - .01) / TILE);
+      const gen = e.nudge && !save.duri26 && !e.drop ? 5.5 : 0, B = e.y + e.h, a = Math.floor((e.x + .01) / TILE), b = Math.floor((e.x + e.w - .01) / TILE), ty = Math.floor(B / TILE);
       for (let tx = a; tx <= b; tx++) {
         const s = this.isSolid(tx, ty), top = ty * TILE;
-        if (s || (!e.drop && !e.noPlat && this.isOneWay(tx, ty) && oldB <= top + .5)) { if (B >= top) { e.y = top - e.h; e.ground = true; } }
+        if (s || (!e.drop && !e.noPlat && this.isOneWay(tx, ty) && oldB <= top + .5 + gen)) { if (B >= top) { e.y = top - e.h; e.ground = true; } }
       }
       if (!e.noPlat) for (const p of this.ents) {
         if (!p.plat || p.gone || e.drop || p === e) continue;
-        if (e.x + e.w > p.x && e.x < p.x + p.w && oldB <= p.y + 3 + Math.max(0, -(p.dy || 0)) && e.y + e.h >= p.y - (wasGround ? 2 : 0) && dy >= 0) { e.y = p.y - e.h; e.ground = true; e.ride = p; }
+        if (e.x + e.w > p.x && e.x < p.x + p.w && oldB <= p.y + 3 + gen * .8 + Math.max(0, -(p.dy || 0)) && e.y + e.h >= p.y - (wasGround ? 2 : 0) && dy >= 0) { e.y = p.y - e.h; e.ground = true; e.ride = p; }
       }
     }
   }
@@ -120,12 +120,12 @@ export class World {
   inDark(x) { return this.dark.some(([a, b]) => x > a && x < b); }
 
   updateCam(p, instant) {
-    const c = this.cam; let tx = p.x + p.w / 2 - W / 2 + (p.face || 1) * 18;
+    const c = this.cam; let tx = p.x + p.w / 2 - W / 2 + (p.face || 1) * (p.corre26 > 1 ? 50 : 18);
     if (c.lock !== null) tx = c.lock;
     tx = clamp(tx, 0, this.w * TILE - W);
     // I livelli in verticale seguono anche in altezza.
     if (this.h > 12) { const ty = clamp(p.y + p.h / 2 - H * .56, 0, this.h * TILE - H); if (instant) c.y = ty; else { const d = ty - c.y; if (Math.abs(d) > 10 || p.ground || p.scala) c.y += clamp(d * .08, -4, 4.8); } }
-    if (instant) c.x = tx; else { const d = tx - c.x; c.x += clamp(d * .09, -3.2, 3.2); if (Math.abs(d) < .4) c.x = tx; }
+    if (instant) c.x = tx; else { const d = tx - c.x; const lim = p.corre26 || p.sca26 > 0 ? 5.4 : 3.2; c.x += clamp(d * .09, -lim, lim); if (Math.abs(d) < .4) c.x = tx; }
     if (this.shake > 0) this.shake--;
   }
   view() {

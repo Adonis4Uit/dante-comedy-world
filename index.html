@@ -333,7 +333,7 @@ function fade(t) {
 }
 
 // ---------- comandi ----------
-const KEYS = ['left', 'right', 'up', 'down', 'a', 'b', 'c', 'd', 'start', 'borsa', 'e', 'f', 'g'];
+const KEYS = ['left', 'right', 'up', 'down', 'a', 'b', 'c', 'd', 'start', 'borsa', 'e', 'f', 'g', 'scatto'];
 // Ultimo comando usato: le guide mostrano i tasti giusti (tocco, tastiera o gamepad).
 const dev = { k: 'tasti' };
 const raw = {}, touch = {};
@@ -343,7 +343,7 @@ const MAP = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
   KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down',
   Space: 'a', KeyZ: 'a', KeyK: 'a', KeyX: 'b', KeyJ: 'b', KeyC: 'c', KeyL: 'c', KeyV: 'd', KeyI: 'd', ShiftLeft: 'd', ShiftRight: 'd',
-  KeyE: 'e', KeyB: 'e', KeyG: 'f', KeyR: 'g', KeyQ: 'borsa', Tab: 'borsa', Enter: 'start', Escape: 'start', KeyP: 'start',
+  KeyE: 'e', KeyB: 'e', KeyG: 'f', KeyR: 'g', KeyF: 'scatto', KeyO: 'scatto', KeyQ: 'borsa', Tab: 'borsa', Enter: 'start', Escape: 'start', KeyP: 'start',
 };
 // Gli eventi più corti di un fotogramma non vanno persi: restano in coda per un passo.
 const queued = {};
@@ -366,17 +366,21 @@ function pollPad() {
     const b = i => gp.buttons[i] && gp.buttons[i].pressed;
     if (b(14) || gp.axes[0] < -.4) p.left = 1; if (b(15) || gp.axes[0] > .4) p.right = 1;
     if (b(12) || gp.axes[1] < -.5) p.up = 1; if (b(13) || gp.axes[1] > .5) p.down = 1;
-    if (b(0)) p.a = 1; if (b(2)) p.b = 1; if (b(3)) p.c = 1; if (b(1)) p.d = 1; if (b(5) || b(7)) p.e = 1; if (b(4)) p.f = 1; if (b(6)) p.g = 1; if (b(9)) p.start = 1; if (b(8)) p.borsa = 1;
+    if (b(0)) p.a = 1; if (b(2)) p.b = 1; if (b(3)) p.c = 1; if (b(1)) p.d = 1; if (b(7)) p.e = 1; if (b(5)) p.scatto = 1; if (b(4)) p.f = 1; if (b(6)) p.g = 1; if (b(9)) p.start = 1; if (b(8)) p.borsa = 1;
     for (const k in p) if (p[k]) { dev.k = 'pad'; break; }
   }
   return p;
 }
+// Un colpetto su: premuto e lasciato in fretta, senza colpire. Chi tiene su per mirare non apre guide e negozi (0.1.26).
+let su26 = 0, tira26 = false, toc26 = false;
+const colpettoSu = () => toc26;
 function stepInput() {
   let gp = {}; try { gp = pollPad(); } catch (e) { /* gamepad vietato nell'iframe */ }
   for (const k of KEYS) {
     const now = !!(raw[k] || touch[k] || queued[k] || gp[k]);
     hit[k] = now && !pad[k]; rel[k] = !now && pad[k]; pad[k] = now; queued[k] = false;
   }
+  toc26 = false; if (pad.up) { su26 = hit.up ? 1 : su26 + 1; if (hit.up) tira26 = false; if (pad.b) tira26 = true; } else { if (rel.up && su26 < 16 && !tira26) toc26 = true; su26 = 0; }
 }
 
 // ---------- varie ----------
@@ -1202,7 +1206,7 @@ const FX = {
   ruggito: { d: .5, p: sweep(120, 60, 34, 13, 4), n: sweep(.14, .05, 34, 13, 4) }, ululato: { d: .5, p: [...sweep(300, 700, 20, 6, 10), ...sweep(700, 420, 26, 10, 2)] },
   splash: { n: sweep(.9, .2, 18, 11, 1) }, remo: { d: .125, p: sweep(500, 140, 9, 9, 2), n: sweep(.8, .3, 9, 8, 2) },
   boom: { n: sweep(.35, .03, 30, 15, 1), d: .5, p: sweep(140, 40, 20, 13, 2) }, luce: { d: .25, p: seq('E5 G#5 B5 E6 G#6', 3) },
-  foglio: { d: .12, n: [...sweep(.5, 1.4, 4, 9, 4), ...sweep(1.2, .5, 5, 8, 1)] }, segreto: { d: .125, p: seq('G4 B4 D5 G5 B5', 4, 11) }, sparo: { d: .2, p: sweep(700, 180, 8, 9, 3) }, fischio: { d: .5, p: sweep(2400, 500, 24, 7, 1) }, starnuto: { d: .4, p: sweep(300, 90, 8, 9, 5), n: sweep(1.4, .4, 14, 13, 2) }, tappo: { d: .12, p: sweep(300, 1200, 5, 12, 3) }, gloglo: { d: .5, p: [...sweep(220, 420, 5, 11, 2), ...sweep(200, 460, 5, 11, 2), ...sweep(180, 520, 6, 11, 2)] }, risucchio: { d: .5, p: sweep(180, 900, 20, 9, 5), n: sweep(.3, 1.3, 22, 11, 9) },
+  foglio: { d: .12, n: [...sweep(.5, 1.4, 4, 9, 4), ...sweep(1.2, .5, 5, 8, 1)] }, segreto: { d: .125, p: seq('G4 B4 D5 G5 B5', 4, 11) }, sparo: { d: .2, p: sweep(700, 180, 8, 9, 3) }, scatto26: { d: .25, p: sweep(260, 1100, 9, 9, 2), n: sweep(1.7, .5, 13, 10, 2) }, corsa26: { d: .25, p: [...sweep(200, 700, 8, 11, 8), ...sweep(300, 1400, 16, 10, 2)], n: sweep(.6, 1.9, 24, 12, 3) }, passo26: { d: .125, n: sweep(1.3, .7, 3, 4, 2) }, fischio: { d: .5, p: sweep(2400, 500, 24, 7, 1) }, starnuto: { d: .4, p: sweep(300, 90, 8, 9, 5), n: sweep(1.4, .4, 14, 13, 2) }, tappo: { d: .12, p: sweep(300, 1200, 5, 12, 3) }, gloglo: { d: .5, p: [...sweep(220, 420, 5, 11, 2), ...sweep(200, 460, 5, 11, 2), ...sweep(180, 520, 6, 11, 2)] }, risucchio: { d: .5, p: sweep(180, 900, 20, 9, 5), n: sweep(.3, 1.3, 22, 11, 9) },
   classica: { d: .125, p: seq('E4 A4 C5 E5 A5 C6 E6', 4, 12) }, tuono: { d: .5, p: sweep(1400, 40, 26, 15, 3), n: [...sweep(1.6, .5, 8, 15, 14), ...sweep(.4, .04, 46, 14, 1)] },
   eroe: { d: .25, p: seq('A4 A4 D5 F#5 A5 D6 F#6 A6', 6, 14) }, corda: { d: .25, p: sweep(1300, 1700, 6, 9, 2) }, bla: { d: .125, p: [[240, 8], [310, 8], [210, 6]] }, bla2: { d: .5, p: [[150, 10], [120, 10], [170, 7]] }, plin: { d: .5, p: seq('E6 G6', 4, 8) }, tonfo: { d: .5, p: sweep(130, 50, 10, 13, 2), n: sweep(.2, .05, 10, 12, 1) },
   moneta: { d: .5, p: seq('B5 E6 E6 E6', 4, 12) }, colpaccio: { d: .5, p: sweep(260, 70, 12, 14, 2), n: sweep(.7, .1, 14, 14, 1) }, libro: { d: .125, p: seq('C5 E5 G5 E5 C6', 3, 11), n: sweep(1.2, .8, 6, 6, 1) }, vuoto: { n: sweep(.12, .08, 6, 9, 1) },
@@ -2918,7 +2922,7 @@ class World {
     if (dx) {
       e.x += dx; const y0 = Math.floor((e.y + .01) / TILE), y1 = Math.floor((e.y + e.h - .01) / TILE);
       const tx = Math.floor((dx > 0 ? e.x + e.w - .001 : e.x) / TILE);
-      for (let ty = y0; ty <= y1; ty++) if (this.hitBox(tx, ty, e.y + .01, e.y + e.h - .01)) { e.x = dx > 0 ? tx * TILE - e.w : (tx + 1) * TILE; e.hitX = Math.sign(dx); break; }
+      for (let ty = y0; ty <= y1; ty++) if (this.hitBox(tx, ty, e.y + .01, e.y + e.h - .01)) { const sp = ty * TILE; if (e.nudge && !save.duri26 && !wasGround && e.vy > -1.6 && ty === y1 && !this.low(tx, ty) && e.y + e.h - sp <= 6 && this.fits(e.x, sp, e.w, e.h)) { e.y = sp - e.h; continue; } e.x = dx > 0 ? tx * TILE - e.w : (tx + 1) * TILE; e.hitX = Math.sign(dx); break; }
     }
     const oldB = e.y + e.h; e.y += dy;
     if (dy < 0) {
@@ -2932,14 +2936,14 @@ class World {
         else { e.y = bot; e.head = true; }
       }
     } else {
-      const B = e.y + e.h, ty = Math.floor(B / TILE), a = Math.floor((e.x + .01) / TILE), b = Math.floor((e.x + e.w - .01) / TILE);
+      const gen = e.nudge && !save.duri26 && !e.drop ? 5.5 : 0, B = e.y + e.h, a = Math.floor((e.x + .01) / TILE), b = Math.floor((e.x + e.w - .01) / TILE), ty = Math.floor(B / TILE);
       for (let tx = a; tx <= b; tx++) {
         const s = this.isSolid(tx, ty), top = ty * TILE;
-        if (s || (!e.drop && !e.noPlat && this.isOneWay(tx, ty) && oldB <= top + .5)) { if (B >= top) { e.y = top - e.h; e.ground = true; } }
+        if (s || (!e.drop && !e.noPlat && this.isOneWay(tx, ty) && oldB <= top + .5 + gen)) { if (B >= top) { e.y = top - e.h; e.ground = true; } }
       }
       if (!e.noPlat) for (const p of this.ents) {
         if (!p.plat || p.gone || e.drop || p === e) continue;
-        if (e.x + e.w > p.x && e.x < p.x + p.w && oldB <= p.y + 3 + Math.max(0, -(p.dy || 0)) && e.y + e.h >= p.y - (wasGround ? 2 : 0) && dy >= 0) { e.y = p.y - e.h; e.ground = true; e.ride = p; }
+        if (e.x + e.w > p.x && e.x < p.x + p.w && oldB <= p.y + 3 + gen * .8 + Math.max(0, -(p.dy || 0)) && e.y + e.h >= p.y - (wasGround ? 2 : 0) && dy >= 0) { e.y = p.y - e.h; e.ground = true; e.ride = p; }
       }
     }
   }
@@ -2960,12 +2964,12 @@ class World {
   inDark(x) { return this.dark.some(([a, b]) => x > a && x < b); }
 
   updateCam(p, instant) {
-    const c = this.cam; let tx = p.x + p.w / 2 - W / 2 + (p.face || 1) * 18;
+    const c = this.cam; let tx = p.x + p.w / 2 - W / 2 + (p.face || 1) * (p.corre26 > 1 ? 50 : 18);
     if (c.lock !== null) tx = c.lock;
     tx = clamp(tx, 0, this.w * TILE - W);
     // I livelli in verticale seguono anche in altezza.
     if (this.h > 12) { const ty = clamp(p.y + p.h / 2 - H * .56, 0, this.h * TILE - H); if (instant) c.y = ty; else { const d = ty - c.y; if (Math.abs(d) > 10 || p.ground || p.scala) c.y += clamp(d * .08, -4, 4.8); } }
-    if (instant) c.x = tx; else { const d = tx - c.x; c.x += clamp(d * .09, -3.2, 3.2); if (Math.abs(d) < .4) c.x = tx; }
+    if (instant) c.x = tx; else { const d = tx - c.x; const lim = p.corre26 || p.sca26 > 0 ? 5.4 : 3.2; c.x += clamp(d * .09, -lim, lim); if (Math.abs(d) < .4) c.x = tx; }
     if (this.shake > 0) this.shake--;
   }
   view() {
@@ -3236,6 +3240,70 @@ class Seguace {
   regge(wd, c, x, y) { if (c.r) return x > c.r.x + 3 && x < c.r.x + c.r.w - 3; return appoggio(wd, x, y) && wd.fits(x - 5, y, 10, 26); }
 }
 
+// ==== scatto_fx.js ====
+// Quello che ci si lascia dietro correndo a super velocità (0.1.26): parole per Dante, fiamme e note per Beatrice, dignità per Virgilio.
+
+
+const LETTERE26 = 'AAAAHPERMESSO', rosa = ['p', 'y', 'w'];
+function spruzzi26(p, gm, t) {
+  const wd = gm.wd, d = p.face, X = p.cx - d * 8; if (p.ground && t % 5 === 0) wd.part(X, p.feet, -d * .6, -.3 - rnd(.3), 16, { f: 'fumo' }); if (p.ground && t % 11 === 0) sfx('passo26');
+  if (p.who === 'dante') { if (t % 9 === 0) wd.part(X, p.y + 4 + rnd(8), -d * (1 + rnd(.6)), -.5 - rnd(.5), 30, { ch: LETTERE26[(t / 9 | 0) % LETTERE26.length], c: 'y' }); }
+  else if (p.who === 'bea') { if (t % 2 === 0) wd.part(X, p.feet - 2 - rnd(4), -d * (.4 + rnd(.8)), -.5 - rnd(.7), 18, { c: rosa[(t >> 1) % 3], s: 3 }); if (t % 14 === 0) wd.part(X, p.y + 6, -d * .9, -.9, 32, { f: 'nota' }); }
+  else if (t % 20 === 0) wd.part(X, p.y + 2, -d * .8, -.5, 30, { ch: (t / 20 | 0) % 2 ? '…' : '!', c: 'w' });
+}
+
+// ==== scatto.js ====
+// Scatto e super velocità (0.1.26). Due colpetti nella stessa direzione (o il tasto F, o RB): si scatta. Se si tiene premuto, e c'è fiato, si corre a super velocità.
+// Virgilio è pigro: prima protesta, poi corre impettito, meno degli altri, e alla fine ha il fiatone.
+
+
+
+
+// v = velocità dello scatto, d = quanto dura, corsa = super velocità, fiato = quanti passi regge, aspetta = protesta prima di partire
+const SC26 = { dante: { v: 4.3, d: 12, corsa: 3.0, fiato: 300, aspetta: 0 }, bea: { v: 4.9, d: 13, corsa: 3.5, fiato: 340, aspetta: 0 }, virgilio: { v: 3.8, d: 12, corsa: 2.65, fiato: 210, aspetta: 26 } };
+const FINESTRA = 12, CORTO = 9;
+const libero26 = p => !(p.dead || p.low || p.angel > 0 || p.volo || p.scala || p.acqua || p.gancio || p.aereo > 0 || p.martello || p.hurtT > 0 || p.bollo > 0 || p.charge > 4 || p.gallina > 0 || p.lite > 0 || p.piantato > 0 || p.trans || p.auto);
+const dillo26 = (p, gm, k) => { const L = { dante: { via: ['PERMESSOOO!', 'DI CORSA!', 'NON FRENO!'], no: ['HO… IL FIATONE…'] }, bea: { via: ['PIÙ VELOCE!', 'ARRIVO!', 'LEVATEVI!'], no: ['UN ATTIMO…'] }, virgilio: { via: ['VA BENE. CORRO.', 'NESSUNO MI GUARDI.', 'IO. CHE CORRO.'], prima: ['CORRERE? IO?', 'ANCHE QUESTA…', 'IN TOGA?!'], no: ['HO MILLETRECENTO ANNI…'] } }[p.who][k]; if (L) gm.pop(p.cx, p.y - 16, L[Math.floor(rnd(L.length))], { dante: 'o', bea: 'p', virgilio: 'c' }[p.who]); };
+
+// Si chiama a ogni passo, dopo aver letto la direzione: dà la velocità massima di adesso.
+function scatto26(p, gm, dir, m, free) {
+  const S = SC26[p.who]; if (p.fiato26 === undefined) p.fiato26 = 1; if (p.ripo26 > 0) p.ripo26--; if (p.affanno26 > 0) { p.affanno26--; m *= .55; if (p.affanno26 % 22 === 0) gm.wd.part(p.cx + p.face * 7, p.y + 9, p.face * .5, -.3, 24, { f: 'fumo' }); }
+  if (save.noscatto || !free) { p.sca26 = 0; p.corre26 = 0; return m; }
+  // Due colpetti: il primo deve essere corto, il secondo arrivare subito. Chi si aggiusta di un passo non parte per sbaglio.
+  let parte = 0; p.t26 = (p.t26 | 0) + 1; for (const [k, d] of [['left', -1], ['right', 1]]) { if (hit[k]) { if (p.tap26 === d && p.t26 - p.tp26 <= FINESTRA && p.corto26) parte = d; p.tap26 = d; p.tp26 = p.t26; p.corto26 = false; } else if (!pad[k] && p.tap26 === d && !p.corto26 && p.t26 - p.tp26 <= CORTO) p.corto26 = true; }
+  if (hit.scatto) parte = dir || p.face; if (parte && libero26(p) && !(p.ripo26 > 0) && !(p.sca26 > 0) && !(p.affanno26 > 0) && (p.ground || !p.usato26)) {
+    p.sca26 = S.d; p.scaD26 = parte; p.face = parte; p.ripo26 = 24; p.idle = 0; if (!p.ground) p.usato26 = true; p.corre26 = 0; p.prova26 = 0; sfx('scatto26'); gm.wd.part(p.cx - parte * 6, p.feet, -parte * .8, -.2, 16, { f: 'fumo' }); gm.stat('scatti'); gm.comment('scatto');
+  }
+  if (p.ground) p.usato26 = false; const tiene = dir && dir === p.scaD26 && (pad.scatto || pad.left || pad.right);
+  if (p.sca26 > 0) { if (!libero26(p)) { p.sca26 = 0; return m; } p.sca26--; p.vx = p.scaD26 * S.v; if (p.vy > -1) p.vy = Math.min(p.vy, .1); ombra26(p, gm, 1); if (!p.sca26) { p.vx = p.scaD26 * m * 1.1; if (tiene && p.fiato26 > .25) { p.corre26 = 1; p.prova26 = S.aspetta; if (S.aspetta) dillo26(p, gm, 'prima'); else parteCorsa(p, gm); } } return Math.max(m, S.v); }
+  if (p.corre26) {
+    if (!tiene || !libero26(p) || p.hitX || p.fiato26 <= 0) { const finito = p.fiato26 <= 0; p.corre26 = 0; if (finito) { p.fiato26 = 0; p.affanno26 = p.who === 'virgilio' ? 110 : 56; dillo26(p, gm, 'no'); sfx('svanisce'); } return m; }
+    if (p.prova26 > 0) { p.prova26--; if (!p.prova26) parteCorsa(p, gm); return m * .5; }
+    p.corre26++; p.fiato26 = Math.max(0, p.fiato26 - 1 / S.fiato); p.idle = 0; if (Math.abs(p.vx) < S.corsa) p.vx += dir * .16; if (p.corre26 % 3 === 0) ombra26(p, gm, 0); spruzzi26(p, gm, p.corre26); travolge(p, gm, dir);
+    if (p.corre26 % 60 === 0) { const n = save.stat.corsa26 = (save.stat.corsa26 | 0) + 1; if (n === 60) gm.trofeo('razzo26'); } return S.corsa;
+  }
+  if (p.ground && p.fiato26 < 1) p.fiato26 = Math.min(1, p.fiato26 + (p.affanno26 > 0 ? .0006 : .0032)); return m;
+}
+function parteCorsa(p, gm) { sfx('corsa26'); dillo26(p, gm, 'via'); gm.comment('corsa'); gm.wd.shake = Math.max(gm.wd.shake, 4); for (let i = 0; i < 6; i++) gm.wd.part(p.cx - p.face * 8, p.feet - 2, -p.face * (1 + rnd(1.6)), -rnd(1.1), 22, { f: 'fumo' }); if (!save.lette) save.lette = {}; if (!save.lette.corsa26) { save.lette.corsa26 = 1; storeSave(); } }
+// Chi sta davanti vola via. I boss no: quelli fanno male lo stesso.
+function travolge(p, gm, dir) { for (const e of gm.wd.ents) { if (!e.enemy || e.gone || e.boss || e.morto || e.innocuo || (e.ult26 | 0) > gm.t) continue; if (p.x + p.w + 5 > e.x && p.x - 5 < e.x + e.w && p.y + p.h > e.y && p.y < e.y + e.h) { e.ult26 = gm.t + 26; if (e.dolce || !e.hurt) continue; e.hurt(1, dir, gm, 'corsa'); gm.wd.burst(e.x + e.w / 2, e.y + e.h / 2, 5); gm.wd.shake = Math.max(gm.wd.shake, 5); p.fiato26 = Math.min(1, p.fiato26 + .05); } } }
+// Mentre scatta passa attraverso, mentre corre travolge: in tutti e due i casi non si fa male (spine a parte).
+const intoccabile26 = (p, spina) => !spina && (p.sca26 > 0 || p.corre26 > 1 && !(p.prova26 > 0));
+
+// ---------- si vede ----------
+function ombra26(p, gm, forte) { const L = gm.ombre26 || (gm.ombre26 = []); L.push({ f: p.frame(), x: p.cx, y: p.feet + 1, d: p.face < 0, t: forte ? 13 : 9, k: forte ? .5 : .32 }); if (L.length > 9) L.shift(); }
+function dietro26(gm, cx, cy) { const L = gm.ombre26; if (!L || !L.length) return; const a0 = g.globalAlpha; for (const o of L) { o.t--; if (o.t <= 0) continue; g.globalAlpha = o.k * Math.min(1, o.t / 9); sprBody(o.f, o.x - cx, o.y - cy, o.d); } g.globalAlpha = a0; gm.ombre26 = L.filter(o => o.t > 0); }
+// Quanto si piega in avanti: di più nello scatto. Virgilio resta dritto come una colonna.
+const inclina26 = p => p.dead ? 0 : p.sca26 > 0 ? (p.who === 'virgilio' ? .1 : .3) * p.scaD26 : p.corre26 > 1 && !(p.prova26 > 0) ? (p.who === 'virgilio' ? -.07 : .2) * p.face : 0;
+function fiato26(p, X, Y) {
+  const f = p.fiato26; if (f === undefined || f >= 1 || p.dead) return; const w = 22, c = f < .25 ? ((p.anim >> 2) & 1 ? 'r' : 'o') : p.who === 'bea' ? 'p' : p.who === 'dante' ? 'o' : 'c'; rect(X - w / 2 - 1, Y + 3, w + 2, 4, 'k'); rect(X - w / 2, Y + 4, Math.max(0, w * f), 2, c); if (p.affanno26 > 0 && (p.anim >> 3) & 1) text('PUFF', X + 9, Y - 40, 'w', 'k');
+}
+
+Object.assign(VOCI.dante, { scatto: [[1, 'HO IMPARATO A SCATTARE. DA CHI SCAPPA SEMPRE, DICONO.'], [7, 'ERA UNO SCATTO. SEMBRAVA UNO SPAVENTO.']], corsa: [[5, 'NON SO FRENARE! NON SO FRENAAARE!'], [1, 'IL NASO ARRIVA PRIMA. POI ARRIVO IO.'], [7, 'SE SVENGO ADESSO, ARRIVO LO STESSO!']] });
+Object.assign(VOCI.bea, { scatto: [[1, 'TROPPO LENTI. TUTTI.'], [5, 'SI CHIAMA ENTRATA DI SCENA.']], corsa: [[5, 'QUESTA È VELOCITÀ DA METALLO!'], [1, 'IN PARADISO ERA VIETATO CORRERE. APPUNTO.'], [2, 'L\'AUREOLA STIA DIETRO, SE RIESCE.']] });
+Object.assign(VOCI.virgilio, { scatto: [[2, 'UN PASSO SVELTO. NON ESAGERIAMO.'], [6, 'IL REGOLAMENTO PARLAVA DI PASSEGGIATA.']], corsa: [[2, 'IO CORRO. SCRIVETELO. È LA PRIMA VOLTA DAL 19 AVANTI CRISTO.'], [6, 'LA TOGA NON È OMOLOGATA PER QUESTO.'], [4, 'SE MI VEDE OMERO SONO FINITO.']] });
+TROFEI.push(['razzo26', 'FUORI ORARIO', 'CORRI A SUPER VELOCITÀ PER UN MINUTO IN TUTTO', 'icone/stivali']);
+
 // ==== actors.js ====
 // Protagonisti, nemici, oggetti e proiettili.
 
@@ -3264,8 +3332,9 @@ class Seguace {
 
 
 
+
 const HERO = {
-  dante: { w: 10, h: 27, max: 1.5, acc: .1, fric: .14, jump: -4.4, up: .19, down: .3, cut: .5, dbl: 0 },
+  dante: { w: 10, h: 27, max: 1.5, acc: .1, fric: .14, jump: -4.55, up: .19, down: .3, cut: .5, dbl: 0 },
   bea: { w: 10, h: 28, max: 1.85, acc: .14, fric: .16, jump: -4.4, up: .19, down: .3, cut: .5, dbl: -3.9 },
   virgilio: { w: 10, h: 27, max: 1.35, acc: .09, fric: .13, jump: -4.4, up: .19, down: .28, cut: .5, dbl: 0 },
 };
@@ -3310,6 +3379,7 @@ class Player {
       else if (this.low && (!D || !this.ground) && this.canStand()) this.setLow(false);
       let dir = (R ? 1 : 0) - (L ? 1 : 0), m = this.max * (this.auto ? .8 : 1) * MODI.corsa * (this.gallina > 0 ? 1.15 : 1);
       if (this.low) { m = .72; if (this.who === 'virgilio' && dir) { this.face = dir; dir = 0; gm.comment('striscia'); } else if (dir) { if (this.anim % 16 === 0) sfx('struscia'); if (!gm.tunnel && wd.low(Math.floor(this.cx / 16), Math.floor((this.feet - 20) / 16))) { gm.tunnel = true; gm.stat('cunicoli'); gm.comment('cunicolo'); } } }
+      m = scatto26(this, gm, dir, m, free);
       if (dir) { frenata(this, gm, dir); this.face = dir; this.vx += dir * this.acc * (this.vx * dir < 0 ? 2 : 1) * (scivola(this, gm) ? .5 : 1); this.vx = clamp(this.vx, -m, m); this.idle = 0; }
       else { this.vx = Math.abs(this.vx) < this.fric * (scivola(this, gm) ? .16 : 1) ? 0 : this.vx - sign(this.vx) * this.fric * (scivola(this, gm) ? .16 : this.ground ? 1 : .5); this.idle++; }
       if (free && pad.up && this.ground && !dir && !this.low) { this.look = true; this.idle = 0; }
@@ -3324,7 +3394,7 @@ class Player {
           else this.buf = 0;
         } else if ((this.dbl && this.jumps < 1) || T.salti) { this.vy = (this.dbl || -3.9) * MODI.salto; this.jumps++; this.buf = 0; this.spin = 24; sfx('doppio'); for (let i = 0; i < 5; i++) wd.part(this.cx + rnd(10) - 5, this.feet, rnd(1) - .5, .6 + rnd(1), 18, { f: 'piuma' }); }
       }
-      if (this.vy < -1 && !AH && !this.bounced && free) this.vy *= this.cut;
+      if (this.vy < -1 && !AH && !this.bounced && free) this.vy *= save.secco26 ? this.cut : .86;
       if (free) { const t18 = this.throwT; this.attack(); if (this.throwT > t18) this.m18 = mira(this); if (hit.c) this.swap(); }
     }
     if (this.vy >= 0) this.bounced = false;
@@ -3452,7 +3522,7 @@ class Player {
 
   // ---------- danni ----------
   hurt(n, dir, spike) {
-    if (this.inv > 0 || this.dead || this.gm.over || save.trucchi.eterno) return; if (spike) this.gm.chi = 'spine'; if (this.gm.scudoAmico && this.gm.scudoAmico(this)) return;
+    if (this.inv > 0 || this.dead || this.gm.over || save.trucchi.eterno || intoccabile26(this, spike)) return; if (spike) this.gm.chi = 'spine'; if (this.gm.scudoAmico && this.gm.scudoAmico(this)) return;
     if (this.shield) { this.shield = false; this.inv = 70; sfx('svanisce'); this.gm.wd.burst(this.cx, this.cy, 8, 'foglia'); return; }
     if (this.guard > 0) { this.guard--; if (!this.guard) this.guardT = 0; this.inv = 60; sfx('luce'); this.gm.wd.burst(this.cx, this.cy, 8); return; }
     this.gm.hits++; this.gm.dannoT = this.gm.t; if (!save.easy && !save.trucchi.cuori) this.hp -= n;
@@ -3527,7 +3597,7 @@ class Player {
     if (this.lite > 0) { drawLite(this, X - 8, Y); return; } if (this.invis > 0 && !this.dead) { if (this.invis < 90 && (this.invis >> 2) & 1) { /* sta per finire */ } else g.globalAlpha = .38; } if (this.inv > 0 && !this.dead && !this.angel && this.swapT === 0 && !this.hurtT && (this.inv >> 3) & 1) g.globalAlpha = .5; sottoEroe(this, X, Y); capelli(this, this.gm, X, Y, flip);
     const lv = this.charge > 0 ? this.level() : 0, tint = lv && (this.anim >> 2) & 1 ? (B ? [PAL.y, PAL.o, PAL.w][lv - 1] : this.charge >= 30 ? PAL.y : null) : this.hurtT > 16 && !this.dead ? PAL.w : null;
     if (f.endsWith('/gira')) { const k = (this.spin >> 2) & 3; const [a] = frameSize(f); spr(f, X - (a >> 1), Y - 30, k === 1 || k === 2 ? !flip : flip, tint, k >= 2); }
-    else if (this.nudo && this.who === 'dante' && !tint && !suMisura('dante')) spoglio(f, X, Y, flip); else if (tint || !rovinato(this, f, X, Y, flip)) sprBody(f, X, Y, flip, tint); codaViva25(null);
+    else if (this.nudo && this.who === 'dante' && !tint && !suMisura('dante')) spoglio(f, X, Y, flip); else { const in26 = inclina26(this); if (in26) { g.save(); g.transform(1, 0, -in26, 1, in26 * Y, 0); } if (tint || !rovinato(this, f, X, Y, flip)) sprBody(f, X, Y, flip, tint); if (in26) g.restore(); } codaViva25(null);
     if (MODI.testa > 1) testona(f, X, Y, flip, tint); drawBollo(this, X, Y); g.globalAlpha = 1; if (this.gm.cappello && !this.low && !this.dead) spr('icone/giullare', X - 10, Y - (B ? 42 : 38) + ((this.anim >> 3) & 1 && Math.abs(this.vx) > .3 ? 1 : 0), flip); sopraEroe(this, X, Y);
     orbite9(this, X, Y - 16, this.anim, 1);
     segnoCarica(this, X, Y); drawAbilita(this, X, Y); if (this.suT > 0) this.suT--;
@@ -3536,7 +3606,7 @@ class Player {
       for (let i = 0; i < n; i++) rect(X - wT / 2 + i * 16, Y - 47, clamp((this.charge - i * 30) / 30, 0, 1) * 15, 3, 'yow'[i]);
       if (B) { const ic = 'scena/chitarra' + ['r', 'f', 'a'][lv - 1], [q, h] = frameSize(ic); spr(ic, X - (q >> 1), Y - 52 - h + ((this.anim >> 3) & 1)); }
     }
-    if (this.angel > 0) { rect(X - 17, Y - 52, 34, 4, 'k'); rect(X - 16, Y - 51, 32 * this.angel / 660, 2, (this.anim >> 2) & 1 ? 'y' : 'w'); }
+    fiato26(this, X, Y); if (this.angel > 0) { rect(X - 17, Y - 52, 34, 4, 'k'); rect(X - 16, Y - 51, 32 * this.angel / 660, 2, (this.anim >> 2) & 1 ? 'y' : 'w'); }
   }
 }
 
@@ -3663,8 +3733,8 @@ class Plat {
 class Vanish {
   constructor(s) { this.plat = true; this.s = s; this.x = s.x - 8; this.y = s.y - 14; this.w = 32; this.h = 8; this.dx = this.dy = 0; this.t = -1; this.gone = false; }
   onRide() { if (this.t < 0) { this.t = 0; sfx('svanisce'); } }
-  step(gm) { if (this.t >= 0) { this.t++; if (this.t === 46) { this.gone = true; gm.wd.part(this.x + 16, this.y + 5, 0, 0, 14, { f: 'fumo' }); } if (this.t > 150) { this.t = -1; this.gone = false; } } }
-  draw(gm, cx, cy) { if (this.gone) return; const j = this.t > 0 && this.t < 46 ? (this.t >> 1) & 1 : 0; spr(this.t > 26 && (this.t >> 2) & 1 ? 'nuvola2' : 'nuvola', this.x - cx + j, this.y - 2 - cy); }
+  step(gm) { if (this.t >= 0) { this.t++; if (this.t === (save.duri26 ? 46 : 84)) { this.gone = true; gm.wd.part(this.x + 16, this.y + 5, 0, 0, 14, { f: 'fumo' }); } if (this.t > 180) { this.t = -1; this.gone = false; } } }
+  draw(gm, cx, cy) { if (this.gone) return; const j = this.t > 30 && this.t < 84 ? (this.t >> 1) & 1 : 0; spr(this.t > 50 && (this.t >> 2) & 1 ? 'nuvola2' : 'nuvola', this.x - cx + j, this.y - 2 - cy); }
 }
 // ---------- arredi con funzione ----------
 class Prop {
@@ -3693,7 +3763,7 @@ const DECO = { C: 'scena/colonna', k: 'scena/cespuglio', a: 'scena/albero', R: '
 // ---------- guide: chi spiega i comandi ----------
 class Guida {
   constructor(s, gm) { this.k = 'A'; this.s = s; this.x = s.x; this.y = s.y; this.w = 1; this.h = 1; this.t = Math.floor(s.x); this.info = (gm.def.guide || [])[s.gui] || null; }
-  step(gm) { this.t++; const p = gm.p, d = Math.abs(p.cx - this.x); this.near = d < 30 && !p.dead && p.feet > this.y - 60; if (this.near && this.info) { if (!this.s.letta) { this.s.letta = true; gm.stat('guide'); } if (!gm.apriGuida(this.info, 'g' + gm.def.id + this.s.gui) && hit.up && p.ground && gm.control && !gm.scheda) { hit.up = false; gm.mostraGuida(this.info); } } }
+  step(gm) { this.t++; const p = gm.p, d = Math.abs(p.cx - this.x); this.near = d < 30 && !p.dead && p.feet > this.y - 60; if (this.near && this.info) { if (!this.s.letta) { this.s.letta = true; gm.stat('guide'); } if (!gm.apriGuida(this.info, 'g' + gm.def.id + this.s.gui) && colpettoSu() && p.ground && gm.control && !gm.scheda) gm.mostraGuida(this.info); } }
   draw(gm, cx, cy) {
     const b = Math.round(Math.sin(this.t * .06) * 3), X = this.x - cx, Y = this.y - cy - 30 + b; if (X < -40 || X > W + 40) return;
     spr('nuvola', X - 16, Y + 1); sprFeet(gm.def.guidaSpr + ((this.t >> 4) & 1), X, Y + 5, gm.p.cx > this.x);
@@ -4616,6 +4686,7 @@ const ariaS = (id, t, cx, cy) => { pulviscolo(true); aria(id, t, cx, cy, true); 
 
 
 
+
 const app = { scene: null, next: null, t: 0, out: 0, ui: 'menu' };
 // Ogni passaggio ha il suo sipario: piume in Paradiso, fiamme all'Inferno, pagina che si gira fuori dai livelli.
 function sipario() { const s = app.scene, d = s && s.def; if (!d) return s && s.cinema ? 'buio' : 'pagina'; return d.biome === 'paradiso' ? 'piume' : d.penna || d.biome === 'limbo' ? 'pagina' : d.biome === 'lussuria' ? 'cuori' : 'fiamme'; }
@@ -4795,7 +4866,7 @@ class Play {
   // i = numero del cerchio, oppure la descrizione di un livello in più (PLUS, pacchetti, stanze dei libri).
   constructor(i, o = {}) {
     this.tappa = o.tappa || 0; let D = this.tappa ? tappa(i, this.tappa) : typeof i === 'number' ? LEVELS[i] : i; if (D.scegli) D = D.scegli(); if (!this.tappa) D = arreda(conOspiti(D)); this.i = typeof i === 'number' ? i : -1; this.sfida = o.sfida || null; this.torna = o.torna || null; if (D.solaArena) o.arena = true; this.def = o.arena ? { ...D, map: D.arena, arenaRun: true, bg: D.bgArena || D.bg, biome: D.biomeArena || D.biome } : D; if (o.arena && typeof i === 'number' && !save.interi && hasFrame('sfondi/' + D.id + '3')) this.def = { ...this.def, bg: 'sfondi/' + D.id + '3', strato: '' }; this.base = D; if (!D.solo && !D.stanza && !D.palestra && D.hero !== 'bea' && save.level >= 3 && save.hero === 'bea') this.def = { ...this.def, hero: 'bea', alt: true };
-    this.colpi = 0; this.poteri = 0; this.cadute = 0; this.foto = null; this.chi = ''; this.dannoT = 0; this.ritmo = 1; this.aiuti = 0; this.svenuto = 0; this.noia = 0; this.taglio = null; this.domanda = null; this.ciacco = null; this.tempoS = D.stanza ? 1200 : 0; this.t0 = save.faints;
+    this.colpi = 0; this.poteri = 0; this.cadute = 0; this.foto = null; this.chi = ''; this.dannoT = 0; this.ritmo = 1; this.aiuti = 0; this.svenuto = 0; this.noia = 0; this.taglio = null; this.domanda = null; this.ciacco = null; this.tempoS = this.tempoM = D.stanza ? (D.sogno ? 2700 : 1500) : 0; this.t0 = save.faints;
     this.arena = !!o.arena; this.carry = o.carry; this.t = 0; this.hits = 0; this.kills = 0; this.stop = 0; this.flash = 0; this.pops = []; this.control = true; this.pause = null; this.talk = null;
     this.obol = false; this.over = false; this.boss = null; this.score = (o.carry && o.carry.score) || 0; this.combo = 0; this.comboT = 0; this.fac = null; this.guida = null; this.guidaT = 0; this.ult = {}; this.facT = 0; this.build(null); app.ui = 'gioco'; if (o.carry) { this.hits = o.carry.hits || 0; for (const k of ['kills', 'cadute', 'poteri', 'foto', 'aiuti', 't0', 'svenuto']) if (o.carry[k] !== undefined) this[k] = o.carry[k]; } this.dopo9 = o.dopo; preparaOb(this); scegliTaglia(this);
   }
@@ -4952,7 +5023,7 @@ class Play {
     pulviscolo(true); for (const e of wd.ents) if (!(e.deco || e.k || e.trig) && !e.gone) disegnaE(this, e, cx, cy); pulviscolo(false);
     if (this.boss && !this.boss.pass) this.boss.draw(cx, cy);
     if (this.vis) sprBody('virgilio/lanterna', this.vis.x - cx, this.vis.y - cy + 1, true);
-    drawFantasma(this, cx, cy); if (this.trans) this.drawTrans(cx, cy); else if (this.entrata) this.drawEntrata(cx, cy); else if (this.corsa) drawCorsa(this, cx, cy); else { const G = gigante(this), sella = mezzo(this) ? mezzo(this).su || 0 : 0; if (sella) { g.save(); g.translate(0, -sella); } if (G > 1) { nitidi(1); g.save(); const X = p.cx - cx, Y = p.feet - cy; g.translate(X, Y); g.scale(G, G); g.translate(-X, -Y); } if (!(p.nasc9 > 0)) p.draw(cx, cy); if (G > 1) { g.restore(); nitidi(0); } if (sella) g.restore(); drawMezzo(this, cx, cy); }
+    drawFantasma(this, cx, cy); dietro26(this, cx, cy); if (this.trans) this.drawTrans(cx, cy); else if (this.entrata) this.drawEntrata(cx, cy); else if (this.corsa) drawCorsa(this, cx, cy); else { const G = gigante(this), sella = mezzo(this) ? mezzo(this).su || 0 : 0; if (sella) { g.save(); g.translate(0, -sella); } if (G > 1) { nitidi(1); g.save(); const X = p.cx - cx, Y = p.feet - cy; g.translate(X, Y); g.scale(G, G); g.translate(-X, -Y); } if (!(p.nasc9 > 0)) p.draw(cx, cy); if (G > 1) { g.restore(); nitidi(0); } if (sella) g.restore(); drawMezzo(this, cx, cy); }
     drawNascosti(this, cx, cy); acquaSopra(this, cx, cy); drawVelo(this, cx, cy); drawAmico(this, cx, cy); drawCarriola(this, cx, cy); drawStrade(this, cx, cy); drawTerzineSopra(this, cx, cy); drawMaestro(this, cx, cy); dettiFinestre(this); drawTocchi(this, cx, cy); drawSegreti(this, cx, cy); drawTaglia(this, cx, cy); if (this.soloFoto) { drawSopra(this, cx, cy); pulviscolo(true); drawShots(this, cx, cy); pulviscolo(false); wd.drawParts(); ariaS(this.def.id, wd.t, cx, cy); return; } drawGelo(this, cx, cy); drawSpeciale(this, cx, cy); drawSopra(this, cx, cy); pulviscolo(true); drawShots(this, cx, cy); pulviscolo(false); wd.drawParts(); ariaS(this.def.id, wd.t, cx, cy);
     if (superG()) { luceS(this, cx, cy); primoPianoS(this, cx); veloS(); }
     if (wd.darkA > .1) { const V = p.who === 'virgilio', L = [[p.cx - cx, p.cy - cy, V ? 104 : 44]]; if (p.partner === 'virgilio' && p.trail[0]) L.push([p.trail[0].x - cx, p.trail[0].y - 20 - cy, 40]); { const l = luceAmico(this); if (l) L.push([l[0] - cx, l[1] - cy, 62]); } for (const s of wd.shots) L.push([s.x + 5 - cx, s.y + 5 - cy, 14]); darkness(L, wd.darkA); }
@@ -4989,7 +5060,7 @@ class Play {
     if (this.boss && p.partner === 'virgilio') { rect(156, 16, 18, 4, 'k'); rect(157, 17, 16, 2, 'd'); rect(157, 17, Math.round(16 * this.noia), 2, this.noia > .8 && (this.t >> 3) & 1 ? 'w' : 'c'); }
     const vn = this.def.treno ? 0 : this.avvento || Math.sign(this.wd.vento); if (vn && ((this.t >> 3) & 1 || !this.avvento)) { const f = vn > 0 ? '>' : '<'; rect(132, 20, 56, 11, 'k'); text('VENTO', vn > 0 ? 136 : 146, 22, this.avvento ? 'y' : 'p'); for (let i = 0; i < 4; i++) { const X = vn > 0 ? 178 + i : 142 - i; rect(X, 22 + i, 1, 8 - i * 2, 'w'); } }
     if (this.sfida) { const s = 'DA BATTERE ' + this.sfida.p; rect(W - s.length * 8 - 4, 18, s.length * 8 + 4, 10, 'k'); text(s, W - s.length * 8 - 2, 19, this.score > this.sfida.p ? 'g' : 'p'); }
-    if (this.def.stanza) { const q = Math.max(0, this.tempoS / 1200); rect(60, H - 13, 200, 10, 'k'); rect(61, H - 12, 198, 8, 'w'); rect(62, H - 11, Math.round(196 * q), 6, q < .25 && (this.t >> 2) & 1 ? 'r' : 'u'); }
+    if (this.def.stanza) { const q = Math.max(0, this.tempoS / (this.tempoM || 1200)); rect(60, H - 13, 200, 10, 'k'); rect(61, H - 12, 198, 8, 'w'); rect(62, H - 11, Math.round(196 * q), 6, q < .25 && (this.t >> 2) & 1 ? 'r' : 'u'); }
     if (barando()) { rect(0, H - 9, 58, 9, 'k'); text('TRUCCHI', 1, H - 8, 'p'); }
     if (this.obol) { rect(x + 56, 3, 9, 10, 'o'); rect(x + 57, 4, 7, 8, 'y'); }
     // Compagno di squadra.
@@ -5256,7 +5327,7 @@ function applicaTesti() {
   FAINT_LINES.push(...(S.length ? S : SVENI_VERI)); montaSuoni(U);
 }
 // ---------- opzioni ----------
-const OPZ_BASE = { codaferma: false, nometeo: false, norisate: false, nofantasma: false, nospot: false, noorme: false, colori23: '', nasov: '', misura: '', misuraP: '', noepoche: false, nominuto: false, noscontrino: false, nobolletta: false, noreclami: false, nofigo: false, consumo: false, novibterra: false, luci: '', nodavanti: false, leggera: 1, nointro9: false, barra: '', vestebar: '', skin: '', pad: 'classico', nopassi: false, nofacce: false, vestitirotti: false, nofinestre: false, nolunghe: false, nostorie: false, notavole: false, nonatura: false, nocoro: false, noremix: false, svenimento: '',  nofreccia: false, contorni: 1, percorso: 1, nozoom: false, nosogni: false, interi: 0, pad: '', padfx: 1, testi: '', legenda: 1, sp: {}, nonovita: false, fissa: false, nopiani: false, noombre: false, nopunk: false, mus: 4, fx: 4, mute: false, fill: false, frame: true, scan: false, still: false, vib: true, easy: false, grado: 2, grafica: 8, logo: '', schede: 1 };
+const OPZ_BASE = { noscatto: false, duri26: false, secco26: false, codaferma: false, nometeo: false, norisate: false, nofantasma: false, nospot: false, noorme: false, colori23: '', nasov: '', misura: '', misuraP: '', noepoche: false, nominuto: false, noscontrino: false, nobolletta: false, noreclami: false, nofigo: false, consumo: false, novibterra: false, luci: '', nodavanti: false, leggera: 1, nointro9: false, barra: '', vestebar: '', skin: '', pad: 'classico', nopassi: false, nofacce: false, vestitirotti: false, nofinestre: false, nolunghe: false, nostorie: false, notavole: false, nonatura: false, nocoro: false, noremix: false, svenimento: '',  nofreccia: false, contorni: 1, percorso: 1, nozoom: false, nosogni: false, interi: 0, pad: '', padfx: 1, testi: '', legenda: 1, sp: {}, nonovita: false, fissa: false, nopiani: false, noombre: false, nopunk: false, mus: 4, fx: 4, mute: false, fill: false, frame: true, scan: false, still: false, vib: true, easy: false, grado: 2, grafica: 8, logo: '', schede: 1 };
 function applyOpz() { setVol(save.mus, save.fx); setMute(save.mute); mettiColori(); if (app.fit) app.fit(); }
 // Opzioni in quattro pagine con righe alte, comode anche col dito.
 const PAG_OPZ = ['SCHERMO', 'SUONO', 'GIOCO', 'PAD', 'TASTI'];
@@ -5275,7 +5346,7 @@ class Options {
   }
   scene9() { const si = (n, k) => ({ n, v: () => save[k] ? 'NO' : 'SÌ', f: () => { save[k] = !save[k]; } }); return [{ n: 'TORNA INDIETRO', forte: 1, f: () => { this.make(); this.i = 0; } }, si('CAMMINATE COL CARATTERE', 'nopassi'), si('FACCE CHE REAGISCONO', 'nofacce'), si('CODA DI BEATRICE AL VENTO', 'codaferma'), { n: 'VESTITI CHE SI ROVINANO', v: () => save.vestitirotti ? 'SÌ' : 'NO', f: () => { save.vestitirotti = !save.vestitirotti; } }, si('FINESTRE ABITATE', 'nofinestre'), si('COSE DAVANTI (SUPER 2.5D)', 'nodavanti'), { n: 'SUPER PIÙ LEGGERA SE FATICA', v: () => save.leggera === 0 ? 'NO' : 'SÌ', f: () => { save.leggera = save.leggera === 0 ? 1 : 0; mettiLeggera(0); } }, si('OMBRE LUNGHE', 'nolunghe'), si('IMPRONTE CHE RESTANO', 'noorme'), si('STORIA A PUNTATE', 'nostorie'), si('TAVOLE A FUMETTI', 'notavole'), si('SUONI DELLA NATURA', 'nonatura'), si('CORO DEI NEMICI', 'nocoro'), si('REMIX DEI LIVELLI', 'noremix')]; }
   risate9() { const si = (n, k) => ({ n, v: () => save[k] ? 'NO' : 'SÌ', f: () => { save[k] = !save[k]; } }); return [{ n: 'TORNA INDIETRO', forte: 1, f: () => { this.make(); this.i = 0; } }, si('LA GRAFICA IMPAZZISCE', 'noepoche'), si('REGOLA DEL MINUTO', 'nominuto'), si('SCONTRINO DEI DANNI', 'noscontrino'), si('BOLLETTA DELLA LANTERNA', 'nobolletta'), si('UFFICIO RECLAMI', 'noreclami'), si('PREVISIONI DEL TEMPO', 'nometeo'), si('RISATE REGISTRATE', 'norisate'), si('IL TUO FANTASMA', 'nofantasma'), { n: 'CANCELLA I FANTASMI', f: () => { cancella23(); this.dico('SVANITI!'); } }, si('INTERMEZZI FRA LE TAPPE', 'nospot'), si('DANTE FA IL FIGO', 'nofigo'), si('IL TERRENO VIBRA', 'novibterra'), { n: 'TASTI CHE SI CONSUMANO', v: () => save.consumo ? 'SÌ' : 'NO', f: () => { save.consumo = !save.consumo; } }, { n: 'RIFAI I TASTI NUOVI', f: () => { save.usura = {}; this.dico('COME NUOVI!'); } }]; }
-  aiuti9() { const s0 = (n, k) => ({ n, v: () => save[k] === 0 ? 'NO' : 'SÌ', f: () => { save[k] = save[k] === 0 ? 1 : 0; } }), si = (n, k) => ({ n, v: () => save[k] ? 'NO' : 'SÌ', f: () => { save[k] = !save[k]; } }); return [{ n: 'TORNA INDIETRO', forte: 1, f: () => { this.make(); this.i = 0; } }, { n: 'APRI LA GUIDA', f: () => { const me = this; go(() => new app.Guida(() => me)); } }, si('FRECCIA SE TI PERDI', 'nofreccia'), s0('CONTORNO D\'ORO', 'contorni'), s0('STRISCIA DEL PERCORSO', 'percorso'), si('ZOOM «PER UN PELO»', 'nozoom'), si('SOGNI QUANDO SVIENI', 'nosogni')]; }
+  aiuti9() { const s0 = (n, k) => ({ n, v: () => save[k] === 0 ? 'NO' : 'SÌ', f: () => { save[k] = save[k] === 0 ? 1 : 0; } }), si = (n, k) => ({ n, v: () => save[k] ? 'NO' : 'SÌ', f: () => { save[k] = !save[k]; } }); return [{ n: 'TORNA INDIETRO', forte: 1, f: () => { this.make(); this.i = 0; } }, { n: 'APRI LA GUIDA', f: () => { const me = this; go(() => new app.Guida(() => me)); } }, si('SCATTO E SUPER VELOCITÀ', 'noscatto'), si('BORDI GENTILI NEI SALTI', 'duri26'), si('SALTO PIENO COL COLPETTO', 'secco26'), si('FRECCIA SE TI PERDI', 'nofreccia'), s0('CONTORNO D\'ORO', 'contorni'), s0('STRISCIA DEL PERCORSO', 'percorso'), si('ZOOM «PER UN PELO»', 'nozoom'), si('SOGNI QUANDO SVIENI', 'nosogni')]; }
   get r() { return this.P[this.pg]; }
   get su9() { const n = this.r.length; return n <= 9 ? 0 : clamp(Math.min(this.i, n - 1) - 5, 0, n - 9); }
   dico(s) { this.ok = { s, t: 90 }; }
@@ -5753,7 +5824,7 @@ class Oroscopo {
   draw() { spr('sfondi/stelle', 0, 0); const o = this.o, t = this.t, n = SEGNI.indexOf(o.segno), P = Array.from({ length: 7 }, (_, i) => [96 + ((n * 37 + i * 53) % 130), 44 + ((n * 29 + i * 41) % 44)]); P.forEach(([x, y], i) => { if (i && t > i * 8) { const [a, b] = P[i - 1], m = 14; for (let k = 0; k < m; k++) rect(a + (x - a) * k / m, b + (y - b) * k / m, 1, 1, 'c'); } if (t > i * 8) spr('scintilla' + ((t >> 4) + i & 1), x - 4, y - 4); }); textC('OROSCOPO INFERNALE', 10, 'y', 'k'); textC(o.segno, 26, 'w', 'k'); panel(20, 100, 280, 66, 'y', 'n'); wrap('«' + o.fato + '»', 32).forEach((s, i) => textC(s, 108 + i * 10, 'e')); if (t > 50) { textC('OGGI: ' + o.eff[0], 132, 'c'); wrap(o.eff[1], 33).forEach((s, i) => textC(s, 144 + i * 10, 'w')); } sprBody('virgilio/' + (t % 200 > 150 ? 'schifo' : 'vergogna'), 26, 98); }
 }
 // ---------- 15. titoli di coda giocabili ----------
-const NOMI = [['UN GIOCO DI', 'l'], ['ADONIS GAGLIARDI', 'y'], ['(ADONIS4U)', 'y'], [''], ['IDEA, STORIA E REGIA', 'l'], ['ADONIS4U', 'w'], [''], ['CODICE, LIVELLI E MUSICA', 'l'], ['CLAUDE', 'w'], [''], ['ILLUSTRAZIONI DI PARTENZA', 'l'], ['HIGGSFIELD', 'w'], [''], ['CON', 'l'], ['DANTE, NEL RUOLO DI DANTE', 'r'], ['BEATRICE, CHITARRA E GUAI', 'p'], ['VIRGILIO, SOTTO CONTRATTO', 'c'], [''], ['E CON', 'l'], ['SAN PIETRO, AL TELEFONO', 'w'], ['LE TRE FIERE, A TURNO', 'w'], ['CARONTE, IN SCIOPERO', 'w'], ['MINOSSE, SPORTELLO TRE', 'w'], ['I DUE AMANTI, LITIGANO', 'w'], ['CERBERO, TRE ATTORI', 'w'], [''], ['IL GATTO', 'o'], ['NON HA FIRMATO', 'l'], [''], ['NESSUN POETA È STATO', 'l'], ['MALTRATTATO. TRANNE UNO.', 'l'], [''], ['GRAZIE!', 'y']];
+const NOMI = [['UN GIOCO DI', 'l'], ['ADONIS4U', 'y'], [''], ['IDEA, STORIA E REGIA', 'l'], ['ADONIS MICKAEL GAGLIARDI', 'w'], [''], ['CON', 'l'], ['DANTE, NEL RUOLO DI DANTE', 'r'], ['BEATRICE, CHITARRA E GUAI', 'p'], ['VIRGILIO, SOTTO CONTRATTO', 'c'], [''], ['E CON', 'l'], ['SAN PIETRO, AL TELEFONO', 'w'], ['LE TRE FIERE, A TURNO', 'w'], ['CARONTE, IN SCIOPERO', 'w'], ['MINOSSE, SPORTELLO TRE', 'w'], ['I DUE AMANTI, LITIGANO', 'w'], ['CERBERO, TRE ATTORI', 'w'], [''], ['IL GATTO', 'o'], ['NON HA FIRMATO', 'l'], [''], ['NESSUN POETA È STATO', 'l'], ['MALTRATTATO. TRANNE UNO.', 'l'], [''], ['GRAZIE!', 'y']];
 class Titoli {
   constructor(torna) { this.torna = torna || (() => new Title()); this.t = 0; this.x = 160; this.vx = 0; this.face = 1; this.S = []; this.M = []; this.n = 0; this.y = 0; app.ui = 'gioco'; play('gola'); this.R = NOMI.map(([s, c], i) => ({ s: s || '', c, y: H + i * 16, hp: 2, x: 160 })); }
   tap() { return true; }
@@ -9193,15 +9264,17 @@ const SOGNI = [join([`
 ......=====.....o......$..$...
 ##############################
 ##############################`])];
-const sognoNuovo = () => ({ ...SOGNO, map: SOGNI[Math.floor(rnd(SOGNI.length))] });
-const SOGNO = { id: 'sogno', name: 'IL SOGNO DELLO SVENUTO', sub: 'VENTI SECONDI DI PACE', hero: 'dante', biome: 'silenzio', bg: 'sfondi/sogno', music: 'bagliori', plat: 'nuvola', extra: true, stanza: true, sogno: true, map: SOGNI[0], signs: [], guide: [], balla: ['comparse/pecora', 'comparse/gufo'], serve: s => (s.stat.sogni | 0) > 0, come: 'SVIENI. CON UN PO\' DI FORTUNA, SOGNI' };
+// Nuvole larghe una casella in più per parte, e più basse: in un sogno non si deve soffrire (0.1.26).
+const larghe26 = m => m.split('\n').map(r => { const q = [...r]; for (let i = 0; i < r.length; i++) if (r[i] === '=') for (const d of [-1, 1]) if (q[i + d] === '.' && r[i + d] === '.') q[i + d] = '='; return q.join(''); }).join('\n');
+const sognoNuovo = () => { const m = SOGNI[Math.floor(rnd(SOGNI.length))]; return { ...SOGNO, map: Array.isArray(m) ? m.map(larghe26) : larghe26(m) }; };
+const SOGNO = { id: 'sogno', name: 'IL SOGNO DELLO SVENUTO', sub: 'SI SALTA ANCHE IN ARIA', hero: 'dante', biome: 'silenzio', bg: 'sfondi/sogno', music: 'bagliori', plat: 'nuvola', extra: true, stanza: true, sogno: true, map: SOGNI[0], signs: [], guide: [], balla: ['comparse/pecora', 'comparse/gufo'], serve: s => (s.stat.sogni | 0) > 0, come: 'SVIENI. CON UN PO\' DI FORTUNA, SOGNI' };
 PLUS.push(SOGNO);
 const PENSIERI = ['LAURA? NO, QUELLA È DI PETRARCA.', 'STO VOLANDO! …HO CHIUSO IL GAS?', 'BEATRICE MI SORRIDE. È UN SOGNO.', 'SONO IN MUTANDE ALLA LEZIONE DI BRUNETTO.', 'IL MIO LIBRO È PRIMO IN CLASSIFICA!'];
 function vaiAlSogno(gm) { // true se stavolta si sogna
   if (gm.arena || gm.def.stanza || gm.def.extra || save.nosogni || gm.sognato || Math.random() > (save.stat.sogni ? .22 : .5)) return false; gm.sognato = true; save.stat.sogni = (save.stat.sogni | 0) + 1; annota('sogno', gm); storeSave(); trofeo('sogno'); return true;
 }
 function passoSogno(gm) { // aria densa: si cade piano e si può saltare anche a mezz'aria
-  if (!gm.def.sogno) return; const p = gm.p; if (p.vy > 1.3) p.vy = 1.3; if (!p.ground && hit.a && (p.salti9 | 0) < 3) { p.salti9 = (p.salti9 | 0) + 1; p.vy = -3.4; p.bounced = true; hit.a = false; p.buf = 0; sfx('plin'); for (let i = 0; i < 5; i++) gm.wd.part(p.cx + rnd(12) - 6, p.feet, rnd(1) - .5, .5, 24, { f: 'piuma' }); } if (p.ground) p.salti9 = 0; if (gm.t === 40) gm.pop(p.cx, p.y - 14, 'ZZZ…', 'c'); if (gm.t === 90) gm.pop(p.cx, p.y - 18, PENSIERI[(save.stat.sogni | 0) % PENSIERI.length], 'w'); if (gm.t % 40 === 0) gm.wd.part(gm.wd.cam.x + rnd(W), gm.wd.cam.y + H - 6, rnd(.4) - .2, -.6, 160, { ch: 'Z', c: 'c' });
+  if (!gm.def.sogno) return; const p = gm.p; if (p.vy > 1.3) p.vy = 1.3; if (!p.ground && hit.a && (p.salti9 | 0) < 4) { p.salti9 = (p.salti9 | 0) + 1; p.vy = -3.4; p.bounced = true; hit.a = false; p.buf = 0; sfx('plin'); for (let i = 0; i < 5; i++) gm.wd.part(p.cx + rnd(12) - 6, p.feet, rnd(1) - .5, .5, 24, { f: 'piuma' }); } if (p.ground) p.salti9 = 0; if (gm.t === 40) gm.pop(p.cx, p.y - 14, 'ZZZ…', 'c'); if (gm.t === 190) gm.pop(p.cx, p.y - 18, 'SALTO… SULL\'ARIA!', 'y'); { const n26 = gm.wd.spawns.filter(s => '$oP'.includes(s.c) && s.dead).length; if (n26 > (gm.presi26 | 0)) { gm.tempoS = Math.min(gm.tempoM, gm.tempoS + 60 * (n26 - (gm.presi26 | 0))); gm.presi26 = n26; } } if (gm.t === 90) gm.pop(p.cx, p.y - 18, PENSIERI[(save.stat.sogni | 0) % PENSIERI.length], 'w'); if (gm.t % 40 === 0) gm.wd.part(gm.wd.cam.x + rnd(W), gm.wd.cam.y + H - 6, rnd(.4) - .2, -.6, 160, { ch: 'Z', c: 'c' });
 }
 
 // ---------- l'ascensore delle epoche: sei piani, sei secoli, porte che si aprono ----------
@@ -13287,6 +13360,8 @@ function puntatore9() {
 
 
 
+
+
 const cv = el('schermo'), cx2 = cv.getContext('2d'), root = el('gioco');
 // Nelle app (APK, Windows, Linux, Mac) il contenitore mette a disposizione DCWApp.
 const NATIVO = window.DCWApp || null;
@@ -13450,7 +13525,7 @@ async function start() {
   icone9(); app.scene = NATIVO ? conScelta(() => new Sigla(() => new Loading())) : new Gettone(); if (NATIVO) initAudio(); fit();
   avviaNube(); if (save.grafica === 32) accendiSuper();
   app.Guida = Manuale; app.Plus = Plus; app.Partite = Partite;
-  if (location.hash === '#prova') window.DCW = { SFX_NAMES, SONGS, setVol, quadretto24, volto24, mettiZ, fonte, atlasOra: () => atlas, Manichino, posa24, caricaPezzi, haPosa, suMisura, vestiTutti, TESTE24, CAPPELLI24, VISI24, PELLI24, CAPELLI24, VESTI24, SCARPE24, tempoMusica: tempo, brano: currentSong, FA23: FA, METEO23, INTER23, intermezzo23, cancella23, mettiColori, cambiaColori, nomeColori, COLORI23, piede9, naso9, capo9, interruttore9, cambiaMisura, nomeMisura, quanto9, scheda, orbite9, disegnaBarra, passata, legge, Reclamo, Scontrino, Bolletta, EP9: { crepa, tartaruga, matita, boccetta, masso, specchio, restauratore, lamaEvento, mostroFuori, cambiaTutto, altraEpoca }, LUCI18, cambiaLuci, luceQ9: () => luceQ, SKINS9: SKINS, fonte, passaViaggio, Cartoline, tagli16, VIAGGI, VESTIB, cambiaVeste, accendiSuper, PrimaVolta, vuoleScelta, BARRE, cambiaBarra, CambioArma, SceltaGrado, mettiGrado, APRE, Partite, apriPosto, copiaPosto, cancellaPosto, elencoP, attivaP, SceltaGrafica, SceltaGrado, mettiGrado, APRE, GRAFICHE, mettiGrafica, SKIN, cambiaSkin, mettiPad, luci9: (n) => luceQ && luci9(luceQ, n, app.scene), apriScelta, FRAMES9: FRAMES, SalaAttesa, Gemma9, mettiGemma, AL9, annota, Diario, Cinema9, PUNTATE, tavolaDi, SVENI9, Svenimenti, Liuteria, Registratore, Torneo, Sfondi9, remixOra, ARMI, Asta, Patentino, contratta, passaCella, Cella, Gabbia, Lettere, Copertina, Copertine, LibroBianco, cutSalva, Compagni, AMICI, BAND, tifosi, affi, SOGNO, sognoNuovo, SCALATA, Cielo, interessi, obiettivi, fatti9, Enciclopedia, Foto9, Segnala, Bacheca, Riassunto, Giro, FineVeloce, partiVeloce, TROFEI, mancanti, GIOCHI, apriGioco, SalaGiochi, CELEBRI, VIAGGIATORI, PORTALI, DUE, COPIE, tappa, CartaTappa, tappaMax, MapScene, startLevel, PADS, cambiaPad, SPECIALI, speciale, caricaE, Shop, g, portaCiacco, QUIZ, nuovaDomanda, Manuale, Rapida, Bottega, impronta, misura: frameSize, Talk, preparaFoto, ascolta, CIBI, VOCI_DI, salva: storeSave, Laboratorio, Sartoria, TueVoci, Negozio, Museo, testina, app, nube, Salvataggio, Officina, Album, Plus, Jukebox, Giornale, Duello, PLUS, STANZE, PALESTRA, DI_CASA, installa, scegli, indietro, attivi, ALBUM, Borsa, Oroscopo, Classifica, Intervista, Titoli, go, MODI, rifai, effetti, FineDemo, nota, disegni: { big, bigText, textC, text, rect, spr, sprBody, sprFeet, sprPart }, play, sfx, fissaMusica, initAudio, MAKE, Item, segreto, leggiSfida, firma, cut: { cutGate, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutFall, cutAvarizia, cutDite, cutMalebolge, cutCocito, cutStelle }, Gallery, Options, Title, Sigla, Loading, pad, hit, dev, startLevel, LEVELS, save, Play, stepInput, stepApp, drawApp, press, release, cv, fit, disegna() { if (app.fuori) disegnaBarra(); drawApp(); effetti(); lente(); if (app.dopoLente) { const f9 = app.dopoLente; app.dopoLente = null; f9(); } cx2.drawImage(buf, 0, 0, cv.width, cv.height); vesti(true); } };
+  if (location.hash === '#prova') window.DCW = { SC26, sognoNuovo, SFX_NAMES, SONGS, setVol, quadretto24, volto24, mettiZ, fonte, atlasOra: () => atlas, Manichino, posa24, caricaPezzi, haPosa, suMisura, vestiTutti, TESTE24, CAPPELLI24, VISI24, PELLI24, CAPELLI24, VESTI24, SCARPE24, tempoMusica: tempo, brano: currentSong, FA23: FA, METEO23, INTER23, intermezzo23, cancella23, mettiColori, cambiaColori, nomeColori, COLORI23, piede9, naso9, capo9, interruttore9, cambiaMisura, nomeMisura, quanto9, scheda, orbite9, disegnaBarra, passata, legge, Reclamo, Scontrino, Bolletta, EP9: { crepa, tartaruga, matita, boccetta, masso, specchio, restauratore, lamaEvento, mostroFuori, cambiaTutto, altraEpoca }, LUCI18, cambiaLuci, luceQ9: () => luceQ, SKINS9: SKINS, fonte, passaViaggio, Cartoline, tagli16, VIAGGI, VESTIB, cambiaVeste, accendiSuper, PrimaVolta, vuoleScelta, BARRE, cambiaBarra, CambioArma, SceltaGrado, mettiGrado, APRE, Partite, apriPosto, copiaPosto, cancellaPosto, elencoP, attivaP, SceltaGrafica, SceltaGrado, mettiGrado, APRE, GRAFICHE, mettiGrafica, SKIN, cambiaSkin, mettiPad, luci9: (n) => luceQ && luci9(luceQ, n, app.scene), apriScelta, FRAMES9: FRAMES, SalaAttesa, Gemma9, mettiGemma, AL9, annota, Diario, Cinema9, PUNTATE, tavolaDi, SVENI9, Svenimenti, Liuteria, Registratore, Torneo, Sfondi9, remixOra, ARMI, Asta, Patentino, contratta, passaCella, Cella, Gabbia, Lettere, Copertina, Copertine, LibroBianco, cutSalva, Compagni, AMICI, BAND, tifosi, affi, SOGNO, sognoNuovo, SCALATA, Cielo, interessi, obiettivi, fatti9, Enciclopedia, Foto9, Segnala, Bacheca, Riassunto, Giro, FineVeloce, partiVeloce, TROFEI, mancanti, GIOCHI, apriGioco, SalaGiochi, CELEBRI, VIAGGIATORI, PORTALI, DUE, COPIE, tappa, CartaTappa, tappaMax, MapScene, startLevel, PADS, cambiaPad, SPECIALI, speciale, caricaE, Shop, g, portaCiacco, QUIZ, nuovaDomanda, Manuale, Rapida, Bottega, impronta, misura: frameSize, Talk, preparaFoto, ascolta, CIBI, VOCI_DI, salva: storeSave, Laboratorio, Sartoria, TueVoci, Negozio, Museo, testina, app, nube, Salvataggio, Officina, Album, Plus, Jukebox, Giornale, Duello, PLUS, STANZE, PALESTRA, DI_CASA, installa, scegli, indietro, attivi, ALBUM, Borsa, Oroscopo, Classifica, Intervista, Titoli, go, MODI, rifai, effetti, FineDemo, nota, disegni: { big, bigText, textC, text, rect, spr, sprBody, sprFeet, sprPart }, play, sfx, fissaMusica, initAudio, MAKE, Item, segreto, leggiSfida, firma, cut: { cutGate, cutCage, cutSelva, cutPorta, cutBarca, cutBand, cutFall, cutAvarizia, cutDite, cutMalebolge, cutCocito, cutStelle }, Gallery, Options, Title, Sigla, Loading, pad, hit, dev, startLevel, LEVELS, save, Play, stepInput, stepApp, drawApp, press, release, cv, fit, disegna() { if (app.fuori) disegnaBarra(); drawApp(); effetti(); lente(); if (app.dopoLente) { const f9 = app.dopoLente; app.dopoLente = null; f9(); } cx2.drawImage(buf, 0, 0, cv.width, cv.height); vesti(true); } };
   el('attesa').remove(); requestAnimationFrame(t => { last = t; giro(t); });
 }
 start();
