@@ -45,19 +45,20 @@ Guida turistica dal 19 avanti Cristo. Fa luce dove è buio, plana con la toga e 
 Dieci piani, tutti in discesa|Ten floors, all going down
 Passa la lente sulle vignette: sotto c’è il gioco com’era a 8 bit.|Move the magnifying glass over the panels: underneath is the game as it was in 8-bit.
 E poi esce dalla pagina|And then it jumps off the page
-C’è anche tutto in 3D: la selva a 360 gradi, la bufera, la scalata di Lucifero e un Gran Premio con la pecora.|There’s a full 3D version too: a 360-degree forest, the storm, the climb up Lucifer and a Grand Prix with a sheep.
-Dante in 3D, spaventato|Dante in 3D, terrified
+C’è anche tutto in 3D: la selva a 360 gradi, la bufera, la scalata di Lucifero e un Gran Premio con la pecora. Qui i tre posano per la locandina; sotto, le foto del gioco.|There’s a full 3D version too: a 360-degree forest, the storm, the climb up Lucifer and a Grand Prix with a sheep. Here the three pose for the poster; below, shots from the game.
+Dante in 3D urla con le mani sulle guance, su una gamba sola|Dante in 3D, screaming with his hands on his cheeks, on one leg
 Dante, di solito|Dante, usually
-Beatrice in 3D con la chitarra|Beatrice in 3D with her guitar
+Beatrice in 3D salta con la chitarra elettrica, fra le nuvole|Beatrice in 3D, leaping through the clouds with her electric guitar
 Beatrice, con le lentiggini|Beatrice, freckles included
-Virgilio in 3D con la lanterna|Virgil in 3D with his lantern
+Virgilio in 3D alza la lanterna e guarda altrove|Virgil in 3D, raising his lantern and looking elsewhere
 Virgilio, entusiasta|Virgil, thrilled
 La selva in 3D|The forest in 3D
 La bufera in 3D|The storm in 3D
 La scalata di Lucifero|Climbing Lucifer
 Il Gran Premio|The Grand Prix
 E quindi uscimmo|And so we came out
-I tre, seduti sul bordo di un tombino, guardano le stelle|The three of them, sitting on the edge of a manhole, looking at the stars
+I tre, seduti sul bordo di un tombino, guardano le stelle sopra Firenze|The three of them, sitting on the edge of a manhole, looking at the stars above Florence
+Una costellazione a forma di Dante: la stella più grande è la punta del naso|A constellation shaped like Dante: the biggest star is the tip of his nose
 Scarica l’app|Get the app
 Altre pagine|Other pages
 Manuale e guida strategica|Manual and strategy guide

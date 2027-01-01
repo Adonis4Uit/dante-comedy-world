@@ -10,11 +10,11 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 |---|---|
 | Repo (pubblico) | https://github.com/Adonis4Uit/dante-comedy-world, ramo `main` |
 | App pronte | https://github.com/Adonis4Uit/dante-comedy-world/releases/latest |
-| Gioco sul sito | https://adonisgagliardi.com/game (presentazione: `dantecomedyworld/presentazione.html`) |
+| Gioco sul sito | https://adonisgagliardi.com/dantecomedyworld/game (presentazione: `dantecomedyworld/presentazione.html`) |
 | Piano con le caselle, idee 101–200 | documento privato di Adonis su Claude, «Dante Comedy World: piano e idee»: https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6 |
 | Piano di prima e note private | documento sull'altro account: https://claude.ai/artifact/XB39p4bJMwuCf13bhR1JHA |
-| Home page a fumetti, manuale e guida | https://adonisgagliardi.com · /manual · in inglese /en e /manual-en · quella di prima /oldhome1 (fatti da `tools/guida/`, rami `casa` e `libri` per portarli sul sito; gli indirizzi corti sono `CORTI` in `sito/dante.js`) |
-| Gestore degli asset | https://adonisgagliardi.com/officina |
+| Home page a fumetti, manuale e guida | https://adonisgagliardi.com/dantecomedyworld/ · …/manual · in inglese …/en e …/manual-en · quella di prima …/oldhome1 (fatti da `tools/guida/`, rami `casa` e `libri` per portarli sul sito; gli indirizzi corti sono `CORTI` in `sito/dante.js`, e stanno **sempre sotto `/dantecomedyworld/`**: la radice del dominio non è del gioco) |
+| Gestore degli asset | https://adonisgagliardi.com/dantecomedyworld/officina |
 | Versione giocabile dentro Claude | artifact privato di Adonis sull'account nuovo (dalla 0.1.24): https://claude.ai/artifact/8JHnFz6BqHPdbv3457E711 |
 | Fogli di riferimento per la super grafica | ramo `arte` di questa repo |
 | Documentazione completa | `docs/README.md` (indice): tecnica, installazione, storia (`python3 tools/storia.py` a ogni rilascio), futuro |
@@ -84,6 +84,13 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `laboratorio.js`, `officina.js`, `blocco.js` | laboratorio, officina segreta, password |
 | `nuvola.js` | salvataggi col codice (sito e app) |
 | `main.js` | impaginazione, tocchi, pulsanti fuori dal gioco. Le misure in `luce` sono sempre in punti della pagina: sui telefoni con la fascia in alto (`#bordi`) ogni sottrazione doppia sposta le luci (`tests/luci.mjs` controlla) |
+
+## Da ricordare (0.1.28)
+- **Cabinato del computer** (`piazza28` in `src/sala.js`): l'illustrazione `pc-<id>.webp` non si stira **mai** (al massimo il 3,5%); è il gioco che si siede nel suo riquadro scuro (`PC9`). Se il disegno è più grande della finestra si taglia ai bordi, dal lato scelto in `SU28` (dove non c'è Beatrice). Prova: `node tests/cabina.mjs`. Foto: `node tools/prove/pc28.mjs CARTELLA copertine misure [misura]`.
+- **Home sul telefono**: in piedi tutto è misurato su `--u` (`sito/home.html`), così niente si schiaccia. Le immagini con `width` e `height` scritti vogliono `height:auto`. La fine è un cielo solo: `f-firenze.webp` (larga), `f-firenze-alto.webp` (in piedi), `f-costellazione.webp` sopra.
+- **I tre in posa** (`assets/fumetto/posa-*.webp`) sono locandine dipinte, non foto del gioco: nella home, nel manuale e nella presentazione c'è scritto. Sono anche il **traguardo per i modelli 3D**: quelli dentro al gioco ad Adonis non piacciono, e sono la prima cosa da rifare quando il 3D riparte.
+- **Un disegno del sito che cambia prende un nome nuovo**: il browser tiene in memoria quello vecchio.
+- Nei libri la versione si scrive `{V}` in `lingue/libri-en.json`. `tutte.sh` rifà da sole le prove che non vanno.
 
 ## Da ricordare (0.1.27)
 - **Lingue**: nel codice si scrive in italiano. `tools/lingue/lingue.mjs` cambia i testi quando si costruisce; le traduzioni stanno in `lingue/en.json` (una riga per testo), quello che non si traduce in `lingue/non-testo.json`. Il costruttore dice «inglese: completo» o quanti ne mancano. Per tradurli: `node tools/lingue/lingue.mjs manca`, si legge `/tmp/lingue/<file>.txt`, si scrive `/tmp/en/<file>.en` con `numero|inglese` (`=` uguale, `-` non è un testo), `node tools/lingue/lingue.mjs prendi /tmp/en/<file>.en`.

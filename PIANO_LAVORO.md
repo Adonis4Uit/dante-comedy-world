@@ -1,6 +1,6 @@
 # Piano di lavoro
 
-Ultimo aggiornamento: 1 gennaio 2027. Versione: **0.1.27**. Adesso: quello che Adonis segnala dopo la prova, poi le idee spuntate a gruppi, **sempre in italiano e in inglese**. Il 3D è in pausa.
+Ultimo aggiornamento: 1 gennaio 2027. Versione: **0.1.28**. Adesso: quello che Adonis segnala dopo la prova, poi le idee spuntate a gruppi, **sempre in italiano e in inglese**. Il 3D è in pausa.
 
 **Piano con le caselle da spuntare** (quello che resta, 100 idee nuove 101–200, idee già approvate, idee da rivedere): https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6. Le idee nuove stanno anche in `docs/IDEE-101-200.md`.
 
@@ -31,6 +31,13 @@ Con la 0.1.25 (Tutto tondo): 3D rifatto da capo (selva a 360 gradi, eroi, nemici
 Con la 0.1.26 (Di corsa): scatto e super velocità coi loro incidenti, bordi gentili, sogno delle monete più lungo, due film animati coi sottotitoli, diciannove icone, Beatrice, Dante e Virgilio nuovi nel 3D con movimenti nuovi e mani vere sulla chitarra, Gran Premio e compagno corretti, manuale, guida strategica, pagina `dcw-manual.html` e home page a fumetti. Nei crediti c'è solo AdoniS4U.
 
 Con la 0.1.27 (Made in Hell): tutto in inglese (gioco, menu, pacchetti, home, manuale, guida, film), menu e gioco con la loro lingua; indirizzi corti; film dentro lo schermo del gioco; barra che cambia col cerchio; mod «Stile fumetto» rifatta (rallentava tutto), testoni per tutti e due gli eroi, combinazioni segrete che perdonano il pollice, gestore che si apre di nuovo. Idee fatte: 76 posta dei boss, 86 passeggiata zen, 89 scommesse, 97 pozzanghere, 172 barzellette, 173 assemblea e sciopero, 177 traduttore dei mostri, 182 compleanni, la barra per ogni cerchio.
+
+Con la 0.1.28 (Forma fisica): al computer il cabinato dipinto non si stira più; home sul telefono rifatta; fine della home con la costellazione di Dante e Firenze; le tre locandine al posto delle foto dei modelli 3D; indirizzi giusti nel manuale.
+
+## Da far provare ad Adonis (0.1.28)
+- [ ] Cabinato del computer: a tutta finestra, a finestra piccola, con + e -. Lo schermo del gioco è abbastanza grande di serie (quasi il 60% dell'altezza) o lo vuole più grande anche se i disegni si tagliano di più?
+- [ ] Home dal telefono: prima schermata e fondo
+- [ ] Locandine di Dante, Beatrice e Virgilio: vanno bene come traguardo per rifare i modelli del gioco in 3D?
 
 ## Da far provare ad Adonis (0.1.27)
 - [ ] Mod «Stile fumetto» sul telefono: va liscio anche dopo dieci minuti? Piace il disegno nuovo?
@@ -137,7 +144,7 @@ Telefono Android vero con ogni pad, app per Windows e Mac, gamepad. Super grafic
 ## Messaggio di ripartenza
 Da incollare in una chat nuova di Claude, su qualsiasi account:
 
-> Continuiamo **Dante Comedy World**, il mio platform comico. Repo pubblica: `https://github.com/Adonis4Uit/dante-comedy-world`. Clona la repo, passa al ramo `lavoro` (lì c'è la versione più nuova) e leggi prima `CLAUDE.md`, poi `PIANO_LAVORO.md`, `docs/ARTE.md`, `docs/IDEE-100.md` e `docs/IDEE-101-200.md`: lì ci sono regole, struttura, come si costruisce, si prova e si pubblica, come si fanno i disegni e cosa manca. L'ultima versione uscita è la **0.1.26**. Riparti senza farmi domande inutili: prima le cose che ti segnalo io dopo aver provato, poi la **0.1.27** (secondo gruppo delle 100 idee, scatto nel 3D, cerchi sbarrati della piazza), poi la versione inglese. A ogni versione si aggiornano anche manuale, guida strategica e home page (`tools/guida/`).
+> Continuiamo **Dante Comedy World**, il mio platform comico. Repo pubblica: `https://github.com/Adonis4Uit/dante-comedy-world`. Clona la repo, passa al ramo `lavoro` (lì c'è la versione più nuova) e leggi prima `CLAUDE.md`, poi `PIANO_LAVORO.md`, `docs/ARTE.md`, `docs/IDEE-100.md` e `docs/IDEE-101-200.md`: lì ci sono regole, struttura, come si costruisce, si prova e si pubblica, come si fanno i disegni e cosa manca. L'ultima versione uscita è la **0.1.28**. Riparti senza farmi domande inutili: prima le cose che ti segnalo io dopo aver provato, poi le idee spuntate a gruppi (13, 17, 26, 39, 49, 63, 64, 83, 95, poi quelle di `docs/IDEE-101-200.md`), **sempre in italiano e in inglese**. Il 3D è in pausa: quando riparte, per prima cosa si rifanno i tre eroi uguali alle locandine `assets/fumetto/posa-*.webp`. A ogni versione si aggiornano anche manuale, guida strategica e home page (`tools/guida/`).
 >
 > Regole che valgono sempre: rispondimi in italiano, breve e diretto. Nei crediti compare solo «AdoniS4U». Sopra i film niente fumetti né scritte: solo sottotitoli. Non togliere mai niente di quello che c'è. Dante e Virgilio non hanno barba né baffi, hanno il naso lungo e due mani: ogni disegno si ingrandisce e si controlla. Mai spendere crediti senza il mio sì: immagini solo in illimitato (`generate_image_batch`, `use_unlim: true`), due alla volta. La repo è pubblica: mai password, chiavi o note del server. Su `main` si spinge solo al rilascio.
 >

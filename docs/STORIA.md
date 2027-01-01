@@ -47,6 +47,7 @@ Le scelte fatte allora, che valgono ancora:
 | [0.1.25](#0125) |  | Tutto tondo | `` |
 | [0.1.26](#0126) |  | Di corsa | `` |
 | [0.1.27](#0127) |  | Made in Hell | `` |
+| [0.1.28](#0128) |  | Forma fisica | `` |
 
 ## Come è cresciuto
 
@@ -832,4 +833,20 @@ La Gazzetta del Gufo racconta **quello che hai combinato davvero**: furti, statu
 - **Il gestore degli asset** si apre di nuovo (dalla 0.1.25 restava bianco).
 
 #### Indirizzi corti
-- adonisgagliardi.com/**game** si gioca, /**manual** il manuale, /**en** la home in inglese. La home a fumetti adesso è la prima pagina; quella di prima è a /**oldhome1**.
+- adonisgagliardi.com/dantecomedyworld/**game** si gioca, /**manual** il manuale, /**en** la home in inglese. La home a fumetti adesso è la prima pagina; quella di prima è a /**oldhome1**.
+
+## 0.1.28
+
+
+*Forma fisica.* Al computer nessuno è più schiacciato, e la home finisce sopra Firenze.
+
+#### Al computer
+- **Il cabinato dipinto attorno allo schermo non si stira più**: ogni copertina resta con le sue proporzioni, in ogni finestra. Lo schermo del gioco si siede nella cornice, e se lo spazio non basta il disegno si taglia un poco ai bordi, dal lato dove non c'è nessuno.
+- Con + e - il cabinato si avvicina e si allontana tutto insieme. Su «Piccola» si vede il disegno intero.
+- Sui monitor larghissimi i lati sfumano in una luce della stessa copertina.
+
+#### Sito, manuale e guida
+- **La home sul telefono** è rifatta: titolo in alto, Virgilio e Beatrice interi, e Dante che arriva addosso. Anche il titolo era stirato: adesso no, neanche al computer.
+- **La fine della home** è un cielo solo: la costellazione di Dante (la stella più grande è la punta del naso) e sotto loro tre, seduti davanti a Firenze. Beatrice ha la chitarra intera.
+- **Dante, Beatrice e Virgilio in posa**: tre locandine nuove nella home, nel manuale e nella presentazione.
+- Gli indirizzi scritti nel manuale erano sbagliati: il gioco sta in adonisgagliardi.com/dantecomedyworld/game.

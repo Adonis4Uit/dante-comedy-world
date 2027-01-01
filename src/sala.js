@@ -19,7 +19,7 @@ export function quanto9(w, h, d) {
 }
 export const inSala = (w, h) => !app.tocco && w >= 820 && h >= 500 && misuraOra() !== 'tutto';
 export function cambiaMisura(d) { const v = misuraOra(), i = MISURE.findIndex(q => q[0] === v), n = MISURE[((i < 0 ? 0 : i) + d + MISURE.length) % MISURE.length][0]; save[chiaveM()] = n || (chiaveM() === 'misuraP' && !NATV9() ? 'auto' : ''); if (save[chiaveM()] === 'auto') save[chiaveM()] = '.75'; storeSave(); if (app.fit) app.fit(); }
-function ritocca9(d) { const w = innerWidth, h = innerHeight, p = quanto9(w, h, devicePixelRatio || 1) / Math.min(w / W, h / H), v = clamp(Math.round((p + d * .05) * 20) / 20, .4, 1); save[chiaveM()] = v >= 1 ? 'tutto' : String(v); storeSave(); app.fit(); cartelloM(dueM('Schermo ', 'Screen ') + (v >= 1 ? dueM('intero', 'full') : Math.round(v * 100) + '%')); }
+function ritocca9(d) { const w = innerWidth, h = innerHeight, p = (parseFloat(el('schermo').style.width) / W || quanto9(w, h, devicePixelRatio || 1)) / Math.min(w / W, h / H), v = clamp(Math.round((p + d * .05) * 20) / 20, .4, 1); save[chiaveM()] = v >= 1 ? 'tutto' : String(v); storeSave(); app.fit(); cartelloM(dueM('Schermo ', 'Screen ') + (v >= 1 ? dueM('intero', 'full') : Math.round(v * 100) + '%')); }
 let ultCa = 0; function cartelloM(s) { const q = el('misuraT'); if (!q) return; q.textContent = s; q.style.opacity = 1; clearTimeout(ultCa); ultCa = setTimeout(() => { q.style.opacity = 0; }, 1100); }
 
 // ---------- l'illustrazione attorno ----------
@@ -27,17 +27,30 @@ const pagine9 = {}; let ultSa = '';
 const carica9s = id => pagine9[id] || (pagine9[id] = new Promise(ok => { const prova = L => { if (!L.length) { ok(null); return; } const i = new Image(); i.onload = () => ok([L[0], i.naturalWidth, i.naturalHeight]); i.onerror = () => prova(L.slice(1)); i.src = L[0]; }; prova(['pc-' + id + '.webp', 'museo/pc-' + id + '.webp']); }));
 // Dove sta il riquadro scuro in ogni illustrazione (sinistra, alto, destra, basso), misurato da tools/arte/sale.py.
 const PC9 = /*PC9*/{"drago":[0.1967,0.2167,0.7583,0.7937],"metallo":[0.2238,0.1798,0.7729,0.7561],"paradiso":[0.2238,0.1746,0.7754,0.787],"cerchi":[0.2275,0.1901,0.7721,0.6957],"cinema":[0.2175,0.1489,0.78,0.6735],"fumetto":[0.2175,0.2307,0.7817,0.832],"ghiaccio":[0.205,0.1444,0.795,0.6242],"libro":[0.2008,0.2056,0.7942,0.7856],"neon":[0.2067,0.2483,0.7921,0.8423],"porta":[0.2367,0.2336,0.7612,0.832],"vetrata":[0.2213,0.3029,0.7767,0.8165],"miniatura":[0.2083,0.2793,0.7913,0.7996],"pirata":[0.1929,0.1761,0.8017,0.7878],"pizzeria":[0.2162,0.2108,0.7837,0.7465],"spazio":[0.2162,0.1857,0.7833,0.7576],"castello":[0.2121,0.227,0.7858,0.8084],"sala":[0.1888,0.1975,0.7708,0.7509]}/*FINE*/;
-export const centro9 = () => { const Q = PC9[skinOra().pc || skinOra().id || 'sala']; return Q && save.frame ? (Q[1] + Q[3]) / 2 : .53; };
+// Dal 0.1.28 l'illustrazione non si stira mai: resta con le sue proporzioni, riempie la finestra e al massimo si taglia ai bordi. Il gioco va a sedersi nel suo riquadro scuro.
+// Quando la misura la decide il gioco il cabinato si avvicina un poco (da 1.03 a 1.15 volte il disegno intero), così lo schermo arriva quasi al 60% dell'altezza e ai bordi si perde solo un dito di disegno.
+const IW28 = 2400, IH28 = 1357;
+// Quanto del taglio tocca alla parte alta (0 = niente, 1 = tutto): dipende da dove sta Beatrice nel disegno.
+const SU28 = { ghiaccio: .85, cinema: .85, cerchi: .9, drago: .3, metallo: .35, paradiso: .5, pizzeria: .45 };
+export function piazza28(w, h, m) {
+  const K = skinOra(), Q = PC9[K.pc || K.id || 'sala'] || PC9.sala, b = m + 6, qh = (Q[3] - Q[1]) * IH28, fx = clamp(W / H / ((Q[2] - Q[0]) * IW28 / qh), .965, 1.035), iw = IW28 * fx, qw = (Q[2] - Q[0]) * iw;
+  const largo = Math.min(w, h * 2.05), copre = Math.max(largo / iw, h / IH28), nelBuco = s => Math.min(s * qw - 2 * b, (s * qh - 2 * b) * W / H), v = misuraOra();
+  const gw = Math.min(Math.max(nelBuco(copre), v && v !== 'tutto' ? Math.min(w, h * W / H) * +v : nelBuco(copre * clamp(h * .58 * W / H / nelBuco(copre), 1.03, 1.15))), w * .88, (h - 76) * W / H), gh = gw * H / W, s = Math.max((gw + 2 * b) / qw, (gh + 2 * b) / qh);
+  // Prima si mette a posto il disegno (il taglio è uguale dalle due parti, il gioco più al centro che si può), poi il gioco dentro.
+  const dw = iw * s, dh = IH28 * s, cx = (Q[0] + Q[2]) / 2 * dw, cy = (Q[1] + Q[3]) / 2 * dh, x = dw >= w - 1 ? clamp(w / 2 - cx, Math.min(0, w - dw), 0) : w / 2 - cx, y = dh >= h - 1 ? clamp(clamp((h - dh) * (SU28[K.pc || K.id || 'sala'] ?? .1), 30 + gh / 2 - cy, h - 50 - gh / 2 - cy), Math.min(0, h - dh), 0) : clamp(h / 2 - cy, 30 + gh / 2 - cy, h - 50 - gh / 2 - cy);
+  return { gw, gh, gx: x + cx - gw / 2, gy: y + cy - gh / 2, dw, dh, x, y };
+}
 // La stanza segue l'ora vera: alba, giorno, sera, notte.
 const ORA9 = () => { const h = new Date().getHours() + new Date().getMinutes() / 60; return h < 5.5 || h >= 22 ? 'rgba(8,2,40,.42)' : h < 8 ? 'rgba(255,150,90,.16)' : h < 17 ? 'rgba(255,240,210,.05)' : h < 20 ? 'rgba(255,110,40,.18)' : 'rgba(60,10,70,.26)'; };
 export function sala9(on, q) {
   const S = el('sala'); if (!S) return; el('gioco').classList.toggle('sala', on); if (!on) { S.style.display = 'none'; el('logoP').style.display = 'none'; return; }
   const K = skinOra(), id = K.pc || K.id || 'sala', { w, h, gx, gy, gw, gh, m } = q; S.style.display = 'block'; S.style.backgroundColor = K.fondo; el('ora').style.background = save.frame ? ORA9() : 'none';
-  const C = el('quadro9'), Q = PC9[id] || [.19, .2, .8, .77]; C.style.display = save.frame ? 'block' : 'none';
-  if (save.frame) {
-    // L'illustrazione è divisa in nove pezzi attorno al suo riquadro scuro: così combacia sempre con lo schermo del gioco, di qualunque misura.
-    const x = Math.max(0, (w - h * 2.05) / 2), W9 = w - x * 2; Object.assign(C.style, { left: x + 'px', width: W9 + 'px', borderWidth: `${gy - m}px ${w - x - gx - gw - m}px ${h - gy - gh - m}px ${gx - x - m}px` });
-    if (ultSa !== id) { ultSa = id; C.style.borderImageSource = 'none'; carica9s(id).then(r => { if (ultSa !== id || !r) return; const [u, iw, ih] = r; C.style.borderImage = `url("${u}") ${Math.round(Q[1] * ih)} ${Math.round((1 - Q[2]) * iw)} ${Math.round((1 - Q[3]) * ih)} ${Math.round(Q[0] * iw)} fill stretch`; S.style.backgroundImage = x > 2 ? `linear-gradient(rgba(4,0,14,.62),rgba(4,0,14,.62)),url("${u}")` : 'none'; }); }
+  const C = el('quadro9'), P = q.p; C.style.display = save.frame && P ? 'block' : 'none';
+  if (save.frame && P) {
+    const vuoto = P.x > 1 || P.y > 1 || P.x + P.dw < w - 1 || P.y + P.dh < h - 1; Object.assign(C.style, { left: P.x + 'px', top: P.y + 'px', width: P.dw + 'px', height: P.dh + 'px' });
+    // Se la finestra è molto larga o molto alta, dietro c'è lo stesso disegno, scuro e sfocato, e i bordi sfumano.
+    const sf = 'linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)', sg = 'linear-gradient(transparent,#000 8%,#000 92%,transparent)'; C.style.webkitMaskImage = C.style.maskImage = P.x > 1 || P.x + P.dw < w - 1 ? sf : P.y > 1 || P.y + P.dh < h - 1 ? sg : 'none';
+    const chi = id + (vuoto ? '+' : ''); if (ultSa !== chi) { ultSa = chi; carica9s(id).then(r => { if (ultSa !== chi || !r) return; C.style.backgroundImage = `url("${r[0]}")`; S.style.setProperty('--dietro', vuoto ? `url("${r[0]}")` : 'none'); }); }
   }
   const L = el('logoP'), su = gy - m, lh = Math.min(su * .9, h * .2, 230), lw = lh * 680 / 251; if (su > 62 && immagini.logo && !save.frame) { if (!L.src || L.dataset.k !== id) { L.src = immagini.logo.src; L.dataset.k = id; } Object.assign(L.style, { display: 'block', left: (w - lw) / 2 + 'px', top: Math.max(2, (su - lh) / 2) + 'px', width: lw + 'px', height: lh + 'px' }); } else L.style.display = 'none';
   const I = el('interruttore'); Object.assign(I.style, { left: gx + gw - 40 + 'px', top: gy + gh + m + 7 + 'px' });

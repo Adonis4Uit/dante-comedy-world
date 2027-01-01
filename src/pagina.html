@@ -85,7 +85,7 @@ canvas.t,.strato{transition:opacity .2s}.cine9:not(.cabinato) canvas.t,.cine9:no
 @media(prefers-reduced-motion:reduce){#gioco.botta,.t.cambia,.strato canvas{animation:none!important}}
 .cinema:not(.cabinato) .t{visibility:hidden}
 /* la sala del computer */
-#sala{display:none;inset:0;background:#0c0814 center/cover no-repeat;transition:background-image .3s}#ora{position:absolute;inset:0;pointer-events:none}#quadro9{position:absolute;top:0;height:100%;box-sizing:border-box;border:0 solid transparent}
+#sala{display:none;inset:0;overflow:hidden;background:#0c0814}#sala::before{content:'';position:absolute;inset:-60px;background:var(--dietro,none) center/cover no-repeat;filter:blur(26px) brightness(.42)}#ora{position:absolute;inset:0;pointer-events:none}#quadro9{position:absolute;background:center/100% 100% no-repeat}
 #logoP{display:none;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.65))}
 .sala #schermo{box-shadow:0 0 0 2px #000,0 18px 70px 12px rgba(0,0,0,.75),0 0 90px 10px rgba(255,190,90,.16)}
 #interruttore,#nero,#misuraT{display:none}

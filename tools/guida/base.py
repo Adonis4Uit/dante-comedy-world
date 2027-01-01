@@ -46,7 +46,7 @@ def parla(chi, testo, h=16, lato='sx', faccia=0):  # vignetta: ritratto e fumett
     r = fig(f'ritratti/{chi}{faccia}', h, specchio=lato == 'dx'); f = f'<div class="nuv {lato}">{testo}</div>'; return f'<div class="parla">{r + f if lato == "sx" else f + r}</div>'
 def pagina(corpo, cls='', stile=''): return f'<section class="pg {cls}" style="{stile}">{corpo}</section>'
 EN = os.environ.get('DCW_LINGUA') == 'en'  # i libri in inglese: i testi del gioco arrivano già tradotti da dati.json, quelli scritti qui si traducono pezzo per pezzo con lingue/libri-en.json
-LEN = json.load(open(R + '/lingue/libri-en.json')) if os.path.exists(R + '/lingue/libri-en.json') else {}
+LEN = json.loads(open(R + '/lingue/libri-en.json').read().replace('{V}', re.search(r"VERSIONE = '([0-9.]+)'", open(R + '/src/core.js').read())[1])) if os.path.exists(R + '/lingue/libri-en.json') else {}  # {V} = la versione di adesso
 NODO = re.compile(r'(<style.*?</style>)|>([^<>]+)<', re.S); pulito = lambda t: re.sub(r'\s+', ' ', t).strip()
 def nodi(h): return [pulito(m[2]) for m in NODO.finditer(h) if m[2] and re.search('[A-Za-zÀ-ú]{2}', m[2])]
 def in_inglese(h):

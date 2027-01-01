@@ -9,9 +9,9 @@ Platform comico in tre grafiche: 8 bit, 16 bit e super 2.5D (si sceglie alla pri
 ## Come si gioca
 
 Nelle [Release](https://github.com/Adonis4Uit/dante-comedy-world/releases) ci sono le app: **APK** per Android, **Windows**, **Linux** e **Mac**. Quale scegliere e come installarla: [docs/INSTALLARE.md](docs/INSTALLARE.md). Tutta la documentazione, tecnica e no: [docs/README.md](docs/README.md).
-Senza installare niente si gioca dal browser: **https://adonisgagliardi.com/game** ([come funziona](sito/LEGGIMI.md)).
-Home page del gioco, tutta a fumetti: **https://adonisgagliardi.com** (in inglese: **https://adonisgagliardi.com/en**)
-Manuale e guida strategica, da sfogliare o in PDF: **https://adonisgagliardi.com/manual** (in inglese: **https://adonisgagliardi.com/manual-en**)
+Senza installare niente si gioca dal browser: **https://adonisgagliardi.com/dantecomedyworld/game** ([come funziona](sito/LEGGIMI.md)).
+Home page del gioco, tutta a fumetti: **https://adonisgagliardi.com/dantecomedyworld/** (in inglese: **https://adonisgagliardi.com/dantecomedyworld/en**)
+Manuale e guida strategica, da sfogliare o in PDF: **https://adonisgagliardi.com/dantecomedyworld/manual** (in inglese: **https://adonisgagliardi.com/dantecomedyworld/manual-en**)
 Presentazione, trailer e libretto: **https://adonisgagliardi.com/dantecomedyworld/presentazione.html**
 `index.html` è un file unico e si apre anche da solo, senza rete.
 
