@@ -3,6 +3,7 @@ import { naso9 } from './pacchi.js';
 import { g, W, H, TILE, save, storeSave, SUP, mettiSuper, mettiZ, setAtlas, atlas, hasFrame, svuota, frameSize, fonte, text, leggera, cartone } from './core.js';
 import { app } from './scenes.js';
 import { avvisi } from './quadri.js';
+import { bordo31, timbra31, tratto31, secchi31 } from './bordi31.js';
 import { alone30, ombra30, nera30, terra30, pezzo30 } from './cartone.js';
 
 // ---------- si carica una volta sola, quando serve ----------
@@ -32,9 +33,24 @@ export function ombraS(x, y, w, a = .5) { if (cartone()) { ombra30(x, y, w, a); 
 // Uno sbuffo di nuvola: bianco sopra, azzurrino sotto, bordo morbido.
 function sbuffo(x, y, r, a) { let c = PEN.sbuffo; if (!c) { c = PEN.sbuffo = document.createElement('canvas'); c.width = c.height = 96; const q = c.getContext('2d'), G = q.createRadialGradient(42, 34, 4, 48, 48, 47); G.addColorStop(0, '#ffffff'); G.addColorStop(.5, 'rgba(250,253,255,.98)'); G.addColorStop(.78, 'rgba(222,238,251,.85)'); G.addColorStop(.92, 'rgba(196,222,244,.35)'); G.addColorStop(1, 'rgba(180,212,240,0)'); q.fillStyle = G; q.beginPath(); q.arc(48, 48, 47, 0, 7); q.fill(); } const al = g.globalAlpha; g.globalAlpha = al * a; g.drawImage(c, x - r, y - r, r * 2, r * 2); g.globalAlpha = al; }
 // ---------- terreno: faccia di sopra, muro che si scurisce scendendo, bordi arrotondati dalla luce ----------
+// Dove il terreno finisce (0.1.31): spigoli tondi, fianchi che seguono il materiale, luce da una parte e ombra dall'altra. I pezzi interni restano quelli di sempre.
+function terraTonda31(wd, B, M, tx, ty, X, Y, su, k) {
+  const d = wd.def, A = (x, y) => wd.at(x, y) === '#', L = { s: tx > 0 && !A(tx - 1, ty), d: tx < wd.w - 1 && !A(tx + 1, ty), su, giu: ty < wd.h - 1 && !A(tx, ty + 1) }; if (!L.s && !L.d && !L.giu) return false; let n = 0; while (n < 6 && A(tx, ty - 1 - n)) n++; const nube = d.biome === 'paradiso';
+  const c = bordo31(d.biome, k, ty, L, su ? 3 : 0, 's' + n, q => {
+    for (const j of [-1, 1, 0]) { const kk = ((k + j) % 5 + 5) % 5; if (su) q.drawImage(SUP.img[B[0]], B[1] + kk * 64, B[2], 64, 76, j * 16, -3, 16.1, 19.1); else q.drawImage(SUP.img[M[0]], M[1] + kk * 64, M[2] + (((ty % 3) + 3) % 3) * 64, 64, 64, j * 16, 0, 16.1, 16.1); }
+    if (!su && n === 1) { const G = q.createLinearGradient(0, 0, 0, 5); G.addColorStop(0, nube ? 'rgba(70,120,190,.16)' : 'rgba(0,0,10,.32)'); G.addColorStop(1, 'rgba(0,0,10,0)'); q.fillStyle = G; q.fillRect(-8, 0, 32, 5); } if (n > 1) { q.fillStyle = nube ? `rgba(70,120,190,${(n - 1) * .028})` : `rgba(4,0,16,${(n - 1) * .07})`; q.fillRect(-8, -8, 32, 32); }
+  }, (q, o) => {
+    // La luce viene da sinistra: filo chiaro di qua, ombra che gira di là e sotto; un contorno scuro sottile come quello dei personaggi.
+    const T = (P, col, w, dx, dy) => { q.save(); q.globalCompositeOperation = 'source-atop'; q.strokeStyle = col; q.lineWidth = w; q.lineJoin = q.lineCap = 'round'; q.translate(dx, dy); if (P === 'giu') o.giu(); else tratto31(q, P); q.stroke(); q.restore(); };
+    if (o.D) { for (const [w, a] of [[9, .07], [6, .09], [3.4, .13]]) T(o.D, nube ? `rgba(70,116,186,${a})` : `rgba(4,0,18,${a * 1.5})`, w, 0, 0); } if (L.giu) for (const [w, a] of [[7, .09], [4, .13]]) T('giu', nube ? `rgba(70,116,186,${a})` : `rgba(4,0,18,${a * 1.5})`, w, 0, 0);
+    if (o.S) { T(o.S, nube ? 'rgba(255,255,255,.5)' : 'rgba(255,240,208,.16)', 4, 0, 0); T(o.S, nube ? 'rgba(255,255,255,.7)' : 'rgba(255,240,208,.34)', 1.7, .2, 0); }
+    const orlo = nube ? 'rgba(92,136,196,.55)' : 'rgba(18,6,20,.8)'; for (const P of [o.S, o.D, L.giu ? 'giu' : null]) if (P) T(P, orlo, 1.1, 0, 0);
+  }); timbra31(c, X, Y); return true;
+}
 export function terraS(wd, c, tx, ty, X, Y) {
   if (cartone()) return terra30(wd, tx, ty, X, Y);
   const d = wd.def, B = SUP.f['_cima_' + d.biome], M = SUP.f['_muro_' + d.biome]; if (!B || !M) return false; const su = ty > 0 && wd.at(tx, ty - 1) !== '#', k = ((tx % 5) + 5) % 5;
+  if (!secchi31()) { const r = terraTonda31(wd, B, M, tx, ty, X, Y, su, k); if (r) return true; }
   if (su) g.drawImage(SUP.img[B[0]], B[1] + k * 64, B[2], 64, 76, X, Y - 3, 16, 19); else g.drawImage(SUP.img[M[0]], M[1] + k * 64, M[2] + (((ty % 3) + 3) % 3) * 64, 64, 64, X, Y, 16, 16);
   const nube = d.biome === 'paradiso'; if (!su && nube) { let n = 0; while (n < 6 && wd.at(tx, ty - 1 - n) === '#') n++; if (n > 1) { g.fillStyle = `rgba(70,120,190,${(n - 1) * .028})`; g.fillRect(X, Y, 16, 16); } if (n === 1) for (let i = 0; i < 2; i++) { const q = (tx * 7 + i * 13) % 5; sbuffo(X + 3 + i * 9 + q, Y + 1 + (tx * 3 + i * 7) % 4, 7 + q, .6); } } else if (!su) { let n = 0; while (n < 6 && wd.at(tx, ty - 1 - n) === '#') n++; const v = .07; if (n === 1) { g.fillStyle = 'rgba(0,0,10,.3)'; g.fillRect(X, Y, 16, 1); g.fillStyle = 'rgba(0,0,10,.18)'; g.fillRect(X, Y + 1, 16, 2); g.fillStyle = 'rgba(0,0,10,.08)'; g.fillRect(X, Y + 3, 16, 2); } if (n > 1) { g.fillStyle = `rgba(4,0,16,${(n - 1) * v})`; g.fillRect(X, Y, 16, 16); } }
   // In Paradiso il terreno è una nuvola: i bordi sono sbuffi, non pareti.

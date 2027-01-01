@@ -5,6 +5,7 @@ import { app } from './scenes.js';
 import { tempo, grammofono30, mettiBuffi30 } from './audio.js';
 import { caricaSuper } from './supera.js';
 import { avvisi } from './quadri.js';
+import { bordo31, timbra31, tratto31, secchi31 } from './bordi31.js';
 
 export const INK30 = '#1a1018';
 // ---------- il pacchetto dei disegni ----------
@@ -86,15 +87,32 @@ export function nera30(n) { const q = fonte(n), m = q[4], [w, h] = frameSize(n),
 export const onde30 = [];
 const alza30 = (tx, x) => { if (save.fermo30) return 0; let y = Math.sin(battito30().u * 6.283 + tx * .8) * .55; for (const o of onde30) { const d = Math.abs(x - o.x) - o.t * 2.5; y += Math.cos(d * .11) * Math.exp(-d * d / 620) * 4.2 * o.f * (1 - o.t / 46); } return y; };
 export function terra30(wd, tx, ty, X, Y) {
-  const d = wd.def, S = SUP.f['_terra30_' + d.biome], su = ty > 0 && wd.at(tx, ty - 1) !== '#'; let n = 0; while (n < 7 && wd.at(tx, ty - 1 - n) === '#') n++;
-  if (S && prontaS(S)) {
-    // alto = righe del bordo, sopra = quante stanno sopra al piano, file = quante mattonelle è alto il muro. Le gocce lunghe scendono anche sulla mattonella di sotto.
-    const im = SUP.img[S[0]], z = S[7], T = 16 * z, k = ((tx % 10) + 10) % 10, sopra = S[6] ? S[6] / z : 6, alto = S[6] ? 38 : 22, file = Math.round((S[4] / z - alto) / 16); g.drawImage(im, S[1] + k * T, S[2] + alto * z + ((ty % file) + file) % file * T, T, T, X, Y, 16, 16); if (n > 1) { g.fillStyle = `rgba(34,10,34,${Math.min(.5, (n - 1) * .1)})`; g.fillRect(X, Y, 16, 16); }
-    if (su) { const a0 = Math.min(alto, sopra + 16), up = alza30(tx, tx * 16 + 8); g.drawImage(im, S[1] + k * T, S[2], T, a0 * z, X - .1, Y - sopra - up, 16.2, a0 + up); } else if (n === 1 && alto > sopra + 16) g.drawImage(im, S[1] + k * T, S[2] + (sopra + 16) * z, T, (alto - sopra - 16) * z, X, Y, 16, alto - sopra - 16);
+  const d = wd.def, S = SUP.f['_terra30_' + d.biome], A = (x, y) => wd.at(x, y) === '#', su = ty > 0 && !A(tx, ty - 1); let n = 0; while (n < 7 && A(tx, ty - 1 - n)) n++;
+  const L = { s: tx > 0 && !A(tx - 1, ty), d: tx < wd.w - 1 && !A(tx + 1, ty), su, giu: ty < wd.h - 1 && !A(tx, ty + 1) }, bordo = (L.s || L.d || L.giu) && !secchi31(), T30 = S && prontaS(S), B = T30 ? null : pezzo30('_cima_' + d.biome), M = T30 ? null : pezzo30('_muro_' + d.biome); if (!T30 && (!B || !M)) return false;
+  const buio = q => { if (n > 1) { q.fillStyle = `rgba(34,10,34,${Math.min(.5, (n - 1) * .1)})`; q.fillRect(-8, -12, 32, 40); } }, k = ((tx % 10) + 10) % 10;
+  // alto = righe del bordo, sopra = quante stanno sopra al piano, file = quante mattonelle è alto il muro. Le gocce lunghe scendono anche sulla mattonella di sotto.
+  const im = T30 && SUP.img[S[0]], z = T30 ? S[7] : 4, T = 16 * z, sopra = !T30 ? 3 : S[6] ? S[6] / z : 6, alto = T30 && S[6] ? 38 : 22, file = T30 ? Math.round((S[4] / z - alto) / 16) : 3, a0 = Math.min(alto, sopra + 16), riga = ((ty % file) + file) % file;
+  // Una colonna di terreno: la stessa pittura serve alla mattonella intera e ai pezzi di bordo, che sporgono un po' e prendono anche le colonne vicine.
+  const pezzo = (q, kk, x, up = 0) => {
+    kk = ((kk % 10) + 10) % 10; if (T30) { q.drawImage(im, S[1] + kk * T, S[2] + alto * z + riga * T, T, T, x, 0, 16.1, 16.1); if (su) q.drawImage(im, S[1] + kk * T, S[2], T, a0 * z, x - .1, -sopra - up, 16.2, a0 + up); else if (n === 1 && alto > sopra + 16) q.drawImage(im, S[1] + kk * T, S[2] + (sopra + 16) * z, T, (alto - sopra - 16) * z, x, 0, 16, alto - sopra - 16); }
+    else if (su) q.drawImage(B[0], B[1] + kk % 5 * 64, B[2], 64, 76, x, -3, 16, 19); else q.drawImage(M[0], M[1] + kk % 5 * 64, M[2] + ((ty % 3) + 3) % 3 * 64, 64, 64, x, 0, 16, 16);
+  };
+  const up = su ? alza30(tx, tx * 16 + 8) : 0;
+  if (!bordo) { g.save(); g.translate(X, Y); pezzo(g, k, 0, up); if (n > 1 && !su) { g.fillStyle = `rgba(34,10,34,${Math.min(.5, (n - 1) * .1)})`; g.fillRect(0, 0, 16, 16); } g.restore(); if (!secchi31()) return true; }
+  else {
+    const c = bordo31(d.biome, k, ty, L, su ? sopra : 0, 'c' + Math.min(n, 6), q => {
+      // Sotto a tutto una tinta del muro: se il fianco sporge non si vede mai il vuoto.
+      for (const j of [-1, 1, 0]) pezzo(q, k + j, j * 16); if (!su) buio(q);
+      if (d.biome === 'paradiso') { const G = q.createLinearGradient(0, 0, 16, 0); if (L.s) { G.addColorStop(0, 'rgba(120,160,210,.0)'); } if (L.d) { G.addColorStop(.55, 'rgba(96,138,196,0)'); G.addColorStop(1, 'rgba(96,138,196,.28)'); q.fillStyle = G; q.fillRect(0, -sopra, 20, 40); } } else if (L.d) { const G = q.createLinearGradient(9, 0, 17, 0); G.addColorStop(0, 'rgba(34,10,34,0)'); G.addColorStop(1, 'rgba(34,10,34,.26)'); q.fillStyle = G; q.fillRect(8, 0, 12, 20); }
+    }, (q, o) => {
+      // La china: una riga piena che segue il contorno, più grossa a destra e sotto, come fatta col pennino.
+      q.strokeStyle = INK30; q.lineJoin = q.lineCap = 'round'; for (const [P, w] of [[o.S, 1.5], [o.D, 1.9]]) if (P) { q.lineWidth = w; tratto31(q, P); q.stroke(); } if (L.giu) { q.lineWidth = 1.9; o.giu(); q.stroke(); }
+      // Due trattini d'inchiostro dentro al fianco, ogni tanto.
+      const h = (k * 7 + ty * 13) % 5; q.lineWidth = .7; if (o.S && h < 2) { q.beginPath(); q.moveTo(2.6, 7 + h); q.quadraticCurveTo(4.4, 8.6 + h, 3.2, 11 + h); q.stroke(); } if (o.D && h > 2) { q.beginPath(); q.moveTo(13.2, 5 + h); q.quadraticCurveTo(11.6, 6.8 + h, 12.9, 9 + h); q.stroke(); }
+    }); timbra31(c, X, Y, up); return true;
   }
-  else { const B = pezzo30('_cima_' + d.biome), M = pezzo30('_muro_' + d.biome); if (!B || !M) return false; const k = ((tx % 5) + 5) % 5; if (su) g.drawImage(B[0], B[1] + k * 64, B[2], 64, 76, X, Y - 3, 16, 19); else { g.drawImage(M[0], M[1] + k * 64, M[2] + ((ty % 3) + 3) % 3 * 64, 64, 64, X, Y, 16, 16); if (n > 1) { g.fillStyle = `rgba(34,10,34,${Math.min(.5, (n - 1) * .1)})`; g.fillRect(X, Y, 16, 16); } } }
-  // I bordi che si vedono sono una riga di china, che ogni tanto trema.
-  g.fillStyle = INK30; const e = su ? 2 : 0, j = (tx * 7 + ty * 13) % 3 * .25; if (tx > 0 && wd.at(tx - 1, ty) !== '#') g.fillRect(X - .5, Y + e, 1.5 + j, 16 - e); if (tx < wd.w - 1 && wd.at(tx + 1, ty) !== '#') g.fillRect(X + 15 - j, Y + e, 1.5 + j, 16 - e); if (ty < wd.h - 1 && wd.at(tx, ty + 1) !== '#') g.fillRect(X - .5, Y + 15 - j, 17, 1.5 + j); return true;
+  // I bordi di prima, dritti (opzione «SPIGOLI DEL TERRENO: DRITTI»).
+  g.fillStyle = INK30; const e = su ? 2 : 0, j = (tx * 7 + ty * 13) % 3 * .25; if (L.s) g.fillRect(X - .5, Y + e, 1.5 + j, 16 - e); if (L.d) g.fillRect(X + 15 - j, Y + e, 1.5 + j, 16 - e); if (L.giu) g.fillRect(X - .5, Y + 15 - j, 17, 1.5 + j); return true;
 }
 // Le passerelle: un'asse sola lunga quanto serve, con la faccia in mezzo e le mani ai capi.
 export function asse30(wd, tx, ty, X, Y, primo) {
