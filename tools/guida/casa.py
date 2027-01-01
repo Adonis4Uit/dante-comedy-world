@@ -31,5 +31,8 @@ for e in range(3):
 film = os.environ.get('FILM', '/tmp/filmout') + '/film-fuga-sottotitoli.mp4'
 if os.path.exists(film): shutil.copy(film, U + '/home-film.mp4'); os.system(f'ffmpeg -v error -y -ss 10.9 -i {R}/museo/film-fuga.mp4 -frames:v 1 /tmp/film_po.png'); salva(Image.open('/tmp/film_po.png').convert('RGB'), 'film', 80)
 pr = open(R + '/sito/home-prima.html').read(); pr = re.sub(r'url\(/\*F:([\w-]+)\*/\)', lambda m: 'url(data:font/woff2;base64,' + base64.b64encode(open(f'{QUI}/caratteri/{m[1]}.woff2', 'rb').read()).decode() + ')', pr); open(U + '/home-prima.html', 'w').write(pr)
-h = open(R + '/sito/home.html').read(); h = h.replace('/*SPRITE*/null', json.dumps(SPR, separators=(',', ':'))); h = re.sub(r'url\(/\*F:([\w-]+)\*/\)', lambda m: 'url(data:font/woff2;base64,' + base64.b64encode(open(f'{QUI}/caratteri/{m[1]}.woff2', 'rb').read()).decode() + ')', h); open(U + '/home.html', 'w').write(h)
-manca = [f for f in set(re.findall(r'home-[\w-]+\.webp', h)) if not os.path.exists(f'{U}/{f}')]; print('home', sum(os.path.getsize(f'{U}/{f}') for f in os.listdir(U) if f.startswith('home')) // 1024, 'KB', 'mancano:', manca)
+if os.path.exists(film.replace('sottotitoli', 'subtitles')): shutil.copy(film.replace('sottotitoli', 'subtitles'), U + '/home-film-en.mp4')
+def pagina(n):
+    h = open(f'{R}/sito/{n}.html').read(); h = h.replace('/*SPRITE*/null', json.dumps(SPR, separators=(',', ':'))); h = re.sub(r'url\(/\*F:([\w-]+)\*/\)', lambda m: 'url(data:font/woff2;base64,' + base64.b64encode(open(f'{QUI}/caratteri/{m[1]}.woff2', 'rb').read()).decode() + ')', h); open(f'{U}/{n}.html', 'w').write(h); return h
+os.system(f'python3 {QUI}/inglese.py'); h = pagina('home') + pagina('home-en')  # la home in inglese nasce da quella italiana
+manca = [f for f in set(re.findall(r'home-[\w-]+\.(?:webp|mp4)', h)) if not os.path.exists(f'{U}/{f}')]; print('home', sum(os.path.getsize(f'{U}/{f}') for f in os.listdir(U) if f.startswith('home')) // 1024, 'KB', 'mancano:', manca)
