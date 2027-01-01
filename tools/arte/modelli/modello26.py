@@ -47,7 +47,14 @@ def pezzo(Z):
     for x0, x1, y0, y1, z0, z1 in Z.get('via', []): v, f = taglia(v, f, ~((v[:, 0] > x0) & (v[:, 0] < x1) & (v[:, 1] > y0) & (v[:, 1] < y1) & (v[:, 2] > z0) & (v[:, 2] < z1)))
     lo, hi = v.min(0), v.max(0); v = v - [(lo[0] + hi[0]) / 2, 0, (lo[2] + hi[2]) / 2]; alto = v[:, 1].max(); H = trimesh.Trimesh(v, f, process=False); trimesh.smoothing.filter_taubin(H, iterations=Z.get('liscia', 6)); v = np.asarray(H.vertices); fx = None
     if 'gonna' in Z: v, f, vx, fx, mx = gonna(v, f, Z['gonna']); dice('gonna', len(vx), len(fx))
-    if 'cupola' in Z: c, ra = np.array(Z['cupola']['c'], float), np.array(Z['cupola']['r'], float); u = trimesh.creation.icosphere(subdivisions=2); k = u.vertices[:, 1] > -.3; cv, cf = taglia(np.asarray(u.vertices), np.asarray(u.faces), k); vx = cv * ra + c; fx = cf; mx = np.full(len(cf), 2)
+    if 'gambe' in Z:  # calze o pelle da dentro gli stivali fino all'anca, così quando corre la veste non è vuota
+        Q = Z['gambe']; X, Fz = [], []; b9 = 0
+        for d in (1, -1):
+            g = v[(abs(v[:, 1] - Q['da']) < .012) & (np.sign(v[:, 0]) == d)]; c0 = (g.min(0) + g.max(0)) / 2; ra = np.array([np.ptp(g[:, 0]), np.ptp(g[:, 2])]) / 2 * Q.get('sta', .8); pu = [c0, np.array([Q['ginocchio'][0] * d, *Q['ginocchio'][1:]]), np.array([Q['anca'][0] * d, *Q['anca'][1:]])]; nT, nY = 14, 7; t = np.linspace(0, 2 * np.pi, nT, endpoint=False)
+            for i in range(nY): u = i / (nY - 1) * 2; k = min(int(u), 1); ce = pu[k] * (1 - u + k) + pu[k + 1] * (u - k); gr = 1 + .12 * u / 2; X.append(np.stack([ce[0] + ra[0] * gr * np.sin(t), np.full(nT, ce[1]), ce[2] + ra[1] * gr * np.cos(t)], -1))
+            i, j = np.meshgrid(np.arange(nY - 1), np.arange(nT), indexing='ij'); a, c = (i * nT + j).ravel(), (i * nT + (j + 1) % nT).ravel(); Fz.append(np.concatenate([np.stack([a, c, c + nT], 1), np.stack([a, c + nT, a + nT], 1)]) + b9); b9 += nT * nY
+        vx, fx = np.concatenate(X), np.concatenate(Fz); mx = np.full(len(fx), 2); Z['cupola'] = {'colore': Q['colore']}
+    elif 'cupola' in Z: c, ra = np.array(Z['cupola']['c'], float), np.array(Z['cupola']['r'], float); u = trimesh.creation.icosphere(subdivisions=2); k = u.vertices[:, 1] > -.3; cv, cf = taglia(np.asarray(u.vertices), np.asarray(u.faces), k); vx = cv * ra + c; fx = cf; mx = np.full(len(cf), 2)
     vt0, ft0 = v, f
     if fx is not None: f = np.concatenate([f, fx + len(v)]); v = np.concatenate([v, vx]); H = trimesh.Trimesh(v, f, process=False)
     hn = np.asarray(H.vertex_normals); sp = np.array(Z.get('sposta', [0, 0, 0]), float)
@@ -105,7 +112,10 @@ def pezzo(Z):
     for i, o in enumerate(OS): a, b, ra = np.array(o[1], float), np.array(o[2], float), o[3]; ab = b - a; h = np.clip(((P - a) @ ab) / max(ab @ ab, 1e-9), 0, 1); D[:, i] = np.linalg.norm(P - a - h[:, None] * ab, axis=1) / ra
     W = np.exp(-Z.get('duro', 5) * (D - D.min(1, keepdims=True))); W[W < .02] = 0; W /= W.sum(1, keepdims=True); _, uni = np.unique(np.round(P, 5), axis=0, return_inverse=True); uni = uni.ravel(); nu = uni.max() + 1; WU = np.zeros((nu, len(OS))); np.add.at(WU, uni, W); WU /= WU.sum(1, keepdims=True); E = np.unique(np.sort(np.concatenate([uni[I[:, [0, 1]]], uni[I[:, [1, 2]]], uni[I[:, [2, 0]]]]), 1), axis=0); gr = np.zeros(nu); np.add.at(gr, E.ravel(), 1)
     for _ in range(Z.get('morbido', 3)): X = np.zeros_like(WU); np.add.at(X, E[:, 0], WU[E[:, 1]]); np.add.at(X, E[:, 1], WU[E[:, 0]]); WU = WU * .5 + X / np.maximum(gr, 1)[:, None] * .5
-    if fx is not None and 'gonna' in Z:  # la gonna segue le cosce (più in basso, più le segue), le cosce sono tutte del femore
+    if 'veste' in Z:  # una veste lunga scolpita insieme al corpo: sotto la vita segue le cosce
+        Q = Z['veste']; i9 = [[o[0] for o in OS].index(n) for n in ('Hips', 'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg')]; WV = WU[uni]; yy = P[:, 1]; nl = (len(p) - len(vx)) if fx is not None else 10 ** 9; gam = np.asarray(m).astype(int) >= nl; k = np.clip((Q['vita'] - yy) / (Q['vita'] - Q['orlo']), 0, 1) ** .7 * Q.get('segue', .86); t = np.clip(P[:, 0] / Q.get('mezzo', .2) + .5, 0, 1); t = t * t * (3 - 2 * t); mi = (np.clip((Q['vita'] + .04 - yy) / .08, 0, 1) * (yy > Q['orlo'] - .012) * (abs(P[:, 0]) < Q.get('largo', .34)) * ~gam)[:, None]; N9 = np.zeros_like(WV); N9[:, i9[0]] = 1 - k; N9[:, i9[1]] = k * t; N9[:, i9[2]] = k * (1 - t); WV = WV * (1 - mi) + N9 * mi
+        if gam.any(): gy = Z['gambe']['ginocchio'][1]; h = np.clip((yy - gy) / .06 + .5, 0, 1); WV[gam] = 0; WV[gam, i9[1]] = (h * (P[:, 0] > 0))[gam]; WV[gam, i9[2]] = (h * (P[:, 0] <= 0))[gam]; WV[gam, i9[3]] = ((1 - h) * (P[:, 0] > 0))[gam]; WV[gam, i9[4]] = ((1 - h) * (P[:, 0] <= 0))[gam]
+    elif fx is not None and 'gonna' in Z:  # la gonna segue le cosce (più in basso, più le segue), le cosce sono tutte del femore
         Q = Z['gonna']; nf = np.asarray(m).astype(int) - (len(p) - len(vx)); ng = int(fx[mx == 0].max()) + 1; yy = P[:, 1]; i9 = [[o[0] for o in OS].index(n) for n in ('Hips', 'LeftUpLeg', 'RightUpLeg')]; sg = (nf >= 0) & (nf < ng); sc = nf >= ng; WV = WU[uni]
         k = np.clip((Q['vita'] - yy) / (Q['vita'] - Q['orlo']), 0, 1) ** .7 * .92; t = np.clip(P[:, 0] / .15 + .5, 0, 1); t = t * t * (3 - 2 * t); WV[sg] = 0; WV[sg, i9[0]] = 1 - k[sg]; WV[sg, i9[1]] = (k * t)[sg]; WV[sg, i9[2]] = (k * (1 - t))[sg]; WV[sc] = 0; WV[sc, i9[1]] = P[sc, 0] > 0; WV[sc, i9[2]] = P[sc, 0] <= 0
     else: WV = WU[uni]

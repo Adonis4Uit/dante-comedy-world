@@ -58,7 +58,7 @@ const FACCE9 = {
   virgilio: { oc: [-.0564, 1.3535, .054, .024, .1063, 1.3535, .054, .024], bc: [.0195, 1.206, .066, .034], cg: [1.413, .03, 0, .06], pal: [.86, .58, .43] },
   bea: { oc: [-.0726, 1.3842, .043, .0325, .0691, 1.3825, .04, .0315], bc: [.0044, 1.2795, .056, .04], cg: [1.437, .03, 0, .05], pal: [.9, .62, .47] },
   // i modelli nuovi della 0.1.26 (hanno anche le dita)
-  bea26: { oc: [-.07, 1.384, .046, .035, .0635, 1.385, .0445, .0345], bc: [0, 1.316, .05, .036], cg: [1.457, .03, 0, .06], pal: [.93, .62, .43] },
+  bea26: { oc: [-.069, 1.386, .05, .0375, .0635, 1.386, .047, .0365], bc: [0, 1.316, .05, .036], cg: [1.457, .03, 0, .06], pal: [.93, .62, .43] },
 };
 // Che faccia fa: palpebre che battono da sole, bocca che si muove quando tocca a lui parlare, sopracciglia che dicono il resto.
 export const viso9 = (chi, s) => {
@@ -78,6 +78,11 @@ async function apriModello(k, D) {
   mod9[k] = { sk: 1, k9: k, alt26: { bea: .47 }[k] && O.LeftDita !== undefined ? .47 : 0, f9: O.LeftDita !== undefined && FACCE9[k + '26'] || FACCE9[k], v, n: T.ni, t: g.UNSIGNED_SHORT, c: [0, .85, 0], r: 1.6, lo: T.lo, di: T.hi.map((q, i) => q - T.lo[i]), ossa: T.ossa, O, col: tx9(a), nor: tx9(b), orm: tx9(c) };
 }
 AV9.carica = async () => { const L = (window.DCW3A || {}).m || {}; for (const k in L) await apriModello(k, L[k]); AV9.modelli = mod9; };
+// Gli eroi della 0.1.25 restano: stanno in un file a parte (tre-eroi-prima.js), aperto solo a chi li sceglie nelle opzioni («Eroi»).
+const armadio9 = {}; AV9.eroiPrima = async si => {
+  if (si && !window.DCW3B) await new Promise((r, n) => { const e = document.createElement('script'); e.src = 'tre-eroi-prima.js'; e.onload = r; e.onerror = () => n(new Error('tre-eroi-prima.js')); document.head.append(e); });
+  for (const k of ['bea', 'dante', 'virgilio']) { const B = (window.DCW3B || {}).m || {}; if (!B[k] || !mod9[k]) continue; if (!armadio9[k]) { armadio9[k] = [mod9[k], null]; } if (si && !armadio9[k][1]) { const ora = mod9[k]; await apriModello(k, B[k]); armadio9[k][1] = mod9[k]; mod9[k] = ora; } mod9[k] = armadio9[k][si ? 1 : 0]; }
+};
 // Fuoco come una macchina da presa: nitido chi conta, morbido lo sfondo.
 const FS_FUOCO = `in vec2 u;out vec4 o;uniform sampler2D uA,uZ;uniform vec4 uK,uF;float dist(vec2 q){float z=texture(uZ,q).r*2.-1.;return .24*uF.w/max(uF.w+.12-z*(uF.w-.12),.1);}
 float coc(vec2 q){float d=dist(q);return clamp(d>uF.x?(d-uF.x-uF.z*.5)/d*uF.y:(uF.x-d-uF.z)/d*uF.y*.8,0.,1.);}

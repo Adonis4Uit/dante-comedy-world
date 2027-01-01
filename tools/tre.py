@@ -1,4 +1,4 @@
-"""Chiude il gioco in 3D: i sorgenti di tre/ in museo/tre.html; terre, cieli, ritratti e icone in museo/tre-dati.js; i modelli con lo scheletro in museo/tre-eroi.js. Uso: python3 tools/tre.py [cartella]"""
+"""Chiude il gioco in 3D: i sorgenti di tre/ in museo/tre.html; terre, cieli, ritratti e icone in museo/tre-dati.js; i modelli con lo scheletro in museo/tre-eroi.js, quelli della 0.1.25 in museo/tre-eroi-prima.js. Uso: python3 tools/tre.py [cartella]"""
 import base64, glob, json, os, re, sys
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); T = R + '/tre/'
 arg = [a for a in sys.argv[1:] if a[0] != '-']; OUT = arg[0] if arg else R + '/museo'
@@ -22,8 +22,8 @@ h = open(T + 'pagina.html').read(); css = re.sub(r'/\*.*?\*/\n?', '', open(T + '
 corpo = '(() => {\n"use strict";\nconst VERSIONE = "' + ver + '", LETTERE9 = ' + open(T + 'dati/lettere.json').read() + ';\n' + '\n'.join(js) + '\n})();'
 open(OUT + '/tre.html', 'w').write(h.replace('/*STILE*/', css).replace('/*GIOCO*/', corpo))
 # t terre, c cieli, r ritratti, i immagini, u interfaccia, p scintille, f foglie
-open(OUT + '/tre-dati.js', 'w').write('window.DCW3=' + json.dumps({k: gruppo(k) for k in 'tcriupf'}, separators=(',', ':')) + ';\n'); m = {}
-for p in sorted(glob.glob(T + 'avanti/*.binz')): k = os.path.basename(p)[:-5]; m[re.sub(r'\d.*', '', k)] = {'bin': base64.b64encode(open(p, 'rb').read()).decode(), **{q: b(T + f'avanti/{k}_{q}.webp') for q in ('col', 'nor', 'orm')}}
-open(OUT + '/tre-eroi.js', 'w').write('window.DCW3A=' + json.dumps({'m': m}, separators=(',', ':')) + ';\n')
-for f in ('tre.html', 'tre-dati.js', 'tre-eroi.js'): print(f, os.path.getsize(OUT + '/' + f) // 1024, 'KB', end=' · ')
+open(OUT + '/tre-dati.js', 'w').write('window.DCW3=' + json.dumps({k: gruppo(k) for k in 'tcriupf'}, separators=(',', ':')) + ';\n')
+modelli = lambda d: {re.sub(r'\d.*', '', os.path.basename(p)[:-5]): {'bin': base64.b64encode(open(p, 'rb').read()).decode(), **{q: b(p[:-5] + f'_{q}.webp') for q in ('col', 'nor', 'orm')}} for p in sorted(glob.glob(T + d + '/*.binz'))}
+open(OUT + '/tre-eroi.js', 'w').write('window.DCW3A=' + json.dumps({'m': modelli('avanti')}, separators=(',', ':')) + ';\n'); open(OUT + '/tre-eroi-prima.js', 'w').write('window.DCW3B=' + json.dumps({'m': modelli('avanti/prima')}, separators=(',', ':')) + ';\n')
+for f in ('tre.html', 'tre-dati.js', 'tre-eroi.js', 'tre-eroi-prima.js'): print(f, os.path.getsize(OUT + '/' + f) // 1024, 'KB', end=' · ')
 print()
