@@ -24,13 +24,17 @@ def luce_finta(op, du):   # senza il 2.5D: luce dall'alto a sinistra, misurata s
     h, w = op.shape; D = du | ~op; P = np.pad(D, 3, constant_values=True); g = lambda dy, dx: P[3 + dy:3 + dy + h, 3 + dx:3 + dx + w]
     su = g(-1, 0) | g(0, -1); gi = g(1, 0) | g(0, 1); gi2 = g(2, 0) | g(0, 2) | g(1, 1); return np.where(su & ~gi, 1., 0) - np.where(gi & ~su, 1., 0) - np.where(gi2 & ~gi & ~su, .4, 0)
 def livelli(a, k, p=1, forza=1., tetto=15):
-    h, w = a.shape[:2]; op = a[..., 3] > 127; du = scuro(a); col = (a[..., 0].astype(int) << 16) | (a[..., 1].astype(int) << 8) | a[..., 2]; G = dal_grande(k, w // p, h // p, p); F = luce_finta(op, du); V = np.zeros((h, w), np.float32)
+    h, w = a.shape[:2]; op = a[..., 3] > 127; du = scuro(a); col = (a[..., 0].astype(int) << 16) | (a[..., 1].astype(int) << 8) | a[..., 2]; G = dal_grande(k, w // p, h // p, p); F = luce_finta(op, du); V = np.zeros((h, w), np.float32); morbidi = np.zeros((h, w), bool)
     for c in np.unique(col[op & ~du]):
         m = op & ~du & (col == c); n = m.sum()
         if G is not None and n >= 4:
             g = G[m]; ok = ~np.isnan(g)
             if ok.sum() >= max(3, n * .4):
-                md = np.median(g[ok]); sd = max(7., np.std(g[ok])); v = np.where(ok, (g - md) / sd, 0); V[m] = v * .95 * forza + F[m] * .35; continue
+                # pelle, capelli biondi e ritratti (scelta di Adonis): niente macchie. La luce si sfuma prima dentro al suo colore, e ci sono solo tre toni.
+                tenue = pelle(c) or biondo(c) or k.startswith(('ritratti/', 'nemici/centauro'))
+                if tenue:
+                    Gm = np.where(m & ~np.isnan(G), G, 0); W = (m & ~np.isnan(G)).astype(np.float32); s = (1.1 if pelle(c) else 1.6) * p / 2 + .3; g = (N.gaussian_filter(Gm, s) / np.maximum(N.gaussian_filter(W, s), 1e-3))[m]; ok = np.ones_like(g, bool)
+                md = np.median(g[ok]); sd = max(9. if tenue else 7., np.std(g[ok])); v = np.where(ok, (g - md) / sd, 0); V[m] = np.clip(v * .8, -1.2, 1.2) + F[m] * (.18 if pelle(c) else .1) if tenue else v * .95 * forza + F[m] * .35; morbidi |= m & tenue; continue
         V[m] = F[m] * (1.1 if n >= 6 else 0)
     V = np.clip(np.round(V), -2, 2).astype(int)
     for _ in range(2):   # niente pixel orfani: un punto solo di un tono diverso prende quello dei vicini
@@ -38,6 +42,12 @@ def livelli(a, k, p=1, forza=1., tetto=15):
             m = op & ~du & (col == c)
             if m.sum() < 5: continue
             X = np.pad(np.where(m, V, 99), 1, constant_values=99); vic = np.stack([X[:-2, 1:-1], X[2:, 1:-1], X[1:-1, :-2], X[1:-1, 2:]]); ug = (vic == V).sum(0); es = (vic != 99); so = np.where(es, vic, 0).sum(0) / np.maximum(1, es.sum(0)); orf = m & (ug == 0) & (es.sum(0) >= 2); V[orf] = np.round(so[orf]).astype(int)
+    # dove la luce è tenue le chiazze piccole spariscono: una zona di un tono ha almeno sei pixel (il doppio sul disegno grande)
+    for c in np.unique(col[morbidi]):
+        m = morbidi & (col == c)
+        for v in (-1, 1):
+            l, n = N.label(m & (V == v), structure=np.ones((3, 3)))
+            if n: S = N.sum(l > 0, l, range(1, n + 1)); V[np.isin(l, [i + 1 for i, q in enumerate(S) if q < (5 if p == 1 else 14)])] = 0
     if k.startswith('ritratti/'): # il fondo del ritratto resta piatto
         f = op & (col == col[1, 1]) & ~du; V[f] = 0
     P = np.pad(op, 1); tutti = P[:-2, 1:-1] & P[2:, 1:-1] & P[1:-1, :-2] & P[1:-1, 2:]; X = np.pad(np.where(op & ~du, col, -1), 1, constant_values=-1); nc = np.stack([X[:-2, 1:-1], X[2:, 1:-1], X[1:-1, :-2], X[1:-1, 2:]])
@@ -56,6 +66,7 @@ def livelli(a, k, p=1, forza=1., tetto=15):
         if not q: break
         _, c, v = min(q); val[(base == c) & (val == v) & op] = 9 if v == -3 else v - 1 if v > 0 else v + 1; base[du & op & (val == 9)] = 0
     out = np.where(op, np.where(val == 9, 6, np.where(val == -3, 7, val + 3)), 0); return out.astype(np.uint8)   # 0 vuoto, 1…5 dall'ombra alla luce (3 = com'è), 6 contorno, 7 riga scura del colore vicino
+def biondo(c): c = int(c); r, g, b = c >> 16, c >> 8 & 255, c & 255; return r > 225 and g > 190 and b < 130
 def pelle(c): c = int(c); r, g, b = c >> 16, c >> 8 & 255, c & 255; return r > 200 and 120 < g < 215 and 90 < b < 190
 def scala(c, l):   # la stessa scala di src/sedici31.js
     r, g, b = [float(v) for v in c]
