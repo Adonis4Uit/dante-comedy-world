@@ -52,7 +52,7 @@ Con la 0.1.33 (La pellicola fa i capricci): trentanove idee della lista 201–30
 | 1–100 (`docs/IDEE-100.md`) | 31 | 69 | – | – |
 | 101–200 (`docs/IDEE-101-200.md`) | 4 | 72 | 12 | 12 |
 | 201–300 (`docs/IDEE-201-300.md`) | 48 | 52 | – | – |
-| 301–575 (solo nel piano privato, prima scheda) | 0 | aspettano le spunte di Adonis | – | – |
+| 301–575 (solo nel piano privato: schede «Approvate» e «Da decidere») | 0 | 233 approvate | – | 42 da decidere |
 
 In ogni elenco, accanto a quelle fatte c'è scritto in quale versione.
 
