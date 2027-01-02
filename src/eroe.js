@@ -1,8 +1,9 @@
 // Il personaggio su misura (0.1.24). Corpi senza testa in ogni posa, teste con tre facce, cappelli e cose sul viso: ogni pezzo sa dov'è pelle, stoffa, capelli.
 // I disegni sono grigi più una mappa delle zone: il colore lo mette il gioco. Stanno in un pacchetto a parte (personaggio.js), fatto da tools/eroe.py.
 // Si disegna una volta sola a 4 punti per punto e da lì si ricavano 16 e 8 bit: stesso personaggio in ogni grafica.
-import { superG, sedici, ombreggia, mettiEroe, dimentica, clamp, hasFrame } from './core.js';
+import { superG, sedici, ombreggia, mettiEroe, dimentica, clamp, hasFrame, cartone, fine9 } from './core.js';
 import { tingi29, lettera29 } from './tinte.js';
+import { danteCambiato34 } from './pacchi.js';
 
 // [codice, nome, pelle chiara, pelle in ombra, capelli chiari, capelli in ombra]: i colori di serie di ogni testa. Il corpo prende la pelle della testa.
 export const TESTE24 = [['', 'LA SUA'], ['dante', 'DANTE', '#f0b48c', '#b06a44', '#5a3418', '#2c160a'], ['spettinato', 'DANTE SPETTINATO', '#f0b48c', '#b06a44', '#7a4a24', '#3a200e'], ['bea', 'BEATRICE', '#f8c4a0', '#c07a54', '#fcd048', '#b8741c'], ['virgilio', 'VIRGILIO', '#e8b088', '#a8683f', '#b8b8c0', '#62626e'], ['ragazza', 'RAGAZZA', '#f4bc94', '#b87048', '#a83c1c', '#54180c'], ['ragazzo', 'RAGAZZO', '#ecb084', '#a86840', '#e0a040', '#8c5418'], ['riccia', 'RICCIOLINA', '#c88858', '#7c4826', '#4a2814', '#20100a'], ['afro', 'AFRO', '#8c5834', '#4c2a16', '#34221c', '#140c0a'], ['punk', 'PUNK', '#f0c0a4', '#b0785c', '#f060b8', '#94246c'], ['principessa', 'PRINCIPESSA', '#f8c8a8', '#c0805c', '#e07828', '#8a3c10'], ['nonna', 'NONNA', '#f0bca0', '#b47858', '#d8d8e0', '#84848e'], ['saggio', 'VECCHIO SAGGIO', '#e0a880', '#a06844', '#f0f0f4', '#96969e'], ['cavaliere', 'CAVALIERE', '#e4a474', '#9c6038', '#8c4c20', '#46220c'],
@@ -19,13 +20,22 @@ export const SCARPE24 = VESTI24.map((v, i) => i ? [NOMIS[i], v[1], v[2]] : v);
 const DISERIE = { dante: [['#d03426', '#6c100c'], ['#80502c', '#3a200e']], bea: [['#44404c', '#141218'], ['#483c40', '#161012']], virgilio: [['#f4ecdc', '#a49680'], ['#94602f', '#4c2c14']] };
 
 // ---------- il pacchetto dei pezzi ----------
-let PZ = null, attesaP = null; const tele24 = {};
+let PZ = null, attesaP = null, tele24 = {};
+// La Rubber hose ha i suoi pezzi (0.1.33): stesso schema, disegnati a inchiostro, in un pacchetto a parte (personaggio30.js). Finché dura fa() stanno al posto degli altri.
+let PZ30 = null, attesaPz30 = null; const tele30 = {};
+function conPezzi30(fa) { const a = PZ, b = tele24; PZ = PZ30; tele24 = tele30; try { return fa(); } finally { PZ = a; tele24 = b; } }
 const script24 = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-const apri24 = n => tele24[n] ? Promise.resolve() : new Promise((ok, no) => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(i, 0, 0); tele24[n] = q; ok(); }; i.onerror = no; i.src = PZ.img[n]; });
-const aperti24 = w => PZ && tele24.cose && tele24.teste && tele24.teste_m && tele24[w] && tele24[w + '_m'];
+const apri24 = (n, Z9, T9) => T9[n] ? Promise.resolve() : new Promise((ok, no) => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(i, 0, 0); T9[n] = q; ok(); }; i.onerror = no; i.src = Z9.img[n]; });
+const pezziDi = w => ['cose', 'teste', 'teste_m', ...(w ? [w, w + '_m'] : [])], aperti24 = w => PZ && pezziDi(w).every(n => tele24[n]), aperti30 = w => PZ30 && pezziDi(w).every(n => tele30[n]);
 export async function caricaPezzi(w) {
-  try { if (!PZ) { attesaP = attesaP || (async () => { if (!window.DCW_EROE) { try { await script24('personaggio.js'); } catch (e) { await script24('museo/personaggio.js'); } } return window.DCW_EROE; })(); PZ = await attesaP; } await Promise.all(['cose', 'teste', 'teste_m', ...(w ? [w, w + '_m'] : [])].map(apri24)); return true; }
+  try { if (!PZ) { attesaP = attesaP || (async () => { if (!window.DCW_EROE) { try { await script24('personaggio.js'); } catch (e) { await script24('museo/personaggio.js'); } } return window.DCW_EROE; })(); PZ = await attesaP; } const P9 = PZ; await Promise.all(pezziDi(w).map(n => apri24(n, P9, tele24))); if (cartone()) await carica30(w); return true; }
   catch (e) { attesaP = null; PZ = null; return false; }
+}
+
+// Se il pacchetto del cartone manca (versioni vecchie del sito, rete giù) si va avanti col manichino di sempre, ripassato a inchiostro.
+async function carica30(w) {
+  try { if (!PZ30) { attesaPz30 = attesaPz30 || (async () => { if (!window.DCW_EROE30) { try { await script24('personaggio30.js'); } catch (e) { await script24('museo/personaggio30.js'); } } return window.DCW_EROE30; })(); PZ30 = await attesaPz30; } await Promise.all(pezziDi(w).map(n => apri24(n, PZ30, tele30))); return true; }
+  catch (e) { PZ30 = null; return false; }
 }
 
 // ---------- colori ----------
@@ -56,8 +66,8 @@ export class Manichino {
   constructor(w, a) { this.w = w; this.a = a; this.p = {}; }
   get testa() { return this.a.testa || this.w; }
   rampe(netta) {
-    const a = this.a, T = TESTE24.find(q => q[0] === this.testa) || TESTE24.find(q => q[0] === this.w), D = DISERIE[this.w], V = VESTI24[a.veste] && a.veste ? VESTI24[a.veste].slice(1) : D[0], S = SCARPE24[a.scarpe] && a.scarpe ? SCARPE24[a.scarpe].slice(1) : D[1], P = a.pelle ? PELLI24[a.pelle].slice(1) : [T[2], T[3]], C = a.capelli ? CAPELLI24[a.capelli].slice(1) : [T[4], T[5]], r = q => rampa24(q[0], q[1], netta);
-    return { corpo: [r(P), r(V), r(S)], testa: [r(P), r(V), r(C)], P };
+    const a = this.a, T = TESTE24.find(q => q[0] === this.testa) || TESTE24.find(q => q[0] === this.w), Q9 = PZ.colT && PZ.colT[PZ.colT[this.testa] ? this.testa : this.w], D = PZ.col ? PZ.col[this.w].slice(1) : DISERIE[this.w], V = VESTI24[a.veste] && a.veste ? VESTI24[a.veste].slice(1) : D[0], S = SCARPE24[a.scarpe] && a.scarpe ? SCARPE24[a.scarpe].slice(1) : D[1], P = a.pelle ? PELLI24[a.pelle].slice(1) : Q9 && Q9[0] || [T[2], T[3]], C = a.capelli ? CAPELLI24[a.capelli].slice(1) : Q9 && Q9[2] || [T[4], T[5]], r = q => rampa24(q[0], q[1], netta);
+    return { corpo: [r(P), r(V), r(S)], testa: [r(P), r(Q9 && Q9[1] && !a.veste ? Q9[1] : V), r(C)], P };
   }
   tinte(netta) { const k = netta ? 'rn' : 'rl'; return this[k] || (this[k] = this.rampe(netta)); }
   // Teste e oggetti si tengono da parte già colorati; i corpi no, servono una volta sola per grafica.
@@ -66,20 +76,20 @@ export class Manichino {
   foto(netta) { if (!netta) return this.a.img; if (this.fn) return this.fn; const i = this.a.img, c = document.createElement('canvas'); c.width = 60; c.height = 63; const q = c.getContext('2d', { willReadFrequently: true }); q.imageSmoothingQuality = 'high'; q.drawImage(i, 0, 0, 60, 63); const D = q.getImageData(0, 0, 60, 63), a = D.data; for (let k = 0; k < a.length; k += 4) { const p = piatto24(a[k], a[k + 1], a[k + 2]); a[k] = p[0]; a[k + 1] = p[1]; a[k + 2] = p[2]; a[k + 3] = a[k + 3] > 110 ? 255 : 0; } q.putImageData(D, 0, 0); return (this.fn = c); }
   // Le cose che stanno sulla testa, in raggi di testa: disegna(q) si chiama con l'origine al centro della testa.
   misure() {
-    if (this.m) return this.m; const a = this.a, foto = this.testa === 'foto' && this.a.img, T = foto ? { f: [[-1, -1.05, 2, 2.1], [-1, -1.05, 2, 2.1], [-1, -1.05, 2, 2.1]], o: [[-.3, -.12], [.34, -.12]], n: [.03, .16], b: [.03, .5], c: [[-.94, -.42], [.94, -.5]], t: [-1, -1.05, 1, 1.05] } : PZ.teste[this.testa] || PZ.teste[this.w], L = [], S = [], t = T.t, larg = t[2] - t[0], alt = t[3] - t[1];
+    if (this.m) return this.m; const a = this.a, foto = this.testa === 'foto' && this.a.img, T = foto ? { f: [[-1, -1.05, 2, 2.1], [-1, -1.05, 2, 2.1], [-1, -1.05, 2, 2.1]], o: [[-.3, -.12], [.34, -.12]], n: [.03, .16], b: [.03, .5], c: [[-.94, -.42], [.94, -.5]], t: [-1, -1.05, 1, 1.05] } : PZ.teste[this.testa + (this.vera ? '_' : '')] || PZ.teste[this.testa] || PZ.teste[this.w], L = [], S = [], gr = PZ.sc ? 1 : 0, t = T.t, larg = t[2] - t[0], alt = t[3] - t[1];
     const simile = (n, f, p1, p2, q1, q2) => { const ax = p1[0], ay = p1[1] * f, bx = p2[0], by = p2[1] * f, s = Math.hypot(q2[0] - q1[0], q2[1] - q1[1]) / Math.hypot(bx - ax, by - ay), r = Math.atan2(q2[1] - q1[1], q2[0] - q1[0]) - Math.atan2(by - ay, bx - ax); return { n, r, s, x: q1[0], y: q1[1], ax, ay, h: f }; }, punto = (n, f, p, q, s, r = 0) => ({ n, r, s, x: q[0], y: q[1], ax: p[0], ay: p[1] * f, h: f });
-    if (a.viso) { const V = PZ.cose['v_' + a.viso], n = 'v_' + a.viso, [o0, o1] = T.o, ew = clamp(Math.hypot(o1[0] - o0[0], o1[1] - o0[1]), .3, .62), inc = Math.atan2(o1[1] - o0[1], o1[0] - o0[0]) * .6; if (V) { const c = [(o0[0] + o1[0]) / 2, (o0[1] + o1[1]) / 2]; if (V.m === 'occhi') { const s = ew / Math.hypot(V.b[0] - V.a[0], (V.b[1] - V.a[1]) * V.r); L.push({ ...punto(n, V.r, [(V.a[0] + V.b[0]) / 2, (V.a[1] + V.b[1]) / 2], c, s), r: inc }); } else L.push(punto(n, V.r, V.a, V.m === 'occhio' ? o0 : V.m === 'naso' ? T.n : V.m === 'baffi' ? [T.b[0] + .02, T.b[1] - (T.b[1] - c[1]) * .36] : T.b, V.b * (ew * .55 + .2), inc)); } }
+    if (a.viso) { const V = PZ.cose['v_' + a.viso], n = 'v_' + a.viso, [o0, o1] = T.o, ew = clamp(Math.hypot(o1[0] - o0[0], o1[1] - o0[1]), .3, .62), inc = Math.atan2(o1[1] - o0[1], o1[0] - o0[0]) * .6; if (V) { const c = [(o0[0] + o1[0]) / 2, (o0[1] + o1[1]) / 2]; if (V.m === 'occhi') { const s = ew * (gr ? 1.5 : 1) / Math.hypot(V.b[0] - V.a[0], (V.b[1] - V.a[1]) * V.r); L.push({ ...punto(n, V.r, [(V.a[0] + V.b[0]) / 2, (V.a[1] + V.b[1]) / 2], c, s), r: inc }); } else L.push(punto(n, V.r, V.a, V.m === 'occhio' ? o0 : V.m === 'naso' ? T.n : V.m === 'baffi' ? [T.b[0] + .02, T.b[1] - (T.b[1] - c[1]) * .36] : T.b, V.b * (ew * .55 + .2) * (gr ? { naso: 1.3, occhio: 1.2 }[V.m] || 1 : 1), inc)); } }
     let cima = t[1]; const pr = T.p === undefined ? 1 : T.p < .02 ? -.4 : T.p / .2, alta = Math.min(t[1] - .3, Math.min(T.o[0][1], T.o[1][1]) - .7); if (a.cappello) {
       const n = 'c_' + a.cappello, C = PZ.cose[n], w = a.cappello; if (C) {
-        const P = w === 'cuffie' ? [[t[0] + larg * .24, t[1] + alt * .6], [t[2] - larg * .1, t[1] + alt * .5]] : w === 'corna' || w === 'coniglio' ? [[t[0] + larg * .06, T.c[0][1] + .16 * pr], [t[2] - larg * .1, T.c[1][1] + .12 * pr]] : T.c, q = w === 'astronauta' ? punto(n, C.r, [.52, .5], [(t[0] + t[2]) / 2 + .06, (t[1] + t[3]) / 2], Math.max(larg, alt) * 1.34) : w === 'aureola' ? punto(n, C.r, [.5, .5], [(t[0] + t[2]) / 2, alta], larg * .92, .12) : simile(n, C.r, C.a, C.b, P[0], P[1]); L.push(q); if (C.d) S.push({ ...q, n: 'd_' + w });
+        const P = w === 'cuffie' ? [[t[0] + larg * .24, t[1] + alt * .6], [t[2] - larg * .1, t[1] + alt * .5]] : w === 'corna' || w === 'coniglio' ? [[t[0] + larg * .06, T.c[0][1] + .16 * pr], [t[2] - larg * .1, T.c[1][1] + .12 * pr]] : T.c, q = w === 'astronauta' ? punto(n, C.r, [.52, .5], [(t[0] + t[2]) / 2 + .06, (t[1] + t[3]) / 2], Math.max(larg, alt) * 1.34) : w === 'aureola' ? punto(n, C.r, [.5, .5], [(t[0] + t[2]) / 2, alta], larg * .92, .12) : simile(n, C.r, C.a, C.b, P[0], P[1]); L.push(q); if (C.d && PZ.f['d_' + w]) S.push({ ...q, n: 'd_' + w });
         for (const [x, y] of [[0, 0], [1, 0], [.5, 0]]) cima = Math.min(cima, q.y + Math.sin(q.r) * (x - q.ax) * q.s + Math.cos(q.r) * (y * q.h - q.ay) * q.s); } }
-    if (this.w === 'bea' && (this.testa === 'bea') && a.cappello !== 'aureola') L.push(punto('c_aureola', PZ.cose.c_aureola.r, [.5, .5], [(t[0] + t[2]) / 2 - .06, cima - .2], 1.5, .1));
-    return (this.m = { T, L, S, coda: this.testa === 'bea' });
+    if (this.w === 'bea' && this.testa === 'bea' && a.cappello !== 'aureola' && (!gr || this.vera && a.cappello)) L.push(punto('c_aureola', PZ.cose.c_aureola.r, [.5, .5], [(t[0] + t[2]) / 2 - .06, cima - .2], 1.5, .1));
+    return (this.m = { T, L, S, coda: this.testa === 'bea' && !PZ.sc });
   }
   // Una posa: {c, l, t} con c a 4 punti per punto e l, t quanto sporge a sinistra e sopra al fotogramma di sempre.
   posa(n, netta, opz = {}) {
-    const k = this.w + '/' + n, P = PZ.pose[k], C = PZ.corpi[k], f = PZ.f[k]; if (!P || !f) return null; const M = this.misure(), R = opz.R || PZ.raggio[this.w], z = opz.z || 1, [cx, cy, ang, fac0, vs0] = P, th = (ang + (n === 'svenuto' && this.testa === 'burattino' ? 34 : 0)) * Math.PI / 180, fac = opz.faccia === undefined ? fac0 : opz.faccia, vs = vs0, T = M.T;
-    const B = [C[0], C[1], C[0] + f[3], C[1] + f[4]], conta = (x, y) => { B[0] = Math.min(B[0], x); B[1] = Math.min(B[1], y); B[2] = Math.max(B[2], x); B[3] = Math.max(B[3], y); }, diR = (x, y) => [cx + (Math.cos(th) * x * vs - Math.sin(th) * y) * R, cy + (Math.sin(th) * x * vs + Math.cos(th) * y) * R];
+    const k = this.w + '/' + n, P = PZ.pose[k], C = PZ.corpi[k], f = PZ.f[k]; if (!P || !f) return null; const M = this.misure(), R = opz.R || PZ.raggio[this.w], z = opz.z || 1, [cx, cy, ang, fac0, vs0] = P, th = (ang + (n === 'svenuto' && this.testa === 'burattino' ? 34 : 0)) * Math.PI / 180, fac = opz.faccia === undefined ? fac0 : opz.faccia, vs = vs0, T = M.T, sc = PZ.sc || 1, fw = f[3] / sc, fh = f[4] / sc;
+    const B = [C[0], C[1], C[0] + fw, C[1] + fh], conta = (x, y) => { B[0] = Math.min(B[0], x); B[1] = Math.min(B[1], y); B[2] = Math.max(B[2], x); B[3] = Math.max(B[3], y); }, diR = (x, y) => [cx + (Math.cos(th) * x * vs - Math.sin(th) * y) * R, cy + (Math.sin(th) * x * vs + Math.cos(th) * y) * R];
     const tf = T.f[fac]; for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { conta(...diR(tf[0] + tf[2] * x, tf[1] + tf[3] * y)); for (const q of M.L) { const X = (x - q.ax) * q.s, Y = (y * q.h - q.ay) * q.s; conta(...diR(q.x + Math.cos(q.r) * X - Math.sin(q.r) * Y, q.y + Math.sin(q.r) * X + Math.cos(q.r) * Y)); } }
     let cd = null; if (M.coda && n !== 'svenuto') { const b = n.replace(/\d$/, ''), i = CODA24[n] !== undefined ? CODA24[n] : CODA24[b] !== undefined ? CODA24[b] : /1$/.test(n) ? 3 : 0, q = PZ.f['coda' + i], lu = 3.35 * R / 170, r = diR(-.62, -.42), oscilla = /[13]$/.test(n) ? .12 : 0; cd = { i, q, lu, r, a: th * .45 + oscilla * (i === 1 ? -1 : 1), v: vs }; const d = Math.hypot(q[3], q[4]) * lu; for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const X = (x - RADICE24[i][0]) * q[3] * lu * vs, Y = (y - RADICE24[i][1]) * q[4] * lu; conta(r[0] + Math.cos(cd.a) * X - Math.sin(cd.a) * Y, r[1] + Math.sin(cd.a) * X + Math.cos(cd.a) * Y); } }
     const l = Math.ceil((-B[0] + 3) / 4) * 4, t = Math.ceil((-B[1] + 3) / 4) * 4, W4 = Math.ceil((B[2] + l + 3) / 4) * 4, H4 = Math.ceil((B[3] + t + 3) / 4) * 4, c = document.createElement('canvas'); c.width = Math.round(W4 * z); c.height = Math.round(H4 * z); const q = c.getContext('2d', { willReadFrequently: !!netta }); q.imageSmoothingEnabled = !netta; q.imageSmoothingQuality = 'high'; q.scale(z, z); q.translate(l, t);
@@ -88,15 +98,17 @@ export class Manichino {
     const testa = fa => { q.save(); q.translate(cx, cy); q.rotate(th); q.scale(vs * R, R); fa(); q.restore(); }, cosa = e => { const im = this.pezzo(e.n, netta); q.save(); q.translate(e.x, e.y); q.rotate(e.r); q.scale(e.s, e.s); q.drawImage(im, -e.ax, -e.ay, 1, e.h); q.restore(); };
     // Il collo: riempie dove c'era la palla, sotto al mento.
     if (solo === 'dietro') { testa(() => { for (const e of M.S) cosa(e); }); return { c, l, t }; }
-    if (solo) { testa(() => { if (!mia) { const so = this.tinte(netta).P; q.fillStyle = so[1]; q.beginPath(); q.moveTo(-.4, .2); q.lineTo(.36, .2); q.lineTo(.3, .92); q.lineTo(-.34, .92); q.fill(); q.drawImage(this.testa === 'foto' && this.a.img ? this.foto(netta) : this.pezzo((PZ.teste[this.testa] ? this.testa : this.w) + fac, netta), tf[0], tf[1], tf[2], tf[3]); } for (const e of M.L) if (!mia || e.n !== 'c_aureola' || this.a.cappello === 'aureola') cosa(e); }); return { c, l, t }; }
-    const so = this.tinte(netta).P; testa(() => { q.fillStyle = so[1]; q.beginPath(); q.moveTo(-.4, .2); q.lineTo(.36, .2); q.lineTo(.42, 1.06); q.lineTo(-.46, 1.06); q.fill(); });
-    q.drawImage(this.pezzo(k, netta), C[0], C[1]); testa(() => { for (const e of M.S) cosa(e); q.drawImage(this.testa === 'foto' && this.a.img ? this.foto(netta) : this.pezzo((PZ.teste[this.testa] ? this.testa : this.w) + fac, netta), tf[0], tf[1], tf[2], tf[3]); for (const e of M.L) cosa(e); });
-    if (PZ.f[k + '#']) { const d = this.pezzo(k + '#', netta); q.drawImage(d, C[0], C[1]); }
+    if (solo) { testa(() => { if (!mia) { const so = this.tinte(netta).P; q.fillStyle = so[1]; q.beginPath(); q.moveTo(-.4, .2); q.lineTo(.36, .2); q.lineTo(.3, .92); q.lineTo(-.34, .92); q.fill(); q.drawImage(this.testa === 'foto' && this.a.img ? this.foto(netta) : this.pezzo((PZ.teste[this.testa] ? this.testa : this.w) + fac, netta), tf[0], tf[1], tf[2], tf[3]); } for (const e of M.L) if (PZ.sc || !mia || e.n !== 'c_aureola' || this.a.cappello === 'aureola') cosa(e); }); if (PZ.sc && PZ.f[k + '#']) this.mani30(q, k, C, sc); return { c, l, t }; }
+    const so = this.tinte(netta).P; testa(() => { q.fillStyle = so[1]; q.beginPath(); q.moveTo(-.4, .2); q.lineTo(.36, .2); q.lineTo(.42, 1.06); q.lineTo(-.46, 1.06); q.fill(); if (PZ.sc) { q.strokeStyle = '#0c0808'; q.lineWidth = .09; q.stroke(); } });
+    q.drawImage(this.pezzo(k, netta), C[0], C[1], fw, fh); testa(() => { for (const e of M.S) cosa(e); q.drawImage(this.testa === 'foto' && this.a.img ? this.foto(netta) : this.pezzo((PZ.teste[this.testa] ? this.testa : this.w) + fac, netta), tf[0], tf[1], tf[2], tf[3]); for (const e of M.L) cosa(e); });
+    if (PZ.f[k + '#']) { if (PZ.sc) this.mani30(q, k, C, sc); else q.drawImage(this.pezzo(k + '#', netta), C[0], C[1]); }
     if (this.a.olo) ologramma24(q, c); return { c, l, t };
   }
+  // Nel cartone le mani davanti alla faccia sono un pezzo più piccolo, che sta nel suo angolo del corpo.
+  mani30(q, k, C, sc) { const d = this.pezzo(k + '#', false); q.drawImage(d, C[0], C[1], d.width / sc, d.height / sc); }
   // Il volto dei dialoghi: 32×32, guarda a sinistra come gli altri.
   volto(i, netta) {
-    const F = FACCE24[this.w] || '', fac = +(F[i] || 0), z = 2, M = this.misure(), alto = this.a.cappello ? 1.28 : 1, R = 40 / alto, k = R / PZ.raggio[this.w], p = this.posa('fermo0', netta, { faccia: fac, z: k * (netta ? 1 : 1) }), P = PZ.pose[this.w + '/fermo0'], c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d', { willReadFrequently: !!netta }); q.imageSmoothingEnabled = !netta; q.translate(128, 0); q.scale(-1, 1); q.drawImage(p.c, 62 - (P[0] + p.l) * k, (this.a.cappello ? 80 : 66) - (P[1] + p.t) * k); return c;
+    const F = FACCE24[this.w] || '', fac = +(F[i] || 0), z = 2, M = this.misure(), alto = (this.a.cappello ? 1.28 : 1) * (PZ.sc ? 1.16 : 1), R = 40 / alto, k = R / PZ.raggio[this.w], p = this.posa('fermo0', netta, { faccia: fac, z: k * (netta ? 1 : 1) }), P = PZ.pose[this.w + '/fermo0'], c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d', { willReadFrequently: !!netta }); q.imageSmoothingEnabled = !netta; q.translate(128, 0); q.scale(-1, 1); q.drawImage(p.c, 62 - (P[0] + p.l) * k, (this.a.cappello ? 80 : 66) - (P[1] + p.t) * k); return c;
   }
 }
 const FACCE24 = { dante: '02010211', bea: '01012100', virgilio: '00012201' };
@@ -142,6 +154,20 @@ function vero29(m, n, ep) {
   const F = PZ.f[k + '#'], da = intero || corpo; if (F) { const a = tele24[F[0]].getImageData(F[1], F[2], F[3], F[4]).data, O = PZ.corpi[k]; for (let y = 0; y < da.height; y++) for (let x = 0; x < da.width; x++) { const X = Math.round((x + .5) * u - O[0]), Y = Math.round((y + .5) * u - O[1]); if (X >= 0 && Y >= 0 && X < F[3] && Y < F[4] && a[(Y * F[3] + X) * 4 + 3] > 120) q.drawImage(da, x, y, 1, 1, A.l + x, A.t + y, 1, 1); } }
   return [c, A.l, A.t, z, [0, 0, 0, c.width, c.height, A.l, A.t, z]];
 }
+// Col cappello l'aureola disegnata se ne va: ne arriva una che gira sopra al cappello. È il pezzo staccato che sta tutto sopra agli occhi.
+function senzaAureola30(c, B, k) {
+  const W = c.width, H = c.height, q = c.getContext('2d', { willReadFrequently: true }), D = q.getImageData(0, 0, W, H), d = D.data, P = PZ.pose[k], R = PZ.raggio.bea * B.z / 4, cx = P[0] * B.z / 4 + B.l, cy = P[1] * B.z / 4 + B.t, V = new Uint8Array(W * H), y1 = Math.min(H, Math.ceil(cy + R * .2));
+  for (let s0 = 0; s0 < W * y1; s0++) { if (V[s0] || d[s0 * 4 + 3] < 60) continue; const F = [s0], T = [s0]; let giu = 0, oro = 0, mx = 0; V[s0] = 1; while (F.length) { const i = F.pop(), x = i % W, y = i / W | 0; if (y > giu) giu = y; mx += x; if (d[i * 4] > 170 && d[i * 4 + 2] < 110) oro++; for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + u, Y = y + v, j = Y * W + X; if (X >= 0 && Y >= 0 && X < W && Y < H && !V[j] && d[j * 4 + 3] >= 60) { V[j] = 1; F.push(j); T.push(j); } } } if (giu < cy - R * .1 && oro > T.length * .2 && Math.abs(mx / T.length - cx) < R * 1.6) for (const i of T) d[i * 4 + 3] = 0; }
+  q.putImageData(D, 0, 0);
+}
+// Nella Rubber hose: testa nuova sul corpo a inchiostro; con la testa sua, il disegno vero con sopra cappello e occhiali.
+function disegna30(m, n) {
+  return conPezzi30(() => {
+    const di = v => { const x = new Manichino(m.w, m.a); x.vera = v; return x; }, M = m.m30 || (m.m30 = di(false)), w = m.w, k = w + '/' + n, vo = /^volto(\d+)$/.exec(n), esce = (c, l, t, z) => { const s = [-1, 0, 0, c.width, c.height, l, t, z]; s.c30 = 2; return [c, l, t, z, s]; }; if (vo) return esce(M.volto(+vo[1]), 0, 0, 4);
+    const B = M.testa === w && !m.a.olo && hasFrame(k) && tingi29(k, w, colori29(m.a)), zz = B ? B.z / 4 : fine9 ? 2 : 1.5, p = (B ? m.m31 || (m.m31 = di(true)) : M).posa(n, false, { z: zz, solo: B ? 'davanti' : '' }); if (!p) return null; const pl = Math.round(p.l * zz), pt = Math.round(p.t * zz); if (!B) return esce(p.c, pl, pt, 4 * zz);
+    const L = Math.max(pl, B.l), T = Math.max(pt, B.t), c = document.createElement('canvas'); c.width = Math.max(L - pl + p.c.width, L - B.l + B.c.width); c.height = Math.max(T - pt + p.c.height, T - B.t + B.c.height); if (w === 'bea' && m.a.cappello) senzaAureola30(B.c, B, k); const q = c.getContext('2d'); q.drawImage(B.c, L - B.l, T - B.t); q.drawImage(p.c, L - pl, T - pt); return esce(c, L, T, B.z);
+  });
+}
 const disegna24 = (m, n, ep) => { if (soloTinte29(m.w, m.a)) return tinto29(m, /^volto/.test(n) ? 'ritratti/' + m.w + n.slice(5) : m.w + '/' + n); return ep < 32 && !/^volto/.test(n) && vero29(m, n, ep) || inEpoca(m, n, ep); };
 
 // ---------- chi è su misura adesso ----------
@@ -155,22 +181,31 @@ export async function indossa(L) {
   for (const w of ['dante', 'bea', 'virgilio']) {
     const a = L[w], f = a ? firma24(a) : ''; if ((vivi24[w] ? vivi24[w].f : '') === f) continue; if (!a) { delete vivi24[w]; dimentica(w); continue; }
     if (a.testa === 'foto') { const i = new Image(); a.img = null; await new Promise(r => { i.onload = () => { a.img = i; r(); }; i.onerror = r; i.src = a.foto || ''; }); if (!a.img) a.testa = ''; }
-    const solo = soloTinte29(w, a); if (!solo && !await caricaPezzi(w)) return false; vivi24[w] = { f, solo, m: new Manichino(w, a), F: { 8: {}, 16: {}, 32: {} } }; dimentica(w);
+    const solo = soloTinte29(w, a); if (!solo && !await caricaPezzi(w)) return false; vivi24[w] = { f, solo, m: new Manichino(w, a), F: { 8: {}, 16: {}, 30: {}, 32: {} } }; dimentica(w);
   }
   codaP = []; const tutte = new Set(); for (const w in vivi24) if (vivi24[w].solo) for (const n of PRIME24) codaP.push([w, n]); else for (const n of [...PRIME24, ...Object.keys(PZ.pose).filter(k => k.startsWith(w + '/')).map(k => k.split('/')[1]), 'volto1', 'volto2', 'volto3']) if ((/^volto/.test(n) || PZ.pose[w + '/' + n]) && !tutte.has(w + '/' + n)) { tutte.add(w + '/' + n); codaP.push([w, n]); } return true;
 }
 const epocaOra = () => superG() ? 32 : sedici() ? 16 : 8;
-function prendi24(w, n, ep) { const v = vivi24[w]; if (!v || !v.solo && !aperti24(w)) return null; const F = v.F[ep]; if (F[n] === undefined) F[n] = v.solo && !hasFrame(/^volto/.test(n) ? 'ritratti/' + w + n.slice(5) : w + '/' + n) ? null : disegna24(v.m, n, ep); return F[n]; }
+function prendi24(w, n, ep) { const v = vivi24[w]; if (!v || !v.solo && !aperti24(w)) return null; if (ep === 32 && cartone() && !v.solo) { if (aperti30(w)) { const F = v.F[30]; return F[n] === undefined ? (F[n] = disegna30(v.m, n)) : F[n]; } if (!v.a30) { v.a30 = 1; carica30(w).then(ok => { if (ok) dimentica(w); }); } } const F = v.F[ep]; if (F[n] === undefined) F[n] = v.solo && !hasFrame(/^volto/.test(n) ? 'ritratti/' + w + n.slice(5) : w + '/' + n) ? null : disegna24(v.m, n, ep); return F[n]; }
 mettiEroe((k, ep) => { const r = /^ritratti\/(dante|bea|virgilio)(\d+)$/.exec(k); if (r) return vivi24[r[1]] ? prendi24(r[1], 'volto' + r[2], ep) : null; const i = k.indexOf('/'); if (i < 0) return null; const w = k.slice(0, i); return vivi24[w] && (vivi24[w].solo || PZ && PZ.pose[k]) ? prendi24(w, k.slice(i + 1), ep) : null; });
 // Le pose si preparano una alla volta fra un fotogramma e l'altro: quando servono sono già pronte.
 export function preparaPose(ms) { if (!codaP.length || ms > 21) return; const t0 = performance.now(); while (codaP.length && performance.now() - t0 < 5) { const [w, n] = codaP.shift(); prendi24(w, n, epocaOra()); } }
+// Dante ha perso cappuccio e alloro (0.1.33): sotto aveva i capelli in disordine, e il naso resta il suo. A 8 bit cambiano solo i colori in cima, come sempre. Finché i pezzi non sono arrivati torna niente, e si usa il disegno col cappuccio.
+const spett34 = { F: {}, via: 0, k: '' };
+export function spettinato34(f) {
+  const ep = epocaOra(), c9 = ep === 32 && cartone(), v = vivi24.dante; if (ep === 8 || !f.startsWith('dante/') || danteCambiato34(f) || v && !v.solo) return null;
+  if (!aperti24('dante') || c9 && !aperti30('dante')) { if (!spett34.via) { spett34.via = 1; caricaPezzi('dante').then(() => { spett34.via = aperti24('dante') && (!c9 || aperti30('dante')) ? 0 : 2; }); } return null; }
+  const a = v ? v.m.a : {}, fi = firma24(a), n = f.slice(6), k = (c9 ? 30 : ep) + n; if (spett34.k !== fi) { spett34.k = fi; spett34.F = {}; spett34.m = new Manichino('dante', { ...a, testa: 'spettinato' }); spett34.n = new Manichino('dante', { ...a, testa: 'nudo' }); }
+  const F = spett34.F; if (F[k] === undefined) { const r = haPosa('dante', n) || c9 ? c9 ? disegna30(spett34.n, n) : disegna24(spett34.m, n, ep) : null; F[k] = r ? { c: r[0], z: r[3], l: r[1] / r[3], t: r[2] / r[3] } : null; } return F[k];
+}
 // ---------- per la sartoria: una posa qualsiasi nella grafica di adesso, e le miniature ----------
-export const posa24 = (m, n) => { if (!aperti24(m.w)) return null; const e = epocaOra(), k = e + n; m.v = m.v || {}; if (m.v[k] === undefined) m.v[k] = disegna24(m, n, e); return m.v[k]; };
+export const posa24 = (m, n) => { if (!aperti24(m.w)) return null; const c9 = cartone() && !soloTinte29(m.w, m.a) && aperti30(m.w), e = epocaOra(), k = (c9 ? 30 : e) + n; m.v = m.v || {}; if (m.v[k] === undefined) m.v[k] = c9 ? disegna30(m, n) : disegna24(m, n, e); return m.v[k]; };
 export const haPosa = (w, n) => !!(PZ && PZ.pose[w + '/' + n]);
 // Il foglio del nuovo personaggio resta pronto: quando si torna in gioco non si rifà niente.
 const mini24 = {};
-export function miniatura(gruppo, id, w, h) {
-  const e = epocaOra(), k = gruppo + id + e; if (mini24[k]) return mini24[k]; if (!PZ || !tele24.teste || !tele24.teste_m || !tele24.cose) return null; const u = e === 32 ? 1 : e === 16 ? 2 : 4, W4 = w * 4, H4 = h * 4, c = document.createElement('canvas'); c.width = W4; c.height = H4; const q = c.getContext('2d', { willReadFrequently: true }), n = u > 1; q.imageSmoothingEnabled = !n; q.imageSmoothingQuality = 'high';
+export function miniatura(gruppo, id, w, h, in30) {
+  if (!in30 && cartone() && aperti30('')) { const k9 = gruppo + id + 30; return mini24[k9] || (mini24[k9] = conPezzi30(() => miniatura(gruppo, id, w, h, true))); }
+  const e = epocaOra(), k = gruppo + id + (in30 ? 30 : e); if (mini24[k]) return mini24[k]; if (!PZ || !tele24.teste || !tele24.teste_m || !tele24.cose) return null; const u = e === 32 ? 1 : e === 16 ? 2 : 4, W4 = w * 4, H4 = h * 4, c = document.createElement('canvas'); c.width = W4; c.height = H4; const q = c.getContext('2d', { willReadFrequently: true }), n = u > 1; q.imageSmoothingEnabled = !n; q.imageSmoothingQuality = 'high';
   const nome = gruppo === 'testa' ? id + 0 : gruppo === 'cappello' ? 'c_' + id : 'v_' + id, im = gruppo === 'testa' ? new Manichino('dante', { testa: id }).pezzo(nome, n) : colora24(nome, null, n); if (!im) return null; const s = Math.min((W4 - 10) / im.width, (H4 - 10) / im.height); q.drawImage(im, (W4 - im.width * s) / 2, (H4 - im.height * s) / 2, im.width * s, im.height * s); if (u === 1) return (mini24[k] = c); const r = riduci24(c, u); return (mini24[k] = tela24(r.o, r.w, r.h));
 }
 // Il volto preso da una foto: ovale, con il contorno come gli altri. Resta sul dispositivo.

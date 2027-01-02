@@ -339,6 +339,14 @@ export function loadSave() { try { Object.assign(save, JSON.parse(localStorage.g
 // Chi vuole sapere quando la partita è stata salvata (la versione web coi salvataggi sul sito).
 export const ganci = { salvato: null, aspetto: null, muto: false };
 export function storeSave() { if (ganci.muto) return; try { localStorage.setItem('dcw1', JSON.stringify(save)); } catch (e) { /* senza memoria */ } if (ganci.salvato) ganci.salvato(); }
+// Un disegno intero, con tutto quello che sporge dal riquadro (nasi, code, cappucci), pronto da ritoccare: {c, z, l, t}. Chi ritocca un eroe passa da qui: copiando solo f[2] × f[3] in 2.5D e nel cartone lo si taglia ai bordi (0.1.33).
+export function figura34(k) {
+  const q = fonte(k), f = FRAMES[k]; if (!q || !f) return null; const m = q[4], z = m ? m[7] || 4 : q[3], w = Math.round(m ? m[3] : f[2] * z), h = Math.round(m ? m[4] : f[3] * z), c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d', { willReadFrequently: true }).drawImage(q[0], m ? m[1] : q[1], m ? m[2] : q[2], w, h, 0, 0, w, h); return { c, z, l: m ? m[5] / z : 0, t: m ? m[6] / z : 0 };
+}
+// Lo rimette al suo posto: X = centro del corpo, Y = linea del terreno, come sprBody.
+export function rimetti34(o, k, X, Y, flip) {
+  const f = FRAMES[k], ax = f[4] === undefined ? f[2] >> 1 : f[4], w = o.c.width / o.z, h = o.c.height / o.z, x = Math.round(X) - (flip ? f[2] - 1 - ax : ax), y = Math.round(Y) - f[3]; if (!flip) { g.drawImage(o.c, x - o.l, y - o.t, w, h); return; } g.save(); g.translate(x + f[2], y); g.scale(-1, 1); g.drawImage(o.c, -o.l, -o.t, w, h); g.restore();
+}
 // Disegna solo un pezzo di un fotogramma (per le mattonelle).
 export function sprPart(name, sx, sy, w, h, x, y) {
   name = AL9[name] || name;

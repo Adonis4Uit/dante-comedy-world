@@ -249,6 +249,8 @@ export function componi() {
   for (const p of P) { const per = {}; for (const [k, a, b] of p.colori) (per[k] = per[k] || []).push([a, b]); for (const k in per) ricolora(q, k, per[k]); }
   modi(); vestiTutti(); return [c, q];
 }
+// Dante ha addosso qualcosa di diverso dal solito (bottega, pacchetti, varianti)? Allora la testa spettinata del manichino, con la tunica di serie, non andrebbe bene (0.1.33).
+export const danteCambiato34 = k => !!copieS[k] || tinteS.some(([pre]) => pre === '*' || pre.startsWith('dante')) || !!(FRAMES[k] && BASE[k] && (FRAMES[k][0] !== BASE[k][0] || FRAMES[k][1] !== BASE[k][1]));
 // Valori del gioco: di serie, poi quelli dei pacchetti accesi, poi i trucchi.
 export function modi() {
   Object.assign(MODI, DI_SERIE); MODI.effetto = ''; for (const p of attivi()) if (p.effetto) MODI.effetto = p.effetto; for (const p of attivi()) for (const k in p.valori) MODI[k] = k === 'vite' || k === 'neve' || k === 'buio' ? Math.max(MODI[k], p.valori[k]) : clamp(MODI[k] * p.valori[k], ...LIMITI[k]);

@@ -1,7 +1,7 @@
 // Il personaggio su misura, per guardarlo tutto: node tools/prove/eroe24.mjs cosa [grafica] [corpo]   -> /tmp/eroe24_*.png
 // cosa: pose (tutte le pose di un corpo con una testa), teste (tutte le teste), cappelli, visi (tutte le teste con tutto), colori, sarto (la schermata)
 import { apri } from '../../tests/comune.mjs'; const [cosa = 'teste', gr = '32', corpo = 'dante', extra = '{}'] = process.argv.slice(2); const { b, pg, err } = await apri({ width: 640, height: 360 }, {});
-await pg.evaluate(async G => { const D = DCW; D.save.grafica = G; D.save.graficaScelta = 1; if (G === 32) await D.accendiSuper(); D.rifai(); for (const w of ['dante', 'bea', 'virgilio']) await D.caricaPezzi(w); }, +gr);
+await pg.evaluate(async G => { const D = DCW; if (G === 30) { D.segnaGrafica(30); await D.accendiSuper(); await D.caricaCartone(); } else D.save.grafica = G; D.save.graficaScelta = 1; if (G === 32) await D.accendiSuper(); D.rifai(); for (const w of ['dante', 'bea', 'virgilio']) await D.caricaPezzi(w); }, +gr);
 const u = await pg.evaluate(async ([cosa, corpo, extra]) => {
   const D = DCW, Z = 4, X = JSON.parse(extra), F = [], met = (a, n, et) => F.push([a, n, et]); const w0 = { testa: '', cappello: '', viso: '', veste: 0, scarpe: 0, pelle: 0, capelli: 0, ...X };
   if (cosa === 'pose') for (const k of Object.keys(DCW_EROE.pose)) { if (k.startsWith(corpo + '/')) met(w0, k.split('/')[1], k.split('/')[1]); }
