@@ -376,7 +376,9 @@ function spoglio(f, X, Y, flip, tint) {
   rimetti34(c, f, X, Y, flip);
 }
 // Il foglio si apre prima che serva: così, quando l'alloro scappa, il disegno nuovo c'è già.
-export const scaldaSenza34 = () => { if (superG()) senza34('dante/fermo0'); };
+export const scaldaSenza34 = () => { if (!superG()) return; senza34('dante/fermo0'); const m = SUP && SUP.f['senza/volto0']; if (m) prontaS(m); };
+// Anche il ritratto: stessa regola del corpo, quindi niente se l'eroe è vestito su misura o ricolorato.
+export const capoNudo34 = p => !!p && p.who === 'dante' && !!p.nudo && !suMisura('dante') && !danteCambiato34('ritratti/dante0');
 // Il corpo di un eroe com'è adesso, e basta: senza alloro, coi vestiti rovinati o intero (serve alle prove, tests/tagli.mjs).
 export function corpo34(p, f, X, Y, flip) { if (p.nudo && p.who === 'dante' && !suMisura('dante')) spoglio(f, X, Y, flip); else if (!rovinato(p, f, X, Y, flip)) sprBody(f, X, Y, flip); }
 // Modalità testona: la testa si ridisegna più grande sopra a quella vera. Di ogni posa degli eroi si sa dove sta la testa (TESTE), così non si taglia mai a metà; quando si striscia cresce poco, se no non passa sotto ai muri.

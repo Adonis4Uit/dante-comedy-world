@@ -132,7 +132,11 @@ let vera29 = false;
 export function fonteVera(k) { const M9 = epoca ? fontiE[epoca] : fonti, v = M9[k]; delete M9[k]; vera29 = true; let r; try { r = fonte(k); } finally { vera29 = false; } if (v) M9[k] = v; else delete M9[k]; return r; }
 // Foglio del cartone ancora chiuso: per un attimo si usa il disegno com'era, senza ricordarselo (0.1.30).
 const provv30 = {};
+// Dante ha perso il cappuccio: anche il ritratto nella barra e nei dialoghi resta senza, finché non lo ritrova (0.1.33).
+let capo34 = false;
+export const aCapoNudo = v => { capo34 = v; };
 export function fonte(k) {
+  if (capo34 && k.startsWith('ritratti/dante') && !vera29) { const n = 'senza/volto' + k.slice(14), s = superG() && SUP.f[n]; if (FRAMES[n] && (!superG() || s && prontaS(s))) k = n; }
   const M9 = epoca ? fontiE[epoca] : fonti; if (M9[k]) return M9[k]; if (cart30 && superG()) { const s = SUP.f[k]; if (s && s.c30 && !/^(dante|bea|virgilio)\//.test(k) && !prontaS(s)) { const b = SUP.base && SUP.base.f[k], i = b && SUP.img[b[0]]; return i && typeof i !== 'string' ? [i, b[1] + b[5], b[2] + b[6], b[7] || 4, b] : provv30[k] || fonteNuda(k, provv30); } }
   const v = fonteNuda(k, M9); return cart30 && inch30 && superG() && !(v[4] && v[4].c30) ? (M9[k] = inch30(k, v)) : v;
 }

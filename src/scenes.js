@@ -5,7 +5,7 @@ import { pellicola30, sincrono30, graficaOra, segnaGrafica, FILM30, film30, suon
 import { conFilm26, Sala26 } from './filmati.js';
 import { inglese, menuInglese, dueM } from './lingua.js';
 import { SceltaLingua27 } from './scelta_lingua.js';
-import { stringi31, DEMO, VERSIONE, mettiLeggera, g, W, H, PAL, spr, sprFeet, sprBody, sprPart, rect, text, scritta9, textC, wrap, panel, fade, pad, hit, save, storeSave, clamp, sign, rnd, hasFrame, frameSize, clearInput, fontCanvas, FONT_ORDER, scalda, ganci } from './core.js';
+import { stringi31, aCapoNudo, DEMO, VERSIONE, mettiLeggera, g, W, H, PAL, spr, sprFeet, sprBody, sprPart, rect, text, scritta9, textC, wrap, panel, fade, pad, hit, save, storeSave, clamp, sign, rnd, hasFrame, frameSize, clearInput, fontCanvas, FONT_ORDER, scalda, ganci } from './core.js';
 import { FRAMES } from './atlas.js';
 import { play, sfx, setMute, initAudio, setVol, stile, nuovoBrano, togliBrani, orchestra } from './audio.js';
 import { VOCI, COMBO, TROFEI, DOPPIAGGIO } from './voci.js';
@@ -13,7 +13,7 @@ import { aria, drawPuntini } from './gente.js';
 import { tasto, tastoW, ricco, drawGuida, Faccia, avvisi, stepAvvisi, drawAvvisi, volto } from './quadri.js';
 import { LEVELS, PLAN } from './levels.js';
 import { World, darkness, drawBolt } from './world.js';
-import { Player, stepShots, drawShots, makeEntity, ENEMY_CHARS } from './actors.js';
+import { Player, capoNudo34, stepShots, drawShots, makeEntity, ENEMY_CHARS } from './actors.js';
 import { Pietro, BOSSES } from './bosses.js';
 import { componi, ricolora, monta, MODI, varia, attivi, naso9, rifai } from './pacchi.js';
 import { Domanda, portaCiacco } from './compagni.js';
@@ -100,7 +100,7 @@ export function stepApp() {
   { const S9 = app.scene; stepAvvisi(S9.scenaSp || S9.finale || S9.taglio); } app.scene.step();
 }
 export function drawApp() {
-  g.fillStyle = '#000'; g.fillRect(0, 0, W, H); stringi31(!(app.scene instanceof Play)); app.scene.draw(); stringi31(true); drawAvvisi(app.scene.boss, app.scene.avvisoY);
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H); stringi31(!(app.scene instanceof Play)); app.scene.draw(); stringi31(true); aCapoNudo(false); drawAvvisi(app.scene.boss, app.scene.avvisoY);
   if (app.out) { const q = app.next ? app.out / 18 : -app.out / 18; drawSipario(q, app.t); if (app.tipo !== 'pagina' || iride30su()) drawBattuta27(app.dice27, q); } pellicola30();
 }
 
@@ -407,7 +407,7 @@ export class Play {
     if (hit.right || hit.left) q.i = q.i < 8 ? q.i ^ 1 : (q.i + 1 < n ? q.i + 1 : 8); if (hit.down) q.i = q.i < 6 ? q.i + 2 : q.i < 8 ? 8 : q.i + 1 < n ? q.i + 1 : 0; if (hit.up) q.i = q.i > 8 ? q.i - 1 : q.i === 8 ? 6 : q.i > 1 ? q.i - 2 : n - 1; if (q.i !== i0) { q.si = 0; sfx('menu'); }
     if (hit.a) { const v = o[q.i]; if (v[2] && !q.si) { q.si = 1; sfx('menu'); return; } sfx('ok'); v[1](); }
   }
-  draw() { if (!disegnaEpoche(this)) this.draw9(); }
+  draw() { aCapoNudo(capoNudo34(this.p)); if (!disegnaEpoche(this)) this.draw9(); }
   draw9() {
     stringi31(false);
     const wd = this.wd, p = this.p, { cx, cy } = wd.view();
