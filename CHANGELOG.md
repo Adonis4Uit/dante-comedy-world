@@ -1,5 +1,40 @@
 # Novità
 
+## 0.1.31
+**Signori, adesso si vede bene.** I giganti sono giganti davvero, i 16 bit sono 16 bit, e ogni grafica ha le sue cose, dalla prima schermata all'ultima pedana.
+
+### Il gigante
+- **Disegni grandi veri**: quando si diventa enormi non si ingrandisce più quello piccolo. In ogni grafica c'è il suo disegno, pulito e nitido, sul telefono e al computer.
+- **Armi giganti**: aureole, lettere, lanterna e tutto il resto crescono con chi le lancia, e fanno più male. Si spegne dalle opzioni.
+
+### 16 bit e 8 bit
+- **16 bit puliti**: via l'effetto plastica. Personaggi, boss, oggetti e scene hanno luci e ombre disegnate, prese dai disegni in 2.5D.
+- **Tre tipi di 16 bit** (Opzioni, Schermo): quello nuovo, «16 bit (Filtro 2x)» che è quello di prima, e «16 bit da cartuccia», con i pixel grandi e quindici colori per disegno.
+- **Lettere a due toni**, come nelle cartucce. Oppure a pixel netti, oppure tonde col filtro: si sceglie, per gli 8 e per i 16 bit.
+- **8 bit più puliti**: via i puntini neri fuori posto da tuniche e vestiti.
+
+### Tutto nello stile giusto
+- **La storia d'inizio** si vede disegnata nella grafica scelta: 8 bit, 16 bit, 2.5D o Rubber hose.
+- **Pedane, passerelle, nuvole e blocchi** rifatti per ogni grafica. In Rubber hose hanno faccia e mani, e vi reggono volentieri.
+- **Terreno con gli spigoli tondi** in 2.5D e Rubber hose. Chi li vuole dritti li rimette dalle opzioni.
+- **Sedici schermate di caricamento nuove**, quattro per grafica. Escono a caso fra tutte, oppure solo quelle della propria grafica, oppure sempre la stessa.
+- **L'ingresso è nuovo**: ogni schermata si apre a modo suo, e niente balza più avanti e indietro.
+- **Foglie, petali e piume** nell'aria al posto dei puntini.
+
+### Rubber hose
+- **Virgilio ha sempre la lanterna in mano**, e quando colpisce ne esce una fiammella viva, con la faccia e i pugni chiusi.
+- **Copertina, cabinato, pad, tasti e fiancate** rifatti con i personaggi veri del gioco.
+- **Il televisore del meteo** ha gli occhi. E le previsioni continuano a essere sbagliate.
+
+### Al computer
+- **Disegni fini dappertutto**: personaggi, sfondi, copertine e scene hanno il doppio dei punti, anche a schermo intero. Si caricano solo quando servono, e sul telefono non pesano niente.
+
+### Aggiustato
+- Le lezioni in palestra non coprono più il gioco: stanno fuori, nella cornice. Ci sono altri tre modi di leggerle.
+- Il televisore e i fumetti di chi abita alle finestre stanno in alto, accanto, e non coprono più le cose da prendere.
+- La coda di Beatrice in 2.5D è una linea sola, senza scalini.
+- Sul telefono sdraiato Dante e Virgilio guardano verso il gioco, non più fuori.
+
 ## 0.1.30
 **Rubber hose: inchiostro, metà è su Dante.** Una quarta grafica, nello stile dei cartoni animati degli anni Trenta («rubber hose», braccia di gomma), disegnata a inchiostro: tutto è vivo e balla a tempo di musica.
 

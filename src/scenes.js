@@ -633,11 +633,12 @@ const bigC = {};
 // Il logo: quello nuovo dipinto oppure quello delle prime versioni (Opzioni › Schermo › Logo).
 export function logo(cx, y, z = 1, k = 9) {
   if (save.logo === 'primo' || !hasFrame('scena/logo')) { const q = z * 1.3; g.save(); g.translate(cx, y); g.scale(q, q); [['DANTE', 80], ['COMEDY', 96], ['WORLD', 80]].forEach(([s, w], i) => { if (k > i * 3) big(s, -w, 2 + i * 23); }); g.restore(); return; }
+  if (cartone()) { const m = fonte('titolo/logo')[4]; if (m && m.c30) { logoLargo(cx, y - 1, 70 * z); return; } } // nella Rubber hose c'è il logo vivo
   const f = fonte('scena/logo'), [w, h] = frameSize('scena/logo'); g.save(); g.imageSmoothingEnabled = z !== 1; g.imageSmoothingQuality = 'high'; g.drawImage(f[0], f[1], f[2], w * f[3], h * f[3], Math.round(cx - w * z / 2), Math.round(y), Math.round(w * z), Math.round(h * z)); g.restore(); g.imageSmoothingEnabled = false;
 }
 // Il logo largo, su due righe, alto h punti.
 export function logoLargo(cx, y, h) {
-  if (save.logo === 'primo' || !hasFrame('titolo/logo')) { logo(cx, y, h / 120); return; } const f = fonte('titolo/logo'), [a, b] = frameSize('titolo/logo'), w = a * h / b, m = f[4]; g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(f[0], f[1], f[2], m ? m[3] : a * f[3], m ? m[4] : b * f[3], cx - w / 2, y, w, h); g.restore(); g.imageSmoothingEnabled = save.grafica === 32;
+  if (save.logo === 'primo' || !hasFrame('titolo/logo')) { logo(cx, y, h / 120); return; } const f = fonte('titolo/logo'), m = f[4], [a, b] = m && m.c30 ? [m[3], m[4]] : frameSize('titolo/logo'); if (m && m.c30) { const s = Math.sin(app.t * .1); h *= 1.14; y += Math.abs(s) * -1.2; } const w = a * h / b; /* il logo vivo della Rubber hose balla (0.1.31) */ g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(f[0], m ? m[1] : f[1], m ? m[2] : f[2], m ? m[3] : a * f[3], m ? m[4] : b * f[3], cx - w / 2, y, w, h); g.restore(); g.imageSmoothingEnabled = save.grafica === 32;
 }
 export function big(s, x, y) { const l9 = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(bigCanvas(s), Math.round(x), Math.round(y)); g.imageSmoothingEnabled = l9; }
 export function bigCanvas(s) {

@@ -66,6 +66,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `abilita.js` | super salto, Dante che plana, tesori alti |
 | `viaggi.js` | livelli con `viaggio: 'nuoto'\|'volo'\|'binari'` nella definizione: come ci si muove, nemici, mappe, quando partono (`DOPO9`) |
 | `epoche.js` | la grafica impazzisce (0.1.19): `gm.ep` è lo stato (epoca di tutta la scena, di un personaggio, lama, filtro, blocchi ⑧ ⑯ ㉜ che esistono in una sola epoca); eventi nelle tappe, porte, livelli `secoli` e `storia`, boss `ladro` |
+| `bordi31.js`, `pedane31.js`, `nitido31.js`, `gigante31.js` | terreno con gli spigoli tondi, pedane di ogni grafica, disegni fini per i computer, gigante con le sue armi |
 | `cartone.js`, `luna30.js` | la quarta grafica, «Cartone» (0.1.30): inchiostro, ballo a tempo, pellicola, occhi a spicchio; la Luna, primo boss del cartone |
 | `lente.js` | la scena finita ridisegnata dalla scheda grafica (WebGL2): quattro verdi, matita, colori rubati, linee, quadrettoni. `passata({tipo, forza, a})`; senza WebGL ci sono dei veli |
 | `risate.js` | regola del minuto, scontrino, bolletta, reclami, Dante fa il figo, tasti consumati, vibrazione del terreno |
@@ -90,6 +91,17 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `laboratorio.js`, `officina.js`, `blocco.js` | laboratorio, officina segreta, password |
 | `nuvola.js` | salvataggi col codice (sito e app) |
 | `main.js` | impaginazione, tocchi, pulsanti fuori dal gioco. Le misure in `luce` sono sempre in punti della pagina: sui telefoni con la fascia in alto (`#bordi`) ogni sottrazione doppia sposta le luci (`tests/luci.mjs` controlla) |
+
+## Da ricordare (0.1.31)
+- **Prima di tenere un'immagine generata si ingrandisce tutto**: occhi, nasi, mani (due!), gambe. Adonis vede ogni difetto. Una scena per immagine, e come riferimento si danno sempre i personaggi veri del gioco. Il naso di Virgilio è quello della sigla: medio, aquilino, che scende a uncino (`cartone30/rif31/virgnaso.png` nel ramo `arte`). **Si manda ad Adonis solo quello già controllato**, e grande.
+- **Due modelli alla volta**, solo illimitati: GPT per le scene nuove, Nano Banana Pro per i ritocchi piccoli, Seedream 5 Pro come terza strada. Se un ritocco fallisce si riparte dall'ultima immagine buona, mai da quella venuta male.
+- **Chi sta di lato guarda verso il gioco** (cabinati, fiancate, pagine).
+- **16 bit** (`save.modo16`): '' puliti, 'filtro' quelli di prima, 'cartuccia' pixel grandi e 15 colori. Le luci non si disegnano: `python3 tools/arte/sedici31.py` le ricava dal 2.5D (`assets/luci16/`, piccole e `2x/`), e `accendi31` in `core.js` porta ogni colore in luce o in ombra. **Dopo ogni disegno nuovo a 8 o 16 bit: lanciarlo, poi `build.py`** (dice lui se ne mancano). Ad Adonis l'effetto plastica (`ombreggia`) non piace: non usarlo più.
+- **Lettere** (`save.testo31`): '' a due toni, 'netti', 'tondi'. Valgono per 8 e 16 bit.
+- **Gigante** (`src/gigante31.js`): `nitidi(1)` fa usare il disegno grande; a 8 e 16 bit è quello di `assets/hd` (`grande31`), nel 2.5D `otto/…`, nella Rubber hose `museo/gi-*.js`. `figura31(nome, cx, cy, w…)` disegna un pezzo che c'è solo nei pacchetti moderni.
+- **HD per i computer** (`src/nitido31.js`): `museo/hd-*.js`, un file per foglio, aperti solo con `fine9`. Si rifanno con `tools/arte/hd/super31.py` e `sfondi31.py` (ingrandimento gratuito, Real-ESRGAN leggero in `grande.py`), poi `tools/superhd.py`, `super.py`, `cartone.py`. Le immagini di partenza (`assets/superhd`) non stanno nella repo.
+- **Aperture** (`src/apertura.html`): gruppi `otto`, `sedici`, `super`, `cartone` e fumetto; quattro disegni l'una, larga e in piedi; `mie` = solo la mia grafica. Il colore del cielo e il posto del titolo di ogni disegno sono nel CSS.
+- **Spigoli** (`src/bordi31.js`), **pedane** (`src/pedane31.js`): i disegni vengono da `tools/arte/cartone/pedane31.py`.
 
 ## Da ricordare (0.1.30, ramo `cartone`)
 - **Quarta grafica, «Cartone»**: `save.grafica = 32` più `save.cart30 = 1`, nei menu è la grafica 30. Codice in `src/cartone.js` e `src/luna30.js`, disegni in `assets/cartone/` chiusi da `python3 tools/cartone.py` in `museo/cartone.js`. Tutto quello che serve sapere: `docs/CARTONE.md`.

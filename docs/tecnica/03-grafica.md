@@ -6,7 +6,9 @@ Ogni fotogramma ha un nome solo, per esempio `dante/corsa0`. La funzione `fonte(
 | Grafica | Punti veri | Da dove arriva |
 |---|---|---|
 | 8 bit | 1 | `assets/`. Fanno eccezione le facce, al doppio per essere leggibili |
-| 16 bit | 2 | `assets/hd/`. Se manca, il motore raddoppia quello a 8 bit smussando gli spigoli e aggiunge luce e ombra |
+| 16 bit | 2 | `assets/hd/`, con luci e ombre prese dal 2.5D (`assets/luci16/2x`, `tools/arte/sedici31.py`). Se il disegno grande manca si accende quello piccolo |
+| 16 bit da cartuccia | 1 | il disegno a 8 bit con quindici colori (`assets/luci16`); sfondi a pixel grandi col retino |
+| 16 bit (Filtro 2x) | 2 | com'era fino alla 0.1.30: disegno raddoppiato e luce automatica |
 | Super 2.5D | 4 | `assets/super/`. Se manca, si ingrandisce quello a 16 bit |
 
 `fonte` ricorda tutto quello che ha già calcolato. Se cambiano vestiti o pacchetti si chiama `setAtlas` e si ricomincia.

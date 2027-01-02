@@ -52,7 +52,7 @@ export function sala9(on, q) {
     const sf = 'linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)', sg = 'linear-gradient(transparent,#000 8%,#000 92%,transparent)'; C.style.webkitMaskImage = C.style.maskImage = P.x > 1 || P.x + P.dw < w - 1 ? sf : P.y > 1 || P.y + P.dh < h - 1 ? sg : 'none';
     const chi = id + (vuoto ? '+' : ''); if (ultSa !== chi) { ultSa = chi; carica9s(id).then(r => { if (ultSa !== chi || !r) return; C.style.backgroundImage = `url("${r[0]}")`; S.style.setProperty('--dietro', vuoto ? `url("${r[0]}")` : 'none'); }); }
   }
-  const L = el('logoP'), su = gy - m, lh = Math.min(su * .9, h * .2, 230), lw = lh * 680 / 251; if (su > 62 && immagini.logo && !save.frame) { if (!L.src || L.dataset.k !== id) { L.src = immagini.logo.src; L.dataset.k = id; } Object.assign(L.style, { display: 'block', left: (w - lw) / 2 + 'px', top: Math.max(2, (su - lh) / 2) + 'px', width: lw + 'px', height: lh + 'px' }); } else L.style.display = 'none';
+  const L = el('logoP'), su = gy - m, viv = id === 'cartone' && immagini.logo_cartone ? immagini.logo_cartone : immagini.logo, lh = Math.min(su * .9, h * .2, 230), lw = lh * (viv === immagini.logo ? 680 / 251 : viv.naturalWidth / viv.naturalHeight || 2); if (su > 62 && immagini.logo && !save.frame) { if (!L.src || L.dataset.k !== id) { L.src = viv.src; L.dataset.k = id; } Object.assign(L.style, { display: 'block', left: (w - lw) / 2 + 'px', top: Math.max(2, (su - lh) / 2) + 'px', width: lw + 'px', height: lh + 'px' }); } else L.style.display = 'none';
   const I = el('interruttore'); Object.assign(I.style, { left: gx + gw - 40 + 'px', top: gy + gh + m + 7 + 'px' });
 }
 

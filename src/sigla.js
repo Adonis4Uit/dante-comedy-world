@@ -1,7 +1,7 @@
 // Sigla d'apertura: chi presenta, i personaggi uno per uno, la gran corsa e il titolo. Si salta con qualsiasi tasto.
 import { dueM } from './lingua.js';
 import { conScelta } from './prima.js';
-import { g, W, H, PAL, spr, sprBody, sprFeet, sprPart, rect, text, textC, wrap, fade, hit, rnd, frameSize, clamp, apparecchia, superG } from './core.js';
+import { g, W, H, PAL, spr, sprBody, sprFeet, sprPart, rect, text, textC, wrap, fade, hit, rnd, frameSize, clamp, apparecchia, superG, cartone } from './core.js';
 import { play, sfx, initAudio } from './audio.js';
 import { drawBolt } from './world.js';
 import { tasto, tastoW } from './quadri.js';
@@ -28,6 +28,11 @@ const CARTE = [
   ['minosse', 'MINOSSE', 'AVANTI IL PROSSIMO!', 'v', 'n'], ['cerbero', 'CERBERO', 'TRE BOCCHE. ZERO BISCOTTI.', 'B', 'b'], ['lucifero', 'LUCIFERO', 'TRE TESTE. NESSUNA D\'ACCORDO.', 'r', 'R'],
 ];
 const BAR = 80, T1 = BAR * 2, T2 = T1 + BAR * CARTE.length, T3 = T2 + BAR * 3, FINE = T3 + 290;
+// I raggi del titolo in 2.5D e in Rubber hose: spicchi veri, col bordo netto (0.1.31). A 8 e 16 bit restano a quadretti.
+function raggi31(t) {
+  const c = cartone(), [f1, f2, f3] = c ? ['#d8434a', '#e9a24a', '#f6d48a'] : ['#8a1410', '#c83410', '#f08a1c']; g.save(); g.fillStyle = f1; g.fillRect(0, -4, W, H + 8); g.translate(160, 96); g.rotate(t * .008); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * 260, Math.sin(a) * 260); g.lineTo(Math.cos(a + .262) * 260, Math.sin(a + .262) * 260); g.closePath(); g.fillStyle = f2; g.fill(); if (c) { g.lineWidth = 1.4; g.strokeStyle = '#3a0f1c'; g.stroke(); } }
+  const q = g.createRadialGradient(0, 0, 10, 0, 0, 150); q.addColorStop(0, f3); q.addColorStop(1, 'rgba(255,200,90,0)'); g.globalAlpha = c ? .55 : .7; g.fillStyle = q; g.fillRect(-260, -260, 520, 520); g.restore();
+}
 export class Sigla {
   constructor(then) { this.cinema = true; this.then = then; this.t = 0; this.shake = 0; app.ui = 'menu'; play('sigla'); apparecchia([...CARTE.map(c => 'sigla/' + c[0]), 'sfondi/carica', 'sfondi/discesa', 'titolo/luci', 'titolo/logo', ...[1, 2, 3, 4, 5, 6].map(n => 'sfondi/fumetto' + n)]); }
   tap() { return true; }
@@ -74,7 +79,7 @@ export class Sigla {
     if (k === 128 || k === 129) { g.globalAlpha = .45; g.fillStyle = '#fcfcfc'; g.fillRect(0, -4, W, H + 8); g.globalAlpha = 1; }
   }
   titolo(k) {
-    rect(0, -4, W, H + 8, 'R'); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283 + this.t * .008; for (let r = 30; r < 220; r += 5) rect(160 + Math.cos(a) * r, 96 + Math.sin(a) * r, 2 + r / 16, 2 + r / 16, i & 1 ? 'r' : 'o'); }
+    rect(0, -4, W, H + 8, 'R'); if (superG()) raggi31(this.t); else for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283 + this.t * .008; for (let r = 30; r < 220; r += 5) rect(160 + Math.cos(a) * r, 96 + Math.sin(a) * r, 2 + r / 16, 2 + r / 16, i & 1 ? 'r' : 'o'); }
     for (const [f, x] of [['sigla/dante', 8], ['sigla/virgilio', 214], ['sigla/bea', 113]]) { const [, b] = frameSize(f); spr(f, x, H - 14 - b + 30 + Math.max(0, 24 - k) * 5 + ((k + x) % 40 < 20 ? 0 : 1)); }
     if (k > 6) { const u = clamp((k - 6) / 22, 0, 1), z = .86 + (1 - u) * (1 - u) * 1.6; logo(160, 2 - (z - .86) * 40, z); if (k > 28 && k < 34) { g.globalAlpha = .5 - (k - 28) / 12; rect(0, -4, W, H + 8, 'w'); g.globalAlpha = 1; } }
     rect(0, H - 16, W, 20, 'k'); if (k > 60) textC(CREDITO, H - 11, 'y'); if (k < 3) { g.globalAlpha = .45; g.fillStyle = '#fcfcfc'; g.fillRect(0, -4, W, H + 8); g.globalAlpha = 1; }
