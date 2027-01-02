@@ -13,6 +13,8 @@ set -e; cd "$(dirname "$0")/../.."; export DATI=${DATI:-/tmp/guida} LIBRI=${LIBR
 [ -n "$FOTO_EN" ] && [ ! -f "$FOTO_EN/n30/sveg2.png" ] && { mkdir -p "$FOTO_EN"; DCW_LINGUA=en node tools/prove/foto30.mjs "$FOTO_EN/n30" > /dev/null; }
 [ -f "$FOTO/n31/tivu.png" ] || node tools/prove/foto31.mjs "$FOTO/n31" > /dev/null  # la 0.1.31
 [ -n "$FOTO_EN" ] && [ ! -f "$FOTO_EN/n31/tivu.png" ] && { mkdir -p "$FOTO_EN"; DCW_LINGUA=en node tools/prove/foto31.mjs "$FOTO_EN/n31" > /dev/null; }
+[ -f "$FOTO/n33/voto-1.png" ] || node tests/nuove33.mjs "$FOTO/n33" > /dev/null  # la 0.1.33
+[ -n "$FOTO_EN" ] && [ ! -f "$FOTO_EN/n33/voto-1.png" ] && { mkdir -p "$FOTO_EN"; DCW_LINGUA=en node tests/nuove33.mjs "$FOTO_EN/n33" > /dev/null; }
 [ -f "$FOTO/pacchi27.png" ] || node tools/prove/tasti27.mjs "$FOTO" > /dev/null
 [ -n "$FOTO_EN" ] && [ ! -f "$FOTO_EN/pacchi27.png" ] && DCW_LINGUA=en node tools/prove/tasti27.mjs "$FOTO_EN" > /dev/null
 [ -n "$FOTO_EN" ] && [ ! -f "$FOTO_EN/n29/scarpe.png" ] && { mkdir -p "$FOTO_EN"; DCW_LINGUA=en node tests/nuove29.mjs "$FOTO_EN/n29" 32 > /dev/null; }

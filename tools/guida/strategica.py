@@ -130,6 +130,21 @@ pag(f"""<h2 style="margin-bottom:3mm">I boss Rubber hose</h2><p style="font-size
 ('gram', 'Il Grammofono (Limbo)', 'Il disco torna sempre: saltatelo all’andata e al ritorno. Il serpente attraversa il palco rasoterra, poi si annoda. L’Uomo Orchestra batte i piatti due volte: due onde, due salti.'),
 ('tort', 'La Torta (Gola)', 'Le candeline cadono sempre più lontano: statele sotto al naso. La vampata del forno parte vicino a lui e cammina: allontanatevi, poi saltatela. Il budino schiacciato è basso: saltatelo e colpitelo da dietro.'),
 ('sveg', 'La Sveglia (Avarizia)', 'Le lancette vanno una alta e una bassa. Il collo del cucù passa sopra alla testa: non saltate finché non torna a casa, poi saltate la rotella. Le uova cadono dritte: camminate. La pendola fa un’onda a ogni colpo.')))}""", '#b01c2c', 11, 'Imprevisti', 'I boss Rubber hose: Luna, Grammofono, Torta, Sveglia')
+# ---------- la pellicola (0.1.33) ----------
+n3 = lambda w, l=900: quadro(f'{os.environ.get("FOTO", "/tmp/foto")}/n33/{w}.png', 'n3_' + w, 88, None, l)
+def riga33(L): return ''.join(f'<div style="display:grid;grid-template-columns:62mm 1fr;gap:6mm;align-items:center;border-top:.4mm solid #1c1420;padding:2.6mm 0"><img src="{n3(f)}" style="width:62mm;border:.5mm solid #1c1420;border-radius:1.5mm"><div><h3 style="margin:0 0 .8mm">{t}</h3><p style="margin:0;font-size:12pt">{d}</p></div></div>' for f, t, d in L)
+pag(f"""<h2 style="margin-bottom:3mm">La pellicola, caso per caso</h2><p style="font-size:12pt">Solo in Rubber hose. Ne capita uno ogni mezzo minuto circa, mai due insieme, mai col boss.</p>{riga33((
+('macchie-200', 'Macchie sullo schermo', 'Strofinatele col dito o col mouse: quattro fiorini. Da sole si asciugano in otto secondi, ma gratis.'),
+('brucia-150', 'Fotogramma bruciato', 'Il fuoco è più lento di voi. Camminate verso destra per otto secondi senza farvi toccare: cinque fiorini. Chi viene preso vola avanti, e non perde cuori.'),
+('grigio-60', 'Finito il colore', 'Un fiorino allarga il colore più di tutto il resto. Ne bastano una dozzina. Se non trovate niente, dopo quaranta secondi comincia a tornare da solo.'),
+('notte-300', 'Notte', 'Dodici secondi. Niente attacchi e niente scatto: camminate in mezzo ai nemici che dormono. Se arriva mattina da sola, cinque fiorini.'),
+('capovolta-100', 'Pellicola capovolta', 'Destra e sinistra restano uguali. Cambia solo il sopra col sotto: saltate come sempre, e non guardate i piedi.')))}""", '#1c1420', 11, 'Imprevisti', 'La pellicola: macchie, fuoco, colore, notte, capovolta')
+pag(f"""<h2 style="margin-bottom:3mm">Gente e mosse da cartone</h2>{riga33((
+('rosa2-1', 'Parata sul rosa', 'Saltate verso il colpo e premete ancora salto quando lo toccate, anche un attimo prima. Rimbalzo, centocinquanta punti, e una rima ogni tre. Funziona anche col boss.'),
+('sospeso-0', 'Sospesi sul vuoto', 'Mezzo secondo di tempo oltre il bordo. Per i salti più lunghi uscite dal bordo camminando e saltate all’ultimo: guadagnate quasi due passi.'),
+('scarpa-34', 'Lo scarpone', 'Scende una volta al secondo, sempre più avanti. Schiaccia anche i nemici: portateceli sotto.'),
+('nube-200', 'La nuvola', 'Cambiate personaggio: cinque fiorini. Oppure restate sotto fino a diventare neri: per sette secondi non vi tocca nessuno.'),
+('botolagiu-1', 'Le botole', 'Si aprono una battuta su quattro; un attimo prima tremano. Dall’altra parte ci sono quattro fiorini e un pezzo di strada risparmiata.')))}""", '#1f5fd0', 11, 'Imprevisti', 'Gente e mosse da cartone: rosa, vuoto, scarpone, nuvola, botole')
 # ---------- bestiario ----------
 BE = [q for q in D['CHI'] if q[0] in T.NEM]; per = 24
 for a in range(0, len(BE), per):

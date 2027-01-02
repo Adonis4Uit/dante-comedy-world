@@ -51,6 +51,19 @@ Con questa grafica cambiano da soli: `skin30`, `pad30` e `tasti30` valgono 0 fin
 ## Gag (`src/gag30.js`)
 Incudine e pianoforte con l'ombra che avvisa, bocche nel terreno, matita e gomma del disegnatore, gancio del teatro, salto a tempo, onda quando si atterra. Si spengono con `nogag30`; nelle prove sono spente. `gagOra30(gm, nome)` ne fa partire una.
 
+## La pellicola e le mosse (0.1.33)
+Due file: `src/mosse33.js` (mosse, mondo, suoni, rumorista) e `src/rullo33.js` (i fatti della pellicola, la gente, il cinema).
+- **Le voci** sono in `VOCI33`: una per idea, ognuna col suo interruttore nelle opzioni («Altre gag del cartone»). `si33('nome')` dice se è accesa; `save.no33` tiene solo quelle spente, `null` = tutte accese.
+- **Un fatto** sta in `FATTI33`: `va(gm)` dice se si può fare qui e torna lo stato, `passo` torna falso quando è finito, e poi quattro disegni facoltativi: `dietro` (sullo sfondo), `sotto` (dietro alle persone), `sopra` (davanti), `film` (sul fotogramma finito, prima della barra). `ferma: 1` = il gioco si ferma mentre dura. Lo stato ha `n` (il nome) e `k` (i passi): **non usare `E.n` per altro**.
+- Uno alla volta: `gm.rul33`. Escono da un sacchetto, così prima di rivederne uno passano tutti. Il tempo fra uno e l'altro corre sempre; poi si aspetta il momento buono.
+- Le scritte dei fatti che cambiano tutto il fotogramma si fanno con `dici33`: stanno sopra, dritte e leggibili anche a pellicola capovolta.
+- Un effetto a tutto schermo si fa coi modi di fusione del canvas (`saturation`, `difference`, `multiply`) o con `passata` dentro a un ritaglio; una copia del fotogramma con `copia33()`. Mai `getImageData`.
+- `posa33` (in `cartone.js`) deforma chi guida: fisarmonica, gambe avanti, sospeso. `piega33` piega oggetti e nemici.
+- Suoni: `xilo33(k)`, `lento33(k)` (il disco rallenta), `mettiSbaglio33` (il rumorista scambia i suoni). I nomi che finiscono in `33` ci sono solo nel cartone, ma suonano anche fuori.
+- Boss che cambia grafica: `bossEpoca33`, con `conEpoca(8|16, …)`, che dentro al cartone funziona già per eroi, nemici e sfondi.
+- Disegni: foglio `gag33` (due tavole 3x3 su fondo magenta, che il disegnatore restituisce già trasparenti). Misure e nomi sono in `nomi30.json`, voci `g33a` e `g33b`.
+- Prova e foto: `node tests/nuove33.mjs CARTELLA [nomi]`. Per farne partire uno: `DCW.rulloOra33(gm, 'notte')`.
+
 ## Cosa c'è dentro
 - Boss diversi dalle altre grafiche: inventati da noi, a più fasi, e a ogni fase si trasformano. Cartello prima dello scontro, pagella alla fine.
 - Pellicole da scegliere nelle opzioni, con gli stessi disegni: a colori, noir (bianco e nero, pioggia), inchiostro (macchie che diventano nemici, piattaforme disegnate).
