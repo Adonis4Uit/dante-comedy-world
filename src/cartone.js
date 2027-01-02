@@ -70,8 +70,11 @@ const BALLO = [[/^scena\/(luna|albero|alberofinto|cespuglio|funghi|lapide|lampio
 mettiBuffi30(() => cartone() && !save.nosuoni30);
 // Chi è finito sotto a un'incudine resta piatto per un po', e poi si rigonfia (gag30.js).
 export const schiaccia30 = { chi: '', n: 0 };
+// La posa da cartone di chi guida (mosse33.js): fisarmonica, gambe che partono prima, sospeso sul vuoto.
+export const posa33 = { chi: '', f: null, fisa: 0, gambe: 0, sosp: 0, v: 1 };
 mettiVivo30(name => {
   if (schiaccia30.n > 0 && name.startsWith(schiaccia30.chi + '/')) { const k = schiaccia30.n > 22 ? 1 : schiaccia30.n / 22 * (1 + Math.sin(schiaccia30.n) * .3); return { m: null, sx: 1 + .6 * k, sy: 1 - .68 * k, sk: 0 }; }
+  if (posa33.f && (posa33.fisa > 0 || posa33.gambe > 0 || posa33.sosp > 0)) { const q = posa33.f(name); if (q) return q; }
   let b = memoB[name]; if (b === undefined) { b = BALLO.find(q => q[0].test(name)); b = memoB[name] = b && (b[1] || b[2]) ? b : /^(scena|nemici|comparse|celebri|cart)\//.test(name) ? [0, 0, 0] : 0; } if (!b || save.fermo30) return null;
   const T = battito30(), m = T.q & 1 ? SUP.f[name + '#2'] : null, s = Math.sin(T.u * Math.PI * 2), k = b[1] * s, lato = (T.q & 1 ? 1 : -1) * Math.sin(T.u * Math.PI) * b[2]; if (!k && !lato && !m) return null; return { m: m && m.c30 ? m : null, sx: 1 - k * .7, sy: 1 + k, sk: lato };
 });
@@ -161,6 +164,6 @@ export function iride30(q, chiude) {
 export function cartello30(B, q, nome) {
   const a = clamp((q - .72) / .28, 0, 1); if (!B || a <= 0) return; const C = '#f6ecd2', R = wrap(B.s, 26), j = (app.t >> 2) % 3 * .2; g.save(); g.globalAlpha = a; g.translate(j, -j); g.strokeStyle = C; g.lineWidth = 1.6; g.strokeRect(12, 12, W - 24, H - 24); g.lineWidth = .6; g.strokeRect(16, 16, W - 32, H - 32);
   for (const [x, y, sx, sy] of [[16, 16, 1, 1], [W - 16, 16, -1, 1], [16, H - 16, 1, -1], [W - 16, H - 16, -1, -1]]) { g.save(); g.translate(x, y); g.scale(sx, sy); g.fillStyle = INK30; g.fillRect(-6, -6, 21, 21); g.lineWidth = 1.3; g.beginPath(); g.moveTo(15, -4); g.quadraticCurveTo(-4, -4, -4, 15); g.moveTo(15, 0); g.bezierCurveTo(4, 0, 0, 4, 4, 9); g.bezierCurveTo(8, 13, 13, 9, 9, 6); g.stroke(); g.restore(); }
-  const y0 = 92 - R.length * 7 + 20; g.fillStyle = C; g.beginPath(); g.ellipse(W / 2, 50, 21, 23, 0, 0, 7); g.fill(); g.fillStyle = '#8c8478'; g.beginPath(); g.ellipse(W / 2, 50, 19.4, 21.4, 0, 0, 7); g.fill(); g.save(); g.beginPath(); g.ellipse(W / 2, 50, 19.4, 21.4, 0, 0, 7); g.clip(); const [w, h] = frameSize(B.f); g.translate(W / 2, 53); g.scale(1.15, 1.15); spr(B.f, -w / 2, -h / 2); g.restore(); textC(nome, 78, '#b8ac90'); R.forEach((r, i) => textC(r, y0 + i * 14, C));
+  const y0 = 92 - R.length * 7 + 20; g.fillStyle = C; g.beginPath(); g.ellipse(W / 2, 50, 21, 23, 0, 0, 7); g.fill(); g.fillStyle = '#8c8478'; g.beginPath(); g.ellipse(W / 2, 50, 19.4, 21.4, 0, 0, 7); g.fill(); g.save(); g.beginPath(); g.ellipse(W / 2, 50, 19.4, 21.4, 0, 0, 7); g.clip(); const [w, h] = frameSize(B.f); g.translate(W / 2, 53); g.scale(1.15, 1.15); spr(B.f, -w / 2, -h / 2); g.restore(); textC(nome, 78, '#b8ac90'); if (B.n === undefined) R.forEach((r, i) => textC(r, y0 + i * 14, C)); else { let n = B.n; const y1 = 104 - R.length * 5; R.forEach((r, i) => { if (n > 0) text(r.slice(0, n), Math.round((W - r.length * 8) / 2), y1 + i * 13, C); n -= r.length; }); }
   g.fillStyle = C; for (const d of [-1, 1]) g.fillRect(W / 2 + d * 46 - 26, H - 29, 52, .7); g.beginPath(); g.moveTo(W / 2, H - 32); g.lineTo(W / 2 + 4, H - 28.6); g.lineTo(W / 2, H - 25.2); g.lineTo(W / 2 - 4, H - 28.6); g.fill(); g.restore();
 }

@@ -324,13 +324,16 @@ export const tempo = () => song ? { passo: ac ? Math.max(0, passo - Math.max(0, 
 export function currentSong() { return songName; }
 // Le note si mettono in coda un quarto di secondo prima: se il gioco si ferma ad aprire un'immagine, la musica va avanti lo stesso.
 // «coda23» è il punto dove finisce la coda: lì tutto tace da solo. Prima l'ultima nota restava tenuta finché non ripartiva un brano (0.1.23).
+// Il disco può rallentare (0.1.33): 1 = giusto, 1.2 = stanco.
+let giri33 = 1;
+export function lento33(k) { giri33 = k > .4 && k < 3 ? k : 1; }
 const ANTICIPO23 = .25; let coda23 = 0;
 function silence() { if (!ac) return; const T = ac.currentTime; for (const c in ch) { const v = ch[c]; for (const q of [v.gain, v.src.frequency, v.src.playbackRate, v.src.detune]) if (q) q.cancelScheduledValues(T); v.gain.setValueAtTime(0, T); } coda23 = 0; nextT = T + .03; }
 function pump() {
   if (!ac || ac.state !== 'running') return;
   const T = ac.currentTime; if (nextT < T + .004) nextT = T + .03; if (!song || nextT >= T + ANTICIPO23) return;
   if (coda23 > T) for (const c in ch) ch[c].gain.cancelScheduledValues(coda23 - .001);
-  while (nextT < T + ANTICIPO23) { frame(nextT); nextT += fuori() ? .0143 : inRag() ? (passo % (4 * song.s.t) < 2 * song.s.t ? 1.2 : .8) / 60 : 1 / 60; }
+  while (nextT < T + ANTICIPO23) { frame(nextT); nextT += (fuori() ? .0143 : inRag() ? (passo % (4 * song.s.t) < 2 * song.s.t ? 1.2 : .8) / 60 : 1 / 60) * giri33; }
   coda23 = nextT; for (const c in ch) ch[c].gain.setValueAtTime(0, coda23);
 }
 // Con un cuore solo l'orchestra si spaventa e stona un poco.
@@ -423,6 +426,7 @@ const BUFFI30 = {
   molla: [['triangle', 0, .55, .42, [110, 300], { boing: 1 }]], gomma: [['sine', 0, .1, .22, [520, 1350]], ['sine', .1, .13, .22, [1350, 760], { vib: 30 }]], botta: [['triangle', 0, .35, .6, [150, 48]], ['soffio', 0, .16, .3, [900]]], tonfo: [['triangle', 0, .3, .6, [120, 44]]], boom: [['triangle', 0, .5, .7, [130, 36]], ['soffio', 0, .5, .4, [700]], ...xilo30('C4 G3', .1, .2)],
   fionda: [['sine', 0, .75, .26, [1900, 420], { vib: 6 }]], verso: [['sine', 0, .12, .24, [1250, 640]]], scatto2: [['sine', 0, .14, .26, [700, 1900]]], campana: [0, .07, .14, .21, .28].map(t => ['x', t, .2, .2, [2350]]), telefono: [0, .06, .12, .18, .24, .3].map(t => ['x', t, .1, .18, [t * 100 % 12 ? 1760 : 2093]]),
   svanisce: [['sine', 0, .09, .34, [420, 1500]], ['soffio', .06, .08, .2, [2600]]], bolla9: [['sine', 0, .07, .3, [300, 820]], ['sine', .11, .07, .26, [420, 1100]]], voce2: [['ottone', 0, .1, .16, [392, 440]]], voce3: [['ottone', 0, .13, .2, [196, 174]]], voce1: [['ottone', 0, .09, .15, [294, 330]]], faccia: [['ottone', 0, .12, .24, [300, 620]], ['legno', .13, .04, .3, [900]]],
+  fisa33: [['ottone', 0, .16, .2, [330, 250]], ['ottone', .17, .14, .2, [262, 392]], ['ottone', .33, .16, .18, [349, 220]], ['ottone', .5, .2, .14, [294, 440]]], fischio33: [['sine', 0, .95, .24, [1750, 300], { vib: 12 }]], oca33: [['ottone', 0, .11, .3, [620, 380]], ['ottone', .13, .12, .26, [560, 330]]], clacson33: [['ottone', 0, .2, .34, [311, 305]], ['ottone', .24, .24, .34, [233, 228]]], abbaio33: [['ottone', 0, .08, .26, [420, 260]], ['ottone', .14, .09, .26, [440, 240]]], bip33: [['sine', 0, .09, .2, [1000]]], rullo33: Array.from({ length: 14 }, (_, i) => ['legno', i * .045, .03, .2, [900 + (i & 1) * 260]]),
   trombetta: [['ottone', 0, .1, .25, [523]], ['ottone', .11, .1, .25, [523]], ['ottone', .22, .28, .28, [784, 780]]], struscia: [['soffio', 0, .07, .16, [1500]]], sbadiglio: [['ottone', 0, .7, .2, [200, 420]], ['ottone', .68, .5, .16, [420, 130]]],
 };
 function buffo30(L) {
@@ -440,7 +444,12 @@ function buffo30(L) {
   }
 }
 // Un suono rotto non deve mai fermare il gioco: era così che si bloccava il Gran Premio (0.1.25).
-export function sfx(name) { try { if (CAMP[name] && campione(name)) return; if (BUFFI30[name] && vuoleBuffi30()) { buffo30(BUFFI30[name]); return; } suona(FX[name]); } catch (e) { console.error('suono ' + name + ': ' + e.message); } }
+// Il rumorista (mosse33.js) può scambiare un suono con un altro. I suoni nati col cartone, nelle altre grafiche, non ci sono.
+let sbaglio33 = null;
+export function mettiSbaglio33(f) { sbaglio33 = f; }
+const PENTA33 = ['C6', 'D6', 'E6', 'G6', 'A6', 'C7', 'A6', 'G6', 'E6', 'D6'];
+export const xilo33 = k => { try { buffo30([['x', 0, .16, .1, [freq(midi(PENTA33[k % 10]))]]]); } catch (e) { } };
+export function sfx(name) { try { if (sbaglio33) name = sbaglio33(name); if (CAMP[name] && campione(name)) return; if (BUFFI30[name] && vuoleBuffi30()) { buffo30(BUFFI30[name]); return; } if (!FX[name] && BUFFI30[name]) { buffo30(BUFFI30[name]); return; } suona(FX[name]); } catch (e) { console.error('suono ' + name + ': ' + e.message); } }
 // ---------- voci registrate: otto kilohertz, sedici livelli, come una scheda sonora di una volta ----------
 const CAMP = {}, dove = {};
 const apri4 = b => { const s = atob(b), o = new Float32Array(s.length * 2); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); o[i * 2] = ((c >> 4) - 7.5) / 7.5; o[i * 2 + 1] = ((c & 15) - 7.5) / 7.5; } return o; };

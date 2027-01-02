@@ -28,6 +28,7 @@ import { inMano, dopoPasso, primaDiAttacco, amplifica, pesoBorsa, sottoEroe, sop
 import { primaDelPasso, caduta, inAria, frenata, potereVuoto, litigio, posaBuffa, capelli, drawLite, festaNemici, bugiardino, sinistro, segnaSvenimento, cartello, stelle } from './scenette.js';
 
 import { ono } from './ospiti.js';
+import { rosa33 } from './mosse33.js';
 import { scatto26, intoccabile26, inclina26, fiato26, urla26 } from './scatto.js';
 import { disegnaFrenata26 } from './scatto_fx.js';
 import { bandiera26, disegnaTaxi26 } from './scatto_gag.js';
@@ -345,7 +346,7 @@ export function stepShots(gm) {
 const LUME = { ghiaccio: 'wcu', neon: 'wpm', fantasma: 'wgG' };
 export function drawShots(gm, cx, cy) {
   colpiGiganti31(gm); const nCol = quanti('colpod');
-  for (const s of gm.wd.shots) { if (s.wait > 0) continue; const X = s.x - cx, Y = s.y - cy; conMisura31(s, X, Y, () => disegnaColpo31(gm, s, X, Y, ((s.t || 0) >> 2) & 1, nCol)); }
+  for (const s of gm.wd.shots) { if (s.wait > 0) continue; const X = s.x - cx, Y = s.y - cy; if (s.rosa33) rosa33(s, X, Y, gm.t); conMisura31(s, X, Y, () => disegnaColpo31(gm, s, X, Y, ((s.t || 0) >> 2) & 1, nCol)); }
 }
 function disegnaColpo31(gm, s, X, Y, f, nCol) {
   if (s.kind === 'lume' && superG()) { scia31(s, X, Y, LUME[varia('lume')] || 'wyo'); return; }

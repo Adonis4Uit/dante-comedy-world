@@ -64,13 +64,15 @@ function passoGag30(gm) {
   // Il salto a tempo: chi stacca sulla battuta va più in alto.
   if (gm.terra30 && !p.ground && p.vy < -3.4 && !p.bounced && gm.control && !save.nogag30) { const u = battito30().u; if (u < .17 || u > .83) { p.vy *= 1.07; gm.ritmo30 = (gm.ritmo30 | 0) + 1; for (const d of [-1, 1]) wd.part(p.cx + d * 6, p.feet, d * .9, -.6, 20, { c: 'y', s: 2, g: .08 }); if (gm.ritmo30 % 4 === 0) { gm.pop(p.cx, p.y - 16, uno30(['CHE RITMO!', 'A TEMPO!', 'ORCHESTRA, SEGUITELO!']), 'y'); moneta30(gm, p.cx, p.y - 20, p.face, -3); sfx('terzina'); } } else gm.ritmo30 = 0; }
   gm.terra30 = p.ground; gm.caduta30 = p.ground ? 0 : Math.max(gm.caduta30 || 0, p.vy); if (save.nogag30 || !vera27(gm)) return;
-  if (!gm.bocche30) { apparecchia(['cart/gag0']); gm.bocche30 = metti30(gm); gm.gagT30 = 420 + rnd(300); }
+  if (!gm.bocche30) { apparecchia(['cart/gag0']); gm.bocche30 = metti30(gm); gm.gagT30 = 520 + rnd(400); }
   for (const b of gm.bocche30) {
     b.k++; const d = Math.abs(p.cx - b.x), su = !p.dead && p.feet > b.y - 13 && p.feet < b.y + 4; if (b.f === 10) { if (b.k > 40) { b.f = 8; b.k = 0; } continue; } b.f = d < 62 && Math.abs(p.feet - b.y) < 90 ? 9 : 8;
     if (d < 15 && su && p.vy >= 0 && gm.control && !p.ride) { b.f = 10; b.k = 0; p.vy = -6.9; p.ground = false; p.bounced = true; p.jumps = 0; onde30.push({ x: b.x, t: 0, f: 1.4 }); sfx('molla'); for (const s of [-1, 1]) wd.part(b.x + s * 8, b.y - 14, s * .8, -1.4, 24, { f: 'fumo' }); if (rnd() < .5) gm.pop(b.x, b.y - 46, uno30(SPUTA30), 'w'); }
   }
-  const G = gm.gag30; if (G) { G.k++; if (!GAG30[G.n].passo(gm, G)) { gm.gag30 = null; gm.gagT30 = 560 + rnd(520); } return; }
-  if (quieto27(gm) && p.ground && !p.ride && !(p.angel > 0) && !(gm.facT > 0) && --gm.gagT30 < 0) { const n = uno30(Object.keys(GAG30).filter(k => k !== gm.ultGag30)), q = GAG30[n].va(gm); if (q) { gm.ultGag30 = n; gm.gag30 = Object.assign(q, { n, k: 0 }); } else gm.gagT30 = 40; }
+  const G = gm.gag30; if (G) { G.k++; if (!GAG30[G.n].passo(gm, G)) { gm.gag30 = null; gm.gagT30 = 900 + rnd(800); } return; }
+  // Il tempo passa sempre, poi si aspetta il momento buono (0.1.33: prima, con qualcuno che parlava, non partivano quasi mai).
+  if (gm.rul33 || !quieto27(gm)) return; if (gm.gagT30 > 0) { gm.gagT30--; gm.gagA30 = 0; return; } gm.gagA30 = (gm.gagA30 | 0) + 1;
+  if (p.ground && !p.ride && !(p.angel > 0) && (!(gm.facT > 0) || gm.gagA30 > 260)) { const n = uno30(Object.keys(GAG30).filter(k => k !== gm.ultGag30)), q = GAG30[n].va(gm); if (q) { gm.ultGag30 = n; gm.gag30 = Object.assign(q, { n, k: 0 }); } else gm.gagT30 = 40; }
 }
 // Le bocche stanno dietro alle persone, le cose che cadono davanti.
 function sottoGag30(gm, cx, cy) { if (!gm.bocche30 || save.nogag30) return; const B = battito30(), s = Math.sin(B.u * 6.283) * .05; for (const b of gm.bocche30) { const X = b.x - cx; if (X < -50 || X > W + 50) continue; const k = b.f === 10 ? Math.sin(b.k * .5) * .2 * Math.max(0, 1 - b.k / 30) : s; figura30('gag' + b.f, X, b.y - cy + 3, false, .92 * (1 - k), .92 * (1 + k)); } }

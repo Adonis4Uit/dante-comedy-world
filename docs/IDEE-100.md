@@ -99,7 +99,7 @@ Le hai approvate tutte il 31 dicembre 2026: arrivano a gruppi nelle prossime ver
 - [x] 73. **Pubblicità finte**: fra una tappa e l'altra, prodotti che non servono a nessuno. Fatta nella 0.1.23.
 - [x] 74. **Risate registrate**: come nei vecchi telefilm, al momento sbagliato. Fatta nella 0.1.23.
 - [x] 75. **Karaoke con Beatrice**: parole che scorrono e i dannati che votano.
-- [x] 76. **Lettere di scuse**: i boss battuti scrivono, qualcuno chiede la rivincita.
+- [x] 76. **Lettere di scuse**: i boss battuti scrivono, qualcuno chiede la rivincita. Fatta nella 0.1.27.
 - [x] 77. **Dante traduce Virgilio**: e la traduzione è molto libera.
 - [x] 78. **Gara di svenimenti**: giuria, voti e replay. Fatta nella 0.1.23.
 - [x] 79. **Il gatto cammina sulla tastiera**: e fa partire mosse a caso.
@@ -112,21 +112,21 @@ Le hai approvate tutte il 31 dicembre 2026: arrivano a gruppi nelle prossime ver
 - [x] 83. **Tutto con un tasto**: corre da solo e si salta soltanto: per chi ha una mano libera. *Fatta nella 0.1.29.*
 - [x] 84. **Contro il tuo fantasma**: corri contro la tua partita migliore, che ti prende in giro. Fatta nella 0.1.23.
 - [x] 85. **Cronometro serio**: tempi per ogni tappa, senza scherzi. Quasi.
-- [x] 86. **Maestro zen**: nessun nemico, solo passeggiata, musica e fumetti.
+- [x] 86. **Maestro zen**: nessun nemico, solo passeggiata, musica e fumetti. Fatta nella 0.1.27.
 - [x] 87. **Il gioco si rifiuta**: ogni tanto dice di no, e bisogna convincerlo.
 - [x] 88. **Rime a tempo**: si combatte scegliendo la rima giusta sul ritmo.
-- [x] 89. **Scommessa di Virgilio**: punta fiorini su come andrà la tappa.
+- [x] 89. **Scommessa di Virgilio**: punta fiorini su come andrà la tappa. Fatta nella 0.1.27.
 - [x] 90. **Boss di corsa**: tutti di fila, con una sola vita e tanta fifa.
 
 ## Grafica
 
 - [x] 91. **Facce negli sfondi**: montagne, nuvole e tronchi che ti guardano, ma solo se li fissi.
 - [x] 92. **Mantelli, code e fiamme**: stoffa e capelli che si muovono davvero.
-- [x] 93. **Ogni cerchio cambia la barra**: in alto cambiano cornice, colori e materiali.
+- [x] 93. **Ogni cerchio cambia la barra**: in alto cambiano cornice, colori e materiali. Fatta nella 0.1.27.
 - [x] 94. **Impronte**: neve, sabbia e fango ricordano dove sei passato. Fatta nella 0.1.23.
 - [x] 95. **Arrivi da vero attore**: ogni personaggio entra in scena a modo suo. *Fatta nella 0.1.29.*
 - [x] 96. **Notte americana**: ogni tappa può capitare di giorno o di notte.
-- [x] 97. **Riflessi nelle pozzanghere**: e il riflesso ogni tanto fa altro.
+- [x] 97. **Riflessi nelle pozzanghere**: e il riflesso ogni tanto fa altro. Fatta nella 0.1.27.
 - [x] 98. **Colori per chi li vede male**: tre scelte e un aiuto a forme e disegni. Fatta nella 0.1.23.
 - [x] 99. **Bordi che si strappano**: lo schermo è di carta: nei momenti forti si rompe.
 - [x] 100. **Sipario fra le tappe**: velluto, polvere e qualcuno che non si toglie dal palco. Fatta nella 0.1.23.

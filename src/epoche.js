@@ -8,6 +8,7 @@ import { Faccia, ricco } from './quadri.js';
 import { caricaSuper } from './supera.js';
 import { passata } from './lente.js';
 import { salto9 } from './risate.js';
+import { piega33, conPiega33 } from './mosse33.js';
 import { PLUS } from './cerchi.js';
 import { VIAGGI } from './viaggi.js';
 import { Boss, BOSSES } from './bosses.js';
@@ -28,7 +29,8 @@ export const epocaDi = (gm, w) => { const q = gm.ep && gm.ep.eroi && gm.ep.eroi[
 export const epocaQui = (gm, x) => { const E = gm.ep; if (!E) return vera(); if (E.lama && E.lama.muri) return x < E.lama.x ? E.lama.a : E.lama.b; return E.tutto || vera(); };
 export function conEpoca(v, f) { if (!v) { f(); return; } const a = epoca; mettiEpoca(v); try { f(); } finally { mettiEpoca(a); } }
 // Un personaggio, un nemico o un oggetto con la sua epoca addosso.
-export function disegnaE(gm, e, cx, cy) { const s9 = gm.legge ? salto9(gm, e) : 0; if (s9) cy += s9; if (!e.ep9) { e.draw(gm, cx, cy); return; } conEpoca(e.ep9, () => e.draw(gm, cx, cy)); if (e.ep9 !== epocaDi(gm, gm.p.who)) { const X = e.x - cx, Y = e.y - cy; if (gm.t % 34 < 5) for (let i = 0; i < 4; i++) { const y = Y + rnd(e.h || 16); rect(X - 4 + rnd(8), y, (e.w || 16) + 4, 1 + rnd(2), ['c', 'p', 'w'][i % 3]); } } }
+export function disegnaE(gm, e, cx, cy) { const k33 = piega33(gm, e); if (k33) { conPiega33(k33, e.x + (e.w || 0) / 2 - cx, e.y + (e.deco ? 0 : e.h || 0) - cy, () => disegnaE33(gm, e, cx, cy)); return; } disegnaE33(gm, e, cx, cy); }
+function disegnaE33(gm, e, cx, cy) { const s9 = gm.legge ? salto9(gm, e) : 0; if (s9) cy += s9; if (!e.ep9) { e.draw(gm, cx, cy); return; } conEpoca(e.ep9, () => e.draw(gm, cx, cy)); if (e.ep9 !== epocaDi(gm, gm.p.who)) { const X = e.x - cx, Y = e.y - cy; if (gm.t % 34 < 5) for (let i = 0; i < 4; i++) { const y = Y + rnd(e.h || 16); rect(X - 4 + rnd(8), y, (e.w || 16) + 4, 1 + rnd(2), ['c', 'p', 'w'][i % 3]); } } }
 
 // ---------- la scena intera ----------
 let dentro = false;

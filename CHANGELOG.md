@@ -1,5 +1,40 @@
 # Novità
 
+## 0.1.33
+**La pellicola fa i capricci.** Trentanove idee nuove, tutte per la grafica Rubber hose: il film si rompe, il mondo si muove, e qualcuno intervista Dante.
+
+### La pellicola
+- **Macchie d'inchiostro sullo schermo**: si puliscono col dito, o col mouse. Hanno gli occhi, e vi guardano mentre lo fate.
+- **Fotogrammi che si inceppano, bruciano, si capovolgono**, o finiscono stampati in negativo. Dal fuoco si scappa: chi viene preso scotta, ma non perde cuori.
+- **Un pezzo di livello ancora a matita**: arriva la mano e lo finisce davanti a voi.
+- **Il colore è finito**: resta solo attorno a voi, e si allarga con quello che raccogliete.
+- **Il rullo sta finendo**: alla porta prima della scritta «Fine». **Il buco della serratura**: qualcuno guarda.
+
+### Il mondo
+- **Il sole si addormenta**, si mette il berretto e fa notte. Dormono anche i nemici, finché nessuno fa chiasso.
+- **Lo scarpone gigante** attraversa il livello. **La nuvola d'inchiostro** ce l'ha solo con Dante: se cambiate personaggio, chiede scusa.
+- **Botole a tempo di musica**: si cade, e si arriva dal cielo. **Il cestino col paracadute** porta il pranzo, e un cuore.
+- **La talpa giornalista** fa domande e inventa titoli. **Il cane d'inchiostro** vi segue e abbaia ai nemici. **Il rumorista** sbaglia tutti i suoni.
+- Le colline respirano, i lampioni si inchinano.
+
+### Le mosse
+- **Sospesi sul vuoto**: si resta su finché non si guarda giù, e si può ancora saltare.
+- **Parata sul rosa**: i colpi rosa si parano al volo, premendo salto quando li toccate. Tre parate, una rima.
+- **Gambe che partono prima del corpo**, botte a fisarmonica, e un assolo di Beatrice che fa ballare i nemici.
+
+### Le altre grafiche
+- **Una porta che vi lascia a pixel** in mezzo al cartone, un nemico rimasto a 8 bit, un pezzo di sfondo attaccato col nastro. Virgilio, a quadretti, si rifiuta.
+- **Un boss che cambia grafica**: comincia a 8 bit, passa a 16, e alla fine è un cartone.
+
+### Il cinema
+- **Conto alla rovescia e titolo scritto a mano** all'inizio di ogni tappa. Un tasto salta tutto.
+- **I dialoghi sono cartelli del cinema muto.** I fumetti di prima si rimettono dalle opzioni.
+- **Il critico dà il voto** a fine tappa. Non è mai contento.
+- **Musica**: passi allo xilofono, fischietto quando si cade, orchestra che migliora se andate bene, disco che rallenta con un cuore solo.
+
+Ogni cosa si spegne da sola: Opzioni, Gioco, Risate e sorprese, «Altre gag del cartone». Le gag di prima ora arrivano più spesso: aspettavano un silenzio che non c'era mai.
+Nelle lettere Rubber hose la O con l'accento non sembra più minuscola.
+
 ## 0.1.32
 **Il logo è tornato.** Era uscito a prendere aria. Una versione piccola, che mette a posto le schermate di caricamento.
 
