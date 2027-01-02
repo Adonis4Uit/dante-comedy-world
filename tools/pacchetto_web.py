@@ -29,7 +29,8 @@ with zipfile.ZipFile(OUT, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for f in sorted(os.listdir(R + '/museo')):
         if f.endswith(('.html', '.js', '.webp', '.mp4')): z.write(R + '/museo/' + f, f)
     z.writestr('versione.json', json.dumps(dict(v=ver, link='https://github.com/Adonis4Uit/dante-comedy-world/releases')))
-    for f in ('presentazione.html', 'libretto.html', 'libretto.pdf', 'trailer.mp4', 'trailer.jpg'):
+    # Le pagine nuove del sito (catalogo, libretto, home) non passano di qui: stanno solo sul sito, così un aggiornamento del gioco non le copre.
+    for f in ('presentazione-prima.html', 'libretto-prima.html', 'libretto-prima.pdf', 'trailer.mp4', 'trailer.jpg'):
         if os.path.exists(R + '/sito/pagine/' + f): z.write(R + '/sito/pagine/' + f, f)
     for s in (192, 512): b = io.BytesIO(); ic.resize((s, s), Image.LANCZOS).save(b, 'PNG', optimize=True); z.writestr(f'icona-{s}.png', b.getvalue())
 print(OUT, os.path.getsize(OUT) // 1024, 'KB')

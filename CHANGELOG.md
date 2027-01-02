@@ -1,5 +1,14 @@
 # Novità
 
+## 0.1.32
+**Il logo è tornato.** Era uscito a prendere aria. Una versione piccola, che mette a posto le schermate di caricamento.
+
+- **Logo sulle schermate di caricamento** anche nell'app Android, in ogni grafica.
+- **Via i quadratini neri** che restavano sullo schermo mentre il gioco si caricava, nelle schermate a 8 e a 16 bit. Adesso l'immagine arriva a scatti, come nelle vecchie console.
+- **Le schermate riempiono tutto**: niente angoli vuoti quando il disegno si muove.
+- **Titoli lunghi dei minigiochi**: scorrono, invece di finire sotto ai cuori.
+- **Sul sito**: home nuova, catalogo nelle quattro grafiche, libretto che cambia epoca mentre si sfoglia, trailer nuovo.
+
 ## 0.1.31
 **Signori, adesso si vede bene.** I giganti sono giganti davvero, i 16 bit sono 16 bit, e ogni grafica ha le sue cose, dalla prima schermata all'ultima pedana.
 

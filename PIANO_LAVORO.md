@@ -1,6 +1,6 @@
 # Piano di lavoro
 
-Ultimo aggiornamento: 2 gennaio 2027. Versione: **0.1.31**. Adesso: le **cento idee 201–300** per la quarta grafica, **Rubber hose** (`docs/IDEE-201-300.md`, scelte tutte), a gruppi e **sempre in italiano e in inglese**. Il 3D è in pausa.
+Ultimo aggiornamento: 2 gennaio 2027. Versione: **0.1.31**; la **0.1.32** è pronta e aspetta il sì di Adonis. Adesso: le **cento idee 201–300** per la quarta grafica, **Rubber hose** (`docs/IDEE-201-300.md`, scelte tutte), a gruppi e **sempre in italiano e in inglese**. Il 3D è in pausa.
 
 **Piano con le caselle da spuntare** (quello che resta, 100 idee nuove 101–200, idee già approvate, idee da rivedere): https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6. Le idee nuove stanno anche in `docs/IDEE-101-200.md` e `docs/IDEE-201-300.md`.
 
@@ -39,6 +39,10 @@ Con la 0.1.29 (Signori, si va in scena): scala mobile viva, ciambella, zia di Da
 Con la 0.1.30 (Inchiostro, metà è su Dante): quarta grafica **Rubber hose**, con 1151 disegni nuovi, terreni di tutti i cerchi, copertine dei capitoli e mosse speciali; quattro boss solo suoi, sette divi; gag (incudine, pianoforte, bocche, matita, gomma, gancio, salto a tempo); cabinato, pad, tasti, apertura e suoni che cambiano da soli. Corretti: blocco alla prima apertura, Beatrice che spariva o si sdoppiava. Idee fatte: 201, 212–218, 234.
 
 Con la 0.1.31 (Adesso si vede bene): gigante nitido in ogni grafica con armi giganti; 16 bit puliti di serie, più «filtro 2x» e «da cartuccia»; lettere a due toni, nette o tonde; storia d'inizio, pedane, terreno con gli spigoli tondi e sedici schermate di caricamento, ognuna nella sua grafica; logo vivo, copertina, cabinato, pad, tasti e fiancate Rubber hose coi personaggi veri; Virgilio con la lanterna e la fiammella; televisore del meteo; disegni fini sul computer anche a schermo intero.
+
+Con la 0.1.32 (Il logo è tornato): logo sulle schermate di caricamento anche nell'app Android, via i quadratini neri a 8 e 16 bit, titoli lunghi dei minigiochi che scorrono.
+
+Sul sito, il 2 gennaio 2027: home nuova in due lingue (quella di prima in `/oldhome2`), catalogo nelle quattro grafiche al posto della presentazione, libretto che cambia epoca, trailer nuovo, manuale e guida aggiornati, pagina smarrita e **la Regia** (`/regia`), la dashboard che gestisce pagine, immagini, file, libri, avvisi, indirizzi e pacchetti. Come funziona: `docs/tecnica/12-sito-e-regia.md`.
 
 ## Il cartone (quarta grafica, chiesta da Adonis il 1 gennaio 2027) → cuore della 0.1.30
 Una modalità in più accanto a 8 bit, 16 bit e 2.5D, nello stile dei cartoni animati degli anni '20 e '30: arti di gomma, guanti bianchi, occhi a spicchio, inchiostro, acquerelli, pellicola. Lo stile è quello dell'epoca; **personaggi, boss e mondi sono i nostri**, niente di riconoscibile da altri giochi o cartoni.

@@ -50,7 +50,8 @@ Le scelte fatte allora, che valgono ancora:
 | [0.1.28](#0128) | 01/01/2027 | Forma fisica | `028e9a6` |
 | [0.1.29](#0129) | 01/01/2027 | Signori, si va in scena | `a493d0c` |
 | [0.1.30](#0130) | 01/01/2027 | Rubber hose: inchiostro, metà è su Dante | `fb2fb5d` |
-| [0.1.31](#0131) | 01/01/2027 | Signori, adesso si vede bene | `8990996` |
+| [0.1.31](#0131) | 02/01/2027 | Signori, adesso si vede bene | `3abf44a` |
+| [0.1.32](#0132) |  | Il logo è tornato | `` |
 
 ## Come è cresciuto
 
@@ -926,7 +927,7 @@ La Gazzetta del Gufo racconta **quello che hai combinato davvero**: furti, statu
 - «Colpisci ora» compare solo quando il boss riposa davvero.
 
 ## 0.1.31
-01/01/2027 · commit `8990996`
+02/01/2027 · commit `3abf44a`
 
 *Signori, adesso si vede bene.* I giganti sono giganti davvero, i 16 bit sono 16 bit, e ogni grafica ha le sue cose, dalla prima schermata all'ultima pedana.
 
@@ -962,3 +963,14 @@ La Gazzetta del Gufo racconta **quello che hai combinato davvero**: furti, statu
 - Il televisore e i fumetti di chi abita alle finestre stanno in alto, accanto, e non coprono più le cose da prendere.
 - La coda di Beatrice in 2.5D è una linea sola, senza scalini.
 - Sul telefono sdraiato Dante e Virgilio guardano verso il gioco, non più fuori.
+
+## 0.1.32
+
+
+*Il logo è tornato.* Era uscito a prendere aria. Una versione piccola, che mette a posto le schermate di caricamento.
+
+- **Logo sulle schermate di caricamento** anche nell'app Android, in ogni grafica.
+- **Via i quadratini neri** che restavano sullo schermo mentre il gioco si caricava, nelle schermate a 8 e a 16 bit. Adesso l'immagine arriva a scatti, come nelle vecchie console.
+- **Le schermate riempiono tutto**: niente angoli vuoti quando il disegno si muove.
+- **Titoli lunghi dei minigiochi**: scorrono, invece di finire sotto ai cuori.
+- **Sul sito**: home nuova, catalogo nelle quattro grafiche, libretto che cambia epoca mentre si sfoglia, trailer nuovo.

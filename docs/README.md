@@ -26,6 +26,7 @@ Si parte da qui. Ogni documento sta in piedi da solo: si può aprire quello che 
 | [tecnica/10-app-e-server.md](tecnica/10-app-e-server.md) | Android, Electron, pacchetti Linux, modulo del sito, sicurezza |
 | [tecnica/11-prove-e-rilascio.md](tecnica/11-prove-e-rilascio.md) | prove automatiche, fotografie, rilascio, museo |
 | [installare/sviluppo.md](installare/sviluppo.md) | preparare il computer per lavorarci, sistema per sistema |
+| [tecnica/12-sito-e-regia.md](tecnica/12-sito-e-regia.md) | le pagine del sito, come si fanno, e la Regia, la dashboard che le gestisce |
 | [installare/server.md](installare/server.md) | mettere il gioco su un sito, statico o Node.js |
 | [ARTE.md](ARTE.md) | come si fanno i disegni |
 | [STORIA.md](STORIA.md) | tutto quello che è stato fatto, dal primo giorno |

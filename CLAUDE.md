@@ -14,6 +14,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | Piano con le caselle, idee 101–200 | documento privato di Adonis su Claude, «Dante Comedy World: piano e idee»: https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6 |
 | Piano di prima e note private | documento sull'altro account: https://claude.ai/artifact/XB39p4bJMwuCf13bhR1JHA |
 | Home page a fumetti, manuale e guida | https://adonisgagliardi.com/dantecomedyworld/ · …/manual · in inglese …/en e …/manual-en · quella di prima …/oldhome1 (fatti da `tools/guida/`, rami `casa` e `libri` per portarli sul sito; gli indirizzi corti sono `CORTI` in `sito/dante.js`, e stanno **sempre sotto `/dantecomedyworld/`**: la radice del dominio non è del gioco) |
+| La Regia, dashboard di tutto il sito (0.1.32) | https://adonisgagliardi.com/dantecomedyworld/regia · `docs/tecnica/12-sito-e-regia.md` |
 | Gestore degli asset | https://adonisgagliardi.com/dantecomedyworld/officina |
 | Versione giocabile dentro Claude | artifact privato di Adonis sull'account nuovo (dalla 0.1.24): https://claude.ai/artifact/8JHnFz6BqHPdbv3457E711 |
 | Fogli di riferimento per la super grafica | ramo `arte` di questa repo |
@@ -91,6 +92,15 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `laboratorio.js`, `officina.js`, `blocco.js` | laboratorio, officina segreta, password |
 | `nuvola.js` | salvataggi col codice (sito e app) |
 | `main.js` | impaginazione, tocchi, pulsanti fuori dal gioco. Le misure in `luce` sono sempre in punti della pagina: sui telefoni con la fascia in alto (`#bordi`) ogni sottrazione doppia sposta le luci (`tests/luci.mjs` controlla) |
+
+## Da ricordare (0.1.32 e sito)
+- **Il sito ha la sua dashboard**, la Regia. Adonis può aver cambiato pagine e immagini da lì: le sue versioni stanno sul server in `dantecomedyworld/regia/sito` e passano davanti a quelle di `gioco`. **Prima di rifare una pagina guardare se ne esiste una sua** e partire da quella. Mai toccare `regia/` sul server.
+- **La password della Regia la sceglie e la scrive solo lui**, aprendo un invito che vale una volta. Mai scriverla, chiederla o metterla in un comando.
+- **Pagine del sito**: come si fanno è in `docs/tecnica/12-sito-e-regia.md`. Quelle nuove non passano dallo zip web, così un rilascio non le copre: si mandano coi rami `casa` e `libri`.
+- **`sito/dcw-manual.html` è un modello** (`{V}`, `/*LIBRI*/[]`): non va mai sostituito con la pagina finita. Era successo, e online mancavano le pagine dopo la quarantesima.
+- **Un file nuovo in `museo/`** deve avere una porta in `MainActivity.java`: lo controlla `node tests/android.mjs`. Il logo mancante nell'APK era un numero nel nome.
+- **Svuotare i rami in `/tmp/…w`**: mai cancellare il file `.git`. Si spinge con `git push origin HEAD:casa`. Dal server si scarica con l'impronta del commit nell'indirizzo, non col nome del ramo: il nome resta in memoria per qualche minuto.
+- **Prove del sito**: `node tests/regia.mjs`, `node tests/sito.mjs`.
 
 ## Da ricordare (0.1.31)
 - **Prima di tenere un'immagine generata si ingrandisce tutto**: occhi, nasi, mani (due!), gambe. Adonis vede ogni difetto. Una scena per immagine, e come riferimento si danno sempre i personaggi veri del gioco. Il naso di Virgilio è quello della sigla: medio, aquilino, che scende a uncino (`cartone30/rif31/virgnaso.png` nel ramo `arte`). **Si manda ad Adonis solo quello già controllato**, e grande.

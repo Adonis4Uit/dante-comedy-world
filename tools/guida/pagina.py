@@ -25,6 +25,7 @@ href="game">Gioca|href="game?lang=en">Play
 Da leggere prima di svenire|Read before fainting
 Due libri, scritti da Virgilio e corretti da Beatrice col pennarello. Si sfogliano qui, si scaricano, si stampano.|Two books, written by Virgil and corrected by Beatrice with a marker pen. Browse them here, download them, print them.
 Un gioco di AdoniS4U. Versione|A game by AdoniS4U. Version
+content="Manuale e guida di Dante Comedy World"|content="Dante Comedy World: manual and guide"
 aria-label="Lettore"|aria-label="Reader"
 id="bind">Indice|id="bind">Contents
 aria-label="Indice"|aria-label="Contents"

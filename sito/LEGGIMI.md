@@ -12,6 +12,8 @@ Accanto al `server.js` del sito c'è la cartella `dantecomedyworld/`:
 | `gioco/` | i file del gioco: il contenuto di `Dante-Comedy-World-…-web.zip` della Release |
 | `salvataggi/` | una partita per file, con il codice come nome. Gli aggiornamenti non la toccano |
 | `pacchetti/` | mod e DLC pubblicati per tutti, con ogni versione. Gli aggiornamenti non la toccano |
+| `regia.js`, `regia-avvisi.js` | la dashboard del sito, facoltativa: vedi [docs/tecnica/12-sito-e-regia.md](../docs/tecnica/12-sito-e-regia.md) |
+| `regia/` | quello che si cambia dalla dashboard. Gli aggiornamenti non la toccano |
 | `password-gestore.txt` | la scrivi tu, una riga di almeno 10 caratteri: accende la pubblicazione. Senza, resta spenta |
 
 Nel `server.js` del sito ci sono solo due righe in più: una carica il modulo (se manca o ha un errore, il resto del sito
@@ -35,10 +37,12 @@ Le app per telefono e computer usano gli stessi salvataggi: si collegano solo a 
 
 | Indirizzo | Cosa c'è |
 | --- | --- |
-| `/dantecomedyworld/` | il gioco |
-| `/dantecomedyworld/?demo` | la demo: Paradiso e Selva |
-| `/dantecomedyworld/presentazione.html` | trailer, immagini, pulsanti per giocare e scaricare |
-| `/dantecomedyworld/libretto.html` | libretto di istruzioni, anche in PDF |
+| `/dantecomedyworld/`, `/en` | la home a fumetti |
+| `/game`, `/game?demo` | il gioco, la demo |
+| `/presentazione.html`, `/presentation` | il catalogo nelle quattro grafiche, col trailer |
+| `/libretto.html`, `/booklet` | libretto da sfogliare, e due PDF |
+| `/manual`, `/manual-en` | manuale e guida strategica |
+| `/regia` | la dashboard |
 | `/dantecomedyworld/gestore.html` | gestore degli asset e dei pacchetti: cambia solo il dispositivo di chi lo apre |
 
 ## Pubblicare un pacchetto per tutti
