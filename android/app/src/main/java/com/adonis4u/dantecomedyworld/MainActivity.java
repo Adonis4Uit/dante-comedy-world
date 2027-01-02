@@ -132,7 +132,7 @@ public class MainActivity extends Activity {
                     try { return new WebResourceResponse("text/javascript", "utf-8", getAssets().open(u.getPath().substring(1))); } catch (IOException e) { return vuoto(); }
                 }
                 // I disegni delle aperture a tutta pagina (0.1.29): ap-barca-a.webp e compagnia.
-                if (CASA.equals(u.getHost()) && u.getPath() != null && u.getPath().matches("/ap-[a-z-]+\\.webp")) {
+                if (CASA.equals(u.getHost()) && u.getPath() != null && u.getPath().matches("/ap-[a-z0-9-]+\\.webp")) {
                     try { return new WebResourceResponse("image/webp", null, getAssets().open(u.getPath().substring(1))); } catch (IOException e) { return vuoto(); }
                 }
                 // I film (0.1.26): film-fuga.mp4, film-finale.mp4. La pagina li legge interi e poi li guarda.

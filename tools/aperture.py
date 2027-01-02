@@ -9,7 +9,7 @@ for f in sorted(os.listdir(A)):
     if f.endswith('.webp') and not f.startswith('ap-logo'): shutil.copy(A + f, M + f)
 taglia('f-imbuto-alto', 'ap-tuffo-a', 900, 1592, 72); taglia('f-imbuto', 'ap-tuffo-l', 1600, 905, 74); taglia('f-firenze-alto', 'ap-stelle-a', 1000, 1571, 76, 1); taglia('f-firenze', 'ap-stelle-l', 1600, 905, 76, 1)
 piccolo('f-costellazione', 'ap-stelle-c', 640); piccolo('f-d-tuffo', 'ap-tuffo-d', 620); piccolo('f-b-salta', 'ap-tuffo-b', 560); piccolo('f-v-plana', 'ap-tuffo-v', 560)
-piccolo('f-d-corre', 'ap-corre', 190); piccolo('f-d-sviene', 'ap-sviene', 190); piccolo('ap-logo', 'ap-logo', 400, 88, A); piccolo('ap-logo30', 'ap-logo30', 440, 88, A)
+piccolo('f-d-corre', 'ap-corre', 190); piccolo('f-d-sviene', 'ap-sviene', 190); piccolo('ap-logo', 'ap-logo', 400, 88, A); piccolo('ap-logo30', 'ap-logo-cartone', 440, 88, A)
 # Chi corre sulla barra (0.1.31): lo sprite vero di ogni grafica, in quattro passi. A 8 e 16 bit punto per punto, in 2.5D dal suo foglio.
 import json
 def passi(nome, L, ms=85): L[0].save(M + 'ap-' + nome + '.webp', save_all=True, append_images=L[1:], duration=ms, loop=0, lossless=True, method=6) if len(L) > 1 else L[0].save(M + 'ap-' + nome + '.webp', lossless=True, method=6)

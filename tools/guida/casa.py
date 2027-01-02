@@ -16,13 +16,20 @@ for a, b in (('g8', 'g8'), ('g16', 'g16'), ('g32', 'g32'), ('d2', 'd2'), ('d9', 
 # la seconda home (0.1.26): disegni a fumetti, primi piani, copertine a 8 bit sotto la lente, film, giochino nelle tre epoche
 import glob, json, shutil
 for f in glob.glob(R + '/assets/fumetto/*.webp'): shutil.copy(f, f'{U}/home-' + os.path.basename(f))
-os.replace(f'{U}/home-f-luci.webp', f'{U}/home-f-luci2.webp')  # il Lucifero giusto (0.1.31): nome nuovo, se no il browser tiene quello di prima
+for a in ('luci', 'firenze', 'firenze-alto'): os.replace(f'{U}/home-f-{a}.webp', f'{U}/home-f-{a}2.webp')  # il Lucifero giusto (0.1.31): nome nuovo, se no il browser tiene quello di prima
 for a, b in (('fumetto', 'i-dante'), ('beafumetto', 'i-bea'), ('virgfumetto', 'i-virg')): salva(Image.open(f'{R}/assets/appicone/{a}.webp').convert('RGB'), b, 78)
 for k in 'paradiso selva acheronte limbo lussuria gola avarizia dite malebolge cocito'.split(): p = f'{R}/assets/copertine/{k}.png'; im = Image.open(p).convert('RGB'); im = im.crop((0, 0, im.width, round(im.width * 298 / 640))); im.save(f'{U}/home-8-{k}.webp', lossless=True, method=6)
 salva(Image.open(f'{FT}/d12.png').convert('RGB').resize((1280, 720), Image.LANCZOS), 'd12', 82)
 # il cartone anni '30 (0.1.30): la copertina e le foto di tools/prove/foto30.mjs
 salva(Image.open(f'{R}/assets/pelle/sk_cartone.webp').convert('RGB').resize((1440, 810), Image.LANCZOS), '30-cop', 84)
 for k in 'luna0 gram2 tort0 sveg1 gola divi2 cocito nero'.split(): salva(Image.open(f'{FT}/n30/{k}.png').convert('RGB').resize((960, 540), Image.LANCZOS), '30-' + k, 82)
+# la discesa (0.1.31): la manopola delle quattro grafiche, i ricercati, il volantino della bottega
+for g in (8, 16, 32, 30): salva(Image.open(f'{FT}/n31/ped{g}.png').convert('RGB'), f'e-{g}', 84)
+FG = os.environ.get('FIGURINE', '/tmp/figurine')
+spr('boss/lucifero0', 'b-lucifero', 460)
+def figu(k, n, h): im = Image.open(f'{FG}/30/{k}.png').convert('RGBA'); im = im.crop(im.getbbox()); im.resize((round(im.width * h / im.height), h), Image.LANCZOS).save(f'{U}/home-{n}.webp', quality=88, method=6)
+figu('cart-luna0', 'b-luna', 420)
+for k in 'virgolona ombra29 scarpe29 aglio cantucci aeroplanino fischietto clessidra tappo specchio metronomo gomma'.split(): figu('icone-' + k, 'o9-' + k, 200)
 PZ = {'corre0': 'dante/corsa0', 'corre1': 'dante/corsa1', 'corre2': 'dante/corsa2', 'corre3': 'dante/corsa3', 'salta': 'dante/salto', 'giu': 'dante/svenuto', 'tronco0': 'nemici/tronco0', 'tronco1': 'nemici/tronco1', 'valigia0': 'nemici/valigia0', 'valigia1': 'nemici/valigia1', 'vola0': 'nemici/pipistrello0', 'vola1': 'nemici/pipistrello1', 'rima': 'icone/rima'}; SPR = []
 for e in range(3):
     T = {}; x = 0; h = 0; L = []
