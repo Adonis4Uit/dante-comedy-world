@@ -5,6 +5,8 @@ import { go, trofeo, Title } from './scenes.js';
 import { tasto, tastoW, uscita9, inUscita } from './quadri.js';
 
 const cella = (x, y, w, h, c, l = 'w', o = 'k') => { rect(x, y, w, h, o); rect(x + 1, y + 1, w - 2, h - 2, c); rect(x + 1, y + 1, w - 2, 1, l); };
+// Il titolo in alto: se non ci sta, scorre piano avanti e indietro, e non viene più tagliato (0.1.32).
+function titolo32(s, x, w, c, t) { const d = s.length * 8 - w; if (d <= 0) { text(s, x, 5, c); return; } const T = d * 3 + 90, k = t % (T * 2), q = k < T ? k : T * 2 - k; g.save(); g.beginPath(); g.rect(x, 0, w, 16); g.clip(); text(s, x - Math.round(Math.max(0, Math.min(d, (q - 45) / 3))), 5, c); g.restore(); }
 export class Gioco {
   constructor(torna, gm) { this.torna = torna; this.gm = gm; this.t = 0; this.sc = 0; this.vite = 3; this.st = 'inizio'; this.P = []; this.D = GIOCHI.find(q => q.C === this.constructor); app.ui = 'gioco'; play('giochi'); this.fai(); }
   get tasti() { return this.st === 'gioca' && !this.ferma ? { ...this.D.tasti, c: 'ESCI' } : this.ferma ? { a: 'CONTINUA', b: 'ESCI' } : { a: this.st === 'fine' ? 'AVANTI' : 'GIOCA', b: 'ESCI' }; }
@@ -28,7 +30,7 @@ export class Gioco {
   }
   draw() {
     const j = this.scossa > 0 ? (this.scossa-- & 1 ? 2 : -2) : 0; rect(0, 0, W, H, '#100818'); g.save(); g.translate(j, 0); this.scena(); for (const q of this.P) rect(q.x, q.y, 2, 2, q.c); g.restore();
-    rect(0, 0, W, 17, 'k'); rect(0, 16, W, 1, this.D.c); const u9 = this.st === 'fine' ? 0 : uscita9(2, 1); text(this.D.n.slice(0, Math.floor(((this.vite > 0 ? 168 : 208) - u9) / 8)), 8 + u9, 5, this.D.c); for (let i = 0; i < this.vite; i++) spr('cuore1', 178 + i * 10, 4); const s = String(this.sc); text(s, W - 6 - s.length * 8, 5, 'w'); if (this.info) text(this.info, 218, 5, 'c');
+    rect(0, 0, W, 17, 'k'); rect(0, 16, W, 1, this.D.c); const u9 = this.st === 'fine' ? 0 : uscita9(2, 1); titolo32(this.D.n, 8 + u9, (this.vite > 0 ? 174 : 212) - 8 - u9, this.D.c, this.t); for (let i = 0; i < this.vite; i++) spr('cuore1', 178 + i * 10, 4); const s = String(this.sc); text(s, W - 6 - s.length * 8, 5, 'w'); if (this.info) text(this.info, 218, 5, 'c');
     if (this.msg && this.st === 'gioca') { textC(this.msg[0], 84 - (60 - this.msg[1]) * .3, this.msg[1] & 4 ? 'y' : 'w', 'k'); if (--this.msg[1] <= 0) this.msg = null; }
     if (this.st === 'inizio') { fade(.55); const L = wrap(this.D.d, 33); panel(16, 30, W - 32, 50 + L.length * 11 + 22, 'y', 'n'); textC(this.D.n, 40, 'y'); L.forEach((q, i) => text(q, 28, 58 + i * 11, 'w')); const y = 64 + L.length * 11 + 4, k = tastoW('a'); tasto('a', 118 - k, y); text('SI GIOCA!', 122, y + 2, (this.t >> 4) & 1 ? 'w' : 'y'); }
     if (this.ferma) { fade(.55); panel(50, 38, 220, 98, 'y', 'n'); textC('VUOI USCIRE?', 46, 'y'); textC('I FIORINI RESTANO TUOI', 59, 'l'); for (const [y, k, s, c, l] of [[72, 'a', 'CONTINUA A GIOCARE', '#006800', 'g'], [102, 'b', 'ESCI DAL MINIGIOCO', '#881400', 'r']]) { rect(58, y, 204, 25, 'k'); rect(59, y + 1, 202, 23, c); rect(59, y + 1, 202, 1, l); const w = tastoW(k), x = 160 - (w + 5 + s.length * 8 >> 1); tasto(k, x, y + 7); text(s, x + w + 5, y + 9, 'w'); } }

@@ -14,7 +14,7 @@ for q in B:
     def una(i): t = f'{U}/t{q["id"]}{i}'; subprocess.run(['pdftoppm', '-f', str(i), '-l', str(i), '-singlefile', '-scale-to-x', str(q['px']), '-scale-to-y', '-1', '-png', f, t], check=True); Image.open(t + '.png').convert('RGB').save(f'{U}/libro-{q["id"]}-{i:02d}.webp', quality=80, method=5); os.remove(t + '.png')
     with ThreadPoolExecutor(4) as T: list(T.map(una, range(1, n + 1)))
     del q['px']
-h = open(QUI + '/../../sito/dcw-manual.html').read()
+h = open(QUI + '/../../sito/dcw-manual.html').read(); assert '/*LIBRI*/[]' in h and '{V}' in h, 'sito/dcw-manual.html è il modello: non va sostituito con la pagina finita'
 if EN:
     for a, b in (l.split('|') for l in '''<html lang="it">|<html lang="en">
 Manuale e guida strategica · Dante|Manual and strategy guide · Dante
@@ -38,4 +38,4 @@ aria-label="Sfoglia: |aria-label="Browse:
 >Stampa</a>|>Print</a>
 alt="Pagina |alt="Page '''.split('\n')):
         assert a in h, a; h = h.replace(a, b)
-h = h.replace('/*LIBRI*/[]', json.dumps(B, ensure_ascii=False)).replace('<span id="ver">0.1.25</span>', V); h = re.sub(r'url\(/\*F:([\w-]+)\*/\)', lambda m: 'url(data:font/woff2;base64,' + base64.b64encode(open(f'{QUI}/caratteri/{m[1]}.woff2', 'rb').read()).decode() + ')', h); open(U + ('/dcw-manual-en.html' if EN else '/dcw-manual.html'), 'w').write(h); print([(q['id'], q['n'], q['mb']) for q in B])
+h = h.replace('/*LIBRI*/[]', json.dumps(B, ensure_ascii=False)).replace('{V}', V); h = re.sub(r'url\(/\*F:([\w-]+)\*/\)', lambda m: 'url(data:font/woff2;base64,' + base64.b64encode(open(f'{QUI}/caratteri/{m[1]}.woff2', 'rb').read()).decode() + ')', h); open(U + ('/dcw-manual-en.html' if EN else '/dcw-manual.html'), 'w').write(h); print([(q['id'], q['n'], q['mb']) for q in B])

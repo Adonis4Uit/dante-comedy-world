@@ -8,20 +8,21 @@
 // · <dir>/pacchetti = mod e DLC pubblicati, con tutte le versioni (non si toccano).
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
-const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json; charset=utf-8', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.pdf': 'application/pdf' };
-const FERMI = new Set(['.png', '.jpg', '.webp', '.mp4', '.pdf']);
+const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json; charset=utf-8', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.pdf': 'application/pdf', '.gif': 'image/gif', '.mp3': 'audio/mpeg' };
+const FERMI = new Set(['.png', '.jpg', '.webp', '.mp4', '.pdf', '.gif', '.mp3']);
 const ALFA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', FORMA = /^[A-HJ-NP-Z2-9]{8}$/, MAX_CORPO = 32 * 1024, MAX_PARTITE = 20000, MAX_PACCO = 12 * 1024 * 1024;
 // Il gioco è un file solo: può usare soltanto sé stesso e l'indirizzo dei salvataggi.
 const CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 
 // Indirizzo corto → file, e indirizzi di prima → quelli nuovi.
-const CORTI = { game: 'index.html', manual: 'dcw-manual.html', en: 'home-en.html', 'manual-en': 'dcw-manual-en.html', oldhome1: 'home-prima.html', oldhome2: 'home-due.html', 'oldhome2-en': 'home-due-en.html', officina: 'gestore.html' }, VECCHI = { 'index.html': 'game', gioca: 'game', gioco: 'game', 'home.html': '', home: '', 'home-en.html': 'en', 'dcw-manual.html': 'manual', 'dcw-manual': 'manual', manuale: 'manual' };
+const CORTI = { game: 'index.html', manual: 'dcw-manual.html', en: 'home-en.html', 'manual-en': 'dcw-manual-en.html', oldhome1: 'home-prima.html', oldhome2: 'home-due.html', 'oldhome2-en': 'home-due-en.html', officina: 'gestore.html', presentation: 'presentazione-en.html', booklet: 'libretto-en.html', catalogo: 'presentazione.html', libretto: 'libretto.html', regia: 'regia.html' }, VECCHI = { 'index.html': 'game', gioca: 'game', gioco: 'game', 'home.html': '', home: '', 'home-en.html': 'en', 'dcw-manual.html': 'manual', 'dcw-manual': 'manual', manuale: 'manual' };
 // Solo chi apre una pagina viene spostato: l'app installata che si fa la copia dei file riceve il file e basta.
 const naviga = req => { const m = req.headers['sec-fetch-mode']; return !m || m === 'navigate'; };
 
 module.exports = function ({ dir, percorso = '/dantecomedyworld', log = () => { } }) {
   const GIOCO = path.join(dir, 'gioco'), PARTITE = path.join(dir, 'salvataggi'), PACCHI = path.join(dir, 'pacchetti'), pronti = new Map(), conta = new Map(), chiavi = new Map();
   fs.mkdirSync(PARTITE, { recursive: true });
+  let RE = null; // la Regia (regia.js) è facoltativa: se manca o si rompe, il sito va avanti da solo
 
   // Il conto degli svenimenti si scrive ogni mezzo minuto, e solo se è cambiato.
   const CONTO = path.join(dir, 'svenimenti.json'), conto = { n: 0, da: 0 }; try { conto.n = Math.max(0, Math.floor(JSON.parse(fs.readFileSync(CONTO, 'utf8')).n) || 0); } catch (e) { /* primo svenimento */ }
@@ -54,11 +55,11 @@ module.exports = function ({ dir, percorso = '/dantecomedyworld', log = () => { 
   const parola = () => { try { const s = fs.readFileSync(path.join(dir, 'password-gestore.txt'), 'utf8').split(/\r?\n/)[0].trim(); return s.length >= 10 ? s : ''; } catch (e) { return ''; } };
   const uguali = (a, b) => { const h = s => crypto.createHash('sha256').update(String(s)).digest(); return crypto.timingSafeEqual(h(a), h(b)); };
   function gestore(req, res, cosa) {
-    const no = (c, m) => json(res, c, { err: m }); if (cosa === 'stato' && req.method === 'GET') return json(res, 200, { acceso: !!parola() });
+    const no = (c, m) => json(res, c, { err: m }); if (cosa === 'stato' && req.method === 'GET') return json(res, 200, { acceso: !!parola() || !!(RE && RE.entrato(req)), dentro: !!(RE && RE.entrato(req)) });
     if (req.method !== 'POST') return no(405, 'metodo non valido'); if (req.headers['x-dante'] !== '1' || !stessaCasa(req)) return no(403, 'richiesta non permessa'); if (troppe(req, 'gestore', 60, 60000)) return no(429, 'troppe richieste');
-    const pw = parola(); if (!pw) return no(403, 'pubblicazione spenta');
+    const pw = parola(), dentro = RE && RE.entrato(req); if (!pw && !dentro) return no(403, 'pubblicazione spenta');
     if (cosa === 'entra') return corpo(req, d => { if (troppe(req, 'entra', 6, 900000) || troppeInTutto()) return no(429, 'troppi tentativi, riprova fra un quarto d\'ora'); if (!uguali(d.password || '', pw)) return no(401, 'password sbagliata'); const k = crypto.randomBytes(24).toString('hex'); chiavi.set(k, Date.now() + 2 * 3600000); json(res, 200, { ok: true, chiave: k }); }, no);
-    const k = String(req.headers['x-gestore'] || ''), f = chiavi.get(k); if (!f || Date.now() > f) { chiavi.delete(k); return no(401, 'accesso scaduto, entra di nuovo'); }
+    const k = String(req.headers['x-gestore'] || ''), f = RE && RE.entrato(req) ? Infinity : chiavi.get(k); if (!f || Date.now() > f) { chiavi.delete(k); return no(401, 'accesso scaduto, entra di nuovo'); }
     fs.mkdirSync(PACCHI, { recursive: true });
     if (cosa === 'elenco') return corpo(req, () => json(res, 200, { pacchetti: indice() }), no);
     if (cosa === 'pubblica') return corpo(req, d => {
@@ -75,6 +76,7 @@ module.exports = function ({ dir, percorso = '/dantecomedyworld', log = () => { 
 
   function api(req, res, cosa) {
     if (cosa.startsWith('gestore/')) return gestore(req, res, cosa.slice(8));
+    if (cosa.startsWith('regia/')) return RE ? RE.api(req, res, cosa.slice(6)) : json(res, 404, { err: 'assente' });
     // Le app hanno un indirizzo loro: possono usare salvataggi, versione e pacchetti, non il gestore.
     const orig = req.headers.origin; if (orig && APP.has(orig)) { res.setHeader('Access-Control-Allow-Origin', orig); res.setHeader('Vary', 'Origin'); if (req.method === 'OPTIONS') { res.writeHead(204, testa({ 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'content-type, x-dante', 'Access-Control-Max-Age': '86400' })); return res.end(); } }
     if (cosa === 'pacchetti' && req.method === 'GET') return json(res, 200, { pacchetti: indice().filter(q => q.acceso).map(q => ({ id: q.id, nome: q.nome, sito: q.usa })) });
@@ -106,12 +108,14 @@ module.exports = function ({ dir, percorso = '/dantecomedyworld', log = () => { 
     json(res, 404, { err: 'assente' });
   }
 
+  // Chi si perde trova Dante nel bosco, non una riga di testo.
+  function persa(req, res, testo = 'Pagina non trovata') { const f = naviga(req) && !/\.(webp|png|jpg|mp4|json|js|pdf)$/.test(req.url.split('?')[0]) ? (RE ? RE.trova('smarrita.html') : path.join(GIOCO, 'smarrita.html')) : ''; if (!f || !fs.existsSync(f)) { res.writeHead(404, testa({ 'Content-Type': 'text/plain; charset=utf-8' })); return res.end(testo); } const b = fs.readFileSync(f, 'utf8').replace(/(src="|url\()(home-)/g, `$1${percorso}/$2`); res.writeHead(404, testa({ 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': CSP, 'Cache-Control': 'no-store' })); res.end(req.method === 'HEAD' ? undefined : b); }
   function manda(req, res, nome) {
-    const est = path.extname(nome); if (!/^[a-z0-9.-]+$/i.test(nome) || !TIPI[est]) { res.writeHead(404, testa({ 'Content-Type': 'text/plain; charset=utf-8' })); return res.end('Pagina non trovata'); }
-    const f = path.join(GIOCO, nome);
+    const est = path.extname(nome); if (!/^[a-z0-9.-]+$/i.test(nome) || !TIPI[est]) return persa(req, res);
+    const f = RE ? RE.trova(nome, req) : path.join(GIOCO, nome);
     fs.stat(f, (e, st) => {
-      if (e || !st.isFile()) { res.writeHead(404, testa({ 'Content-Type': 'text/plain; charset=utf-8' })); return res.end(nome === 'index.html' ? 'Dante Comedy World non è ancora stato caricato.' : 'Pagina non trovata'); }
-      const segno = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`, H = testa({ 'Content-Type': TIPI[est], ETag: segno, Vary: 'Accept-Encoding', 'Cache-Control': FERMI.has(est) ? 'public, max-age=86400' : 'no-cache' }); if (est === '.html') H['Content-Security-Policy'] = CSP;
+      if (e || !st.isFile()) return persa(req, res, nome === 'index.html' ? 'Dante Comedy World non è ancora stato caricato.' : undefined);
+      const ag = RE && est === '.html' ? RE.aggiunta(nome, req) : null, segno = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}${ag ? '-' + ag.segno : ''}"`, H = testa({ 'Content-Type': TIPI[est], ETag: segno, Vary: 'Accept-Encoding', 'Cache-Control': FERMI.has(est) ? 'public, max-age=86400' : 'no-cache' }); if (est === '.html') H['Content-Security-Policy'] = nome === 'regia.html' ? CSP.replace("media-src 'self'", "media-src 'self' blob:; frame-src 'self' blob:") : CSP; if (RE && RE.bozza(req)) H['Cache-Control'] = 'no-store';
       if (req.headers['if-none-match'] === segno) { res.writeHead(304, H); return res.end(); }
       // Il video si può chiedere a pezzi: senza, i telefoni Apple non lo fanno partire.
       if (est === '.mp4') { H['Accept-Ranges'] = 'bytes'; const r = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || ''); let a = 0, z = st.size - 1; if (r && (r[1] || r[2])) { if (r[1]) { a = +r[1]; if (r[2]) z = Math.min(z, +r[2]); } else a = Math.max(0, st.size - +r[2]); if (a > z) { res.writeHead(416, testa({ 'Content-Range': 'bytes */' + st.size })); return res.end(); } H['Content-Range'] = `bytes ${a}-${z}/${st.size}`; } H['Content-Length'] = z - a + 1; res.writeHead(H['Content-Range'] ? 206 : 200, H); if (req.method === 'HEAD') return res.end(); const q = fs.createReadStream(f, { start: a, end: z }); q.on('error', () => res.destroy()); res.on('close', () => q.destroy()); return q.pipe(res); }
@@ -119,11 +123,13 @@ module.exports = function ({ dir, percorso = '/dantecomedyworld', log = () => { 
       const via = b => { if (mod) H['Content-Encoding'] = mod; H['Content-Length'] = b.length; res.writeHead(200, H); res.end(req.method === 'HEAD' ? undefined : b); };
       if (v && v.segno === segno) return via(v.b);
       fs.readFile(f, (e2, b) => {
-        if (e2) { res.writeHead(500, testa({})); return res.end(); } const fatto = (e3, z) => { if (e3) { res.writeHead(500, testa({})); return res.end(); } pronti.set(k, { segno, b: z }); via(z); };
+        if (e2) { res.writeHead(500, testa({})); return res.end(); } if (ag) b = Buffer.from(ag.fai(b.toString('utf8'))); const fatto = (e3, z) => { if (e3) { res.writeHead(500, testa({})); return res.end(); } pronti.set(k, { segno, b: z }); via(z); };
         if (mod === 'br') zlib.brotliCompress(b, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }, fatto); else if (mod === 'gzip') zlib.gzip(b, { level: 9 }, fatto); else fatto(null, b);
       });
     });
   }
+
+  try { RE = require('./regia.js')({ dir, GIOCO, percorso, TIPI, CORTI, log, json, testa, troppe, troppeInTutto, stessaCasa, corpo, indice, segna, PACCHI, PARTITE, svenuti: () => conto.n, CSP }); } catch (e) { log('regia spenta: ' + e.message); }
 
   return function (req, res, reqPath) {
     const basso = reqPath.toLowerCase(); if (basso !== percorso && !basso.startsWith(percorso + '/')) return false;
@@ -134,7 +140,8 @@ module.exports = function ({ dir, percorso = '/dantecomedyworld', log = () => { 
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, testa({})); res.end(); return true; }
     // Gli indirizzi corti: la porta è la home a fumetti, il gioco sta in /game e i libri in /manual. Le pagine restano tutte nella stessa cartella, quindi i file accanto si trovano da soli.
     const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '', vai = d => { res.writeHead(302, testa({ Location: percorso + '/' + d + qs, 'Cache-Control': 'no-store' })); res.end(); return true; }, n = p.replace(/\/$/, '').toLowerCase();
-    if (n.startsWith('scarica/')) { res.writeHead(302, testa({ Location: scarica(n.slice(8)), 'Cache-Control': 'no-store' })); res.end(); return true; }
+    if (n.startsWith('scarica/')) { if (RE) RE.scaricato(n.slice(8), req); res.writeHead(302, testa({ Location: scarica(n.slice(8)), 'Cache-Control': 'no-store' })); res.end(); return true; }
+    if (RE) { RE.conta(req, n, qs); const d = RE.prima(req, res, n, qs); if (d === true) return true; if (d) { vai(d); return true; } }
     if (!fs.existsSync(path.join(GIOCO, 'home.html'))) { manda(req, res, !p || n === 'game' ? 'index.html' : p); return true; }  // senza la home il gioco resta alla porta
     if (!p) { if (/[?&]demo\b/.test(qs)) return vai('game'); manda(req, res, 'home.html'); return true; }
     if (p !== n && CORTI[n]) return vai(n); if (VECCHI[n] !== undefined && VECCHI[n] !== p && (naviga(req) || !path.extname(n))) return vai(VECCHI[n]);
