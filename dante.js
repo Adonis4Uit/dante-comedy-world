@@ -108,11 +108,13 @@ module.exports = function ({ dir, percorso = '/dantecomedyworld', log = () => { 
     json(res, 404, { err: 'assente' });
   }
 
+  // Chi si perde trova Dante nel bosco, non una riga di testo.
+  function persa(req, res, testo = 'Pagina non trovata') { const f = naviga(req) && !/\.(webp|png|jpg|mp4|json|js|pdf)$/.test(req.url.split('?')[0]) ? (RE ? RE.trova('smarrita.html') : path.join(GIOCO, 'smarrita.html')) : ''; if (!f || !fs.existsSync(f)) { res.writeHead(404, testa({ 'Content-Type': 'text/plain; charset=utf-8' })); return res.end(testo); } const b = fs.readFileSync(f, 'utf8').replace(/(src="|url\()(home-)/g, `$1${percorso}/$2`); res.writeHead(404, testa({ 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': CSP, 'Cache-Control': 'no-store' })); res.end(req.method === 'HEAD' ? undefined : b); }
   function manda(req, res, nome) {
-    const est = path.extname(nome); if (!/^[a-z0-9.-]+$/i.test(nome) || !TIPI[est]) { res.writeHead(404, testa({ 'Content-Type': 'text/plain; charset=utf-8' })); return res.end('Pagina non trovata'); }
+    const est = path.extname(nome); if (!/^[a-z0-9.-]+$/i.test(nome) || !TIPI[est]) return persa(req, res);
     const f = RE ? RE.trova(nome, req) : path.join(GIOCO, nome);
     fs.stat(f, (e, st) => {
-      if (e || !st.isFile()) { res.writeHead(404, testa({ 'Content-Type': 'text/plain; charset=utf-8' })); return res.end(nome === 'index.html' ? 'Dante Comedy World non è ancora stato caricato.' : 'Pagina non trovata'); }
+      if (e || !st.isFile()) return persa(req, res, nome === 'index.html' ? 'Dante Comedy World non è ancora stato caricato.' : undefined);
       const ag = RE && est === '.html' ? RE.aggiunta(nome, req) : null, segno = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}${ag ? '-' + ag.segno : ''}"`, H = testa({ 'Content-Type': TIPI[est], ETag: segno, Vary: 'Accept-Encoding', 'Cache-Control': FERMI.has(est) ? 'public, max-age=86400' : 'no-cache' }); if (est === '.html') H['Content-Security-Policy'] = nome === 'regia.html' ? CSP.replace("media-src 'self'", "media-src 'self' blob:; frame-src 'self' blob:") : CSP; if (RE && RE.bozza(req)) H['Cache-Control'] = 'no-store';
       if (req.headers['if-none-match'] === segno) { res.writeHead(304, H); return res.end(); }
       // Il video si può chiedere a pezzi: senza, i telefoni Apple non lo fanno partire.
