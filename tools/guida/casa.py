@@ -33,7 +33,12 @@ FG = os.environ.get('FIGURINE', '/tmp/figurine')
 spr('boss/lucifero0', 'b-lucifero', 460)
 def figu(k, n, h): im = Image.open(f'{FG}/30/{k}.png').convert('RGBA'); im = im.crop(im.getbbox()); im.resize((round(im.width * h / im.height), h), Image.LANCZOS).save(f'{U}/home-{n}.webp', quality=88, method=6)
 figu('cart-luna0', 'b-luna', 420)
-for k in 'virgolona ombra29 scarpe29 aglio cantucci aeroplanino fischietto clessidra tappo specchio metronomo gomma'.split(): figu('icone-' + k, 'o9-' + k, 200)
+# le offerte (0.1.33): disegni grandi fatti apposta (assets/fumetto/offerte), non le iconcine del gioco ingrandite. E la biblioteca: copertine vere, prese dalla prima pagina dei PDF (LIBRI e LIBRETTO dicono dove stanno).
+for f in glob.glob(R + '/assets/fumetto/offerte/*.webp'): shutil.copy(f, f'{U}/home-o10-' + os.path.basename(f))
+for n, f in (('manuale', '{L}/dante-comedy-world-manuale.pdf'), ('manuale-en', '{L}/dante-comedy-world-manual.pdf'), ('guida', '{L}/dante-comedy-world-guida-strategica.pdf'), ('guida-en', '{L}/dante-comedy-world-strategy-guide.pdf'), ('libretto', '{B}/libretto.pdf'), ('libretto-en', '{B}/libretto-en.pdf')):
+    f = f.format(L=os.environ.get('LIBRI', '/tmp/libri/dcw-manual'), B=os.environ.get('LIBRETTO', '/tmp/catalogo'))
+    if os.path.exists(f): os.system(f'pdftoppm -r 170 -f 1 -l 1 -singlefile -png "{f}" /tmp/cop9'); im = Image.open('/tmp/cop9.png').convert('RGB'); salva(im.resize((560, round(im.height * 560 / im.width)), Image.LANCZOS), 'cop-' + n, 86)
+    else: print('manca', f)
 PZ = {'corre0': 'dante/corsa0', 'corre1': 'dante/corsa1', 'corre2': 'dante/corsa2', 'corre3': 'dante/corsa3', 'salta': 'dante/salto', 'giu': 'dante/svenuto', 'tronco0': 'nemici/tronco0', 'tronco1': 'nemici/tronco1', 'valigia0': 'nemici/valigia0', 'valigia1': 'nemici/valigia1', 'vola0': 'nemici/pipistrello0', 'vola1': 'nemici/pipistrello1', 'rima': 'icone/rima'}; SPR = []
 for e in range(3):
     T = {}; x = 0; h = 0; L = []

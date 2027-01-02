@@ -66,7 +66,7 @@ export class Manichino {
   constructor(w, a) { this.w = w; this.a = a; this.p = {}; }
   get testa() { return this.a.testa || this.w; }
   rampe(netta) {
-    const a = this.a, T = TESTE24.find(q => q[0] === this.testa) || TESTE24.find(q => q[0] === this.w), Q9 = PZ.colT && PZ.colT[PZ.colT[this.testa] ? this.testa : this.w], D = PZ.col ? PZ.col[this.w].slice(1) : DISERIE[this.w], V = VESTI24[a.veste] && a.veste ? VESTI24[a.veste].slice(1) : D[0], S = SCARPE24[a.scarpe] && a.scarpe ? SCARPE24[a.scarpe].slice(1) : D[1], P = a.pelle ? PELLI24[a.pelle].slice(1) : Q9 && Q9[0] || [T[2], T[3]], C = a.capelli ? CAPELLI24[a.capelli].slice(1) : Q9 && Q9[2] || [T[4], T[5]], r = q => rampa24(q[0], q[1], netta);
+    const a = this.a, T = TESTE24.find(q => q[0] === this.testa) || TESTE24.find(q => q[0] === this.w), Q9 = PZ.colT && PZ.colT[PZ.colT[this.testa] ? this.testa : this.w], D = PZ.col ? PZ.col[this.w].slice(1) : DISERIE[this.w], V = this.tunica && !a.veste ? this.tunica : VESTI24[a.veste] && a.veste ? VESTI24[a.veste].slice(1) : D[0], S = SCARPE24[a.scarpe] && a.scarpe ? SCARPE24[a.scarpe].slice(1) : D[1], P = a.pelle ? PELLI24[a.pelle].slice(1) : Q9 && Q9[0] || [T[2], T[3]], C = a.capelli ? CAPELLI24[a.capelli].slice(1) : Q9 && Q9[2] || [T[4], T[5]], r = q => rampa24(q[0], q[1], netta);
     return { corpo: [r(P), r(V), r(S)], testa: [r(P), r(Q9 && Q9[1] && !a.veste ? Q9[1] : V), r(C)], P };
   }
   tinte(netta) { const k = netta ? 'rn' : 'rl'; return this[k] || (this[k] = this.rampe(netta)); }
@@ -195,8 +195,8 @@ const spett34 = { F: {}, via: 0, k: '' };
 export function spettinato34(f) {
   const ep = epocaOra(), c9 = ep === 32 && cartone(), v = vivi24.dante; if (ep === 8 || !f.startsWith('dante/') || danteCambiato34(f) || v && !v.solo) return null;
   if (!aperti24('dante') || c9 && !aperti30('dante')) { if (!spett34.via) { spett34.via = 1; caricaPezzi('dante').then(() => { spett34.via = aperti24('dante') && (!c9 || aperti30('dante')) ? 0 : 2; }); } return null; }
-  const a = v ? v.m.a : {}, fi = firma24(a), n = f.slice(6), k = (c9 ? 30 : ep) + n; if (spett34.k !== fi) { spett34.k = fi; spett34.F = {}; spett34.m = new Manichino('dante', { ...a, testa: 'spettinato' }); spett34.n = new Manichino('dante', { ...a, testa: 'nudo' }); }
-  const F = spett34.F; if (F[k] === undefined) { const r = haPosa('dante', n) || c9 ? c9 ? disegna30(spett34.n, n) : disegna24(spett34.m, n, ep) : null; F[k] = r ? { c: r[0], z: r[3], l: r[1] / r[3], t: r[2] / r[3] } : null; } return F[k];
+  const a = v ? v.m.a : {}, fi = firma24(a), n = f.slice(6), k = (c9 ? 30 : ep) + n; if (spett34.k !== fi) { spett34.k = fi; spett34.F = {}; spett34.m = new Manichino('dante', { ...a, testa: 'spettinato' }); spett34.n = new Manichino('dante', { ...a, testa: 'nudo' }); spett34.s = new Manichino('dante', { ...a, testa: 'spettinato' }); spett34.s.tunica = ['#b02a1a', '#4c0c08']; }
+  const F = spett34.F; if (F[k] === undefined) { const r = haPosa('dante', n) || c9 ? c9 ? disegna30(spett34.n, n) : disegna24(ep === 32 ? spett34.s : spett34.m, n, ep) : null; F[k] = r ? { c: r[0], z: r[3], l: r[1] / r[3], t: r[2] / r[3] } : null; } return F[k];
 }
 // ---------- per la sartoria: una posa qualsiasi nella grafica di adesso, e le miniature ----------
 export const posa24 = (m, n) => { if (!aperti24(m.w)) return null; const c9 = cartone() && !soloTinte29(m.w, m.a) && aperti30(m.w), e = epocaOra(), k = (c9 ? 30 : e) + n; m.v = m.v || {}; if (m.v[k] === undefined) m.v[k] = c9 ? disegna30(m, n) : disegna24(m, n, e); return m.v[k]; };

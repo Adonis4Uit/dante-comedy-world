@@ -370,7 +370,7 @@ function disegnaColpo31(gm, s, X, Y, f, nCol) {
 const nudi = {}; svuota.push(() => { for (const k in nudi) delete nudi[k]; });
 function spoglio(f, X, Y, flip) {
   f = AL9[f] || f; const te = spettinato34(f); if (te) { rimetti34(te, f, X, Y, flip); return; } // 16 bit, 2.5D e Rubber hose: la testa senza cappuccio c'è davvero (0.1.33)
-  let c = nudi[f]; const q = FRAMES[f]; if (!q) return; if (!c) { c = nudi[f] = figura34(f); const x = c.c.getContext('2d', { willReadFrequently: true }), h = Math.min(c.c.height, Math.round((12 + c.t) * c.z)), d = x.getImageData(0, 0, c.c.width, h), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3]) { const r = a[i], v = a[i + 1], b = a[i + 2]; if ((r === 216 && v === 40) || (r === 136 && v === 20)) { a[i] = 84; a[i + 1] = 52; a[i + 2] = 28; } else if (r === 0 && v > 80 && b === 0) { a[i] = 124; a[i + 1] = 64; a[i + 2] = 0; } } x.putImageData(d, 0, 0); }
+  let c = nudi[f]; const q = FRAMES[f]; if (!q) return; if (!c) { c = nudi[f] = figura34(f); const x = c.c.getContext('2d', { willReadFrequently: true }), h = Math.min(c.c.height, Math.round((12 + c.t) * c.z)), d = x.getImageData(0, 0, c.c.width, h), a = d.data, W9 = c.c.width, fin = q[2] > q[3] * 1.5 ? (TESTE[f] ? TESTE[f][0] + 7 + c.l : 14 + c.l) * c.z : 1e9; for (let i = 0; i < a.length; i += 4) if (a[i + 3] && (i >> 2) % W9 < fin) { const r = a[i], v = a[i + 1], b = a[i + 2]; if ((r === 216 && v === 40) || (r === 136 && v === 20)) { a[i] = 84; a[i + 1] = 52; a[i + 2] = 28; } else if (r === 0 && v > 80 && b === 0) { a[i] = 124; a[i + 1] = 64; a[i + 2] = 0; } } x.putImageData(d, 0, 0); }
   rimetti34(c, f, X, Y, flip);
 }
 // Il corpo di un eroe com'è adesso, e basta: senza alloro, coi vestiti rovinati o intero (serve alle prove, tests/tagli.mjs).

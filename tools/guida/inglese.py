@@ -99,6 +99,11 @@ Tocca per ricominciare|Tap to carry on
 href="game"|href="game?lang=en"
 href="manual"|href="manual-en"
 home-film.mp4|home-film-en.mp4
+home-cop-manuale.webp|home-cop-manuale-en.webp
+home-cop-guida.webp|home-cop-guida-en.webp
+home-cop-libretto.webp|home-cop-libretto-en.webp
+dante-comedy-world-manuale.pdf|dante-comedy-world-manual.pdf
+libretto-da-piegare.pdf|libretto-da-piegare-en.pdf
 '''.strip('\n').split('\n')
 def fai():
     s = open(R + '/sito/home.html').read(); male = []
