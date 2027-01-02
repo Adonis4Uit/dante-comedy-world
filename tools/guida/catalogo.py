@@ -3,7 +3,7 @@ Prima: node tools/guida/dati.mjs, figurine.mjs, figu30.py, foto_catalogo.mjs. Po
 import sys, os, re, json, glob, base64; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from base import *
 from battute import BESTIE, STRADE
-U = sys.argv[1]; FG = sys.argv[2] if len(sys.argv) > 2 else '/tmp/figurine'; FC = sys.argv[3] if len(sys.argv) > 3 else '/tmp/fotocat'; os.makedirs(U, exist_ok=True); EN = os.environ.get('DCW_LINGUA') == 'en'; V = re.search(r"VERSIONE = '([0-9.]+)'", open(R + '/src/core.js').read())[1]; L_ = Image.LANCZOS
+U = sys.argv[1]; FG = sys.argv[2] if len(sys.argv) > 2 else '/tmp/figurine'; FC = sys.argv[3] if len(sys.argv) > 3 else '/tmp/fotocat' + ('_en' if os.environ.get('DCW_LINGUA') == 'en' else ''); os.makedirs(U, exist_ok=True); EN = os.environ.get('DCW_LINGUA') == 'en'; V = re.search(r"VERSIONE = '([0-9.]+)'", open(R + '/src/core.js').read())[1]; L_ = Image.LANCZOS
 T = lambda it, en: en if EN else it
 def tit(s): s = frase(s); return s[:-1] if s.endswith('.') else s
 FJ = json.load(open(FG + '/figurine.json')); usate = []; EP = ('8', '16', '32', '30')
@@ -13,7 +13,8 @@ def fi(n, box=(96, 96), due=False, cls=''):  # una figurina: il posto lo riempie
     if d: usate.append(d)
     if cls == 'corre': usate.extend(n[:-1] + str(i) for i in (1, 2, 3) if n[:-1] + str(i) in FJ)
     return f'<i class="sp {cls}" data-n="{n}"{f" data-d={chr(34)}{d}{chr(34)}" if d else ""} data-b="{box[0]},{box[1]}" aria-hidden="true"><b></b></i>'
-foto_ = lambda n, alt: f'<img data-f="cat-{n}" alt="{E(alt)}" width="800" height="450" loading="lazy">'
+FO = T('cat-', 'caten-')  # le foto in inglese hanno il loro nome
+foto_ = lambda n, alt: f'<img data-f="{FO}{n}" alt="{E(alt)}" width="800" height="450" loading="lazy">'
 cerca = lambda k: next((a for a in glob.glob(FC + f'/{k}-16.png')), None)
 # ---------- i fogli ----------
 def fogli():
@@ -34,9 +35,10 @@ def fogli():
         for n, m in M.items(): out.setdefault(n, {'m': FJ[n]['m']})[e] = m
         out['_' + e] = [F.width, F.height, z]
     return out
-def immagini():  # foto, copertine, cabinati
+def foto():
     for f in glob.glob(FC + '/*.png'):
-        n = os.path.basename(f)[:-4]; e = n.rsplit('-', 1)[1]; im = Image.open(f).convert('RGB'); im.save(f'{U}/cat-{n}.webp', **(dict(quality=80, method=6) if e in ('32', '30') else dict(quality=88, method=6)))
+        n = os.path.basename(f)[:-4]; e = n.rsplit('-', 1)[1]; im = Image.open(f).convert('RGB'); im.save(f'{U}/{FO}{n}.webp', **(dict(quality=80, method=6) if e in ('32', '30') else dict(quality=88, method=6)))
+def immagini():  # copertine, cabinati
     CJ = json.load(open(R + '/assets/cartone/cartone.json'))
     for k in 'paradiso selva acheronte limbo lussuria gola avarizia dite malebolge cocito'.split():
         cr = lambda i: i.crop((0, 0, i.width, round(i.width * 290 / 640)))
@@ -105,6 +107,7 @@ def pagina():
 <section id="scarica"><div class="w"><h2>{T("Portatelo via", "Take it away")}</h2><p class="int">{T(f"Versione {V}. Le app funzionano senza rete; la connessione serve solo per il codice di salvataggio e gli aggiornamenti.", f"Version {V}. The apps work offline; you only need a connection for the save code and updates.")}</p><div class="bo2"><a class="b o" href="scarica/apk">Android</a><a class="b" href="scarica/windows">Windows</a><a class="b" href="scarica/linux">Linux</a><a class="b" href="scarica/mac">Mac</a><a class="b" href="{'manual-en' if EN else 'manual'}">{T("Manuale e guida", "Manual and guide")}</a><a class="b" href="{'booklet' if EN else 'libretto.html'}">{T("Libretto", "Booklet")}</a></div></div></section>
 <footer>© 2026-2027 AdoniS4U. {T("Parodia originale: nessun poeta è stato maltrattato, tranne uno.", "An original parody: no poets were harmed, except one.")}</footer><script type="application/json" id="dati-motti">{json.dumps(slog, ensure_ascii=False)}</script><script>{js}</script></body></html>'''
     open(f'{U}/{qui}', 'w').write(h); print(qui, len(h) // 1024, 'KB')
+foto()
 if not EN:
     immagini(); FT = os.environ.get('FOTO', '/tmp/foto')
     for n, _ in TRE: Image.open(f'{FT}/{n}.png').convert('RGB').resize((800, 450), L_).save(f'{U}/cat-{n}.webp', quality=82, method=6)
