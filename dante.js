@@ -15,7 +15,7 @@ const ALFA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', FORMA = /^[A-HJ-NP-Z2-9]{8}$/, 
 const CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 
 // Indirizzo corto → file, e indirizzi di prima → quelli nuovi.
-const CORTI = { game: 'index.html', manual: 'dcw-manual.html', en: 'home-en.html', 'manual-en': 'dcw-manual-en.html', oldhome1: 'home-prima.html', officina: 'gestore.html' }, VECCHI = { 'index.html': 'game', gioca: 'game', gioco: 'game', 'home.html': '', home: '', 'home-en.html': 'en', 'dcw-manual.html': 'manual', 'dcw-manual': 'manual', manuale: 'manual' };
+const CORTI = { game: 'index.html', manual: 'dcw-manual.html', en: 'home-en.html', 'manual-en': 'dcw-manual-en.html', oldhome1: 'home-prima.html', oldhome2: 'home-due.html', 'oldhome2-en': 'home-due-en.html', officina: 'gestore.html' }, VECCHI = { 'index.html': 'game', gioca: 'game', gioco: 'game', 'home.html': '', home: '', 'home-en.html': 'en', 'dcw-manual.html': 'manual', 'dcw-manual': 'manual', manuale: 'manual' };
 // Solo chi apre una pagina viene spostato: l'app installata che si fa la copia dei file riceve il file e basta.
 const naviga = req => { const m = req.headers['sec-fetch-mode']; return !m || m === 'navigate'; };
 
@@ -23,6 +23,12 @@ module.exports = function ({ dir, percorso = '/dantecomedyworld', log = () => { 
   const GIOCO = path.join(dir, 'gioco'), PARTITE = path.join(dir, 'salvataggi'), PACCHI = path.join(dir, 'pacchetti'), pronti = new Map(), conta = new Map(), chiavi = new Map();
   fs.mkdirSync(PARTITE, { recursive: true });
 
+  // Il conto degli svenimenti si scrive ogni mezzo minuto, e solo se è cambiato.
+  const CONTO = path.join(dir, 'svenimenti.json'), conto = { n: 0, da: 0 }; try { conto.n = Math.max(0, Math.floor(JSON.parse(fs.readFileSync(CONTO, 'utf8')).n) || 0); } catch (e) { /* primo svenimento */ }
+  setInterval(() => { if (!conto.da) return; conto.da = 0; try { fs.writeFileSync(CONTO + '.tmp', JSON.stringify({ n: conto.n })); fs.renameSync(CONTO + '.tmp', CONTO); } catch (e) { log('conto: ' + e.message); } }, 30000).unref();
+  // «scarica/apk» e simili portano al file giusto dell'ultima versione: il nome si ricava dal numero scritto in versione.json.
+  const FILE = { apk: v => `Dante-Comedy-World-${v}.apk`, android: v => `Dante-Comedy-World-${v}.apk`, windows: v => `Dante-Comedy-World-${v}-Windows-installa.exe`, portatile: v => `Dante-Comedy-World-${v}-Windows-portatile.zip`, linux: v => `Dante-Comedy-World-${v}-x86_64.AppImage`, deb: v => `dante-comedy-world_${v}_amd64.deb`, rpm: v => `dante-comedy-world-${v}-1.x86_64.rpm`, mac: v => `Dante-Comedy-World-${v}-Mac-AppleSilicon.zip`, 'mac-intel': v => `Dante-Comedy-World-${v}-Mac-Intel.zip`, web: v => `Dante-Comedy-World-${v}-web.zip` }, REL = 'https://github.com/Adonis4Uit/dante-comedy-world/releases/';
+  const scarica = k => { let v = ''; try { v = JSON.parse(fs.readFileSync(path.join(GIOCO, 'versione.json'), 'utf8')).v; } catch (e) { /* assente */ } return FILE[k] && /^\d+\.\d+\.\d+$/.test(v) ? `${REL}download/v${v}/${FILE[k](v)}` : REL + 'latest'; };
   const testa = extra => ({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', ...extra });
   const json = (res, code, o) => { if (res.headersSent) return; res.writeHead(code, testa({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })); res.end(JSON.stringify(o)); };
   // Quante richieste può fare lo stesso indirizzo in un certo tempo.
@@ -75,11 +81,14 @@ module.exports = function ({ dir, percorso = '/dantecomedyworld', log = () => { 
     const mp = /^pacchetto\/([a-z0-9-]{2,40})\.(\d{10,16})$/.exec(cosa); if (mp && req.method === 'GET') { const q = indice().find(z => z.id === mp[1]); if (!q || !q.acceso || !q.versioni.includes(+mp[2])) return json(res, 404, { err: 'assente' }); return fs.readFile(path.join(PACCHI, mp[1] + '.' + mp[2] + '.dcw'), (e, b) => { if (e) return json(res, 404, { err: 'assente' }); res.writeHead(200, testa({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=604800, immutable' })); res.end(b); }); }
     if (cosa === 'versione' && req.method === 'GET') { let v = {}; try { v = JSON.parse(fs.readFileSync(path.join(GIOCO, 'versione.json'), 'utf8')); } catch (e) { /* assente */ } return json(res, 200, v); }
     if (cosa === 'stato' && req.method === 'GET') return json(res, 200, { ok: true });
+    // Quante volte Dante è svenuto sulla home, in tutto il mondo: un numero solo, senza sapere chi è stato.
+    if (cosa === 'svenimenti' && req.method === 'GET') return json(res, 200, { tot: conto.n });
     if (req.method !== 'POST') return json(res, 405, { err: 'metodo non valido' });
     // Solo il gioco aperto da questo sito può salvare.
     if (req.headers['x-dante'] !== '1' || !(stessaCasa(req) || APP.has(orig))) return json(res, 403, { err: 'richiesta non permessa' });
     if (troppe(req, 'tutto', 90, 60000)) return json(res, 429, { err: 'troppe richieste' });
     const no = (c, m) => json(res, c, { err: m });
+    if (cosa === 'svenimenti') { if (troppe(req, 'svieni', 20, 60000)) return no(429, 'troppi svenimenti'); return corpo(req, d => { const n = Math.floor(+d.n); if (!(n > 0 && n <= 30)) return no(400, 'dati non validi'); conto.n += n; conto.da = 1; json(res, 200, { tot: conto.n }); }, no); }
     if (cosa === 'nuovo') return corpo(req, d => {
       if (!buoni(d.dati)) return no(400, 'dati non validi'); if (troppe(req, 'nuovo', 20, 3600000)) return no(429, 'troppe richieste');
       if (fs.readdirSync(PARTITE).length >= MAX_PARTITE) return no(507, 'spazio finito');
@@ -125,6 +134,7 @@ module.exports = function ({ dir, percorso = '/dantecomedyworld', log = () => { 
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, testa({})); res.end(); return true; }
     // Gli indirizzi corti: la porta è la home a fumetti, il gioco sta in /game e i libri in /manual. Le pagine restano tutte nella stessa cartella, quindi i file accanto si trovano da soli.
     const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '', vai = d => { res.writeHead(302, testa({ Location: percorso + '/' + d + qs, 'Cache-Control': 'no-store' })); res.end(); return true; }, n = p.replace(/\/$/, '').toLowerCase();
+    if (n.startsWith('scarica/')) { res.writeHead(302, testa({ Location: scarica(n.slice(8)), 'Cache-Control': 'no-store' })); res.end(); return true; }
     if (!fs.existsSync(path.join(GIOCO, 'home.html'))) { manda(req, res, !p || n === 'game' ? 'index.html' : p); return true; }  // senza la home il gioco resta alla porta
     if (!p) { if (/[?&]demo\b/.test(qs)) return vai('game'); manda(req, res, 'home.html'); return true; }
     if (p !== n && CORTI[n]) return vai(n); if (VECCHI[n] !== undefined && VECCHI[n] !== p && (naviga(req) || !path.extname(n))) return vai(VECCHI[n]);
