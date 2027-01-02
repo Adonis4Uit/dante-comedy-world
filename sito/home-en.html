@@ -36,7 +36,7 @@ h1,h2,h3,.bo{font-family:Botto,Impact,sans-serif;font-weight:400;line-height:.92
 /* i tre: un trittico che si apre */
 #tre{display:flex;height:clamp(460px,82vh,820px);background:var(--k);gap:7px;border-block:7px solid var(--k);overflow:hidden}.tr{position:relative;flex:1;overflow:hidden;transition:flex .55s cubic-bezier(.2,.9,.2,1);text-align:left;display:block;min-width:0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}.tr>img{position:absolute;left:50%;top:50%;height:112%;width:auto;max-width:none;transform:translate(-50%,-50%);transition:transform .7s cubic-bezier(.2,.9,.2,1)}.tr.ap{flex:2.5}.tr.ap>img{transform:translate(-50%,-50%) scale(1.12) rotate(-1.5deg)}.tr .no{position:absolute;left:16px;bottom:12px;font:400 clamp(40px,6vw,104px)/.9 Botto,Impact,sans-serif;color:#fff;-webkit-text-stroke:.07em var(--k);paint-order:stroke fill;text-shadow:.05em .06em 0 var(--k)}.tr .chi{position:absolute;left:16px;right:16px;top:16px;max-width:25em;background:#fff;border:4px solid var(--k);padding:12px 16px;line-height:1.25;opacity:0;transform:translateY(-20px);transition:.25s}.tr.ap .chi{opacity:1;transform:none;transition-delay:.25s}
 /* i gironi */
-#giri{background:#fff;padding:clamp(54px,8vw,120px) clamp(12px,3vw,44px)}#giri .in{max-width:1500px;margin:0 auto clamp(24px,3vw,46px);display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end}#giri .in p{max-width:27em;padding-bottom:10px}#giri .vi{min-height:clamp(250px,30vw,480px);touch-action:pan-y;cursor:none}#giri .vi .q img{transition:none;filter:none;transform:none;inset:0;width:100%;height:100%;object-position:50% 40%}#giri .vi .q .otto{image-rendering:pixelated;-webkit-clip-path:circle(var(--l,0px) at var(--x,50%) var(--y,50%));clip-path:circle(var(--l,0px) at var(--x,50%) var(--y,50%))}.len{position:absolute;left:var(--x,50%);top:var(--y,50%);width:calc(var(--l,0px)*2);height:calc(var(--l,0px)*2);transform:translate(-50%,-50%);border:6px solid var(--k);border-radius:50%;box-shadow:inset 0 0 0 4px #fff,5px 6px 0 rgba(22,9,31,.35);pointer-events:none;z-index:2;transition:opacity .2s}#giri .tar{position:absolute;left:-7px;bottom:-9px;z-index:4;background:var(--g);border:4px solid var(--k);padding:8px 16px 9px;max-width:88%}#giri .tar h3{font-size:clamp(28px,3vw,46px)}#giri .tar p{line-height:1.2;font-size:.95em}#giri .boss{position:absolute;right:3%;bottom:-3%;height:62%;width:auto;z-index:3;max-width:none;filter:drop-shadow(6px 8px 0 rgba(22,9,31,.3));transition:transform .5s var(--f) .2s;transform:translateY(20%) scale(.3);transform-origin:50% 100%}#giri .vi.su .boss{transform:none}
+#giri{background:#fff;padding:clamp(54px,8vw,120px) clamp(12px,3vw,44px)}#giri .in{max-width:1500px;margin:0 auto clamp(24px,3vw,46px);display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end}#giri .in p{max-width:27em;padding-bottom:10px}#giri .vi{min-height:clamp(250px,30vw,480px);touch-action:pan-y;cursor:none}#giri .vi .q img{transition:none;filter:none;transform:none;inset:0;width:100%;height:100%;object-position:50% 40%}#giri .vi .q .otto{image-rendering:pixelated}#giri[data-l=gom] .otto,#giri[data-l=otto] .gom{display:none}.lenti{display:flex;gap:14px;padding-bottom:10px}.lenti .b{min-height:50px;font-size:24px;padding:4px 20px 0;opacity:.55}.lenti .b[aria-pressed=true]{opacity:1}#giri .vi .q .sot{-webkit-clip-path:circle(var(--l,0px) at var(--x,50%) var(--y,50%));clip-path:circle(var(--l,0px) at var(--x,50%) var(--y,50%))}.len{position:absolute;left:var(--x,50%);top:var(--y,50%);width:calc(var(--l,0px)*2);height:calc(var(--l,0px)*2);transform:translate(-50%,-50%);border:6px solid var(--k);border-radius:50%;box-shadow:inset 0 0 0 4px #fff,5px 6px 0 rgba(22,9,31,.35);pointer-events:none;z-index:2;transition:opacity .2s}#giri .tar{position:absolute;left:-7px;bottom:-9px;z-index:4;background:var(--g);border:4px solid var(--k);padding:8px 16px 9px;max-width:88%}#giri .tar h3{font-size:clamp(28px,3vw,46px)}#giri .tar p{line-height:1.2;font-size:.95em}#giri .boss{position:absolute;right:3%;bottom:-3%;height:62%;width:auto;z-index:3;max-width:none;filter:drop-shadow(6px 8px 0 rgba(22,9,31,.3));transition:transform .5s var(--f) .2s;transform:translateY(20%) scale(.3);transform-origin:50% 100%}#giri .vi.su .boss{transform:none}
 /* tre dimensioni */
 #trenta{background:#f3e4c8;color:#1a1018;border-top:5px solid var(--k);padding:clamp(56px,8vw,120px) clamp(12px,3vw,44px)}#trenta>div{position:relative;max-width:1400px;margin:0 auto}#trenta p{max-width:36em;margin:14px 0 30px}#trenta .gran{display:block;width:100%;height:auto;border:5px solid var(--k);border-radius:22px;box-shadow:12px 14px 0 #a44c66}#trenta .st{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.6vw,24px);margin-top:clamp(22px,3vw,40px)}#trenta .st img{display:block;width:100%;height:auto;border:4px solid var(--k);border-radius:14px;animation:t30 1.1s ease-in-out infinite alternate}#trenta .st img:nth-child(even){animation-delay:-.55s}@keyframes t30{from{transform:scale(1.012,.985)}to{transform:scale(.99,1.018)}}@media(max-width:760px){#trenta .st{grid-template-columns:repeat(2,1fr)}}@media(prefers-reduced-motion:reduce){#trenta .st img{animation:none}}
 #tredi{background:var(--v);color:#fff;padding:clamp(56px,8vw,120px) clamp(12px,3vw,44px) clamp(70px,9vw,140px);--p:rgba(255,255,255,.22);--a:0deg}#tredi>div{position:relative;max-width:1400px;margin:0 auto}#tredi p{max-width:34em;margin:14px 0 30px}.cub{perspective:1400px;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2vw,30px)}.cub img{border:5px solid var(--k);width:100%;aspect-ratio:16/10;object-fit:cover;transition:transform .25s;will-change:transform;box-shadow:12px 14px 0 rgba(22,9,31,.5)}.cub img:first-child{grid-column:span 3;aspect-ratio:2.1}
@@ -55,86 +55,87 @@ h1,h2,h3,.bo{font-family:Botto,Impact,sans-serif;font-weight:400;line-height:.92
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}#cop{height:100vh}.fuo,.urla,.did{transform:none!important;opacity:1!important}.vi .q>img,.vi .q>.rag{filter:none;transform:none}}
 .trio3{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,2vw,26px);margin:6px 0 clamp(22px,4vw,46px)}.trio3 figure{margin:0;border:4px solid #120a24;background:#120a24;box-shadow:10px 10px 0 rgba(18,10,36,.55);overflow:hidden;transition:transform .35s cubic-bezier(.2,1.6,.4,1)}.trio3 figure:nth-child(1){transform:rotate(-2.2deg)}.trio3 figure:nth-child(2){transform:translateY(-10px) rotate(.8deg)}.trio3 figure:nth-child(3){transform:rotate(2.4deg)}.trio3 figure:hover{transform:translateY(-16px) rotate(0) scale(1.03)}.trio3 img{display:block;width:100%;height:auto}.trio3 figcaption{background:#ffd21f;color:#120a24;font-family:Botto,Impact,sans-serif;font-size:clamp(13px,2.1vw,26px);line-height:1.1;padding:.35em .5em;border-top:4px solid #120a24;text-align:center}@media(max-width:640px){.trio3 figcaption{font-size:13px;padding:.4em .2em;min-height:2.9em;display:grid;place-items:center}}
 /* ---------- la discesa (0.1.31): chi chiama di sotto, l'ascensore, i gatti ---------- */
-#ric{position:absolute;left:0;right:0;bottom:0;z-index:9;display:grid;justify-items:center;pointer-events:none;transform:translateY(115%);transition:transform .55s var(--f);visibility:hidden}#ric.su{transform:none;visibility:visible}#ric button{pointer-events:auto;position:relative;display:grid;justify-items:center;width:min(560px,100%);padding:0;text-align:center}#ric img{--l:min(40vw,25vh,240px);width:var(--l);margin-bottom:calc(var(--l)*-1*var(--gg,.16));position:relative;z-index:2;pointer-events:none}#ric span{display:block;width:100%;background:var(--g);border:5px solid var(--k);border-bottom:0;padding:12px 18px max(10px,env(safe-area-inset-bottom));font-size:clamp(18px,1.5vw,23px);line-height:1.2}#ric b{display:block;width:0;height:0;margin:8px auto 0;border:13px solid transparent;border-top:17px solid var(--k);border-bottom:0;animation:giu .7s ease-in-out infinite alternate}@keyframes giu{to{transform:translateY(7px)}}#cop .tas{transition:bottom .5s var(--f)}#cop.chiama .tas{bottom:calc(var(--ric,180px) + 14px)}
-#asc{position:fixed;right:max(7px,env(safe-area-inset-right));top:14vh;bottom:14vh;width:30px;z-index:40;pointer-events:none;opacity:0;transition:opacity .3s}#asc.si{opacity:1}#asc:before{content:"";position:absolute;left:13px;top:0;bottom:0;width:4px;background:var(--k);box-shadow:0 0 0 2px #fff}#asc div{position:absolute;left:-7px;top:0;width:44px;height:44px;border-radius:50%;background:var(--g);border:4px solid var(--k);box-shadow:0 0 0 2px #fff;overflow:hidden;will-change:transform}#asc div img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}#asc span{position:absolute;right:46px;top:0;white-space:nowrap;background:#fff;border:3px solid var(--k);padding:4px 11px 3px;font:400 20px/1.1 Botto,Impact,sans-serif;letter-spacing:.03em;opacity:0;transform:translateX(12px);transition:.25s;box-shadow:4px 4px 0 rgba(22,9,31,.35)}#asc span.si{opacity:1;transform:none}@media(max-width:760px){#asc{width:20px;top:20vh;bottom:20vh}#asc:before{left:9px;width:3px}#asc div{left:-7px;width:34px;height:34px;border-width:3px}#asc span{right:34px;font-size:17px}}
-.gat{position:absolute;z-index:20;width:clamp(44px,5vw,74px);transition:transform .4s var(--f);filter:drop-shadow(3px 4px 0 rgba(22,9,31,.3))}.gat:hover{transform:translateY(-6px) rotate(-4deg)}.gat.via{animation:fuga .8s ease-in forwards;pointer-events:none}@keyframes fuga{30%{transform:translateY(-40px) rotate(-12deg)}to{transform:translate(70vw,-30px) rotate(20deg);opacity:0}}#cgat{position:fixed;left:50%;bottom:22px;z-index:60;transform:translate(-50%,160%);background:#fff;border:4px solid var(--k);box-shadow:6px 6px 0 var(--k);padding:10px 18px;display:flex;gap:14px;align-items:center;max-width:min(560px,94vw);line-height:1.2;transition:transform .45s var(--f)}#cgat.si{transform:translate(-50%,0)}#cgat img{width:54px;flex:none}
+#ric{position:absolute;left:0;right:0;bottom:0;z-index:9;display:grid;justify-items:center;pointer-events:none;transform:translateY(115%);transition:transform .55s var(--f);visibility:hidden}#ric.su{transform:none;visibility:visible}#ric button{--l:min(40vw,25vh,240px);pointer-events:auto;position:relative;display:grid;justify-items:center;width:min(430px,100%);padding:0;text-align:center}#ric img{width:var(--l);margin-bottom:calc(var(--l)*-1*var(--gg,.16));position:relative;z-index:2;pointer-events:none}#ric span{display:block;width:100%;background:var(--g);border:5px solid var(--k);border-bottom:0;padding:calc(var(--l)*var(--gg,.16) + 7px) 18px max(10px,env(safe-area-inset-bottom));font-size:clamp(20px,1.7vw,26px);line-height:1.2}#ric b{display:block;width:0;height:0;margin:8px auto 0;border:13px solid transparent;border-top:17px solid var(--k);border-bottom:0;animation:giu .7s ease-in-out infinite alternate}@keyframes giu{to{transform:translateY(7px)}}#cop .tas{transition:bottom .5s var(--f)}@media(max-aspect-ratio:1/1){#ric button{width:100%}#cop.chiama .tas{bottom:calc(var(--ric,180px) + 14px)}}@media(max-height:520px) and (orientation:landscape){#ric button{--l:min(24vw,38vh);width:min(330px,40vw);margin-left:34vw}}
+#asc{position:fixed;right:max(7px,env(safe-area-inset-right));top:14vh;bottom:14vh;width:30px;z-index:40;pointer-events:none;opacity:0;transition:opacity .3s}#asc.si{opacity:1}#asc:before{content:"";position:absolute;left:13px;top:0;bottom:0;width:4px;background:var(--k);box-shadow:0 0 0 2px #fff}#asc div{position:absolute;left:-7px;top:0;width:44px;height:44px;border-radius:50%;background:var(--g);border:4px solid var(--k);box-shadow:0 0 0 2px #fff;overflow:hidden;will-change:transform}#asc div img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}#asc span{position:absolute;right:46px;top:0;white-space:nowrap;background:#fff;border:3px solid var(--k);padding:4px 11px 3px;font:400 20px/1.1 Botto,Impact,sans-serif;letter-spacing:.03em;opacity:0;transform:translateX(12px);transition:.25s;box-shadow:4px 4px 0 rgba(22,9,31,.35)}#asc span.si{opacity:1;transform:none}@media(max-width:760px){#asc:before{opacity:0}#asc{width:20px;top:20vh;bottom:20vh}#asc:before{left:9px;width:3px}#asc div{left:-7px;width:34px;height:34px;border-width:3px}#asc span{right:34px;font-size:17px}}
+.gat{position:absolute;z-index:20;width:clamp(44px,5vw,74px);transition:transform .4s var(--f);filter:drop-shadow(3px 4px 0 rgba(22,9,31,.3))}.gat:hover{transform:translateY(-6px) rotate(-4deg)}.gat.via{animation:fuga .8s ease-in forwards;pointer-events:none}@keyframes fuga{30%{transform:translateY(-40px) rotate(-12deg)}to{transform:translate(70vw,-30px) rotate(20deg);opacity:0}}#cgat{visibility:hidden;position:fixed;left:50%;bottom:22px;z-index:60;transform:translate(-50%,160%);background:#fff;border:4px solid var(--k);box-shadow:6px 6px 0 var(--k);padding:10px 18px;display:flex;gap:14px;align-items:center;max-width:min(560px,94vw);line-height:1.2;transition:transform .45s var(--f),visibility 0s .45s}#cgat.si{transform:translate(-50%,0);visibility:visible;transition:transform .45s var(--f)}#cgat img{width:54px;flex:none}
 .sez{position:relative;padding:clamp(56px,8vw,120px) clamp(12px,3vw,44px);border-top:5px solid var(--k)}.sez>div{position:relative;max-width:1400px;margin:0 auto}.sez .int{max-width:34em;margin:12px 0 clamp(20px,3vw,34px)}
 /* fallo svenire */
-#sviene{background:var(--m);--p:rgba(255,255,255,.28);--a:0deg;overflow:hidden}#sviene>div{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(20px,4vw,70px);align-items:center}#sviene h2{color:#fff;-webkit-text-stroke:.05em var(--k);paint-order:stroke fill}.dsv{position:relative;display:block;width:100%;aspect-ratio:1;touch-action:manipulation}.dsv img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 92%;filter:drop-shadow(10px 12px 0 rgba(22,9,31,.3))}.dsv.giu img{animation:cade .75s cubic-bezier(.5,-.4,.8,1.2) both}@keyframes cade{0%{transform:none}25%{transform:rotate(-9deg) translateY(-3%)}70%{transform:rotate(86deg) translate(4%,-12%)}80%{transform:rotate(80deg) translate(4%,-12%)}100%{transform:rotate(84deg) translate(4%,-12%)}}.num{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0}.num div{background:#fff;border:4px solid var(--k);padding:10px 18px;min-width:8.5em;box-shadow:6px 6px 0 var(--k)}.num b{display:block;font:400 clamp(38px,4.6vw,66px)/1 Botto,Impact,sans-serif}.dia{background:var(--g);border:4px solid var(--k);padding:12px 18px;min-height:3.6em;display:flex;align-items:center;max-width:26em;line-height:1.22}
+#sviene{background:var(--m);--p:rgba(255,255,255,.28);--a:0deg;overflow:hidden}#sviene>div{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(20px,4vw,70px);align-items:center}#sviene h2{color:#fff;-webkit-text-stroke:.05em var(--k);paint-order:stroke fill}.dsv{position:relative;display:block;width:100%;aspect-ratio:1;touch-action:manipulation}.dsv img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;filter:drop-shadow(10px 12px 0 rgba(22,9,31,.3))}.dsv.giu img{animation:cade .75s cubic-bezier(.5,-.4,.8,1.2) both}@keyframes cade{0%{transform:none}25%{transform:rotate(-9deg) translateY(-3%)}72%{transform:translateY(27%) rotate(86deg)}84%{transform:translateY(23%) rotate(80deg)}100%{transform:translateY(26%) rotate(84deg)}}.num{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0}.num div{background:#fff;border:4px solid var(--k);padding:10px 18px;min-width:8.5em;box-shadow:6px 6px 0 var(--k)}.num b{display:block;font:400 clamp(38px,4.6vw,66px)/1 Botto,Impact,sans-serif}.dia{background:var(--g);border:4px solid var(--k);padding:12px 18px;min-height:3.6em;display:flex;align-items:center;max-width:26em;line-height:1.22}
+@media(max-width:760px){#sviene>div{grid-template-columns:1fr;gap:6px}.dsv{width:min(84vw,400px);margin:0 auto}.num{flex-wrap:nowrap;gap:12px}.num div{min-width:0;flex:1;padding:8px 14px}}
 /* la manopola dei secoli */
-#quattro{background:#1b0f3d;color:#fff;--p:rgba(255,213,30,.16);overflow:hidden}#quattro h2{color:var(--g)}.sch4{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,23vw,320px);gap:clamp(18px,3vw,44px);align-items:center}.vet{position:relative;aspect-ratio:16/9;border:7px solid #fff;outline:5px solid var(--k);background:#000;overflow:hidden}.vet img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .12s}.vet img.si{opacity:1}.vet.px img{image-rendering:pixelated}.vet:after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.vet.scatta:after{animation:flash .35s}@keyframes flash{from{opacity:.95}to{opacity:0}}.mano{display:grid;justify-items:center;gap:16px}.pom{position:relative;width:min(100%,260px);aspect-ratio:1;touch-action:none;cursor:grab}.pom i{position:absolute;inset:17%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ff8a5c,var(--r) 46%,#8f0f0a);border:6px solid var(--k);box-shadow:0 0 0 5px #fff,0 12px 0 5px var(--k);transform:rotate(var(--an,-54deg));transition:transform .28s var(--f)}.pom i:after{content:"";position:absolute;left:50%;top:5%;width:11%;height:36%;margin-left:-5.5%;background:#fff;border:3px solid var(--k);border-radius:20px}.pom button{position:absolute;transform:translate(-50%,-50%);font:400 clamp(18px,1.9vw,27px)/1 Botto,Impact,sans-serif;color:#b9a8e6;min-width:44px;min-height:44px;white-space:nowrap}.pom button[aria-pressed=true]{color:var(--g)}.sch4 .dia{color:var(--k);max-width:none;width:100%}@media(max-width:860px){.sch4{grid-template-columns:1fr}.pom{width:min(64vw,260px)}}
+#quattro{background:#1b0f3d;color:#fff;--p:rgba(255,213,30,.16);overflow:hidden}#quattro h2{color:var(--g)}.sch4{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,23vw,320px);gap:clamp(18px,3vw,44px);align-items:center}.vet{position:relative;aspect-ratio:16/9;border:7px solid #fff;outline:5px solid var(--k);background:#000;overflow:hidden}.vet img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .12s}.vet img.si{opacity:1}.vet.px img{image-rendering:pixelated}.vet:after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.vet.scatta:after{animation:flash .35s}@keyframes flash{from{opacity:.95}to{opacity:0}}.mano{display:grid;justify-items:center;gap:16px}.pom{position:relative;width:min(70%,220px);margin:26px 0 10px;aspect-ratio:1;touch-action:none;cursor:grab}.pom i{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ff8a5c,var(--r) 46%,#8f0f0a);border:6px solid var(--k);box-shadow:0 0 0 5px #fff,0 12px 0 5px var(--k);transform:rotate(var(--an,-54deg));transition:transform .28s var(--f)}.pom i:after{content:"";position:absolute;left:50%;top:5%;width:11%;height:36%;margin-left:-5.5%;background:#fff;border:3px solid var(--k);border-radius:20px}.pom button{position:absolute;transform:translate(-50%,-50%);font:400 clamp(18px,1.9vw,27px)/1 Botto,Impact,sans-serif;color:#b9a8e6;min-width:44px;min-height:44px;white-space:nowrap}.pom button[aria-pressed=true]{color:var(--g)}.sch4 .dia{color:var(--k);max-width:none;width:100%}@media(max-width:860px){.sch4{grid-template-columns:1fr}.pom{width:min(50vw,220px)}}
 /* la chitarra */
 #chitarra{background:var(--g);--p:rgba(227,36,27,.38);overflow:hidden}.cor6{position:relative;border:6px solid var(--k);box-shadow:12px 12px 0 var(--k);aspect-ratio:21/9;overflow:hidden;background:#7c1410 url(home-f-chitarra.webp) 50% 50%/cover;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}.cor6 canvas{position:absolute;inset:0;width:100%;height:100%}.acc{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 0}.acc .b{min-height:54px;font-size:clamp(21px,2vw,29px);padding:4px 22px 0}.vic{display:grid;grid-template-columns:clamp(90px,13vw,180px) 1fr;gap:20px;align-items:center;margin-top:26px}.vic img{width:100%}.vic .baf{height:34px;border:5px solid var(--k);background:#fff;margin:8px 0 12px;overflow:hidden}.vic .baf i{display:block;height:100%;width:var(--pz,100%);background:repeating-linear-gradient(45deg,var(--r) 0 14px,#ff6a4d 14px 28px);transition:width .3s}.trema{animation:trema .5s}@keyframes trema{20%{transform:translate(-9px,5px) rotate(-.5deg)}40%{transform:translate(8px,-6px) rotate(.6deg)}60%{transform:translate(-6px,-4px)}80%{transform:translate(5px,4px)}}@media(max-width:760px){.cor6{aspect-ratio:4/3;box-shadow:7px 7px 0 var(--k)}}
 /* ricercati */
 #ricercati{background:#e9d6a6;overflow:hidden;--p:rgba(124,64,0,.3)}.stri{display:flex;gap:clamp(16px,2vw,30px);overflow-x:auto;scroll-snap-type:x mandatory;padding:16px clamp(12px,3vw,44px) 34px;margin:0 calc(-1*clamp(12px,3vw,44px));scrollbar-width:thin;scrollbar-color:var(--k) transparent;overscroll-behavior-x:contain}.man{flex:0 0 clamp(236px,23vw,312px);scroll-snap-align:center;perspective:1200px;text-align:center;padding:0;transform:rotate(var(--q,-1deg))}.man>span{display:block;position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.3,.5,1)}.man.gir>span{transform:rotateY(180deg)}.man .fr,.man .re{display:block;background:#fbf0d0;border:5px solid var(--k);padding:16px 14px 18px;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:8px 9px 0 rgba(22,9,31,.35);min-height:clamp(410px,39vw,486px)}.man .re{position:absolute;inset:0;transform:rotateY(180deg);background:#fff;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:left;line-height:1.28}.man em{display:block;font:400 clamp(34px,3.2vw,46px)/1 Botto,Impact,sans-serif;color:var(--r);letter-spacing:.06em}.man .ft{display:grid;place-items:end center;height:clamp(170px,17vw,220px);margin:10px 0;border:4px solid var(--k);background:radial-gradient(circle at 50% 40%,#fff3c4,#d9b46a);overflow:hidden}.man .ft img{max-height:94%;max-width:94%;width:auto;height:94%;object-fit:contain;object-position:50% 100%}.man strong{display:block;font:400 clamp(27px,2.3vw,34px)/1 Botto,Impact,sans-serif}.man small{display:block;font-size:.92em;line-height:1.22;margin:8px 0}.man u{display:inline-block;text-decoration:none;background:var(--k);color:var(--g);padding:5px 12px 3px;font:400 21px/1.1 Botto,Impact,sans-serif;letter-spacing:.03em}
 /* il volantino */
-#volantino{background:#fff;--p:rgba(24,201,238,.45);--a:0deg}.vol{border:6px solid var(--k);background:var(--g);box-shadow:14px 14px 0 var(--k);padding:clamp(14px,2.4vw,34px)}.vol .te{display:grid;grid-template-columns:1fr clamp(130px,24vw,330px);align-items:end;gap:16px;border-bottom:6px solid var(--k);margin-bottom:clamp(14px,2vw,26px)}.vol .te h2{color:var(--r);font-size:clamp(44px,7.6vw,118px)}.vol .te p{margin:8px 0 18px}.vol .te img{width:100%}.pro{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.4vw,20px)}.pro li{list-style:none;position:relative;background:#fff;border:4px solid var(--k);padding:14px 14px 16px;display:flex;flex-direction:column}.pro img{height:clamp(84px,9vw,128px);width:auto;max-width:72%;object-fit:contain;margin:0 auto 10px}.pro h3{font-size:clamp(23px,2vw,30px)}.pro p{font-size:.9em;line-height:1.24;margin-top:6px}.pro .pz{position:absolute;right:-9px;top:-12px;width:78px;aspect-ratio:1;display:grid;place-items:center;align-content:center;background:var(--r);color:#fff;font:400 32px/.9 Botto,Impact,sans-serif;clip-path:polygon(50% 0,61% 13%,77% 6%,80% 23%,97% 26%,90% 42%,100% 55%,86% 65%,87% 83%,70% 82%,60% 98%,48% 86%,32% 95%,27% 78%,9% 77%,15% 60%,0 49%,14% 37%,8% 20%,26% 20%,34% 4%)}.pro .pz s{font-size:17px;opacity:.85}.pro .et{align-self:flex-start;background:var(--k);color:var(--g);font:400 18px/1.1 Botto,Impact,sans-serif;padding:4px 9px 2px;letter-spacing:.04em;margin-bottom:8px}@media(max-width:1000px){.pro{grid-template-columns:repeat(3,1fr)}}@media(max-width:760px){.pro{grid-template-columns:1fr 1fr}.pro .pz{width:64px;font-size:26px;right:-7px}.vol{box-shadow:8px 8px 0 var(--k)}}
+#volantino{background:#fff;--p:rgba(24,201,238,.45);--a:0deg}.vol{border:6px solid var(--k);background:var(--g);box-shadow:14px 14px 0 var(--k);padding:clamp(14px,2.4vw,34px)}.vol .te{display:grid;grid-template-columns:1fr clamp(130px,24vw,330px);align-items:end;gap:16px;border-bottom:6px solid var(--k);margin-bottom:clamp(14px,2vw,26px)}.vol .te h2{color:var(--r);font-size:clamp(44px,7.6vw,118px)}.vol .te p{margin:8px 0 18px}.vol .te img{width:100%}.pro{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.4vw,20px)}.pro li{list-style:none;position:relative;background:#fff;border:4px solid var(--k);padding:14px 14px 16px;display:flex;flex-direction:column}.pro img{height:clamp(84px,9vw,128px);width:auto;max-width:72%;object-fit:contain;margin:0 auto 10px}.pro h3{font-size:clamp(23px,2vw,30px)}.pro p{font-size:.9em;line-height:1.24;margin-top:6px}.pro .pz{position:absolute;right:-9px;top:-12px;width:78px;aspect-ratio:1;display:grid;place-items:center;align-content:center;background:var(--r);color:#fff;font:400 32px/.9 Botto,Impact,sans-serif;clip-path:polygon(50% 0,61% 13%,77% 6%,80% 23%,97% 26%,90% 42%,100% 55%,86% 65%,87% 83%,70% 82%,60% 98%,48% 86%,32% 95%,27% 78%,9% 77%,15% 60%,0 49%,14% 37%,8% 20%,26% 20%,34% 4%)}.pro .pz s{font-size:17px;opacity:.85}.pro .et{align-self:flex-start;max-width:calc(100% - 46px);background:var(--k);color:var(--g);font:400 18px/1.1 Botto,Impact,sans-serif;padding:4px 9px 2px;letter-spacing:.04em;margin-bottom:8px}@media(max-width:1000px){.pro{grid-template-columns:repeat(3,1fr)}}@media(max-width:760px){.pro{grid-template-columns:1fr 1fr}.pro .pz{width:64px;font-size:26px;right:-7px}.vol{box-shadow:8px 8px 0 var(--k)}}
 /* ufficio smistamento */
-#ufficio{background:var(--r);--p:rgba(22,9,31,.4);overflow:hidden}#ufficio h2{color:#fff;-webkit-text-stroke:.05em var(--k);paint-order:stroke fill}#ufficio .int{color:#fff}.uff{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(16px,3vw,50px);align-items:end}.uff>img{width:100%}.mod{background:#fffbe9;border:5px solid var(--k);box-shadow:12px 12px 0 var(--k);padding:clamp(18px,2.4vw,34px);position:relative;min-height:430px;display:flex;flex-direction:column;gap:12px}.mod .tp{display:flex;justify-content:space-between;gap:12px;border-bottom:3px dashed var(--k);padding-bottom:8px;font-size:.86em}.mod h3{font-size:clamp(28px,2.9vw,44px);text-wrap:balance}.mod .ris{display:block;width:100%;text-align:left;background:#fff;border:4px solid var(--k);padding:12px 16px;line-height:1.2;transition:transform .12s,background .12s}.mod .ris:hover,.mod .ris:focus-visible{background:var(--g);transform:translateX(8px)}.mod .esi{border:4px solid var(--k);width:100%;aspect-ratio:16/7;object-fit:cover}.mod .tim{position:absolute;right:16px;top:34%;font:400 clamp(40px,6vw,88px)/1 Botto,Impact,sans-serif;color:var(--r);border:7px solid var(--r);padding:8px 16px 2px;transform:rotate(-14deg);animation:timb .35s cubic-bezier(.2,1.4,.5,1) both;pointer-events:none;mix-blend-mode:multiply}@keyframes timb{from{transform:rotate(-14deg) scale(3.4);opacity:0}}.mod .az{display:flex;flex-wrap:wrap;gap:14px;margin-top:auto;padding-top:8px}.mod .az .b{min-height:52px;font-size:25px;padding:4px 20px 0}@media(max-width:860px){.uff{grid-template-columns:1fr}.uff>img{width:min(100%,420px);margin:0 auto -14px}}
+#ufficio{background:var(--r);--p:rgba(22,9,31,.4);overflow:hidden}#ufficio h2{color:#fff;-webkit-text-stroke:.05em var(--k);paint-order:stroke fill}#ufficio .int{color:#fff}.uff{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(16px,3vw,50px);align-items:end}.uff>img{width:100%}.mod{background:#fffbe9;border:5px solid var(--k);box-shadow:12px 12px 0 var(--k);padding:clamp(18px,2.4vw,34px);position:relative;min-height:430px;display:flex;flex-direction:column;gap:12px}.mod .tp{display:flex;justify-content:space-between;gap:12px;border-bottom:3px dashed var(--k);padding-bottom:8px;font-size:.86em}.mod h3{font-size:clamp(28px,2.9vw,44px);text-wrap:balance}.mod .ris{display:block;width:100%;text-align:left;background:#fff;border:4px solid var(--k);padding:12px 16px;line-height:1.2;transition:transform .12s,background .12s}.mod .ris:hover,.mod .ris:focus-visible{background:var(--g);transform:translateX(8px)}.mod .esi{border:4px solid var(--k);width:100%;aspect-ratio:16/7;object-fit:cover}.mod .tim{position:absolute;right:16px;top:34%;font:400 clamp(40px,6vw,88px)/1 Botto,Impact,sans-serif;color:var(--r);border:7px solid var(--r);padding:8px 16px 2px;transform:rotate(-14deg);animation:timb .35s cubic-bezier(.2,1.4,.5,1) both;pointer-events:none;background:rgba(255,251,233,.9)}@keyframes timb{from{transform:rotate(-14deg) scale(3.4);opacity:0}}.mod .az{display:flex;flex-wrap:wrap;gap:14px;margin-top:auto;padding-top:8px}.mod .az .b{min-height:52px;font-size:25px;padding:4px 20px 0}@media(max-width:860px){.uff{grid-template-columns:1fr}.uff>img{width:min(100%,420px);margin:0 auto -14px}}
 /* il giornale */
 #gazzetta{background:#cfc7bd;--p:rgba(22,9,31,.22)}.gio9{background:#f7f3ea;border:5px solid var(--k);box-shadow:14px 14px 0 rgba(22,9,31,.5);padding:clamp(16px,3vw,46px);transform:rotate(-.5deg)}.gio9 h2{text-align:center;font-size:clamp(46px,9.4vw,142px);border-bottom:5px solid var(--k);padding-bottom:6px}.gio9 .tt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;border-bottom:3px solid var(--k);padding:6px 2px;margin-bottom:22px;font-size:.88em}.col3{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:clamp(18px,2.4vw,38px)}.gio9 article h3{font-size:clamp(29px,3.2vw,52px);text-wrap:balance}.gio9 article p{margin-top:8px;font-weight:400;line-height:1.34}.gio9 article img{border:4px solid var(--k);width:100%;margin-bottom:12px}.gio9 article+article{border-left:3px solid rgba(22,9,31,.25);padding-left:clamp(14px,1.8vw,30px)}.gio9 article+article h3{font-size:clamp(25px,2.1vw,34px)}.ann{border-top:5px double var(--k);margin-top:26px;padding-top:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px 26px;font-weight:400;font-size:.92em;line-height:1.3}.ann b{font:400 23px/1 Botto,Impact,sans-serif;letter-spacing:.03em;display:block;margin-bottom:3px}@media(max-width:860px){.col3{grid-template-columns:1fr}.gio9 article+article{border-left:0;padding-left:0;border-top:3px solid rgba(22,9,31,.25);padding-top:16px}.ann{grid-template-columns:1fr 1fr}}@media(max-width:480px){.ann{grid-template-columns:1fr}}
 /* sportello reclami */
 #sportello{background:var(--c);--p:rgba(255,255,255,.5);--a:0deg}.spo{display:grid;grid-template-columns:clamp(220px,32vw,460px) 1fr;gap:clamp(18px,4vw,64px);align-items:start}.spo>img{width:100%;position:sticky;top:12vh}.spo details{background:#fff;border:4px solid var(--k);margin-bottom:14px;box-shadow:6px 6px 0 var(--k)}.spo summary{cursor:pointer;list-style:none;padding:13px 54px 11px 18px;position:relative;font:400 clamp(24px,2.2vw,34px)/1.05 Botto,Impact,sans-serif;letter-spacing:.02em}.spo summary::-webkit-details-marker{display:none}.spo summary:after{content:"";position:absolute;right:19px;top:50%;width:15px;height:15px;border:solid var(--k);border-width:0 5px 5px 0;transform:translateY(-70%) rotate(45deg);transition:transform .25s}.spo details[open] summary:after{transform:translateY(-25%) rotate(225deg)}.spo details p{background:var(--g);border-top:4px solid var(--k);padding:13px 18px}@media(max-width:760px){.spo{grid-template-columns:1fr}.spo>img{position:static;width:min(64%,280px);margin:0 auto -22px}}
 /* biglietti */
-#biglietti{background:#ff8a00;--p:rgba(255,213,30,.65)}.big{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(14px,2vw,28px)}.bi{display:grid;grid-template-columns:1fr 118px;text-decoration:none;background:#fff;border:5px solid var(--k);position:relative;box-shadow:9px 9px 0 var(--k);transition:transform .15s,box-shadow .15s}.bi:hover,.bi:focus-visible{transform:translate(-3px,-3px) rotate(-.4deg);box-shadow:13px 13px 0 var(--k)}.bi:active{transform:translate(6px,6px);box-shadow:2px 2px 0 var(--k)}.bi .si{padding:16px 20px 16px}.bi h3{font-size:clamp(34px,3.7vw,58px)}.bi p{line-height:1.22;margin-top:4px;font-size:.95em}.bi .de{border-left:5px dashed var(--k);display:grid;place-items:center;align-content:center;text-align:center;background:var(--g);font:400 24px/1 Botto,Impact,sans-serif;padding:8px}.bi .de small{font:700 15px/1.1 Lettere,sans-serif;margin-top:6px}.bi.mio{background:var(--g)}.bi.mio .de{background:var(--r);color:#fff}.bi.mio:before{content:attr(data-mio);position:absolute;left:14px;top:-19px;background:var(--k);color:var(--g);font:400 21px/1.1 Botto,Impact,sans-serif;padding:5px 12px 3px;letter-spacing:.03em}.alt4{margin-top:26px;line-height:1.5}@media(max-width:760px){.big{grid-template-columns:1fr;gap:26px}.bi{grid-template-columns:1fr 96px}}
+#biglietti{background:#ff8a00;--p:rgba(255,213,30,.65)}.big{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(14px,2vw,28px)}.bi{display:grid;grid-template-columns:1fr 118px;text-decoration:none;background:#fff;border:5px solid var(--k);position:relative;box-shadow:9px 9px 0 var(--k);transition:transform .15s,box-shadow .15s}.bi:hover,.bi:focus-visible{transform:translate(-3px,-3px) rotate(-.4deg);box-shadow:13px 13px 0 var(--k)}.bi:active{transform:translate(6px,6px);box-shadow:2px 2px 0 var(--k)}.bi .si{padding:16px 20px 16px}.bi h3{font-size:clamp(34px,3.7vw,58px)}.bi p{line-height:1.22;margin-top:4px;font-size:.95em}.bi .de{border-left:5px dashed var(--k);display:grid;place-items:center;align-content:center;text-align:center;background:var(--g);font:400 24px/1 Botto,Impact,sans-serif;padding:8px}.bi .de small{font:700 15px/1.1 Lettere,sans-serif;margin-top:6px}.bi.mio{background:var(--g)}.bi.mio .de{background:var(--r);color:#fff}.bi.mio:before{content:attr(data-mio);position:absolute;left:14px;top:-19px;background:var(--k);color:var(--g);font:400 21px/1.1 Botto,Impact,sans-serif;padding:5px 12px 3px;letter-spacing:.03em}.alt4{margin-top:26px;line-height:1.5}@media(max-width:760px){.big{grid-template-columns:1fr;gap:26px}.bi{grid-template-columns:1fr 104px}.bi .de{font-size:20px;padding:8px 4px}}
 </style></head><body>
-<header id="cop" data-piano="Ingresso"><a class="lin" href="./" hreflang="it" lang="it">Italiano</a><div class="fer entra"><div id="imb"></div><h1>Dante Comedy World</h1><img class="logo" src="home-logo.webp" width="1120" height="464" alt="">
+<header id="cop" data-piano="Entrance"><a class="lin" href="./" hreflang="it" lang="it">Italiano</a><div class="fer entra"><div id="imb"></div><h1>Dante Comedy World</h1><img class="logo" src="home-logo.webp" width="1120" height="464" alt="">
 <div class="p" id="pv"><button aria-label="Virgil, tap"><img src="home-f-v-plana.webp" alt="Virgil floats down gently, his toga as a parachute"></button></div><div class="p" id="pb"><button aria-label="Beatrice, tap"><img src="home-f-b-salta.webp" alt="Beatrice leaping with her electric guitar"></button></div><div class="p" id="pd"><button aria-label="Dante, tap"><img src="home-f-d-tuffo.webp" alt="Dante falling towards you, hands first"></button></div>
 <div class="tas cor"><a class="b" href="game?lang=en">Play now</a><a class="b due" href="#film">Watch the film</a></div><div id="ric"><button type="button"><img src="home-f-d-giu.webp" alt=""><span><em style="font-style:normal"></em><b></b></span></button></div><div id="lampo"></div></div></header><script type="application/json" id="dati-richiamo">{
  "dito": {
   "d": [
-   "Scendi. Io ti seguo. Da lontano.",
-   "Scorri in giù! Qui in cima soffro di vertigini.",
-   "Di sotto è pieno di roba. Vai avanti tu, che io controllo le uscite."
+   "Go down. I’ll follow you. From a distance.",
+   "Scroll down! It’s high up here and I get dizzy.",
+   "There’s loads of stuff down there. You go first, I’ll keep an eye on the exits."
   ],
   "b": [
-   "Scendi, che di sotto si suona!",
-   "Striscia il dito. Come su una corda di chitarra.",
-   "Giù! Il Paradiso l’ho già visto io: niente di che."
+   "Come down, the gig’s downstairs!",
+   "Slide your finger. Like on a guitar string.",
+   "Down! I’ve seen Heaven already: nothing special."
   ],
   "v": [
-   "Si scende. È il bello dell’Inferno: tutto in discesa.",
-   "Il dito serve a scorrere. Buon lavoro.",
-   "Il giro turistico comincia di sotto. Non si rimborsa niente."
+   "We go down. That’s the beauty of Hell: it’s all downhill.",
+   "Fingers are for scrolling. Good luck.",
+   "The guided tour starts below. No refunds."
   ]
  },
  "ruota": {
   "d": [
-   "Gira la rotellina! Io intanto mi reggo a qualcosa.",
-   "Di sotto è pieno di roba. Vai avanti tu, che io controllo le uscite."
+   "Turn the wheel! I’ll hold on to something.",
+   "There’s loads of stuff down there. You go first, I’ll keep an eye on the exits."
   ],
   "b": [
-   "Gira quella rotellina, che di sotto si suona!",
-   "Giù! Il Paradiso l’ho già visto io: niente di che."
+   "Turn that wheel, the gig’s downstairs!",
+   "Down! I’ve seen Heaven already: nothing special."
   ],
   "v": [
-   "La rotellina del mouse esiste per un motivo.",
-   "Il giro turistico comincia di sotto. Non si rimborsa niente."
+   "The mouse has a wheel for a reason.",
+   "The guided tour starts below. No refunds."
   ]
  },
  "fermo": {
   "d": [
-   "Sei svenuto tu, stavolta?",
-   "Non ti muovi? Allora svengo prima io."
+   "Was it you who fainted, this time?",
+   "Not moving? Then I’ll faint first."
   ],
   "b": [
-   "Ehi! Ci sono altri venti metri di pagina!",
-   "Se non scendi attacco l’amplificatore."
+   "Hey! There are twenty more metres of page!",
+   "If you don’t come down I’m plugging in the amp."
   ],
   "v": [
-   "Con calma. Io ho tutta la morte davanti.",
-   "Alcuni, a questo punto, scorrono."
+   "Take your time. I have my whole death ahead of me.",
+   "At this point, some people scroll."
   ]
  }
 }</script><div id="asc" aria-hidden="true"><div><img src="home-i-dante.webp" alt=""></div><span></span></div><div id="cgat" role="status"></div><script type="application/json" id="dati-gatti">{
- "nome": "Un gatto",
- "verso": "Miao!",
+ "nome": "A cat",
+ "verso": "Meow!",
  "frasi": [
-  "Gatto {n} di {t}. Ce ne sono altri, e ti hanno visto.",
-  "Gatto {n} di {t}. Questo stava benissimo lì.",
-  "Gatto {n} di {t}. Virgilio dice che è tempo perso. Ha ragione."
+  "Cat {n} of {t}. There are more, and they’ve seen you.",
+  "Cat {n} of {t}. This one was perfectly happy there.",
+  "Cat {n} of {t}. Virgil says this is a waste of time. He’s right."
  ],
- "tutti": "Tutti e sette! Nella vita vera sarebbero tornati da soli, all’ora di cena. Premio: <a href=\"home-f-firenze-alto2.webp\" download>uno sfondo per il telefono</a>.",
+ "tutti": "All seven! In real life they’d have come back by themselves, at dinner time. Prize: <a href=\"home-f-firenze-alto2.webp\" download>a wallpaper for your phone</a>.",
  "dove": [
   [
    ".album .vi:nth-child(5)",
@@ -181,7 +182,7 @@ h1,h2,h3,.bo{font-family:Botto,Impact,sans-serif;font-weight:400;line-height:.92
  ]
 }</script>
 <main>
-<section class="album" data-piano="Com’è andata"><h2>Here’s what happened</h2><div class="tav">
+<section class="album" data-piano="What happened"><h2>Here’s what happened</h2><div class="tav">
 <div class="vi c12" style="min-height:clamp(280px,40vw,640px)"><div class="q"><img src="home-f-cielo.webp" alt="Saint Peter conducting a choir of angels with harps" style="--o:0 50%"></div><img class="fuo" src="home-f-b-gomma.webp" alt="Beatrice, bored, blowing a bubble with her gum" style="right:4%;bottom:-5%;height:86%;width:auto"><p class="did" style="left:-8px;top:-10px">In Heaven they played the harp. Every day. For seven hundred years.</p></div>
 <div class="vi c7 obl"><div class="q"><div class="rag" style="--r1:#ffd51e;--r2:#ff8a00;--x:50%;--y:50%"></div></div><svg class="bordo" viewBox="0 0 100 100" preserveAspectRatio="none" data-v="l"><path/></svg><img class="fuo" src="home-f-b-accordo.webp" alt="Beatrice hitting the strings" style="left:26%;bottom:-4%;height:104%;width:auto"><span class="urla" style="left:-1%;top:4%">Skraaang!</span><p class="did" style="left:-8px;bottom:-10px">She tried just one chord.</p></div>
 <div class="vi c5 obr"><div class="q"><img src="home-f-urlo.webp" alt="Saint Peter screaming, his halo flying off" style="--o:60% 50%"></div><svg class="bordo" viewBox="0 0 100 100" preserveAspectRatio="none" data-v="r"><path/></svg><p class="did d" style="right:-8px;bottom:-10px">It was enough.</p></div>
@@ -191,104 +192,104 @@ h1,h2,h3,.bo{font-family:Botto,Impact,sans-serif;font-weight:400;line-height:.92
 </div></section>
 <div class="salto" style="--b1:#ff8a00" data-s="1"><div class="ret" style="--p:rgba(227,36,27,.6);--d:20px"></div><img src="home-f-d-testa.webp" alt="" data-x="-20" data-r="38"></div>
 <section id="film" data-piano="Cinema"><h2>The film</h2><p>Thirty seconds. No harps were saved.</p><div class="sch"><video id="vd" playsinline preload="none" poster="home-film.webp"></video><button class="pl" aria-label="Watch the film"><span><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M3 3 37 23 3 43Z" fill="#e3241b" stroke="#16091f" stroke-width="5" stroke-linejoin="round"/></svg></span></button></div></section>
-<section id="corri" class="ret" data-piano="Palestra"><div><h2>Run, Dante</h2><p>Every six obstacles the century changes: 8-bit, 16-bit, 2.5D. Tap, click or press space to jump. Sooner or later he faints.</p><div class="gio" id="gio" tabindex="0" role="application" aria-label="Mini-game: tap to jump"><canvas width="1280" height="720"></canvas><div class="top"><span id="ep">8 bit</span><span id="pt">0</span></div><div class="fine" id="fi"><img src="home-f-d-corre.webp" alt=""><b id="ft">Ready?</b><span id="fs">Tap to start</span></div></div></div></section>
-<section id="tre" data-piano="I responsabili" aria-label="The three leads"><button class="tr"><img src="home-i-dante.webp" alt="" loading="lazy"><span class="chi">He fights with words, literally: he throws rhymes, tercets and the odd medieval insult. He faints at nothing, and sometimes it pays.</span><span class="no">Dante</span></button><button class="tr"><img src="home-i-bea.webp" alt="" loading="lazy"><span class="chi">Saint on the run. Guitar always electric, double jump, a halo that comes back. She misses nothing about Heaven.</span><span class="no">Beatrice</span></button><button class="tr"><img src="home-i-virg.webp" alt="" loading="lazy"><span class="chi">Tour guide since 19 BC. He lights up the dark, glides in his toga and never laughs. Maybe once.</span><span class="no">Virgil</span></button></section>
+<section id="corri" class="ret" data-piano="Gym"><div><h2>Run, Dante</h2><p>Every six obstacles the century changes: 8-bit, 16-bit, 2.5D. Tap, click or press space to jump. Sooner or later he faints.</p><div class="gio" id="gio" tabindex="0" role="application" aria-label="Mini-game: tap to jump"><canvas width="1280" height="720"></canvas><div class="top"><span id="ep">8-bit</span><span id="pt">0</span></div><div class="fine" id="fi"><img src="home-f-d-corre.webp" alt=""><b id="ft">Ready?</b><span id="fs">Tap to start</span></div></div></div></section>
+<section id="tre" data-piano="The culprits" aria-label="The three leads"><button class="tr"><img src="home-i-dante.webp" alt="" loading="lazy"><span class="chi">He fights with words, literally: he throws rhymes, tercets and the odd medieval insult. He faints at nothing, and sometimes it pays.</span><span class="no">Dante</span></button><button class="tr"><img src="home-i-bea.webp" alt="" loading="lazy"><span class="chi">Saint on the run. Guitar always electric, double jump, a halo that comes back. She misses nothing about Heaven.</span><span class="no">Beatrice</span></button><button class="tr"><img src="home-i-virg.webp" alt="" loading="lazy"><span class="chi">Tour guide since 19 BC. He lights up the dark, glides in his toga and never laughs. Maybe once.</span><span class="no">Virgil</span></button></section>
 
-<section id="sviene" class="sez ret" data-piano="Infermeria"><div><div><h2>Fallo svenire</h2><p class="int">Basta poco. Toccalo.</p><div class="num"><div><b id="nsv">0</b>li hai fatti tu</div><div><b id="nmo">…</b>in tutto il mondo</div></div><p class="dia" id="tsv">In piedi, per ora.</p></div><button class="dsv" aria-label="Fai svenire Dante"><img src="home-f-d-sviene.webp" alt="Dante, già poco convinto" loading="lazy"></button></div></section><script type="application/json" id="dati-svenimenti">[
- "Ha visto una colomba.",
- "Gli hanno detto «buongiorno» troppo forte.",
- "Ha incrociato Beatrice. In foto.",
- "Ha letto il conto.",
- "Si è ricordato del 1302.",
- "Si è specchiato. Di profilo.",
- "Niente. Era in anticipo.",
- "Virgilio gli ha fatto un complimento. Quasi.",
- "Ha contato i gironi e non ha finito.",
- "Era caduta una foglia. Dalla parte sbagliata.",
- "Ha sentito la parola «salita».",
- "Un piccione lo ha guardato.",
- "Gli hanno chiesto la trama.",
- "È svenuto per allenamento."
+<section id="sviene" class="sez ret" data-piano="Infirmary"><div><div><h2>Make him faint</h2><p class="int">It doesn’t take much. Touch him.</p><div class="num"><div><b id="nsv">0</b>done by you</div><div><b id="nmo">…</b>in the whole world</div></div><p class="dia" id="tsv">Standing, for now.</p></div><button class="dsv" aria-label="Make Dante faint"><img src="home-f-d-sviene.webp" alt="Dante, already not too sure about this" loading="lazy"></button></div></section><script type="application/json" id="dati-svenimenti">[
+ "He saw a dove.",
+ "Someone said “good morning” too loudly.",
+ "He ran into Beatrice. In a photo.",
+ "He read the bill.",
+ "He remembered 1302.",
+ "He looked in the mirror. In profile.",
+ "Nothing. He was early.",
+ "Virgil paid him a compliment. Almost.",
+ "He tried counting the circles and never finished.",
+ "A leaf fell. On the wrong side.",
+ "He heard the word “uphill”.",
+ "A pigeon looked at him.",
+ "They asked him about the plot.",
+ "He’s just practising."
 ]</script>
 
-<section id="quattro" class="sez ret" data-piano="Macchina del tempo"><div><h2>Gira la manopola</h2><p class="int">Lo stesso bosco, la stessa paura, quattro secoli diversi. Nel gioco si cambia quando si vuole, anche a metà di un salto.</p><div class="sch4"><div class="vet"><img src="home-e-8.webp" width="1280" height="720" alt="La selva oscura in 8 bit" loading="lazy"><img src="home-e-16.webp" width="1280" height="720" alt="La selva oscura in 16 bit" loading="lazy"><img src="home-e-32.webp" width="1280" height="720" alt="La selva oscura in 2.5D" loading="lazy"><img src="home-e-30.webp" width="1280" height="720" alt="La selva oscura in Rubber hose" loading="lazy"></div><div class="mano"><div class="pom"><i></i></div><p class="dia" aria-live="polite"></p></div></div><p style="margin-top:28px"><a class="b" href="presentazione.html">Tutto il catalogo, secolo per secolo</a></p></div></section><script type="application/json" id="dati-epoche">[
+<section id="quattro" class="sez ret" data-piano="Time machine"><div><h2>Turn the knob</h2><p class="int">Same wood, same fear, four different centuries. In the game you switch whenever you like, even halfway through a jump.</p><div class="sch4"><div class="vet"><img src="home-e-8.webp" width="1280" height="720" alt="The dark wood in 8-bit" loading="lazy"><img src="home-e-16.webp" width="1280" height="720" alt="The dark wood in 16-bit" loading="lazy"><img src="home-e-32.webp" width="1280" height="720" alt="The dark wood in 2.5D" loading="lazy"><img src="home-e-30.webp" width="1280" height="720" alt="The dark wood in Rubber hose" loading="lazy"></div><div class="mano"><div class="pom"><i></i></div><p class="dia" aria-live="polite"></p></div></div><p style="margin-top:28px"><a class="b" href="presentation">The full catalogue, century by century</a></p></div></section><script type="application/json" id="dati-epoche">[
  {
   "g": "8",
-  "n": "8 bit",
-  "t": "Virgilio: «Ho il naso fatto di quattro quadratini. Mi si riconosce lo stesso.»"
+  "n": "8-bit",
+  "t": "Virgil: “My nose is four little squares. They still recognise me.”"
  },
  {
   "g": "16",
-  "n": "16 bit",
-  "t": "Dante: «Adesso ho le ombre! Una mi sta seguendo.»"
+  "n": "16-bit",
+  "t": "Dante: “I’ve got shadows now! One of them is following me.”"
  },
  {
   "g": "32",
   "n": "2.5D",
-  "t": "Virgilio: «Si vedono anche le rughe. Grazie, non ce n’era bisogno.»"
+  "t": "Virgil: “You can see the wrinkles too. Thanks, there was no need.”"
  },
  {
   "g": "30",
   "n": "Rubber hose",
-  "t": "Beatrice: «Perché il sasso mi sta guardando? E perché balla meglio di Dante?»"
+  "t": "Beatrice: “Why is that rock looking at me? And why does it dance better than Dante?”"
  }
 ]</script>
 
-<section id="chitarra" class="sez ret" data-piano="Sala prove"><div><h2>La chitarra si tocca</h2><p class="int">È quella di Beatrice. Passa il dito sulle corde, o premi un accordo. Il vicinato è avvisato.</p><div class="cor6" role="application" aria-label="Sei corde da pizzicare"><canvas></canvas></div><div class="acc"><button class="b" data-a="0">Mi, arrabbiato</button><button class="b due" data-a="1">Sol, scappando</button><button class="b" data-a="2">La, sul divano</button><button class="b due" data-a="3">Re, con la corona</button><button class="b" data-a="4">Peccato mortale</button></div><div class="vic"><img src="home-f-v-orecchie.webp" alt="Virgilio si tappa le orecchie" loading="lazy"><div><h3 style="font-size:clamp(25px,2.4vw,36px)">Pazienza del vicinato</h3><div class="baf"><i></i></div><p id="tvi">Per ora dormono tutti.</p></div></div></div></section><script type="application/json" id="dati-vicini">[
+<section id="chitarra" class="sez ret" data-piano="Rehearsal room"><div><h2>Please touch the guitar</h2><p class="int">It’s Beatrice’s. Run your finger over the strings, or hit a chord. The neighbours have been warned.</p><div class="cor6" role="application" aria-label="Six strings to pluck"><canvas></canvas></div><div class="acc"><button class="b" data-a="0">E, furious</button><button class="b due" data-a="1">G, on the run</button><button class="b" data-a="2">A, on the sofa</button><button class="b due" data-a="3">D, wearing a crown</button><button class="b" data-a="4">Mortal sin</button></div><div class="vic"><img src="home-f-v-orecchie.webp" alt="Virgil plugging his ears" loading="lazy"><div><h3 style="font-size:clamp(25px,2.4vw,36px)">The neighbours’ patience</h3><div class="baf"><i></i></div><p id="tvi">Everyone’s asleep, for now.</p></div></div></div></section><script type="application/json" id="dati-vicini">[
  [
   88,
   "v",
-  "Bello. Basta così."
+  "Lovely. That’ll do."
  ],
  [
   72,
   "v",
-  "San Pietro: «Chi ha lasciato aperta la finestra?»"
+  "Saint Peter: “Who left the window open?”"
  ],
  [
   56,
   "v",
-  "Cerbero: «Bau.» Traduzione: abbassa."
+  "Cerberus: “Woof.” Translation: turn it down."
  ],
  [
   40,
   "v",
-  "La signora del terzo cerchio ha chiamato i vigili. I vigili sono già all’Inferno."
+  "The lady from the third circle has called the police. The police are already in Hell."
  ],
  [
   24,
   "v",
-  "Minosse sta scrivendo un verbale. Con due copie carbone."
+  "Minos is writing a report. With two carbon copies."
  ],
  [
   8,
   "v",
-  "Lucifero chiede se può fare la seconda voce."
+  "Lucifer is asking if he can sing backing vocals."
  ],
  [
   0,
   "v",
-  "Il vicinato ha traslocato. Adesso puoi suonare."
+  "The neighbours have moved out. You can play now."
  ]
 ]</script>
-<section id="giri" data-piano="Pianta dell’edificio"><div class="in"><h2>Ten floors, all going down</h2><p>Move the magnifying glass over the panels: underneath is the game as it was in 8-bit.</p></div><div class="tav" id="tg"></div></section><script type="application/json" id="dati-gironi">[
+<section id="giri" data-l="gom" data-piano="Floor plan"><div class="in"><h2>Ten floors, all going down</h2><p>Move the lens over the panels: there’s another century underneath. Which one is up to you.</p><div class="lenti" role="group" aria-label="What you see under the lens"><button class="b" aria-pressed="true" data-l="gom">Rubber hose</button><button class="b due" aria-pressed="false" data-l="otto">8-bit</button></div></div><div class="tav" id="tg"></div></section><script type="application/json" id="dati-gironi">[
  [
   "paradiso",
-  "Paradiso",
+  "Heaven",
   "Saint Peter keeps the keys. And he doesn’t lend them.",
   "pietro",
   7
  ],
  [
   "selva",
-  "Selva oscura",
+  "Dark Wood",
   "Three beasts working in shifts.",
   "lupa",
   5
  ],
  [
   "acheronte",
-  "Acheronte",
+  "Acheron",
   "Charon is on strike. You still pay.",
   "caronte",
   5
@@ -302,28 +303,28 @@ h1,h2,h3,.bo{font-family:Botto,Impact,sans-serif;font-weight:400;line-height:.92
  ],
  [
   "lussuria",
-  "Lussuria",
+  "Lust",
   "Paolo and Francesca have been flying in each other’s arms for centuries. Arguing.",
   "amanti",
   8
  ],
  [
   "gola",
-  "Gola",
+  "Gluttony",
   "One dog with three opinions on the menu.",
   "cerbero",
   4
  ],
  [
   "avarizia",
-  "Avarizia",
+  "Greed",
   "Plutus has opened a bank. The fees are eternal.",
   "pluto",
   4
  ],
  [
   "dite",
-  "Città di Dite",
+  "City of Dis",
   "The Furies on tour. Miss a step and you turn to stone.",
   "furiaA",
   8
@@ -337,126 +338,126 @@ h1,h2,h3,.bo{font-family:Botto,Impact,sans-serif;font-weight:400;line-height:.92
  ],
  [
   "cocito",
-  "Cocito",
+  "Cocytus",
   "Ice. Down at the bottom, someone is testing a mic.",
   "anteo",
   5
  ]
 ]</script>
 
-<section id="ricercati" class="sez ret" data-piano="Commissariato"><div><h2>Ricercati</h2><p class="int">Vivi no, è tardi. Gira il manifesto: dietro c’è scritto come si battono.</p><div class="stri"><button class="man" style="--q:-1.4deg" aria-label="San Pietro: gira il manifesto"><span><span class="fr"><em>Ricercato</em><span class="ft"><img src="home-b-pietro.webp" alt="" loading="lazy"></span><strong>San Pietro</strong><small>Sequestro di arpiste, aggravato dal fischietto</small><u>Ricompensa: 700 arpe</u></span><span class="re"><strong>Come si batte</strong><span>I colpi gli rimbalzano addosso. Fai suonare tutte le campane, una dopo l’altra: si tappa le orecchie, e allora sì che lo sente.</span></span></span></button><button class="man" style="--q:0.9deg" aria-label="La Lupa: gira il manifesto"><span><span class="fr"><em>Ricercato</em><span class="ft"><img src="home-b-lupa.webp" alt="" loading="lazy"></span><strong>La Lupa</strong><small>Fame molesta in luogo boscoso</small><u>Ricompensa: 3 panini</u></span><span class="re"><strong>Come si batte</strong><span>Corre da un muro all’altro: saltala. Poi si ferma a ululare, ed è il tuo momento.</span></span></span></button><button class="man" style="--q:-0.6deg" aria-label="Caronte: gira il manifesto"><span><span class="fr"><em>Ricercato</em><span class="ft"><img src="home-b-caronte.webp" alt="" loading="lazy"></span><strong>Caronte</strong><small>Sciopero a tempo indeterminato dal 1300</small><u>Ricompensa: 1 obolo</u></span><span class="re"><strong>Come si batte</strong><span>Quando alza il remo, preparati a saltare: l’onda corre a terra. Tra un colpo e l’altro è fermo: colpiscilo.</span></span></span></button><button class="man" style="--q:1.5deg" aria-label="Minosse: gira il manifesto"><span><span class="fr"><em>Ricercato</em><span class="ft"><img src="home-b-minosse.webp" alt="" loading="lazy"></span><strong>Minosse</strong><small>Coda in doppia fila</small><u>Ricompensa: un modulo 33/B</u></span><span class="re"><strong>Come si batte</strong><span>I giri della coda sono le frustate in arrivo. Se dice alto abbassati, se dice basso salta. Quando timbra, colpiscilo.</span></span></span></button><button class="man" style="--q:-1.4deg" aria-label="Paolo e Francesca: gira il manifesto"><span><span class="fr"><em>Ricercato</em><span class="ft"><img src="home-b-amanti.webp" alt="" loading="lazy"></span><strong>Paolo e Francesca</strong><small>Litigio volante oltre le ore 22</small><u>Ricompensa: un ventilatore</u></span><span class="re"><strong>Come si batte</strong><span>Finché leggono il vento li protegge. Aspetta che litighino: scendono e si possono colpire.</span></span></span></button><button class="man" style="--q:0.9deg" aria-label="Cerbero: gira il manifesto"><span><span class="fr"><em>Ricercato</em><span class="ft"><img src="home-b-cerbero.webp" alt="" loading="lazy"></span><strong>Cerbero</strong><small>Abbaio in triplice copia</small><u>Ricompensa: 1 osso, da dividere</u></span><span class="re"><strong>Come si batte</strong><span>Sente i colpi solo quando ha la bocca aperta: mentre abbaia, sbava o ha preso una capocciata.</span></span></span></button><button class="man" style="--q:-0.6deg" aria-label="Pluto: gira il manifesto"><span><span class="fr"><em>Ricercato</em><span class="ft"><img src="home-b-pluto.webp" alt="" loading="lazy"></span><strong>Pluto</strong><small>Commissioni occulte sulle commissioni</small><u>Ricompensa: 50 fiorini, meno le spese</u></span><span class="re"><strong>Come si batte</strong><span>I colpi gli fanno cadere le monete: raccoglile tu, prima che tornino da lui. A conto vuoto ha perso.</span></span></span></button><button class="man" style="--q:1.5deg" aria-label="Le Furie: gira il manifesto"><span><span class="fr"><em>Ricercato</em><span class="ft"><img src="home-b-furiaA.webp" alt="" loading="lazy"></span><strong>Le Furie</strong><small>Concerto senza permesso, con serpenti</small><u>Ricompensa: 2 biglietti in piedi</u></span><span class="re"><strong>Come si batte</strong><span>Fanno un balletto: guarda le frecce e ripetile. Se ci riesci restano a bocca aperta e le colpisci.</span></span></span></button><button class="man" style="--q:-1.4deg" aria-label="Gerione: gira il manifesto"><span><span class="fr"><em>Ricercato</em><span class="ft"><img src="home-b-gerione.webp" alt="" loading="lazy"></span><strong>Gerione</strong><small>Voli senza rimborso e senza cintura</small><u>Ricompensa: un sacchetto</u></span><span class="re"><strong>Come si batte</strong><span>Si vola su tre corsie: SU e GIÙ per cambiare. Al pedaggio una sola è aperta.</span></span></span></button><button class="man" style="--q:0.9deg" aria-label="Anteo: gira il manifesto"><span><span class="fr"><em>Ricercato</em><span class="ft"><img src="home-b-anteo.webp" alt="" loading="lazy"></span><strong>Anteo</strong><small>Ingombro del pozzo</small><u>Ricompensa: una gru</u></span><span class="re"><strong>Come si batte</strong><span>Non vuole litigare: gli prude la schiena. Colpisci il cerchio rosso e giallo, che ogni volta si sposta.</span></span></span></button><button class="man" style="--q:-0.6deg" aria-label="Lucifero: gira il manifesto"><span><span class="fr"><em>Ricercato</em><span class="ft"><img src="home-b-lucifero.webp" alt="" loading="lazy"></span><strong>Lucifero</strong><small>Tre voci, nessuna intonata</small><u>Ricompensa: tappi per tre</u></span><span class="re"><strong>Come si batte</strong><span>Tre facce, una voce sola alla volta. Si può colpire solo durante l’acuto, quando si illumina.</span></span></span></button><button class="man" style="--q:1.5deg" aria-label="La Luna: gira il manifesto"><span><span class="fr"><em>Ricercato</em><span class="ft"><img src="home-b-luna.webp" alt="" loading="lazy"></span><strong>La Luna</strong><small>Tromba sotto le finestre (solo in Rubber hose)</small><u>Ricompensa: un cuscino</u></span><span class="re"><strong>Come si batte</strong><span>Salta le note basse e lascia passare quelle alte. Morsicata, diventa uno spicchio e torna indietro. Alla fine è nuova e si porta via la luce: guarda gli occhi.</span></span></span></button></div></div></section>
+<section id="ricercati" class="sez ret" data-piano="Police station"><div><h2>Wanted</h2><p class="int">Not alive, it’s too late for that. Turn the poster over: the back tells you how to beat them.</p><div class="stri"><button class="man" style="--q:-1.4deg" aria-label="Saint Peter: turn the poster over"><span><span class="fr"><em>Wanted</em><span class="ft"><img src="home-b-pietro.webp" alt="" loading="lazy"></span><strong>Saint Peter</strong><small>Kidnapping of harpists, aggravated by a whistle</small><u>Reward: 700 harps</u></span><span class="re"><strong>How to beat them</strong><span>Hits just bounce off him. Ring all the bells, one after the other: he covers his ears, and then he feels it all right.</span></span></span></button><button class="man" style="--q:0.9deg" aria-label="The She-Wolf: turn the poster over"><span><span class="fr"><em>Wanted</em><span class="ft"><img src="home-b-lupa.webp" alt="" loading="lazy"></span><strong>The She-Wolf</strong><small>Disorderly hunger in a wooded area</small><u>Reward: 3 sandwiches</u></span><span class="re"><strong>How to beat them</strong><span>She runs from wall to wall: jump over her. Then she stops to howl, and that’s your moment.</span></span></span></button><button class="man" style="--q:-0.6deg" aria-label="Charon: turn the poster over"><span><span class="fr"><em>Wanted</em><span class="ft"><img src="home-b-caronte.webp" alt="" loading="lazy"></span><strong>Charon</strong><small>On strike indefinitely since 1300</small><u>Reward: 1 coin</u></span><span class="re"><strong>How to beat them</strong><span>When he raises the oar, get ready to jump: the wave runs along the ground. Between swings he’s still: hit him.</span></span></span></button><button class="man" style="--q:1.5deg" aria-label="Minos: turn the poster over"><span><span class="fr"><em>Wanted</em><span class="ft"><img src="home-b-minosse.webp" alt="" loading="lazy"></span><strong>Minos</strong><small>Double-parked tail</small><u>Reward: one form 33/B</u></span><span class="re"><strong>How to beat them</strong><span>The turns of his tail are the lashes to come. If he says high, duck; if he says low, jump. When he stamps, hit him.</span></span></span></button><button class="man" style="--q:-1.4deg" aria-label="Paolo and Francesca: turn the poster over"><span><span class="fr"><em>Wanted</em><span class="ft"><img src="home-b-amanti.webp" alt="" loading="lazy"></span><strong>Paolo and Francesca</strong><small>Airborne quarrelling after 10 pm</small><u>Reward: one fan</u></span><span class="re"><strong>How to beat them</strong><span>While they read, the wind protects them. Wait for the argument: they come down and you can hit them.</span></span></span></button><button class="man" style="--q:0.9deg" aria-label="Cerberus: turn the poster over"><span><span class="fr"><em>Wanted</em><span class="ft"><img src="home-b-cerbero.webp" alt="" loading="lazy"></span><strong>Cerberus</strong><small>Barking in triplicate</small><u>Reward: 1 bone, to share</u></span><span class="re"><strong>How to beat them</strong><span>He only feels hits with his mouth open: when he barks, drools or has banged his head.</span></span></span></button><button class="man" style="--q:-0.6deg" aria-label="Plutus: turn the poster over"><span><span class="fr"><em>Wanted</em><span class="ft"><img src="home-b-pluto.webp" alt="" loading="lazy"></span><strong>Plutus</strong><small>Hidden fees on the fees</small><u>Reward: 50 florins, minus expenses</u></span><span class="re"><strong>How to beat them</strong><span>Hits make him drop coins: pick them up before they go back to him. When his account is empty, he’s done.</span></span></span></button><button class="man" style="--q:1.5deg" aria-label="The Furies: turn the poster over"><span><span class="fr"><em>Wanted</em><span class="ft"><img src="home-b-furiaA.webp" alt="" loading="lazy"></span><strong>The Furies</strong><small>Unlicensed concert, with snakes</small><u>Reward: 2 standing tickets</u></span><span class="re"><strong>How to beat them</strong><span>They do a dance: watch the arrows and repeat them. Get it right and they stand there gaping, so hit them.</span></span></span></button><button class="man" style="--q:-1.4deg" aria-label="Geryon: turn the poster over"><span><span class="fr"><em>Wanted</em><span class="ft"><img src="home-b-gerione.webp" alt="" loading="lazy"></span><strong>Geryon</strong><small>Flights with no refunds and no seat belts</small><u>Reward: one sick bag</u></span><span class="re"><strong>How to beat them</strong><span>You fly on three lanes: UP and DOWN to change. At the toll gate only one is open.</span></span></span></button><button class="man" style="--q:0.9deg" aria-label="Antaeus: turn the poster over"><span><span class="fr"><em>Wanted</em><span class="ft"><img src="home-b-anteo.webp" alt="" loading="lazy"></span><strong>Antaeus</strong><small>Blocking the well</small><u>Reward: one crane</u></span><span class="re"><strong>How to beat them</strong><span>He doesn’t want a fight: his back itches. Hit the red and yellow circle, which moves every time.</span></span></span></button><button class="man" style="--q:-0.6deg" aria-label="Lucifer: turn the poster over"><span><span class="fr"><em>Wanted</em><span class="ft"><img src="home-b-lucifero.webp" alt="" loading="lazy"></span><strong>Lucifer</strong><small>Three voices, none in tune</small><u>Reward: earplugs for three</u></span><span class="re"><strong>How to beat them</strong><span>Three faces, one voice at a time. You can only hit him during the high note, when he lights up.</span></span></span></button><button class="man" style="--q:1.5deg" aria-label="The Moon: turn the poster over"><span><span class="fr"><em>Wanted</em><span class="ft"><img src="home-b-luna.webp" alt="" loading="lazy"></span><strong>The Moon</strong><small>Trumpet under the windows (only in Rubber hose)</small><u>Reward: one pillow</u></span><span class="re"><strong>How to beat them</strong><span>Jump the low notes and let the high ones pass. Once bitten, she turns into a crescent and swings back. In the end she’s new and takes the light with her: watch the eyes.</span></span></span></button></div></div></section>
 <div class="salto" style="--b1:#18c9ee" data-s="1"><div class="ret" style="--p:rgba(106,37,201,.55);--d:20px"></div><img src="home-f-v-plana.webp" alt="" data-x="14" data-r="-10"></div>
-<section id="trenta" data-piano="Sala da ballo"><div><h2>And then everybody dances</h2><p>The fourth graphics mode is called Rubber hose, after the Thirties cartoons with rubbery arms. Ink: half of it’s on Dante. Everything has eyes and dances to the beat, even the sun. Anvils and pianos fall from the sky, and four bosses live only here. Even the title has put its shoes on.</p><img class="gran" src="home-30-cop.webp" width="1440" height="810" alt="Dante, Beatrice and Virgil as in a Thirties cartoon, with the title letters dancing on the hill" loading="lazy"><div class="st"><img src="home-30-luna0.webp" width="960" height="540" alt="The Moon playing the trumpet in the Dark Wood" loading="lazy"><img src="home-30-gram2.webp" width="960" height="540" alt="The One-Man Band opening its mouth wide" loading="lazy"><img src="home-30-tort0.webp" width="960" height="540" alt="The Cake blowing its lit candles" loading="lazy"><img src="home-30-sveg1.webp" width="960" height="540" alt="The cuckoo stretching its spring neck" loading="lazy"><img src="home-30-gola.webp" width="960" height="540" alt="Gluttony, with biscuits in the ground" loading="lazy"><img src="home-30-divi2.webp" width="960" height="540" alt="A news seller and a dancing radio" loading="lazy"><img src="home-30-cocito.webp" width="960" height="540" alt="Cocytus, where even the ice smiles" loading="lazy"><img src="home-30-nero.webp" width="960" height="540" alt="The black and white film" loading="lazy"></div></div></section>
+<section id="trenta" data-piano="Ballroom"><div><h2>And then everybody dances</h2><p>The fourth graphics mode is called Rubber hose, after the Thirties cartoons with rubbery arms. Ink: half of it’s on Dante. Everything has eyes and dances to the beat, even the sun. Anvils and pianos fall from the sky, and four bosses live only here. Even the title has put its shoes on.</p><img class="gran" src="home-30-cop.webp" width="1440" height="810" alt="Dante, Beatrice and Virgil as in a Thirties cartoon, with the title letters dancing on the hill" loading="lazy"><div class="st"><img src="home-30-luna0.webp" width="960" height="540" alt="The Moon playing the trumpet in the Dark Wood" loading="lazy"><img src="home-30-gram2.webp" width="960" height="540" alt="The One-Man Band opening its mouth wide" loading="lazy"><img src="home-30-tort0.webp" width="960" height="540" alt="The Cake blowing its lit candles" loading="lazy"><img src="home-30-sveg1.webp" width="960" height="540" alt="The cuckoo stretching its spring neck" loading="lazy"><img src="home-30-gola.webp" width="960" height="540" alt="Gluttony, with biscuits in the ground" loading="lazy"><img src="home-30-divi2.webp" width="960" height="540" alt="A news seller and a dancing radio" loading="lazy"><img src="home-30-cocito.webp" width="960" height="540" alt="Cocytus, where even the ice smiles" loading="lazy"><img src="home-30-nero.webp" width="960" height="540" alt="The black and white film" loading="lazy"></div></div></section>
 
-<section id="volantino" class="sez ret" data-piano="Supermercato"><div><div class="vol"><div class="te"><div><h2>Offerte infernali</h2><p>Bottega di Caronte. Prezzi in fiorini, validi fino a esaurimento anime. La merce venduta non si cambia: si cambia il cliente.</p></div><img src="home-f-caronte.webp" alt="Caronte alla cassa" loading="lazy"></div><ul class="pro"><li><span class="et">Sosta obbligatoria</span><img src="home-o9-virgolona.webp" alt="" loading="lazy"><h3>Virgola gigante</h3><p>La lanci e tutti fanno una pausa. Anche i boss. Poi, purtroppo, si riprende.</p><span class="pz"><s>19</s>14</span></li><li><span class="et">Novità</span><img src="home-o9-ombra29.webp" alt="" loading="lazy"><h3>Ombra staccabile</h3><p>Va avanti lei. Se la dimentichi torna da sola, offesa.</p><span class="pz"><s>15</s>10</span></li><li><span class="et">Seconda scelta</span><img src="home-o9-scarpe29.webp" alt="" loading="lazy"><h3>Scarpe scambiate</h3><p>La destra è la sinistra, però si corre il doppio. Contro i muri, di solito.</p><span class="pz"><s>12</s>8</span></li><li><span class="et">Dell’orto</span><img src="home-o9-aglio.webp" alt="" loading="lazy"><h3>Collana d’aglio</h3><p>Tiene lontani i nemici. E Virgilio.</p><span class="pz"><s>9</s>8</span></li><li><span class="et">Da forno</span><img src="home-o9-cantucci.webp" alt="" loading="lazy"><h3>Cantuccio invisibile</h3><p>Finché mastichi non ti vede nessuno. Ti sentono, però.</p><span class="pz"><s>11</s>8</span></li><li><span class="et">Ultimo volo</span><img src="home-o9-aeroplanino.webp" alt="" loading="lazy"><h3>Aeroplanino di carta</h3><p>Ci sali e plani. Era il canto trentaquattro, ma nessuno lo leggeva.</p><span class="pz"><s>13</s>10</span></li><li><span class="et">Uso domestico</span><img src="home-o9-fischietto.webp" alt="" loading="lazy"><h3>Fischietto per piccioni</h3><p>Arriva un piccione infernale e ti porta l’oggetto più vicino. La mancia è obbligatoria.</p><span class="pz"><s>10</s>8</span></li><li><span class="et">Usata una volta</span><img src="home-o9-clessidra.webp" alt="" loading="lazy"><h3>Clessidra da taschino</h3><p>Tre secondi indietro. Abbastanza per rifare lo stesso errore.</p><span class="pz"><s>22</s>15</span></li><li><span class="et">Sottocosto</span><img src="home-o9-tappo.webp" alt="" loading="lazy"><h3>Tappo di sughero</h3><p>Chiude i getti di fuoco. Non prova a chiudere Beatrice.</p><span class="pz"><s>7</s>6</span></li><li><span class="et">Fragile</span><img src="home-o9-specchio.webp" alt="" loading="lazy"><h3>Specchio tascabile</h3><p>Rimanda indietro colpi, lampi e occhiatacce.</p><span class="pz"><s>12</s>8</span></li><li><span class="et">Per musicisti</span><img src="home-o9-metronomo.webp" alt="" loading="lazy"><h3>Metronomo</h3><p>I nemici si muovono solo a tempo. Dante non si muove comunque.</p><span class="pz"><s>16</s>12</span></li><li><span class="et">Cancelleria</span><img src="home-o9-gomma.webp" alt="" loading="lazy"><h3>Gomma da cancellare</h3><p>Toglie l’ostacolo davanti. Era disegnato male.</p><span class="pz"><s>8</s>8</span></li></ul></div></div></section>
+<section id="volantino" class="sez ret" data-piano="Supermarket"><div><div class="vol"><div class="te"><div><h2>Infernal offers</h2><p>Charon’s Shop. Prices in florins, valid while souls last. Goods cannot be exchanged: customers can.</p></div><img src="home-f-caronte.webp" alt="Charon at the till" loading="lazy"></div><ul class="pro"><li><span class="et">Compulsory stop</span><img src="home-o9-virgolona.webp" alt="" loading="lazy"><h3>Giant comma</h3><p>Throw it and everyone takes a break. Even the bosses. Then, sadly, it all starts again.</p><span class="pz"><s>19</s>14</span></li><li><span class="et">New</span><img src="home-o9-ombra29.webp" alt="" loading="lazy"><h3>Detachable shadow</h3><p>It goes ahead for you. Forget about it and it walks home alone, offended.</p><span class="pz"><s>15</s>10</span></li><li><span class="et">Factory seconds</span><img src="home-o9-scarpe29.webp" alt="" loading="lazy"><h3>Swapped shoes</h3><p>Right is left, but you run twice as fast. Into walls, usually.</p><span class="pz"><s>12</s>8</span></li><li><span class="et">Home grown</span><img src="home-o9-aglio.webp" alt="" loading="lazy"><h3>Garlic necklace</h3><p>Keeps enemies away. And Virgil.</p><span class="pz"><s>9</s>8</span></li><li><span class="et">Oven fresh</span><img src="home-o9-cantucci.webp" alt="" loading="lazy"><h3>Invisible biscotto</h3><p>As long as you chew, nobody can see you. They can hear you, though.</p><span class="pz"><s>11</s>8</span></li><li><span class="et">Last flight</span><img src="home-o9-aeroplanino.webp" alt="" loading="lazy"><h3>Paper plane</h3><p>Hop on and glide. It used to be canto thirty-four, but nobody was reading it.</p><span class="pz"><s>13</s>10</span></li><li><span class="et">Household use</span><img src="home-o9-fischietto.webp" alt="" loading="lazy"><h3>Pigeon whistle</h3><p>An infernal pigeon brings you the nearest item. Tipping is compulsory.</p><span class="pz"><s>10</s>8</span></li><li><span class="et">Used once</span><img src="home-o9-clessidra.webp" alt="" loading="lazy"><h3>Pocket hourglass</h3><p>Three seconds back. Just enough to make the same mistake again.</p><span class="pz"><s>22</s>15</span></li><li><span class="et">Below cost</span><img src="home-o9-tappo.webp" alt="" loading="lazy"><h3>Cork stopper</h3><p>Plugs jets of fire. Doesn’t even try to plug Beatrice.</p><span class="pz"><s>7</s>6</span></li><li><span class="et">Fragile</span><img src="home-o9-specchio.webp" alt="" loading="lazy"><h3>Pocket mirror</h3><p>Sends back shots, flashes and dirty looks.</p><span class="pz"><s>12</s>8</span></li><li><span class="et">For musicians</span><img src="home-o9-metronomo.webp" alt="" loading="lazy"><h3>Metronome</h3><p>Enemies only move on the beat. Dante doesn’t move anyway.</p><span class="pz"><s>16</s>12</span></li><li><span class="et">Stationery</span><img src="home-o9-gomma.webp" alt="" loading="lazy"><h3>Eraser</h3><p>Removes the obstacle in front of you. It was badly drawn.</p><span class="pz"><s>8</s>8</span></li></ul></div></div></section>
 
-<section id="ufficio" class="sez ret" data-piano="Smistamento anime"><div><h2>In che girone finisci?</h2><p class="int">Cinque domande, un timbro. Minosse non sbaglia mai: al massimo peggiora.</p><div class="uff"><img src="home-f-minosse.webp" alt="Minosse allo sportello timbra e ti indica" loading="lazy"><div class="mod" aria-live="polite"></div></div></div></section><script type="application/json" id="dati-girone">{
+<section id="ufficio" class="sez ret" data-piano="Soul sorting office"><div><h2>Which circle are you going to?</h2><p class="int">Five questions, one stamp. Minos is never wrong: at worst, he makes it worse.</p><div class="uff"><img src="home-f-minosse.webp" alt="Minos at his desk, stamping and pointing at you" loading="lazy"><div class="mod" aria-live="polite"></div></div></div></section><script type="application/json" id="dati-girone">{
  "domande": [
   {
-   "d": "Le tre di notte. Apri il frigo.",
+   "d": "Three in the morning. You open the fridge.",
    "r": [
     [
-     "Mangio in piedi, alla luce del frigo.",
+     "I eat standing up, by the light of the fridge.",
      "gola"
     ],
     [
-     "Conto quello che manca e cerco il colpevole.",
+     "I count what’s missing and look for the culprit.",
      "avarizia"
     ],
     [
-     "Lo richiudo. Forte.",
+     "I close it. Hard.",
      "dite"
     ],
     [
-     "Si sta freschi. Resto qui.",
+     "It’s nice and cool. I’m staying here.",
      "cocito"
     ]
    ]
   },
   {
-   "d": "Il gruppo della classe scrive alle sette del mattino.",
+   "d": "The class group chat wakes up at seven in the morning.",
    "r": [
     [
-     "Leggo tutto e non rispondo mai.",
+     "I read everything and never reply.",
      "limbo"
     ],
     [
-     "Rispondo con un vocale da sei minuti.",
+     "I answer with a six-minute voice message.",
      "malebolge"
     ],
     [
-     "Esco dal gruppo sbattendo la porta.",
+     "I leave the group and slam the door.",
      "dite"
     ],
     [
-     "Mando un cuore. Alla persona sbagliata.",
+     "I send a heart. To the wrong person.",
      "lussuria"
     ]
    ]
   },
   {
-   "d": "Ti danno il resto sbagliato, a tuo favore.",
+   "d": "They give you too much change.",
    "r": [
     [
-     "Cammino veloce. Molto veloce.",
+     "I walk fast. Very fast.",
      "avarizia"
     ],
     [
-     "Lo restituisco, e lo racconto per un mese.",
+     "I give it back, and talk about it for a month.",
      "paradiso"
     ],
     [
-     "Non me ne accorgo. Non me ne accorgo mai.",
+     "I don’t notice. I never notice.",
      "selva"
     ],
     [
-     "Dico che me ne dovevano di più.",
+     "I say they owed me more.",
      "malebolge"
     ]
    ]
   },
   {
-   "d": "Arriva l’autobus. È pieno.",
+   "d": "The bus arrives. It’s full.",
    "r": [
     [
-     "Aspetto il prossimo. Da martedì.",
+     "I wait for the next one. Since Tuesday.",
      "acheronte"
     ],
     [
-     "Salgo lo stesso: si stringono loro.",
+     "I get on anyway: they can squeeze up.",
      "gola"
     ],
     [
-     "Vado a piedi, e mi perdo.",
+     "I walk, and get lost.",
      "selva"
     ],
     [
-     "Resto alla fermata a leggere gli orari.",
+     "I stay at the stop and read the timetable.",
      "limbo"
     ]
    ]
   },
   {
-   "d": "Che cosa porti su un’isola deserta?",
+   "d": "What do you take to a desert island?",
    "r": [
     [
-     "La chitarra.",
+     "The guitar.",
      "paradiso"
     ],
     [
-     "L’ex.",
+     "My ex.",
      "lussuria"
     ],
     [
-     "La cassaforte.",
+     "The safe.",
      "avarizia"
     ],
     [
-     "Un ventilatore. Acceso.",
+     "A fan. Switched on.",
      "cocito"
     ],
     [
-     "Il remo. Almeno mi pagano.",
+     "The oar. At least I get paid.",
      "acheronte"
     ]
    ]
@@ -464,81 +465,81 @@ h1,h2,h3,.bo{font-family:Botto,Impact,sans-serif;font-weight:400;line-height:.92
  ],
  "esiti": {
   "paradiso": [
-   "Paradiso",
-   "Ti mandano su. Porta i tappi: l’arpa comincia alle otto.",
+   "Heaven",
+   "They’re sending you up. Bring earplugs: the harp starts at eight.",
    0
   ],
   "selva": [
-   "Selva oscura",
-   "Ti sei perso già alla seconda domanda. Una fiera viene a prenderti.",
+   "Dark Wood",
+   "You got lost at question two. A beast is coming to fetch you.",
    1
   ],
   "acheronte": [
-   "Acheronte",
-   "In coda. Il tuo numero è il 4.318. Adesso stanno servendo il 12.",
+   "Acheron",
+   "Join the queue. You are number 4,318. They are now serving number 12.",
    2
   ],
   "limbo": [
    "Limbo",
-   "Né di qua né di là. Ti daranno un libro e una sedia scomoda.",
+   "Neither here nor there. You’ll be given a book and an uncomfortable chair.",
    3
   ],
   "lussuria": [
-   "Lussuria",
-   "Vento forte, compagnia pessima. Copriti.",
+   "Lust",
+   "Strong wind, terrible company. Wrap up.",
    4
   ],
   "gola": [
-   "Gola",
-   "Ti aspettano a tavola. Il problema è che ti aspettano come secondo.",
+   "Gluttony",
+   "They’re expecting you at the table. The trouble is, as the main course.",
    5
   ],
   "avarizia": [
-   "Avarizia",
-   "Spingerai un masso. A rate, con gli interessi.",
+   "Greed",
+   "You’ll be pushing a boulder. In instalments, with interest.",
    6
   ],
   "dite": [
-   "Città di Dite",
-   "Zona calda, vicini caldissimi. Il citofono è rotto: l’hai rotto tu.",
+   "City of Dis",
+   "Hot area, hot-headed neighbours. The doorbell is broken: you broke it.",
    7
   ],
   "malebolge": [
    "Malebolge",
-   "Dieci bolge, un solo parcheggio. E ci hai già lasciato la macchina in doppia fila.",
+   "Ten ditches, one parking space. And you’ve already double-parked in it.",
    8
   ],
   "cocito": [
-   "Cocito",
-   "Ultimo piano, riscaldamento spento. Porta la maglia di lana.",
+   "Cocytus",
+   "Bottom floor, no heating. Bring a woolly jumper.",
    9
   ]
  },
  "frasi": {
-  "modulo": "Modulo 33/B",
-  "domanda": "Domanda",
-  "di": "di",
+  "modulo": "Form 33/B",
+  "domanda": "Question",
+  "di": "of",
   "giri": [
-   "La coda non gira: si è appena alzata per salutarti.",
-   "La coda gira una volta.",
-   "La coda gira {n} volte."
+   "The tail doesn’t move: it just stood up to wave you off.",
+   "The tail wraps round once.",
+   "The tail wraps round {n} times."
   ],
-  "timbro": "Timbrato",
-  "respinto": "Respinto",
-  "ricorso": "Faccio ricorso",
-  "manda": "Mandalo a un amico",
-  "copiato": "Copiato!",
-  "messaggio": "Minosse mi ha assegnato: {g}. E a te? "
+  "timbro": "Stamped",
+  "respinto": "Denied",
+  "ricorso": "I’m appealing",
+  "manda": "Send it to a friend",
+  "copiato": "Copied!",
+  "messaggio": "Minos has sent me to: {g}. What about you? "
  }
 }</script>
-<section id="tredi" class="ret" data-piano="Terza dimensione"><div><h2>And then it jumps off the page</h2><p>There’s a full 3D version too: a 360-degree forest, the storm, the climb up Lucifer and a Grand Prix with a sheep. Here the three pose for the poster; below, shots from the game.</p><div class="trio3"><figure><img src="home-posa-dante.webp" width="840" height="1050" alt="Dante in 3D, screaming with his hands on his cheeks, on one leg" loading="lazy"><figcaption>Dante, usually</figcaption></figure><figure><img src="home-posa-bea.webp" width="840" height="1050" alt="Beatrice in 3D, leaping through the clouds with her electric guitar" loading="lazy"><figcaption>Beatrice, freckles included</figcaption></figure><figure><img src="home-posa-virgilio.webp" width="840" height="1050" alt="Virgil in 3D, raising his lantern and looking elsewhere" loading="lazy"><figcaption>Virgil, thrilled</figcaption></figure></div><div class="cub"><img src="home-d2.webp" alt="The forest in 3D" loading="lazy"><img src="home-d9.webp" alt="The storm in 3D" loading="lazy"><img src="home-d14.webp" alt="The Grand Prix" loading="lazy"><img src="home-d12.webp" alt="Climbing Lucifer" loading="lazy"></div></div></section>
-<section id="gazzetta" class="sez ret" data-piano="Edicola"><div><div class="gio9"><h2>L’Eco dell’Inferno</h2><div class="tt"><span>Edizione della notte</span><span>Anno DCCXXVII</span><span>Meteo: sole pieno (piove)</span><span>Una copia: un’anima. Usata va bene.</span></div><div class="col3"><article><img src="home-30-cop.webp" width="1440" height="810" alt="I tre in stile Rubber hose, con le lettere del titolo che ballano" loading="lazy"><h3>Il titolo si alza e se ne va</h3><p>Nella versione 0.1.31 le lettere di «Dante Comedy World» hanno messo guanti e scarpe. «Erano settecento anni che stavamo in piedi sullo stesso posto», dichiara la O. La prima D, invece, vuole tornare a casa.</p></article><article><h3>Gigante visto da vicino: ha i lacci slacciati</h3><p>Adesso chi diventa enorme è disegnato per bene, in tutte e quattro le grafiche. Crescono anche le armi. Caronte chiede un supplemento.</p></article><article><h3>Via la plastica dai 16 bit</h3><p>Ombre e luci tutte nuove. Chi rimpiange quelli di prima li trova nelle opzioni, con la sua coperta.</p></article></div><div class="ann"><p><b>Vendesi</b>Arpa, usata settecento anni. Motivo: non ne posso più. Chiedere di Beatrice.</p><p><b>Cercasi</b>Guida turistica allegra. Virgilio, smettila di rispondere.</p><p><b>Smarrito</b>Diritta via. L’ultima volta era in mezzo al cammin.</p><p><b>Affittasi</b>Ghiaccio vista Lucifero. Silenzioso, tranne lui.</p></div></div></div></section>
+<section id="tredi" class="ret" data-piano="Third dimension"><div><h2>And then it jumps off the page</h2><p>There’s a full 3D version too: a 360-degree forest, the storm, the climb up Lucifer and a Grand Prix with a sheep. Here the three pose for the poster; below, shots from the game.</p><div class="trio3"><figure><img src="home-posa-dante.webp" width="840" height="1050" alt="Dante in 3D, screaming with his hands on his cheeks, on one leg" loading="lazy"><figcaption>Dante, usually</figcaption></figure><figure><img src="home-posa-bea.webp" width="840" height="1050" alt="Beatrice in 3D, leaping through the clouds with her electric guitar" loading="lazy"><figcaption>Beatrice, freckles included</figcaption></figure><figure><img src="home-posa-virgilio.webp" width="840" height="1050" alt="Virgil in 3D, raising his lantern and looking elsewhere" loading="lazy"><figcaption>Virgil, thrilled</figcaption></figure></div><div class="cub"><img src="home-d2.webp" alt="The forest in 3D" loading="lazy"><img src="home-d9.webp" alt="The storm in 3D" loading="lazy"><img src="home-d14.webp" alt="The Grand Prix" loading="lazy"><img src="home-d12.webp" alt="Climbing Lucifer" loading="lazy"></div></div></section>
+<section id="gazzetta" class="sez ret" data-piano="Newsstand"><div><div class="gio9"><h2>The Hell Echo</h2><div class="tt"><span>Night edition</span><span>Year DCCXXVII</span><span>Weather: full sun (it’s raining)</span><span>One copy: one soul. Second-hand is fine.</span></div><div class="col3"><article><img src="home-30-cop.webp" width="1440" height="810" alt="The three of them in Rubber hose style, with the title letters dancing" loading="lazy"><h3>Title gets up and walks away</h3><p>In version 0.1.31 the letters of “Dante Comedy World” have put on gloves and shoes. “We’d been standing on the same spot for seven hundred years,” says the O. The first D, however, would like to go home.</p></article><article><h3>Giant seen up close: his laces are undone</h3><p>Whoever becomes enormous is now properly drawn, in all four graphics modes. The weapons grow too. Charon wants a surcharge.</p></article><article><h3>No more plastic in the 16-bit</h3><p>Brand new light and shadow. If you miss the old ones, they’re in the options, with their blankie.</p></article></div><div class="ann"><p><b>For sale</b>Harp, seven hundred years of use. Reason: I can’t take it any more. Ask for Beatrice.</p><p><b>Help wanted</b>Cheerful tour guide. Virgil, stop applying.</p><p><b>Lost</b>Straight path. Last seen midway upon the journey.</p><p><b>To let</b>Ice with a view of Lucifer. Quiet, apart from him.</p></div></div></div></section>
 
-<section id="sportello" class="sez ret" data-piano="Reclami"><div><h2>Chieda a Virgilio</h2><p class="int">Risponde a tutto. Volentieri, no.</p><div class="spo"><img src="home-f-v-sportello.webp" alt="Virgilio dietro al banco informazioni, entusiasta come sempre" loading="lazy"><div><details><summary>Quanto costa?</summary><p>Niente. Ed è già troppo, per come gioca Dante.</p></details><details><summary>Ci gira il mio telefono?</summary><p>Sì. Se va a scatti: Opzioni, Schermo, 16 bit. Se va ancora a scatti, è Dante che trema.</p></details><details><summary>E sul computer?</summary><p>Dal browser, senza installare niente. Oppure con l’app per Windows, Linux e Mac. Attorno allo schermo c’è anche un cabinato, così sembra di aver speso dei soldi.</p></details><details><summary>Serve internet?</summary><p>Con l’app no. All’Inferno non c’è campo, e si sta benissimo.</p></details><details><summary>La partita si salva?</summary><p>Da sola. E con un codice di otto lettere la ritrova su un altro telefono. Se lo scriva: io non tengo a mente niente dal 19 avanti Cristo.</p></details><details><summary>Devo aver letto la Divina Commedia?</summary><p>No. Dante l’ha scritta, e guardi dove cade.</p></details><details><summary>Dante fainting davvero così spesso?</summary><p>Tengo il conto dal 1300. Ho finito i quaderni.</p></details><details><summary>Chi vince, alla fine?</summary><p>Il naso di Dante, di mezza lunghezza. Il resto lo scopre giocando.</p></details><details><summary>Posso parlare con un responsabile?</summary><p>Sono io. Sì, anche l’altro sono io.</p></details></div></div></div></section>
+<section id="sportello" class="sez ret" data-piano="Complaints"><div><h2>Ask Virgil</h2><p class="int">He answers everything. Gladly, no.</p><div class="spo"><img src="home-f-v-sportello.webp" alt="Virgil behind the information desk, as thrilled as ever" loading="lazy"><div><details><summary>How much is it?</summary><p>Nothing. Which is already too much, given how Dante plays.</p></details><details><summary>Will it run on my phone?</summary><p>Yes. If it stutters: Options, Display, 16-bit. If it still stutters, that’s Dante shaking.</p></details><details><summary>And on a computer?</summary><p>In the browser, with nothing to install. Or with the app for Windows, Linux and Mac. There’s even an arcade cabinet around the screen, so it looks like you spent money.</p></details><details><summary>Do I need the internet?</summary><p>Not with the app. There’s no signal in Hell, and it’s wonderful.</p></details><details><summary>Does it save my game?</summary><p>By itself. And with an eight-letter code you can pick it up on another phone. Write it down: I haven’t remembered a thing since 19 BC.</p></details><details><summary>Do I need to have read the Divine Comedy?</summary><p>No. Dante wrote it, and look where he falls.</p></details><details><summary>Does Dante really faint that often?</summary><p>I’ve been counting since 1300. I ran out of notebooks.</p></details><details><summary>Who wins, in the end?</summary><p>Dante’s nose, by half a length. You’ll find out the rest by playing.</p></details><details><summary>Can I speak to the manager?</summary><p>That’s me. Yes, the other one is me too.</p></details></div></div></div></section>
 
-<section id="biglietti" class="sez ret" data-piano="Stazione"><div><h2>Biglietti, prego</h2><p class="int">Solo andata. Gratis, e senza registrarsi: all’Inferno i nomi li hanno già.</p><div class="big"><a class="bi" href="scarica/apk" data-os="apk" data-mio="Questo è il tuo"><div class="si"><h3>Android</h3><p>Per il telefono e il tablet. Si installa e funziona anche in galleria.</p></div><div class="de">Telefono<small>scarica</small></div></a><a class="bi" href="scarica/windows" data-os="windows" data-mio="Questo è il tuo"><div class="si"><h3>Windows</h3><p>Con installazione. Il cabinato è compreso, i gettoni no.</p></div><div class="de">Computer<small>scarica</small></div></a><a class="bi" href="scarica/linux" data-os="linux" data-mio="Questo è il tuo"><div class="si"><h3>Linux</h3><p>AppImage: si rende eseguibile e si apre. Voi sapete come.</p></div><div class="de">Computer<small>scarica</small></div></a><a class="bi" href="scarica/mac" data-os="mac" data-mio="Questo è il tuo"><div class="si"><h3>Mac</h3><p>Per i Mac con chip Apple. La prima volta protesta: il permesso si dà in Impostazioni, Privacy e sicurezza.</p></div><div class="de">Computer<small>scarica</small></div></a></div><p class="alt4">Di fretta? <a href="game?lang=en">Gioca dal browser</a>, senza scaricare niente. Mac con chip Intel, .deb, .rpm e versione portatile stanno fra <a href="https://github.com/Adonis4Uit/dante-comedy-world/releases/latest">tutti i file</a>.</p></div></section>
+<section id="biglietti" class="sez ret" data-piano="Station"><div><h2>Tickets, please</h2><p class="int">One way only. Free, and no sign-up: Hell already has everyone’s name.</p><div class="big"><a class="bi" href="scarica/apk" data-os="apk" data-mio="This one’s yours"><div class="si"><h3>Android</h3><p>For phones and tablets. Install it and it works in tunnels too.</p></div><div class="de">Phone<small>download</small></div></a><a class="bi" href="scarica/windows" data-os="windows" data-mio="This one’s yours"><div class="si"><h3>Windows</h3><p>With an installer. Cabinet included, coins not.</p></div><div class="de">Computer<small>download</small></div></a><a class="bi" href="scarica/linux" data-os="linux" data-mio="This one’s yours"><div class="si"><h3>Linux</h3><p>AppImage: make it executable and open it. You lot know how.</p></div><div class="de">Computer<small>download</small></div></a><a class="bi" href="scarica/mac" data-os="mac" data-mio="This one’s yours"><div class="si"><h3>Mac</h3><p>For Macs with Apple chips. It complains the first time: allow it in Settings, Privacy & Security.</p></div><div class="de">Computer<small>download</small></div></a></div><p class="alt4">In a hurry? <a href="game?lang=en">Play in the browser</a>, with nothing to download. Intel Macs, .deb, .rpm and the portable version are among <a href="https://github.com/Adonis4Uit/dante-comedy-world/releases/latest">all the files</a>.</p></div></section>
 </main>
-<footer id="fine" data-piano="Uscita"><div class="notte"><div class="pol"></div><div class="cielo"><div id="naso"><img src="home-f-costellazione.webp" width="940" height="918" alt="A constellation shaped like Dante: the biggest star is the tip of his nose" loading="lazy"></div><h2>And so we came out</h2></div><picture><source media="(max-aspect-ratio:1/1)" srcset="home-f-firenze-alto2.webp" width="1080" height="1697"><img class="loro" src="home-f-firenze2.webp" width="1920" height="1086" alt="The three of them, sitting on the edge of a manhole, looking at the stars above Florence" loading="lazy"></picture></div><div class="giu"><div class="tas2"><a class="b" href="game?lang=en">Play now</a><a class="b due" href="#biglietti">Get the app</a></div><nav aria-label="Other pages"><a href="manual-en">Manual and strategy guide</a><a href="presentazione.html">The whole game, slowly (in Italian)</a><a href="libretto.html">Booklet (in Italian)</a><a href="oldhome2">La home di prima</a><span style="min-height:44px;display:inline-flex;align-items:center">A game by AdoniS4U</span></nav></div></footer>
+<footer id="fine" data-piano="Exit"><div class="notte"><div class="pol"></div><div class="cielo"><div id="naso"><img src="home-f-costellazione.webp" width="940" height="918" alt="A constellation shaped like Dante: the biggest star is the tip of his nose" loading="lazy"></div><h2>And so we came out</h2></div><picture><source media="(max-aspect-ratio:1/1)" srcset="home-f-firenze-alto2.webp" width="1080" height="1697"><img class="loro" src="home-f-firenze2.webp" width="1920" height="1086" alt="The three of them, sitting on the edge of a manhole, looking at the stars above Florence" loading="lazy"></picture></div><div class="giu"><div class="tas2"><a class="b" href="game?lang=en">Play now</a><a class="b due" href="#biglietti">Get the app</a></div><nav aria-label="Other pages"><a href="manual-en">Manual and strategy guide</a><a href="presentation">The whole game, slowly (in Italian)</a><a href="booklet">Booklet (in Italian)</a><a href="oldhome2-en">The previous home page</a><span style="min-height:44px;display:inline-flex;align-items:center">A game by AdoniS4U</span></nav></div></footer>
 <script>
 const $ = s => document.querySelector(s), TT = s => [...document.querySelectorAll(s)], D = document, calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, lim = (v, a, b) => Math.max(a, Math.min(b, v)), DT9 = n => JSON.parse(D.getElementById('dati-' + n).textContent);
 // rumori scritti, e una chitarra vera (fatta qui, niente file)
@@ -554,7 +555,8 @@ for (const s of TT('.bordo')) s.firstElementChild.setAttribute('d', s.dataset.v 
 const occhio = new IntersectionObserver(L => { for (const e of L) if (e.isIntersecting) { e.target.classList.add('su'); occhio.unobserve(e.target); } }, { threshold: .28 });
 // i gironi, con la lente
 const GIRI = DT9('gironi');
-$('#tg').innerHTML = GIRI.map(g => `<div class="vi c${g[4]}"><div class="q"><img src="home-${g[0]}.webp" alt="" loading="lazy"><img class="otto" src="home-8-${g[0]}.webp" alt="" loading="lazy"></div><div class="len"></div><img class="boss" src="home-b-${g[3]}.webp" alt="" loading="lazy"><div class="tar"><h3>${g[1]}</h3><p>${g[2]}</p></div></div>`).join('');
+$('#tg').innerHTML = GIRI.map(g => `<div class="vi c${g[4]}"><div class="q"><img src="home-c2-${g[0]}.webp" alt="" loading="lazy"><img class="otto sot" src="home-8-${g[0]}.webp" alt="" loading="lazy"><img class="gom sot" src="home-c3-${g[0]}.webp" alt="" loading="lazy"></div><div class="len"></div><img class="boss" src="home-b-${g[3]}.webp" alt="" loading="lazy"><div class="tar"><h3>${g[1]}</h3><p>${g[2]}</p></div></div>`).join('');
+for (const b of TT('.lenti .b')) b.onclick = () => { $('#giri').dataset.l = b.dataset.l; for (const q of TT('.lenti .b')) q.setAttribute('aria-pressed', q === b); };
 { const Z = TT('#giri .vi').map((e, i) => ({ e, i, x: .35, y: .4, r: 0, a: 0, vis: false })); for (const z of Z) { const m = v => { const r = z.e.getBoundingClientRect(); z.px = (v.clientX - r.left) / r.width; z.py = (v.clientY - r.top) / r.height; z.a = performance.now(); }; z.e.addEventListener('pointermove', m); z.e.addEventListener('pointerdown', m); new IntersectionObserver(q => { z.vis = q[0].isIntersecting; }).observe(z.e); }
   const passo = t => { for (const z of Z) if (z.vis) { const mio = t - z.a < 1800, X = mio ? z.px : .42 + Math.sin(t / 1700 + z.i) * .3, Y = mio ? z.py : .4 + Math.sin(t / 1250 + z.i * 2) * .22, w = z.e.clientWidth; z.x += (X - z.x) * (mio ? .3 : .05); z.y += (Y - z.y) * (mio ? .3 : .05); z.r += ((z.e.classList.contains('su') ? Math.min(150, w * .17) : 0) - z.r) * .1; z.e.style.setProperty('--x', z.x * 100 + '%'); z.e.style.setProperty('--y', z.y * 100 + '%'); z.e.style.setProperty('--l', z.r + 'px'); } requestAnimationFrame(passo); }; requestAnimationFrame(passo); }
 TT('.vi').forEach(e => occhio.observe(e));
@@ -590,16 +592,16 @@ if (SP) { const G = $('#gio'), cv = G.querySelector('canvas'), g = cv.getContext
 const DT = n => { try { return JSON.parse($('#dati-' + n).textContent); } catch (e) { return null; } }, pesca = L => L[Math.random() * L.length | 0], sel = (s, e) => e.querySelector(s), ric = { get: k => { try { return JSON.parse(localStorage.getItem('dcw-casa') || '{}')[k]; } catch (e) { return null; } }, set: (k, v) => { try { const o = JSON.parse(localStorage.getItem('dcw-casa') || '{}'); o[k] = v; localStorage.setItem('dcw-casa', JSON.stringify(o)); } catch (e) { /* niente ricordi */ } } };
 // chi chiama di sotto: uno dei tre, a caso, dice che si scende
 { const R = $('#ric'), T = DT('richiamo'), c = $('#cop'), topo = matchMedia('(hover:hover) and (pointer:fine)').matches; let t = 0, n = 0, prima = '';
-  const via = () => { R.classList.remove('su'); c.classList.remove('chiama'); }, su = () => { if (scrollY > innerHeight * .25) return; let k; do k = pesca(['d', 'b', 'v']); while (k === prima); prima = k; const L = n++ ? T.fermo : topo ? T.ruota : T.dito; { const m = sel('img', R); m.src = `home-f-${k}-giu.webp`; m.style.setProperty('--gg', { d: .187, v: .155, b: .13 }[k]); } sel('em', R).textContent = pesca(L[k]); R.classList.add('su'); c.classList.add('chiama'); requestAnimationFrame(() => c.style.setProperty('--ric', sel('span', R).offsetHeight + sel('img', R).offsetHeight * .8 + 'px')); if (k === 'b' && ac) accordo(n); clearTimeout(t); t = setTimeout(() => { via(); t = setTimeout(su, 2600); }, 9000); };
+  const via = () => { R.classList.remove('su'); c.classList.remove('chiama'); }, su = () => { if (scrollY > innerHeight * .25) return; let k; do k = pesca(['d', 'b', 'v']); while (k === prima); prima = k; const L = n++ ? T.fermo : topo ? T.ruota : T.dito; { const m = sel('img', R); m.src = `home-f-${k}-giu.webp`; sel('button', R).style.setProperty('--gg', { d: .187, v: .155, b: .13 }[k]); } sel('em', R).textContent = pesca(L[k]); R.classList.add('su'); c.classList.add('chiama'); requestAnimationFrame(() => c.style.setProperty('--ric', sel('span', R).offsetHeight + sel('img', R).offsetHeight * .8 + 'px')); if (k === 'b' && ac) accordo(n); clearTimeout(t); t = setTimeout(() => { via(); t = setTimeout(su, 2600); }, 9000); };
   for (const k of 'dbv') new Image().src = `home-f-${k}-giu.webp`; t = setTimeout(su, 2100); sel('button', R).onclick = () => { via(); clearTimeout(t); scrollTo({ top: c.offsetHeight - innerHeight * .55, behavior: calmo ? 'auto' : 'smooth' }); }; addEventListener('scroll', () => { if (scrollY > 60) { via(); clearTimeout(t); t = setTimeout(su, 7000); } }, { passive: true }); }
 // l'ascensore: dice a che piano sei
-{ const A = $('#asc'), S = TT('[data-piano]'), d = sel('div', A), e = sel('span', A); let ora = -1, t = 0; const v = () => { const H = D.documentElement.scrollHeight - innerHeight, k = lim(scrollY / H, 0, 1); A.classList.toggle('si', scrollY > innerHeight * .9); const y = k * (A.clientHeight - 40); d.style.transform = `translateY(${y}px)`; e.style.top = y + 2 + 'px'; let q = 0; S.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .55) q = i; }); if (q !== ora) { ora = q; e.textContent = (q ? '−' + q + '  ' : '') + S[q].dataset.piano; e.classList.add('si'); clearTimeout(t); t = setTimeout(() => e.classList.remove('si'), 1700); } }; v(); addEventListener('scroll', v, { passive: true }); addEventListener('resize', v); }
+{ const A = $('#asc'), S = TT('[data-piano]'), d = sel('div', A), e = sel('span', A); let ora = -1, t = 0, u = 0; const v = () => { const H = D.documentElement.scrollHeight - innerHeight, k = lim(scrollY / H, 0, 1); A.classList.toggle('si', scrollY > innerHeight * .9); clearTimeout(u); u = setTimeout(() => A.classList.remove('si'), 1500); const y = k * (A.clientHeight - 40); d.style.transform = `translateY(${y}px)`; e.style.top = y + 2 + 'px'; let q = 0; S.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .55) q = i; }); if (q !== ora) { ora = q; e.textContent = (q ? '−' + q + '  ' : '') + S[q].dataset.piano; e.classList.add('si'); clearTimeout(t); t = setTimeout(() => e.classList.remove('si'), 1700); } }; v(); addEventListener('scroll', v, { passive: true }); addEventListener('resize', v); }
 // fallo svenire: il conto del mondo sta sul sito, a gruppi, senza sapere chi è stato
 { const b = $('.dsv'), L = DT('svenimenti'), x = $('#nsv'), m = $('#nmo'), f = v => v.toLocaleString(D.documentElement.lang); let mio = ric.get('svenimenti') || 0, mondo = null, pacco = 0, i = Math.random() * L.length | 0, fermo = 0; x.textContent = f(mio);
   const chiedi = (n, k) => fetch('api/svenimenti', n ? { method: 'POST', headers: { 'content-type': 'application/json', 'x-dante': '1' }, body: JSON.stringify({ n }), keepalive: !!k } : {}).then(r => r.ok ? r.json() : Promise.reject()).then(o => { mondo = o.tot + pacco; m.textContent = f(mondo); }).catch(() => { if (mondo === null) m.parentNode.hidden = true; }); let visto = 0; new IntersectionObserver(q => { if (q[0].isIntersecting && !visto) { visto = 1; chiedi(); } }).observe(b); const manda = k => { if (pacco) { const n = pacco; pacco = 0; chiedi(Math.min(n, 30), k); } }; setInterval(manda, 4000); addEventListener('pagehide', () => manda(1));
   b.onclick = () => { if (fermo) return; fermo = 1; b.classList.remove('giu'); void b.offsetWidth; b.classList.add('giu'); mio++; pacco++; ric.set('svenimenti', mio); x.textContent = f(mio); if (mondo !== null) m.textContent = f(++mondo); $('#tsv').textContent = L[i++ % L.length]; try { ac = ac || new (window.AudioContext || webkitAudioContext)(); ac.resume(); } catch (e) { /* muto */ } bip(520, 130, .5, 'triangle', .09); setTimeout(() => { bip(90, 40, .16, 'square', .11); rumore(b, pesca(['Thud!', 'Patapum!', 'Sbam!', 'Ohh…']), 6); }, 430); setTimeout(() => { b.classList.remove('giu'); fermo = 0; }, 1150); }; }
 // la manopola dei secoli
-{ const V = $('.vet'), P = $('.pom'), E = DT('epoche'), I = TT('.vet img'), t = sel('.dia', $('#quattro')), G = [-120, -40, 40, 120]; let ora = -1; const B = E.map((e, i) => { const b = D.createElement('button'), a = (G[i] - 90) * Math.PI / 180; b.textContent = e.n; b.style.left = 50 + Math.cos(a) * 52 + '%'; b.style.top = 50 + Math.sin(a) * 50 + '%'; b.onclick = () => metti(i, 1); P.append(b); return b; });
+{ const V = $('.vet'), P = $('.pom'), E = DT('epoche'), I = TT('.vet img'), t = sel('.dia', $('#quattro')), G = [-120, -40, 40, 120]; let ora = -1; const B = E.map((e, i) => { const b = D.createElement('button'), a = (G[i] - 90) * Math.PI / 180; b.textContent = e.n; b.style.left = 50 + Math.cos(a) * 74 + '%'; b.style.top = 50 + Math.sin(a) * 64 + '%'; b.onclick = () => metti(i, 1); P.append(b); return b; });
   const metti = (i, s) => { if (i === ora) return; ora = i; I.forEach((m, k) => m.classList.toggle('si', k === i)); B.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); P.style.setProperty('--an', G[i] + 'deg'); V.classList.toggle('px', i < 2); t.textContent = E[i].t; if (s) { V.classList.remove('scatta'); void V.offsetWidth; V.classList.add('scatta'); try { ac = ac || new (window.AudioContext || webkitAudioContext)(); ac.resume(); } catch (e) { /* muto */ } bip(180 + i * 90, 90, .07, 'square', .08); rumore(P, 'Clac!', 8); } }; metti(0);
   let giu = 0; const da = e => { const r = P.getBoundingClientRect(), a = Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180 / Math.PI; let k = 0; G.forEach((g, i) => { if (Math.abs(g - a) < Math.abs(G[k] - a)) k = i; }); metti(k, 1); }; P.addEventListener('pointerdown', e => { if (e.target.tagName === 'BUTTON') return; giu = 1; P.setPointerCapture(e.pointerId); da(e); }); P.addEventListener('pointermove', e => { if (giu) da(e); }); P.addEventListener('pointerup', () => { giu = 0; }); P.addEventListener('pointercancel', () => { giu = 0; }); V.onclick = () => metti((ora + 1) % 4, 1); V.style.cursor = 'pointer'; }
 // la chitarra: corde pizzicate vere, calcolate qui
@@ -615,7 +617,7 @@ for (const m of TT('.man')) m.onclick = () => m.classList.toggle('gir');
 // lo sportello di Minosse
 { const M = $('.mod'), Q = DT('girone'), F = Q.frasi, h = s => String(s).replace(/[<>&"]/g, c => `&#${c.charCodeAt(0)};`); let i = 0, P = {}, ric9 = 0; const conta = v => { P[v] = (P[v] || 0) + 1; }, mescola = L => L.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
   const domanda = () => { const q = Q.domande[i]; M.innerHTML = `<div class="tp"><span>${h(F.modulo)}</span><span>${h(F.domanda)} ${i + 1} ${h(F.di)} ${Q.domande.length}</span></div><h3>${h(q.d)}</h3>` + mescola(q.r).map(r => `<button class="ris" data-v="${h(r[1])}">${h(r[0])}</button>`).join(''); for (const b of M.querySelectorAll('.ris')) b.onclick = () => { conta(b.dataset.v); bip(300, 200, .06); i++; if (i < Q.domande.length) domanda(); else esito(); }; };
-  const esito = () => { const m = Math.max(...Object.values(P)), k = pesca(Object.keys(P).filter(v => P[v] === m)), e = Q.esiti[k], n = e[2], g = n ? n === 1 ? F.giri[1] : F.giri[2].replace('{n}', n) : F.giri[0]; M.innerHTML = `<div class="tp"><span>${h(F.modulo)}</span><span>${h(g)}</span></div><h3>${h(e[0])}</h3><img class="esi" src="home-${k}.webp" alt=""><p>${h(e[1])}</p><div class="tim">${h(ric9 ? F.respinto : F.timbro)}</div><div class="az"><button class="b">${h(F.manda)}</button><button class="b due">${h(F.ricorso)}</button></div>`; bip(110, 50, .2, 'square', .12); const [a, b] = M.querySelectorAll('.az .b'); a.onclick = async () => { const t = F.messaggio.replace('{g}', e[0].toUpperCase()), u = location.href.split('#')[0] + '#ufficio'; try { if (navigator.share) await navigator.share({ text: t, url: u }); else { await navigator.clipboard.writeText(t + u); a.textContent = F.copiato; } } catch (x) { /* ci ha ripensato */ } }; b.onclick = () => { ric9 = 1; i = 0; P = {}; domanda(); }; }; domanda(); }
+  const esito = () => { const m = Math.max(...Object.values(P)), k = pesca(Object.keys(P).filter(v => P[v] === m)), e = Q.esiti[k], n = e[2], g = n ? n === 1 ? F.giri[1] : F.giri[2].replace('{n}', n) : F.giri[0]; M.innerHTML = `<div class="tp"><span>${h(F.modulo)}</span><span>${h(g)}</span></div><h3>${h(e[0])}</h3><img class="esi" src="home-c2-${k}.webp" alt=""><p>${h(e[1])}</p><div class="tim">${h(ric9 ? F.respinto : F.timbro)}</div><div class="az"><button class="b">${h(F.manda)}</button><button class="b due">${h(F.ricorso)}</button></div>`; bip(110, 50, .2, 'square', .12); const [a, b] = M.querySelectorAll('.az .b'); a.onclick = async () => { const t = F.messaggio.replace('{g}', e[0].toUpperCase()), u = location.href.split('#')[0] + '#ufficio'; try { if (navigator.share) await navigator.share({ text: t, url: u }); else { await navigator.clipboard.writeText(t + u); a.textContent = F.copiato; } } catch (x) { /* ci ha ripensato */ } }; b.onclick = () => { ric9 = 1; i = 0; P = {}; domanda(); }; }; domanda(); }
 // il tuo biglietto
 { const u = navigator.userAgent, k = /Android/i.test(u) ? 'apk' : /Windows/i.test(u) ? 'windows' : /Macintosh/i.test(u) && !('ontouchend' in D) ? 'mac' : /Linux/i.test(u) ? 'linux' : ''; const b = k && $(`.bi[data-os="${k}"]`); if (b) { b.classList.add('mio'); b.parentNode.prepend(b); } }
 // i gatti: sette, nascosti male

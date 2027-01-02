@@ -1,5 +1,5 @@
 """La home in inglese: python3 tools/guida/inglese.py fa sito/home-en.html da sito/home.html. Se la home italiana cambia, qui si ferma e dice quale riga non trova più o quale testo è rimasto senza inglese."""
-import re, os, sys
+import re, os, sys, json
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 COPPIE = '''
 E poi si balla|And then everybody dances
@@ -54,7 +54,6 @@ Combatte a parole, letteralmente: tira rime, terzine e qualche insulto in volgar
 Santa in fuga. Chitarra sempre elettrica, doppio salto, aureola che torna indietro. Del Paradiso non le manca niente.|Saint on the run. Guitar always electric, double jump, a halo that comes back. She misses nothing about Heaven.
 Guida turistica dal 19 avanti Cristo. Fa luce dove è buio, plana con la toga e non ride mai. Una volta, forse.|Tour guide since 19 BC. He lights up the dark, glides in his toga and never laughs. Maybe once.
 Dieci piani, tutti in discesa|Ten floors, all going down
-Passa la lente sulle vignette: sotto c’è il gioco com’era a 8 bit.|Move the magnifying glass over the panels: underneath is the game as it was in 8-bit.
 E poi esce dalla pagina|And then it jumps off the page
 C’è anche tutto in 3D: la selva a 360 gradi, la bufera, la scalata di Lucifero e un Gran Premio con la pecora. Qui i tre posano per la locandina; sotto, le foto del gioco.|There’s a full 3D version too: a 360-degree forest, the storm, the climb up Lucifer and a Grand Prix with a sheep. Here the three pose for the poster; below, shots from the game.
 Dante in 3D urla con le mani sulle guance, su una gamba sola|Dante in 3D, screaming with his hands on his cheeks, on one leg
@@ -89,14 +88,6 @@ Ghiaccio. In fondo qualcuno prova il microfono.|Ice. Down at the bottom, someone
 È il tuo record. Tocca per rifare|It’s your record. Tap to try again
 Il tuo record è ${rec}. Tocca per rifare|Your record is ${rec}. Tap to try again
 Tocca per ricominciare|Tap to carry on
-'Selva oscura'|'Dark forest'
-'Città di Dite'|'City of Dis'
-'Paradiso', '|'Heaven', '
-'Acheronte', '|'Acheron', '
-'Lussuria', '|'Lust', '
-'Gola', '|'Gluttony', '
-'Avarizia', '|'Greed', '
-'Cocito', '|'Cocytus', '
 >Il film<|>The film<
 >Corri, Dante<|>Run, Dante<
 >Pronti?<|>Ready?<
@@ -111,10 +102,23 @@ home-film.mp4|home-film-en.mp4
 '''.strip('\n').split('\n')
 def fai():
     s = open(R + '/sito/home.html').read(); male = []
+    # i testi nuovi (0.1.31) stanno in lingue/casa-en.json e si cambiano interi: nei blocchi di dati, fra un'etichetta e l'altra, e negli attributi
+    N = json.load(open(R + '/lingue/casa-en.json')); usati = set()
+    def uno(x):
+        k = x.strip()
+        if k in N: usati.add(k); return x.replace(k, N[k])
+        return x
+    def giu(o): return uno(o) if isinstance(o, str) else {k: giu(v) for k, v in o.items()} if isinstance(o, dict) else [giu(v) for v in o] if isinstance(o, list) else o
+    B = []
+    def blocco(m): B.append(m[1] + json.dumps(giu(json.loads(m[2])), ensure_ascii=False, indent=1) + '</script>'); return f'\x00{len(B) - 1}\x00'
+    s = re.sub(r'(<script type="application/json"[^>]*>)(.*?)</script>', blocco, s, flags=re.S); i = s.index('<body'); j = s.rindex('<script>'); c = s[i:j]
+    c = re.sub(r'>([^<\x00]+)<', lambda m: '>' + uno(m[1]) + '<', c); c = re.sub(r'\b(alt|aria-label|data-piano|data-mio)="([^"]+)"', lambda m: f'{m[1]}="{uno(m[2])}"', c); s = s[:i] + c + s[j:]; s = re.sub(r'\x00(\d+)\x00', lambda m: B[int(m[1])], s)
     for c in COPPIE:
         a, b = c.split('|', 1)
         if a not in s: male.append(a)
         s = s.replace(a, b)
+    male += [k for k in N if k not in usati]
+    s = s.replace('href="presentazione.html"', 'href="presentation"').replace('href="libretto.html"', 'href="booklet"').replace('href="oldhome2"', 'href="oldhome2-en"').replace('href="game"', 'href="game?lang=en"') if 'href="game?lang=en"' not in s else s.replace('href="presentazione.html"', 'href="presentation"').replace('href="libretto.html"', 'href="booklet"').replace('href="oldhome2"', 'href="oldhome2-en"')
     s = s.replace('<a class="lin" href="en" hreflang="en" lang="en">English</a>', '<a class="lin" href="./" hreflang="it" lang="it">Italiano</a>')
     t = re.sub(r'<style.*?</style>|/\*.*?\*/|//[^\n]*', '', s, flags=re.S); resti = sorted(set(re.findall(r'[^<>"\'`]*\b(?:della|nella|sono|perché|tocca|con la|del|gli|che|una|più|quindi|senza|è)\b[^<>"\'`]*', t, re.I)))
     return s, male, [r.strip() for r in resti if len(r.strip()) > 3]
