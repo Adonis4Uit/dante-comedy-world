@@ -3,7 +3,6 @@
 // Si disegna una volta sola a 4 punti per punto e da lì si ricavano 16 e 8 bit: stesso personaggio in ogni grafica.
 import { superG, sedici, ombreggia, mettiEroe, dimentica, clamp, hasFrame, cartone, fine9 } from './core.js';
 import { tingi29, lettera29 } from './tinte.js';
-import { danteCambiato34 } from './pacchi.js';
 
 // [codice, nome, pelle chiara, pelle in ombra, capelli chiari, capelli in ombra]: i colori di serie di ogni testa. Il corpo prende la pelle della testa.
 export const TESTE24 = [['', 'LA SUA'], ['dante', 'DANTE', '#f0b48c', '#b06a44', '#5a3418', '#2c160a'], ['spettinato', 'DANTE SPETTINATO', '#f0b48c', '#b06a44', '#7a4a24', '#3a200e'], ['bea', 'BEATRICE', '#f8c4a0', '#c07a54', '#fcd048', '#b8741c'], ['virgilio', 'VIRGILIO', '#e8b088', '#a8683f', '#b8b8c0', '#62626e'], ['ragazza', 'RAGAZZA', '#f4bc94', '#b87048', '#a83c1c', '#54180c'], ['ragazzo', 'RAGAZZO', '#ecb084', '#a86840', '#e0a040', '#8c5418'], ['riccia', 'RICCIOLINA', '#c88858', '#7c4826', '#4a2814', '#20100a'], ['afro', 'AFRO', '#8c5834', '#4c2a16', '#34221c', '#140c0a'], ['punk', 'PUNK', '#f0c0a4', '#b0785c', '#f060b8', '#94246c'], ['principessa', 'PRINCIPESSA', '#f8c8a8', '#c0805c', '#e07828', '#8a3c10'], ['nonna', 'NONNA', '#f0bca0', '#b47858', '#d8d8e0', '#84848e'], ['saggio', 'VECCHIO SAGGIO', '#e0a880', '#a06844', '#f0f0f4', '#96969e'], ['cavaliere', 'CAVALIERE', '#e4a474', '#9c6038', '#8c4c20', '#46220c'],
@@ -66,7 +65,7 @@ export class Manichino {
   constructor(w, a) { this.w = w; this.a = a; this.p = {}; }
   get testa() { return this.a.testa || this.w; }
   rampe(netta) {
-    const a = this.a, T = TESTE24.find(q => q[0] === this.testa) || TESTE24.find(q => q[0] === this.w), Q9 = PZ.colT && PZ.colT[PZ.colT[this.testa] ? this.testa : this.w], D = PZ.col ? PZ.col[this.w].slice(1) : DISERIE[this.w], V = this.tunica && !a.veste ? this.tunica : VESTI24[a.veste] && a.veste ? VESTI24[a.veste].slice(1) : D[0], S = SCARPE24[a.scarpe] && a.scarpe ? SCARPE24[a.scarpe].slice(1) : D[1], P = a.pelle ? PELLI24[a.pelle].slice(1) : Q9 && Q9[0] || [T[2], T[3]], C = a.capelli ? CAPELLI24[a.capelli].slice(1) : Q9 && Q9[2] || [T[4], T[5]], r = q => rampa24(q[0], q[1], netta);
+    const a = this.a, T = TESTE24.find(q => q[0] === this.testa) || TESTE24.find(q => q[0] === this.w), Q9 = PZ.colT && PZ.colT[PZ.colT[this.testa] ? this.testa : this.w], D = PZ.col ? PZ.col[this.w].slice(1) : DISERIE[this.w], V = VESTI24[a.veste] && a.veste ? VESTI24[a.veste].slice(1) : D[0], S = SCARPE24[a.scarpe] && a.scarpe ? SCARPE24[a.scarpe].slice(1) : D[1], P = a.pelle ? PELLI24[a.pelle].slice(1) : Q9 && Q9[0] || [T[2], T[3]], C = a.capelli ? CAPELLI24[a.capelli].slice(1) : Q9 && Q9[2] || [T[4], T[5]], r = q => rampa24(q[0], q[1], netta);
     return { corpo: [r(P), r(V), r(S)], testa: [r(P), r(Q9 && Q9[1] && !a.veste ? Q9[1] : V), r(C)], P };
   }
   tinte(netta) { const k = netta ? 'rn' : 'rl'; return this[k] || (this[k] = this.rampe(netta)); }
@@ -168,7 +167,7 @@ function disegna30(m, n) {
     const L = Math.max(pl, B.l), T = Math.max(pt, B.t), c = document.createElement('canvas'); c.width = Math.max(L - pl + p.c.width, L - B.l + B.c.width); c.height = Math.max(T - pt + p.c.height, T - B.t + B.c.height); if (w === 'bea' && m.a.cappello) senzaAureola30(B.c, B, k); const q = c.getContext('2d'); q.drawImage(B.c, L - B.l, T - B.t); q.drawImage(p.c, L - pl, T - pt); return esce(c, L, T, B.z);
   });
 }
-const disegna24 = (m, n, ep) => { if (soloTinte29(m.w, m.a)) return tinto29(m, /^volto/.test(n) ? 'ritratti/' + m.w + n.slice(5) : m.w + '/' + n); return ep < 32 && !/^volto/.test(n) && vero29(m, n, ep) || inEpoca(m, n, ep); };
+const disegna24 = (m, n, ep) => { if (soloTinte29(m.w, m.a)) return tinto29(m, n.startsWith('senza/') ? n : /^volto/.test(n) ? 'ritratti/' + m.w + n.slice(5) : m.w + '/' + n); return ep < 32 && !/^volto/.test(n) && vero29(m, n, ep) || inEpoca(m, n, ep); };
 
 // ---------- chi è su misura adesso ----------
 const vivi24 = {}; let codaP = [];
@@ -186,18 +185,10 @@ export async function indossa(L) {
   codaP = []; const tutte = new Set(); for (const w in vivi24) if (vivi24[w].solo) for (const n of PRIME24) codaP.push([w, n]); else for (const n of [...PRIME24, ...Object.keys(PZ.pose).filter(k => k.startsWith(w + '/')).map(k => k.split('/')[1]), 'volto1', 'volto2', 'volto3']) if ((/^volto/.test(n) || PZ.pose[w + '/' + n]) && !tutte.has(w + '/' + n)) { tutte.add(w + '/' + n); codaP.push([w, n]); } return true;
 }
 const epocaOra = () => superG() ? 32 : sedici() ? 16 : 8;
-function prendi24(w, n, ep) { const v = vivi24[w]; if (!v || !v.solo && !aperti24(w)) return null; if (ep === 32 && cartone() && !v.solo) { if (aperti30(w)) { const F = v.F[30]; return F[n] === undefined ? (F[n] = disegna30(v.m, n)) : F[n]; } if (!v.a30) { v.a30 = 1; carica30(w).then(ok => { if (ok) dimentica(w); }); } } const F = v.F[ep]; if (F[n] === undefined) F[n] = v.solo && !hasFrame(/^volto/.test(n) ? 'ritratti/' + w + n.slice(5) : w + '/' + n) ? null : disegna24(v.m, n, ep); return F[n]; }
-mettiEroe((k, ep) => { const r = /^ritratti\/(dante|bea|virgilio)(\d+)$/.exec(k); if (r) return vivi24[r[1]] ? prendi24(r[1], 'volto' + r[2], ep) : null; const i = k.indexOf('/'); if (i < 0) return null; const w = k.slice(0, i); return vivi24[w] && (vivi24[w].solo || PZ && PZ.pose[k]) ? prendi24(w, k.slice(i + 1), ep) : null; });
+function prendi24(w, n, ep) { const v = vivi24[w]; if (!v || !v.solo && !aperti24(w)) return null; if (ep === 32 && cartone() && !v.solo) { if (aperti30(w)) { const F = v.F[30]; return F[n] === undefined ? (F[n] = disegna30(v.m, n)) : F[n]; } if (!v.a30) { v.a30 = 1; carica30(w).then(ok => { if (ok) dimentica(w); }); } } const F = v.F[ep]; if (F[n] === undefined) F[n] = v.solo && !hasFrame(n.startsWith('senza/') ? n : /^volto/.test(n) ? 'ritratti/' + w + n.slice(5) : w + '/' + n) ? null : disegna24(v.m, n, ep); return F[n]; }
+mettiEroe((k, ep) => { const r = /^ritratti\/(dante|bea|virgilio)(\d+)$/.exec(k); if (r) return vivi24[r[1]] ? prendi24(r[1], 'volto' + r[2], ep) : null; const i = k.indexOf('/'); if (i < 0) return null; if (k.startsWith('senza/')) return vivi24.dante && vivi24.dante.solo ? prendi24('dante', k, ep) : null; const w = k.slice(0, i); return vivi24[w] && (vivi24[w].solo || PZ && PZ.pose[k]) ? prendi24(w, k.slice(i + 1), ep) : null; });
 // Le pose si preparano una alla volta fra un fotogramma e l'altro: quando servono sono già pronte.
 export function preparaPose(ms) { if (!codaP.length || ms > 21) return; const t0 = performance.now(); while (codaP.length && performance.now() - t0 < 5) { const [w, n] = codaP.shift(); prendi24(w, n, epocaOra()); } }
-// Dante ha perso cappuccio e alloro (0.1.33): sotto aveva i capelli in disordine, e il naso resta il suo. A 8 bit cambiano solo i colori in cima, come sempre. Finché i pezzi non sono arrivati torna niente, e si usa il disegno col cappuccio.
-const spett34 = { F: {}, via: 0, k: '' };
-export function spettinato34(f) {
-  const ep = epocaOra(), c9 = ep === 32 && cartone(), v = vivi24.dante; if (ep === 8 || !f.startsWith('dante/') || danteCambiato34(f) || v && !v.solo) return null;
-  if (!aperti24('dante') || c9 && !aperti30('dante')) { if (!spett34.via) { spett34.via = 1; caricaPezzi('dante').then(() => { spett34.via = aperti24('dante') && (!c9 || aperti30('dante')) ? 0 : 2; }); } return null; }
-  const a = v ? v.m.a : {}, fi = firma24(a), n = f.slice(6), k = (c9 ? 30 : ep) + n; if (spett34.k !== fi) { spett34.k = fi; spett34.F = {}; spett34.m = new Manichino('dante', { ...a, testa: 'spettinato' }); spett34.n = new Manichino('dante', { ...a, testa: 'nudo' }); spett34.s = new Manichino('dante', { ...a, testa: 'spettinato' }); spett34.s.tunica = ['#b02a1a', '#4c0c08']; }
-  const F = spett34.F; if (F[k] === undefined) { const r = haPosa('dante', n) || c9 ? c9 ? disegna30(spett34.n, n) : disegna24(ep === 32 ? spett34.s : spett34.m, n, ep) : null; F[k] = r ? { c: r[0], z: r[3], l: r[1] / r[3], t: r[2] / r[3] } : null; } return F[k];
-}
 // ---------- per la sartoria: una posa qualsiasi nella grafica di adesso, e le miniature ----------
 export const posa24 = (m, n) => { if (!aperti24(m.w)) return null; const c9 = cartone() && !soloTinte29(m.w, m.a) && aperti30(m.w), e = epocaOra(), k = (c9 ? 30 : e) + n; m.v = m.v || {}; if (m.v[k] === undefined) m.v[k] = c9 ? disegna30(m, n) : disegna24(m, n, e); return m.v[k]; };
 export const haPosa = (w, n) => !!(PZ && PZ.pose[w + '/' + n]);

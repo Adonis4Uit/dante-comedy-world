@@ -3,11 +3,12 @@ import { asse31, tonda31, nomeAsse31 } from './pedane31.js';
 import { colpiGiganti31, conMisura31, lettera31, scia31 } from './gigante31.js';
 import { TESTE } from './atlas.js';
 // Protagonisti, nemici, oggetti e proiettili.
-import { suMisura, spettinato34 } from './eroe.js';
+import { suMisura } from './eroe.js';
+import { danteCambiato34 } from './pacchi.js';
 import { viaggio9, drawViaggiatori } from './viaggi.js';
 import { superSalto, salita9, planaLibro, drawAbilita } from './abilita.js';
 import { cosaS, alone, colpoS } from './supera.js';
-import { figura34, rimetti34, codaViva25, AL9, g, W, H, PAL, atlas, fonte, svuota, spr, sprBody, sprFeet, rect, text, textC, pad, hit, rel, save, clamp, sign, rnd, overlap, frameSize, superG, tondaS, lustroS, colpettoSu, ganci } from './core.js';
+import { figura34, rimetti34, SUP, prontaS, codaViva25, AL9, g, W, H, PAL, atlas, fonte, svuota, spr, sprBody, sprFeet, rect, text, textC, pad, hit, rel, save, clamp, sign, rnd, overlap, frameSize, superG, tondaS, lustroS, colpettoSu, ganci } from './core.js';
 import { FRAMES } from './atlas.js';
 import { Orme, Seguace } from './seguito.js';
 import { sfx, play, nota } from './audio.js';
@@ -230,7 +231,7 @@ export class Player {
     this.gm.hits++; this.gm.dannoT = this.gm.t; if (!save.easy && !save.trucchi.cuori) this.hp -= n;
     this.inv = 90; this.hurtT = 20; this.vy = -2.8; this.vx = (dir || -this.face) * 1.6; this.charge = 0; this.gm.wd.shake = 8; this.gm.stop = 5; this.gm.buzz(60); sfx('ahi'); ono(this.gm, this.cx, this.y, 'ahi'); this.gancio = null; this.aereo = 0; this.vort = 0; this.martello = 0; sinistro(this.gm);
     if (this.low && this.canStand()) this.setLow(false); if (this.low) this.vy = 0;
-    if (this.hp <= 0) this.faint(); else { if (this.who === 'dante' && this.hp === 1 && !this.nudo) this.gm.perdePezzi(); if (this.who === 'dante' && this.gm.impreca()) return; this.gm.comment(this.hp === 1 ? 'pocaVita' : 'colpito', 1); }
+    if (this.hp <= 0) this.faint(); else { if (this.who === 'dante' && this.hp === 2) scaldaSenza34(); if (this.who === 'dante' && this.hp === 1 && !this.nudo) this.gm.perdePezzi(); if (this.who === 'dante' && this.gm.impreca()) return; this.gm.comment(this.hp === 1 ? 'pocaVita' : 'colpito', 1); }
   }
   fall() {
     if (this.dead) return; const wd = this.gm.wd; if (this.angel > 0) { this.y = wd.h * 16 - 70; this.vy = -2.3; return; }
@@ -300,7 +301,7 @@ export class Player {
     if (this.lite > 0) { drawLite(this, X - 8, Y); return; } if (this.invis > 0 && !this.dead) { if (this.invis < 90 && (this.invis >> 2) & 1) { /* sta per finire */ } else g.globalAlpha = .38; } if (this.inv > 0 && !this.dead && !this.angel && this.swapT === 0 && !this.hurtT && (this.inv >> 3) & 1) g.globalAlpha = .5; sottoEroe(this, X, Y); capelli(this, this.gm, X, Y, flip);
     const lv = this.charge > 0 ? this.level() : 0, tint = lv && (this.anim >> 2) & 1 ? (B ? [PAL.y, PAL.o, PAL.w][lv - 1] : this.charge >= 30 ? PAL.y : null) : this.hurtT > 16 && !this.dead ? PAL.w : null;
     if (this.taxi26 > 0) disegnaTaxi26(this, X, Y, flip); else if (disegnaFrenata26(this, X, Y, flip)) codaViva25(null); else if (f.endsWith('/gira')) { const k = (this.spin >> 2) & 3; const [a] = frameSize(f); spr(f, X - (a >> 1), Y - 30, k === 1 || k === 2 ? !flip : flip, tint, k >= 2); }
-    else if (this.nudo && this.who === 'dante' && !tint && !suMisura('dante')) spoglio(f, X, Y, flip); else { const in26 = inclina26(this); if (in26) { g.save(); g.transform(1, 0, -in26, 1, in26 * Y, 0); } if (tint || !urla26(this, f, X, Y, flip) && !rovinato(this, f, X, Y, flip)) sprBody(f, X, Y, flip, tint); if (in26) g.restore(); } codaViva25(null);
+    else if (this.nudo && this.who === 'dante' && (!tint || senza34(f)) && !suMisura('dante')) spoglio(f, X, Y, flip, tint); else { const in26 = inclina26(this); if (in26) { g.save(); g.transform(1, 0, -in26, 1, in26 * Y, 0); } if (tint || !urla26(this, f, X, Y, flip) && !rovinato(this, f, X, Y, flip)) sprBody(f, X, Y, flip, tint); if (in26) g.restore(); } codaViva25(null);
     if (MODI.testa > 1) testona(f, X, Y, flip, tint, this.nudo && this.who === 'dante' && !suMisura('dante')); drawBollo(this, X, Y); g.globalAlpha = 1; if (this.gm.cappello && !this.low && !this.dead) spr('icone/giullare', X - 10, Y - (B ? 42 : 38) + ((this.anim >> 3) & 1 && Math.abs(this.vx) > .3 ? 1 : 0), flip); sopraEroe(this, X, Y);
     orbite9(this, X, Y - 16, this.anim, 1);
     segnoCarica(this, X, Y); drawAbilita(this, X, Y); if (this.suT > 0) this.suT--;
@@ -366,18 +367,21 @@ function disegnaColpo31(gm, s, X, Y, f, nCol) {
   else rect(X, Y, s.w, s.h, s.c || 'w');
 }
 
-// Dante senza cappuccio né alloro: la parte alta dello sprite cambia colore, niente disegni in più.
+// Dante senza cappuccio né alloro: in ogni grafica c'è lo stesso disegno, posa per posa, coi capelli in disordine (cartella senza/, 0.1.33). Con un vestito cambiato da un pacchetto si ripiega su quello di prima: il disegno intero, e a 8 bit la testa che cambia colore.
 const nudi = {}; svuota.push(() => { for (const k in nudi) delete nudi[k]; });
-function spoglio(f, X, Y, flip) {
-  f = AL9[f] || f; const te = spettinato34(f); if (te) { rimetti34(te, f, X, Y, flip); return; } // 16 bit, 2.5D e Rubber hose: la testa senza cappuccio c'è davvero (0.1.33)
-  let c = nudi[f]; const q = FRAMES[f]; if (!q) return; if (!c) { c = nudi[f] = figura34(f); const x = c.c.getContext('2d', { willReadFrequently: true }), h = Math.min(c.c.height, Math.round((12 + c.t) * c.z)), d = x.getImageData(0, 0, c.c.width, h), a = d.data, W9 = c.c.width, fin = q[2] > q[3] * 1.5 ? (TESTE[f] ? TESTE[f][0] + 7 + c.l : 14 + c.l) * c.z : 1e9; for (let i = 0; i < a.length; i += 4) if (a[i + 3] && (i >> 2) % W9 < fin) { const r = a[i], v = a[i + 1], b = a[i + 2]; if ((r === 216 && v === 40) || (r === 136 && v === 20)) { a[i] = 84; a[i + 1] = 52; a[i + 2] = 28; } else if (r === 0 && v > 80 && b === 0) { a[i] = 124; a[i + 1] = 64; a[i + 2] = 0; } } x.putImageData(d, 0, 0); }
+export const senza34 = f => { f = AL9[f] || f; const s = f.startsWith('dante/') ? 'senza/' + f.slice(6) : ''; if (!s || !FRAMES[s] || danteCambiato34(f)) return ''; if (superG()) { const m = SUP && SUP.f[s]; if (!m || !prontaS(m)) return ''; } return s; };
+function spoglio(f, X, Y, flip, tint) {
+  f = AL9[f] || f; const se = senza34(f); if (se) { sprBody(se, X, Y, flip, tint); return; }
+  let c = nudi[f]; const q = FRAMES[f]; if (!q) return; if (!c) { c = nudi[f] = figura34(f); const x = c.c.getContext('2d', { willReadFrequently: true }), h = Math.min(c.c.height, Math.round((12 + c.t) * c.z)), d = x.getImageData(0, 0, c.c.width, h), a = d.data, W9 = c.c.width, fin = q[2] > q[3] * 1.5 ? (14 + c.l) * c.z : 1e9; for (let i = 0; i < a.length; i += 4) if (a[i + 3] && (i >> 2) % W9 < fin) { const r = a[i], v = a[i + 1], b = a[i + 2]; if ((r === 216 && v === 40) || (r === 136 && v === 20)) { a[i] = 84; a[i + 1] = 52; a[i + 2] = 28; } else if (r === 0 && v > 80 && b === 0) { a[i] = 124; a[i + 1] = 64; a[i + 2] = 0; } } x.putImageData(d, 0, 0); }
   rimetti34(c, f, X, Y, flip);
 }
+// Il foglio si apre prima che serva: così, quando l'alloro scappa, il disegno nuovo c'è già.
+export const scaldaSenza34 = () => { if (superG()) senza34('dante/fermo0'); };
 // Il corpo di un eroe com'è adesso, e basta: senza alloro, coi vestiti rovinati o intero (serve alle prove, tests/tagli.mjs).
 export function corpo34(p, f, X, Y, flip) { if (p.nudo && p.who === 'dante' && !suMisura('dante')) spoglio(f, X, Y, flip); else if (!rovinato(p, f, X, Y, flip)) sprBody(f, X, Y, flip); }
 // Modalità testona: la testa si ridisegna più grande sopra a quella vera. Di ogni posa degli eroi si sa dove sta la testa (TESTE), così non si taglia mai a metà; quando si striscia cresce poco, se no non passa sotto ai muri.
 export function testona(f, X, Y, flip, tint, nudo) {
-  f = AL9[f] || f; const q = FRAMES[f]; if (!q) return; const o9 = nudo && (spettinato34(f) || nudi[f]), z = o9 ? [o9.c, o9.l * o9.z, o9.t * o9.z, o9.z, [0, 0, 0, o9.c.width, o9.c.height, o9.l * o9.z, o9.t * o9.z, o9.z]] : fonte(f), T = TESTE[f], ax = q[4] === undefined ? q[2] >> 1 : q[4], basso = /\/(striscia|abbassa|svenuto)/.test(f), k = basso ? 1 + (MODI.testa - 1) * .4 : MODI.testa; let x0 = 0, x1 = q[2], y0 = 0, y1 = Math.min(14, q[3] >> 1), cx = ax;
+  f = AL9[f] || f; const q = FRAMES[f]; if (!q) return; const z = fonte(nudo && senza34(f) || f), T = TESTE[f], ax = q[4] === undefined ? q[2] >> 1 : q[4], basso = /\/(striscia|abbassa|svenuto)/.test(f), k = basso ? 1 + (MODI.testa - 1) * .4 : MODI.testa; let x0 = 0, x1 = q[2], y0 = 0, y1 = Math.min(14, q[3] >> 1), cx = ax;
   if (T) { cx = T[0]; x0 = Math.max(0, cx - (basso ? 9 : 12)); x1 = Math.min(q[2], cx + 16); y0 = Math.max(0, T[1] - 2); y1 = Math.min(q[3], T[2]); } const m = z[4]; if (m && T) { const Z9 = m[7] || 4, l = m[5] / Z9, su = m[6] / Z9, de = m[3] / Z9 - l - q[2]; x0 = Math.max(-l, cx - (basso ? 13 : 20)); x1 = Math.min(q[2] + de, cx + 26); y0 = Math.max(-su, T[1] - 12); } // in 2.5D e Rubber hose cappuccio, coda e naso sporgono dal riquadro (0.1.33)
   g.save(); g.translate(Math.round(X) - (flip ? q[2] - 1 - ax : ax) + (flip ? q[2] - cx : cx), Math.round(Y) - q[3] + y1); g.scale(flip ? -k : k, k); g.drawImage(z[0], z[1] + x0 * z[3], z[2] + y0 * z[3], (x1 - x0) * z[3], (y1 - y0) * z[3], x0 - cx, y0 - y1, x1 - x0, y1 - y0); g.restore();
 }

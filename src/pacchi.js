@@ -249,15 +249,15 @@ export function componi() {
   for (const p of P) { const per = {}; for (const [k, a, b] of p.colori) (per[k] = per[k] || []).push([a, b]); for (const k in per) ricolora(q, k, per[k]); }
   modi(); vestiTutti(); return [c, q];
 }
-// Dante ha addosso qualcosa di diverso dal solito (bottega, pacchetti, varianti)? Allora la testa spettinata del manichino, con la tunica di serie, non andrebbe bene (0.1.33).
-export const danteCambiato34 = k => !!copieS[k] || tinteS.some(([pre]) => pre === '*' || pre.startsWith('dante')) || !!(FRAMES[k] && BASE[k] && (FRAMES[k][0] !== BASE[k][0] || FRAMES[k][1] !== BASE[k][1]));
+// Le pose di Dante sono state cambiate da un pacchetto o da una variante? Allora quelle senza cappuccio (senza/…), che sono nostre, non gli somiglierebbero più (0.1.33).
+export const danteCambiato34 = k => !!copieS[k] || !!(FRAMES[k] && BASE[k] && (FRAMES[k][0] !== BASE[k][0] || FRAMES[k][1] !== BASE[k][1]));
 // Valori del gioco: di serie, poi quelli dei pacchetti accesi, poi i trucchi.
 export function modi() {
   Object.assign(MODI, DI_SERIE); MODI.effetto = ''; for (const p of attivi()) if (p.effetto) MODI.effetto = p.effetto; for (const p of attivi()) for (const k in p.valori) MODI[k] = k === 'vite' || k === 'neve' || k === 'buio' ? Math.max(MODI[k], p.valori[k]) : clamp(MODI[k] * p.valori[k], ...LIMITI[k]);
   const T = save.trucchi; for (const k in LIMITI) if (T[k] !== undefined) MODI[k] = clamp(MODI[k] * T[k] || T[k], ...LIMITI[k]);
 }
 // Cambia dei colori nei fotogrammi che iniziano con un certo nome ('*' = tutti).
-export function ricolora(q, pre, coppie) {
+export function ricolora(q, pre, coppie) { if (pre === 'dante/') ricolora(q, 'senza/', coppie);
   tinteS.push([pre, coppie]);
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), M = new Map(coppie.map(([a, b]) => { const c = hex(a); return [c[0] << 16 | c[1] << 8 | c[2], hex(b)]; }));
   for (const k in FRAMES) { if (pre !== '*' && !k.startsWith(pre)) continue; const f = FRAMES[k], d = q.getImageData(f[0], f[1], f[2], f[3]), a = d.data; let v = false; for (let i = 0; i < a.length; i += 4) if (a[i + 3]) { const b = M.get(a[i] << 16 | a[i + 1] << 8 | a[i + 2]); if (b) { [a[i], a[i + 1], a[i + 2]] = b; v = true; } } if (v) q.putImageData(d, f[0], f[1]); }
