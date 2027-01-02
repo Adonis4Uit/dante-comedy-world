@@ -69,6 +69,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `epoche.js` | la grafica impazzisce (0.1.19): `gm.ep` è lo stato (epoca di tutta la scena, di un personaggio, lama, filtro, blocchi ⑧ ⑯ ㉜ che esistono in una sola epoca); eventi nelle tappe, porte, livelli `secoli` e `storia`, boss `ladro` |
 | `bordi31.js`, `pedane31.js`, `nitido31.js`, `gigante31.js` | terreno con gli spigoli tondi, pedane di ogni grafica, disegni fini per i computer, gigante con le sue armi |
 | `cartone.js`, `luna30.js` | la quarta grafica, «Cartone» (0.1.30): inchiostro, ballo a tempo, pellicola, occhi a spicchio; la Luna, primo boss del cartone |
+| `mosse33.js`, `rullo33.js` | Rubber hose, 0.1.33: mosse da cartone, suoni, pellicola che si rompe, gente nuova, conto alla rovescia, cartelli muti, voto del critico (`VOCI33`, `FATTI33`) |
 | `lente.js` | la scena finita ridisegnata dalla scheda grafica (WebGL2): quattro verdi, matita, colori rubati, linee, quadrettoni. `passata({tipo, forza, a})`; senza WebGL ci sono dei veli |
 | `risate.js` | regola del minuto, scontrino, bolletta, reclami, Dante fa il figo, tasti consumati, vibrazione del terreno |
 | `trovate.js` | 0.1.23: statua che bara (`Ⴀ`), gabbiano ladro (`Ⴁ`) col nido (`Ⴂ`), metronomo, virgola gigante, meteo, risate registrate, fantasma, colori più chiari, fatti del giornale (`cronaca23`) |
@@ -92,6 +93,15 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | `laboratorio.js`, `officina.js`, `blocco.js` | laboratorio, officina segreta, password |
 | `nuvola.js` | salvataggi col codice (sito e app) |
 | `main.js` | impaginazione, tocchi, pulsanti fuori dal gioco. Le misure in `luce` sono sempre in punti della pagina: sui telefoni con la fascia in alto (`#bordi`) ogni sottrazione doppia sposta le luci (`tests/luci.mjs` controlla) |
+
+## Da ricordare (0.1.33)
+- **Le gag Rubber hose** stanno in `src/mosse33.js` e `src/rullo33.js`: come si aggiunge un fatto è in `docs/CARTONE.md`, «La pellicola e le mosse». Una voce nuova va in `VOCI33` e ha da sola il suo interruttore.
+- **Un evento che aspetta il momento buono non deve fermare il suo orologio**: il tempo scorre sempre, poi si aspetta. Prima le gag non partivano quasi mai, perché c'era sempre qualcuno che parlava.
+- **`gm.fac` e `gm.facT`** sono il fumetto di chi sta parlando: chi scrive una cosa importante li azzera (`dici33`).
+- **Disegni per il disegnatore**: una tavola 3x3 su fondo magenta torna già trasparente; si taglia con `cart30.py` (voci in `nomi30.json`), e il foglio grande per i computer si fa dallo stesso originale a dieci punti. Le immagini di partenza si danno al disegnatore dal ramo `arte`, con l'indirizzo `raw.githubusercontent.com`: niente indirizzi firmati da copiare.
+- **Versione giocabile**: `tools/giocabile.py` scrive in una cartella sotto `/home/claude` (da `/tmp` l'invio viene rifiutato), non porta i pacchetti `hd-*`, trasforma i PNG in webp senza perdite e mette fuori le immagini grandi (`z1.webp`…). Limite: 256 MB in tutto.
+- **Foto inglesi del catalogo e del libretto**: `DCW_LINGUA=en node tools/guida/foto_catalogo.mjs /tmp/fotocat_en`; nelle pagine si chiamano `caten-*` e `lib-en-*`.
+- Dopo aver rifatto un film o un trailer controllarlo con `ffprobe`: un file tagliato a metà era finito nel ramo `casa`.
 
 ## Da ricordare (0.1.32 e sito)
 - **Il sito ha la sua dashboard**, la Regia. Adonis può aver cambiato pagine e immagini da lì: le sue versioni stanno sul server in `dantecomedyworld/regia/sito` e passano davanti a quelle di `gioco`. **Prima di rifare una pagina guardare se ne esiste una sua** e partire da quella. Mai toccare `regia/` sul server.

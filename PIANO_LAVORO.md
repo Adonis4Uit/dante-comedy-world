@@ -1,6 +1,6 @@
 # Piano di lavoro
 
-Ultimo aggiornamento: 2 gennaio 2027. Versione: **0.1.31**; la **0.1.32** è pronta e aspetta il sì di Adonis. Adesso: le **cento idee 201–300** per la quarta grafica, **Rubber hose** (`docs/IDEE-201-300.md`, scelte tutte), a gruppi e **sempre in italiano e in inglese**. Il 3D è in pausa.
+Ultimo aggiornamento: 2 gennaio 2027. Ultima versione uscita: **0.1.32** (app, sito, libri, versione giocabile). La **0.1.33** è pronta sul ramo `lavoro` e aspetta il sì di Adonis: trentanove idee Rubber hose in una volta. Il 3D è in pausa.
 
 **Piano con le caselle da spuntare** (quello che resta, 100 idee nuove 101–200, idee già approvate, idee da rivedere): https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6. Le idee nuove stanno anche in `docs/IDEE-101-200.md` e `docs/IDEE-201-300.md`.
 
@@ -44,6 +44,17 @@ Con la 0.1.32 (Il logo è tornato): logo sulle schermate di caricamento anche ne
 
 Sul sito, il 2 gennaio 2027: home nuova in due lingue (quella di prima in `/oldhome2`), catalogo nelle quattro grafiche al posto della presentazione, libretto che cambia epoca, trailer nuovo, manuale e guida aggiornati, pagina smarrita e **la Regia** (`/regia`), la dashboard che gestisce pagine, immagini, file, libri, avvisi, indirizzi e pacchetti. Come funziona: `docs/tecnica/12-sito-e-regia.md`.
 
+Con la 0.1.33 (La pellicola fa i capricci): trentanove idee della lista 201–300, tutte per Rubber hose. Pellicola che si rompe in dieci modi, mosse da cartone, sole che si addormenta, scarpone, nuvola, talpa, cane, rumorista, botole, scambi con le altre grafiche, boss che cambia grafica, conto alla rovescia, titoli scritti a mano, dialoghi coi cartelli, voto del critico. Ognuna col suo interruttore.
+
+## Conto delle idee (controllato sul gioco il 2 gennaio 2027)
+| Elenco | Fatte | Da fare | Ferme (3D) | Non scelte |
+|---|---|---|---|---|
+| 1–100 (`docs/IDEE-100.md`) | 31 | 69 | – | – |
+| 101–200 (`docs/IDEE-101-200.md`) | 4 | 72 | 12 | 12 |
+| 201–300 (`docs/IDEE-201-300.md`) | 48 | 52 | – | – |
+
+In ogni elenco, accanto a quelle fatte c'è scritto in quale versione.
+
 ## Il cartone (quarta grafica, chiesta da Adonis il 1 gennaio 2027) → cuore della 0.1.30
 Una modalità in più accanto a 8 bit, 16 bit e 2.5D, nello stile dei cartoni animati degli anni '20 e '30: arti di gomma, guanti bianchi, occhi a spicchio, inchiostro, acquerelli, pellicola. Lo stile è quello dell'epoca; **personaggi, boss e mondi sono i nostri**, niente di riconoscibile da altri giochi o cartoni.
 - **Scelta di Adonis** (fra quindici prove): i **personaggi della prova 6** (Serio e scuro) dentro il **mondo della prova 15** (Tutto è vivo). Colori: **Alba rosa (H)**, più fumettosa e più scura, versione **H1** (scelta da Adonis). Le prove stanno nel ramo `arte`, cartella `cartone30/`. Progetto completo, coi personaggi dell'epoca e i diritti: `docs/CARTONE.md`.
@@ -54,20 +65,25 @@ Una modalità in più accanto a 8 bit, 16 bit e 2.5D, nello stile dei cartoni an
 - **Come si fa**: pacchetto a parte come la super grafica (`museo/`), caricato solo quando serve. Chi non ha ancora il disegno nuovo usa quello 2.5D passato in automatico all'inchiostro: così si gioca tutto dal primo giorno, e si ridisegna a gruppi (eroi, primi livelli, boss, poi il resto).
 
 ### A che punto è (1 gennaio 2027, sera): uscita con la 0.1.30
-Restano da fare, prima delle idee nuove:
-- [ ] **Passerelle** dei cerchi (`pass_*`): bozza `pas.jpg` pronta nel ramo `arte`, `cartone30/bozze/`, nomi in `nomi30.json`
-- [ ] **Abiti e cappelli** dell'editor (`ab1`…`ab3`) e **oggetti di scena** (`co1`, `co2`): bozze pronte
-- [ ] Cherubini, sumo, timido, cavernicolo, statua degli amanti: da rifare vestiti
-- [ ] **Corpi dei tasti** nello stesso stile (`corpi.jpg`)
-- [ ] Armi dei tre: icone e colpi che restano col disegno 2.5D inchiostrato
+Resta da fare dei disegni (passerelle, oggetti di scena, comparse e tasti sono a posto dalla 0.1.31):
+- [ ] **Il tuo eroe in Rubber hose**: teste, cappelli e cose sul viso dell'editor sono ancora quelli 2.5D ripassati a inchiostro, e si vede. Cominciato: undici tavole degli eroi nel ramo `arte`, cartella `eroe34/`; si rifanno senza testa (una palla verde dove c'era, che dice dove va la testa nuova), poi ventotto teste, ventiquattro cappelli e dodici cose sul viso
+- [ ] Scala mobile e ciambella della 0.1.29 (`cosa29/…`), crepa del tempo (`epoche/crepa`), cartello del bivio
 - [ ] Prova di Adonis, cerchio per cerchio
 
 Poi le **cento idee** di `docs/IDEE-201-300.md`. Ordine consigliato, un gruppo per versione:
-1. **Mosse da cartone** (225–236) e **suoni** (275–282): cambiano subito come si gioca.
-2. **Il mondo che si muove** (202–211) e **dall'alto e da sotto** (219–224).
-3. **Nemici nuovi** (249–258) e i primi **boss a più forme** (237–242).
-4. **Inchiostro e pellicola** (259–268) e **scambi con le altre grafiche** (269–274).
-5. **Gente e storie** (283–290), **giochi e schermate** (291–300), gli ultimi boss col **Calamaio** in fondo (243–248).
+1. Il mondo e la gente che mancano: 203–206, 208, 210, 211, 221, 283–287, 289.
+2. **Nemici nuovi** (249–258) e i primi **boss a più forme** (237–242).
+3. Mosse: 226, 227, 228, 231, 232, 233, 236. Musica: 279, 282.
+4. **Giochi e schermate** (291–295, 297, 300), gli ultimi boss col **Calamaio** in fondo (243–248).
+Dopo, a gruppi misti, le 69 che restano delle prime cento e le 72 delle seconde.
+
+## Da far provare ad Adonis (0.1.33)
+- [ ] Le gag capitano troppo spesso o troppo poco? (una ogni mezzo minuto circa)
+- [ ] Macchie sul telefono: si puliscono bene col dito, in piedi e sdraiato?
+- [ ] Dialoghi coi cartelli del cinema muto: meglio così o i fumetti di prima?
+- [ ] Conto alla rovescia e titolo: divertono o rallentano?
+- [ ] Sospesi sul vuoto e parata sul rosa: si capiscono da soli?
+- [ ] Orchestra che migliora e disco che rallenta: si sentono?
 
 ## Da far provare ad Adonis (0.1.29)
 - [ ] Pad del telefono: distanze, croce o levetta, lettere. Super e mossa partono ancora per sbaglio?
@@ -160,7 +176,7 @@ Si rifanno a ogni versione: `tools/guida/libri.sh` e `tools/guida/casa.py`, poi 
 - [ ] Prima di cominciare: portare tutti i testi in tabelle, e provare che le frasi inglesi stiano nei riquadri
 
 ## 0.1.27 e seguenti: le 100 idee nuove, tutte approvate
-Elenco completo in `docs/IDEE-100.md` (le spunte anche nel piano privato, scheda «100 idee nuove»). Si fanno a gruppi di dieci o quindici per versione, mescolando i tipi (qualche risata, un boss, un livello, un oggetto, una cosa di grafica). Fatte 19 su 100.
+Elenco completo in `docs/IDEE-100.md` (le spunte anche nel piano privato, scheda «100 idee nuove»). Si fanno a gruppi di dieci o quindici per versione, mescolando i tipi (qualche risata, un boss, un livello, un oggetto, una cosa di grafica). Fatte 31 su 100.
 
 Secondo gruppo proposto, per la 0.1.27: 26 due boss in causa, 39 il matrimonio di Paolo e Francesca, 13 scala mobile viva, 17 ciambella di salvataggio, 49 la zia di Dante, 63 ombra staccabile, 64 scarpe scambiate, 76 lettere di scuse, 89 scommessa di Virgilio, 83 tutto con un tasto, 86 maestro zen, 93 ogni cerchio cambia la barra, 95 arrivi da vero attore, 97 riflessi nelle pozzanghere.
 
@@ -177,7 +193,7 @@ Secondo gruppo proposto, per la 0.1.27: 26 due boss in causa, 39 il matrimonio d
 ## Idee approvate
 Testi completi e spunte nel piano privato di Adonis, nelle schede con i nomi qui sotto. Le idee non spuntate stanno in «Da rivedere».
 
-- **100 idee nuove** (31 dicembre): tutte. Fatte: 1, 3, 6, 7, 8, 16, 21, 29, 59, 66, 71, 72, 73, 74, 78, 84, 94, 98, 100
+- **100 idee nuove** (31 dicembre): tutte. Fatte: 1, 3, 6, 7, 8, 13, 16, 17, 21, 29, 49, 59, 63, 64, 66, 71, 72, 73, 74, 76, 78, 83, 84, 86, 89, 93, 94, 95, 97, 98, 100
 - **80 idee nuovissime**: 67 su 80 (non approvate: 4, 10, 12, 31, 33, 40, 42, 66, 67, 69, 71, 75, 77, spostate in «Da rivedere»). Le modifiche di Adonis alle voci 63, 68, 73, 74, 78, 79 sono scritte nel piano e valgono
 - **100 idee fresche**: tutte tranne 1, 4, 55, 67, 84, 88, 95
 - **Altre 60 idee** (con le 10 sulle copertine): tutte tranne 9, 10, 35, 40, 63, 65
@@ -188,7 +204,7 @@ Telefono Android vero con ogni pad, app per Windows e Mac, gamepad. Super grafic
 ## Messaggio di ripartenza
 Da incollare in una chat nuova di Claude, su qualsiasi account:
 
-> Continuiamo **Dante Comedy World**, il mio platform comico. Repo pubblica: `https://github.com/Adonis4Uit/dante-comedy-world`. Clona la repo, passa al ramo `lavoro` (lì c'è la versione più nuova) e leggi prima `CLAUDE.md`, poi `PIANO_LAVORO.md`, `docs/ARTE.md`, `docs/CARTONE.md` e `docs/IDEE-201-300.md`: lì ci sono regole, struttura, come si costruisce, si prova e si pubblica, come si fanno i disegni e cosa manca. L'ultima versione uscita è la **0.1.30**, con la quarta grafica **Rubber hose**. Riparti senza farmi domande inutili: prima le cose che ti segnalo io dopo aver provato, poi quello che resta in «A che punto è» (passerelle, abiti, oggetti di scena, armi, corpi dei tasti), poi **tutte e cento** le idee di `docs/IDEE-201-300.md` a gruppi, una versione dopo l'altra, **sempre in italiano e in inglese**. Le idee vecchie spuntate (`docs/IDEE-101-200.md`) vengono dopo. Il 3D è in pausa: quando riparte, per prima cosa si rifanno i tre eroi uguali alle locandine `assets/fumetto/posa-*.webp`. A ogni versione si aggiornano anche manuale, guida strategica e home page (`tools/guida/`).
+> Continuiamo **Dante Comedy World**, il mio platform comico. Repo pubblica: `https://github.com/Adonis4Uit/dante-comedy-world`. Clona la repo, passa al ramo `lavoro` (lì c'è la versione più nuova) e leggi prima `CLAUDE.md`, poi `PIANO_LAVORO.md`, `docs/ARTE.md`, `docs/CARTONE.md` e `docs/IDEE-201-300.md`: lì ci sono regole, struttura, come si costruisce, si prova e si pubblica, come si fanno i disegni e cosa manca. L'ultima versione uscita è la **0.1.32**; la **0.1.33** è pronta sul ramo `lavoro`: se non è ancora fuori, chiedimi il sì e pubblicala. Riparti senza farmi domande inutili: prima le cose che ti segnalo io dopo aver provato, poi **il tuo eroe in Rubber hose** (teste, cappelli e cose sul viso: in `PIANO_LAVORO.md` c'è a che punto è), poi le 52 idee che mancano in `docs/IDEE-201-300.md`, a gruppi, una versione dopo l'altra, **sempre in italiano e in inglese**. Dopo, quelle che mancano in `docs/IDEE-100.md` e `docs/IDEE-101-200.md`. Il 3D è in pausa: quando riparte, per prima cosa si rifanno i tre eroi uguali alle locandine `assets/fumetto/posa-*.webp`. A ogni versione si aggiornano anche manuale, guida strategica e home page (`tools/guida/`).
 >
 > Regole che valgono sempre: rispondimi in italiano, breve e diretto. Nella Rubber hose **tutti** hanno gli occhi a spicchio, e un disegno sbagliato si rifà da capo, mai ritoccato sopra. Nei crediti compare solo «AdoniS4U». Sopra i film niente fumetti né scritte: solo sottotitoli. Non togliere mai niente di quello che c'è. Dante e Virgilio non hanno barba né baffi, hanno il naso lungo e due mani: ogni disegno si ingrandisce e si controlla. Mai spendere crediti senza il mio sì: immagini solo in illimitato (`generate_image_batch`, `use_unlim: true`), due alla volta. La repo è pubblica: mai password, chiavi o note del server. Su `main` si spinge solo al rilascio.
 >
