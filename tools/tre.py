@@ -18,7 +18,7 @@ ver = re.search(r"VERSIONE = '([0-9.]+)'", open(R + '/src/core.js').read()).grou
 b = lambda p, t='image/webp': f'data:{t};base64,' + base64.b64encode(open(p, 'rb').read()).decode()
 gruppo = lambda l: {os.path.basename(p)[2:-5]: b(p) for p in sorted(glob.glob(T + f'dati/{l}_*.webp'))}
 # Il carattere, e le immagini nominate nel foglio di stile con url(u:nome).
-h = open(T + 'pagina.html').read(); css = re.sub(r'/\*.*?\*/\n?', '', open(T + 'stile.css').read(), flags=re.S); css = ''.join('@font-face{font-family:%s;src:url(%s) format("woff2")}\n' % (n, b(T + f'dati/{f}.woff2', 'font/woff2')) for n, f in (('Lilita', 'lilita'), ('Baloo', 'baloo'))) + re.sub(r'url\(u:(\w+)\)', lambda m: 'url(' + b(T + f'dati/u_{m[1]}.webp') + ')', css)
+h = open(T + 'pagina.html').read(); css = re.sub(r'/\*.*?\*/\n?', '', open(T + 'stile.css').read() + '\n' + open(T + 'stile34.css').read(), flags=re.S); css = ''.join('@font-face{font-family:%s;src:url(%s) format("woff2")}\n' % (n, b(T + f'dati/{f}.woff2', 'font/woff2')) for n, f in (('Lilita', 'lilita'), ('Baloo', 'baloo'))) + re.sub(r'url\(u:(\w+)\)', lambda m: 'url(' + b(T + f'dati/u_{m[1]}.webp') + ')', css)
 corpo = '(() => {\n"use strict";\nconst VERSIONE = "' + ver + '", LETTERE9 = ' + open(T + 'dati/lettere.json').read() + ';\n' + '\n'.join(js) + '\n})();'
 open(OUT + '/tre.html', 'w').write(h.replace('/*STILE*/', css).replace('/*GIOCO*/', corpo))
 # t terre, c cieli, r ritratti, i immagini, u interfaccia, p scintille, f foglie
