@@ -29,7 +29,7 @@ def fuori(m):
         else: NOMI[k] = f'"data:image/{e};base64,{base64.b64encode(b).decode()}"'
     return NOMI[k]
 for f in sorted(os.listdir(D)):
-    if f in ('cartone.js', 'super-grafica.js', 'copertine.js', 'tasti.js', 'personaggio.js', 'fogli.js', 'museo-immagini.js', 'museo-immagini-2.js') or f.startswith('museo-0'):
+    if f in ('cartone.js', 'super-grafica.js', 'copertine.js', 'tasti.js', 'personaggio.js', 'personaggio30.js', 'fogli.js', 'museo-immagini.js', 'museo-immagini-2.js') or f.startswith('museo-0'):
         s = open(f'{D}/{f}').read(); open(f'{D}/{f}', 'w').write(re.sub(r'"data:image/(\w+);base64,([^"]*)"', fuori, s))
 for f in sorted(os.listdir(D)):
     if os.path.getsize(f'{D}/{f}') > 32 << 20: print('TROPPO GRANDE', f)

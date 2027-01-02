@@ -11,7 +11,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 | Repo (pubblico) | https://github.com/Adonis4Uit/dante-comedy-world, ramo `main` |
 | App pronte | https://github.com/Adonis4Uit/dante-comedy-world/releases/latest |
 | Gioco sul sito | https://adonisgagliardi.com/dantecomedyworld/game (presentazione: `dantecomedyworld/presentazione.html`) |
-| Piano con le caselle, idee 101–200 | documento privato di Adonis su Claude, «Dante Comedy World: piano e idee»: https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6 |
+| Piano con le caselle, idee 101–575 | documento privato di Adonis su Claude, «Dante Comedy World: piano e idee»: https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6 |
 | Piano di prima e note private | documento sull'altro account: https://claude.ai/artifact/XB39p4bJMwuCf13bhR1JHA |
 | Home page a fumetti, manuale e guida | https://adonisgagliardi.com/dantecomedyworld/ · …/manual · in inglese …/en e …/manual-en · quella di prima …/oldhome1 (fatti da `tools/guida/`, rami `casa` e `libri` per portarli sul sito; gli indirizzi corti sono `CORTI` in `sito/dante.js`, e stanno **sempre sotto `/dantecomedyworld/`**: la radice del dominio non è del gioco) |
 | La Regia, dashboard di tutto il sito (0.1.32) | https://adonisgagliardi.com/dantecomedyworld/regia · `docs/tecnica/12-sito-e-regia.md` |
@@ -23,7 +23,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 ## Come lavorare con Adonis
 - Scrive in italiano, spesso a voce dal telefono (Android). Vuole **risposte in italiano, brevi e dirette**: cosa è cambiato, cosa provare, cosa manca. Niente gergo.
 - Vuole il gioco «da Dio»: molto comico, molto curato, molto pieno. I fumetti e le situazioni assurde sono parte del gioco, non un contorno.
-- **Ogni cosa nuova nasce in italiano e in inglese**, insieme. Il 3D è in pausa: le sue idee stanno in fondo a `docs/IDEE-101-200.md`.
+- **Ogni cosa nuova nasce in italiano e in inglese**, insieme. Il 3D va rifatto per intero dopo la 0.1.33: `docs/PIANO-3D.md`. Le sue idee stanno in fondo a `docs/IDEE-101-200.md`.
 - **Mai togliere niente.** Il vecchio aspetto resta sempre (opzioni, varianti, museo delle versioni). Le idee scartate vanno in «Da rivedere» nel piano, non si cancellano.
 - Le idee si propongono nel piano come elenco da spuntare; si realizzano solo quelle spuntate. Le proposte nuove non devono ripetere quelle vecchie.
 - Ogni cosa che si può cambiare ha il suo «torna al predefinito» (`OPZ_BASE` in `src/scenes.js`).
@@ -102,6 +102,12 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 - **Versione giocabile**: `tools/giocabile.py` scrive in una cartella sotto `/home/claude` (da `/tmp` l'invio viene rifiutato), non porta i pacchetti `hd-*`, trasforma i PNG in webp senza perdite e mette fuori le immagini grandi (`z1.webp`…). Limite: 256 MB in tutto.
 - **Foto inglesi del catalogo e del libretto**: `DCW_LINGUA=en node tools/guida/foto_catalogo.mjs /tmp/fotocat_en`; nelle pagine si chiamano `caten-*` e `lib-en-*`.
 - Dopo aver rifatto un film o un trailer controllarlo con `ffprobe`: un file tagliato a metà era finito nel ramo `casa`.
+
+- **Dante senza cappuccio** (`assets/*/senza/`, `senza34` e `spoglio` in `actors.js`): un disegno per ogni posa e per ogni grafica, rimessi dai fogli con `tools/arte/senza34.py` e `volti34.py` (ritratti `senza/volto0…11`). `aCapoNudo` in `core.js` cambia da solo ogni `ritratti/dante…`. Una posa nuova di Dante vuole anche la sua senza cappuccio.
+- **Mai ritagliare un disegno 2.5D o del cartone alle misure del disegno a 8 bit**: esce dai bordi e si perde naso, mani e piedi. Si usano `figura34` (tutto il disegno coi margini) e `rimetti34`. Lo controlla `node tests/tagli.mjs`.
+- **L'eroe su misura in Rubber hose** ha i suoi pezzi in `assets/eroe30/`, chiusi in `museo/personaggio30.js` da `tools/eroe.py`; si costruiscono con `tools/arte/cartone/eroe30/`.
+- **Home**: dopo aver cambiato `sito/home.html` basta `python3 tools/guida/solo_pagine.py CARTELLA` (un secondo); `casa.py` serve solo se cambiano i disegni. I teatrini della biblioteca sono a strati (`assets/fumetto/strati/`); i passaggi fra le sezioni sono in `DIS`, i titoli che recitano nell'elenco `T`, in fondo al file. I testi nuovi vanno in `lingue/casa-en.json`.
+- **Il 3D è la prossima cosa grossa**, dopo la 0.1.33: l'elenco completo è in `docs/PIANO-3D.md`.
 
 ## Da ricordare (0.1.32 e sito)
 - **Il sito ha la sua dashboard**, la Regia. Adonis può aver cambiato pagine e immagini da lì: le sue versioni stanno sul server in `dantecomedyworld/regia/sito` e passano davanti a quelle di `gioco`. **Prima di rifare una pagina guardare se ne esiste una sua** e partire da quella. Mai toccare `regia/` sul server.

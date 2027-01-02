@@ -32,6 +32,17 @@
 - **Il critico dà il voto** a fine tappa. Non è mai contento.
 - **Musica**: passi allo xilofono, fischietto quando si cade, orchestra che migliora se andate bene, disco che rallenta con un cuore solo.
 
+### Dante senza cappuccio
+- **Resta con un cuore solo e il cappuccio scappa**: adesso sotto c'è lo stesso Dante, coi capelli in disordine, ridisegnato posa per posa nelle quattro grafiche. Anche nella barra in alto e nei dialoghi.
+- **Non è più tagliato**: nel 2.5D e in Rubber hose, senza cappuccio o coi vestiti rovinati, mancavano pezzi di braccia, naso e piedi.
+- **Il naso sott'acqua**: nella posa che soffia la bolla gli mancava. L'ha ritrovato.
+
+### Il vostro eroe in Rubber hose
+- **Il personaggio su misura ha il suo disegno a china**: ventotto teste, ventiquattro cappelli, visi e occhiali rifatti nello stile giusto, con gli occhi a spicchio.
+
+### Oggetti
+- **Fischietto, tappo, cantuccio e collana d'aglio** rifatti: il fischietto sembrava un cavallo.
+
 Ogni cosa si spegne da sola: Opzioni, Gioco, Risate e sorprese, «Altre gag del cartone». Le gag di prima ora arrivano più spesso: aspettavano un silenzio che non c'era mai.
 Nelle lettere Rubber hose la O con l'accento non sembra più minuscola.
 

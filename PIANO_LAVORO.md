@@ -1,8 +1,8 @@
 # Piano di lavoro
 
-Ultimo aggiornamento: 2 gennaio 2027. Ultima versione uscita: **0.1.32** (app, sito, libri, versione giocabile). La **0.1.33** è pronta sul ramo `lavoro` e aspetta il sì di Adonis: trentanove idee Rubber hose in una volta. Il 3D è in pausa.
+Ultimo aggiornamento: 2 gennaio 2027. Ultima versione uscita: **0.1.32** (app, sito, libri, versione giocabile). La **0.1.33** è pronta sul ramo `lavoro` e aspetta il sì di Adonis: trentanove idee Rubber hose in una volta, Dante senza cappuccio ridisegnato in ogni grafica, l'eroe su misura a china. **Dopo la 0.1.33 si fa il 3D**: elenco completo in `docs/PIANO-3D.md`.
 
-**Piano con le caselle da spuntare** (quello che resta, 100 idee nuove 101–200, idee già approvate, idee da rivedere): https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6. Le idee nuove stanno anche in `docs/IDEE-101-200.md` e `docs/IDEE-201-300.md`.
+**Piano con le caselle da spuntare** (quello che resta, 275 idee nuove 301–575, 100 idee 101–200, idee già approvate, idee da rivedere): https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6. Le idee nuove stanno anche in `docs/IDEE-101-200.md` e `docs/IDEE-201-300.md`.
 
 ## Cosa c'è già
 Dieci cerchi in trenta tappe, tre grafiche (8 bit, 16 bit, super 2.5D), tutti i boss, sala giochi, laboratorio, museo, salvataggi col codice, app per tutto. Elenco completo nel `README.md`, storia in `CHANGELOG.md`.
@@ -42,7 +42,7 @@ Con la 0.1.31 (Adesso si vede bene): gigante nitido in ogni grafica con armi gig
 
 Con la 0.1.32 (Il logo è tornato): logo sulle schermate di caricamento anche nell'app Android, via i quadratini neri a 8 e 16 bit, titoli lunghi dei minigiochi che scorrono.
 
-Sul sito, il 2 gennaio 2027: home nuova in due lingue (quella di prima in `/oldhome2`), catalogo nelle quattro grafiche al posto della presentazione, libretto che cambia epoca, trailer nuovo, manuale e guida aggiornati, pagina smarrita e **la Regia** (`/regia`), la dashboard che gestisce pagine, immagini, file, libri, avvisi, indirizzi e pacchetti. Come funziona: `docs/tecnica/12-sito-e-regia.md`.
+Sul sito, il 2 gennaio 2027: **home animata** (teatrini di Virgilio e Beatrice, pagine a ventaglio, link da copiare, un passaggio per ogni sezione, titoli che recitano); home nuova in due lingue (quella di prima in `/oldhome2`), catalogo nelle quattro grafiche al posto della presentazione, libretto che cambia epoca, trailer nuovo, manuale e guida aggiornati, pagina smarrita e **la Regia** (`/regia`), la dashboard che gestisce pagine, immagini, file, libri, avvisi, indirizzi e pacchetti. Come funziona: `docs/tecnica/12-sito-e-regia.md`.
 
 Con la 0.1.33 (La pellicola fa i capricci): trentanove idee della lista 201–300, tutte per Rubber hose. Pellicola che si rompe in dieci modi, mosse da cartone, sole che si addormenta, scarpone, nuvola, talpa, cane, rumorista, botole, scambi con le altre grafiche, boss che cambia grafica, conto alla rovescia, titoli scritti a mano, dialoghi coi cartelli, voto del critico. Ognuna col suo interruttore.
 
@@ -52,6 +52,7 @@ Con la 0.1.33 (La pellicola fa i capricci): trentanove idee della lista 201–30
 | 1–100 (`docs/IDEE-100.md`) | 31 | 69 | – | – |
 | 101–200 (`docs/IDEE-101-200.md`) | 4 | 72 | 12 | 12 |
 | 201–300 (`docs/IDEE-201-300.md`) | 48 | 52 | – | – |
+| 301–575 (solo nel piano privato, prima scheda) | 0 | aspettano le spunte di Adonis | – | – |
 
 In ogni elenco, accanto a quelle fatte c'è scritto in quale versione.
 
@@ -66,7 +67,7 @@ Una modalità in più accanto a 8 bit, 16 bit e 2.5D, nello stile dei cartoni an
 
 ### A che punto è (1 gennaio 2027, sera): uscita con la 0.1.30
 Resta da fare dei disegni (passerelle, oggetti di scena, comparse e tasti sono a posto dalla 0.1.31):
-- [ ] **Il tuo eroe in Rubber hose**: teste, cappelli e cose sul viso dell'editor sono ancora quelli 2.5D ripassati a inchiostro, e si vede. Cominciato: undici tavole degli eroi nel ramo `arte`, cartella `eroe34/`; si rifanno senza testa (una palla verde dove c'era, che dice dove va la testa nuova), poi ventotto teste, ventiquattro cappelli e dodici cose sul viso
+- [x] **Il tuo eroe in Rubber hose**: fatto nella 0.1.33 (`assets/eroe30/`, `tools/arte/cartone/eroe30/`).
 - [ ] Scala mobile e ciambella della 0.1.29 (`cosa29/…`), crepa del tempo (`epoche/crepa`), cartello del bivio
 - [ ] Prova di Adonis, cerchio per cerchio
 
