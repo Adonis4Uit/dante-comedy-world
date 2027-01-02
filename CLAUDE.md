@@ -180,7 +180,7 @@ Un solo file `index.html` (motore scritto da noi, canvas, nessuna libreria) che 
 - **Super menu segreto** (`src/chiavi.js`): nel codice c'è solo l'impronta della combinazione. Non scriverla da nessuna parte.
 - **3D, movimenti** (`tre/movimenti.js`): ogni posa è un elenco di numeri, le gambe si piegano da sole per appoggiare il piede. Foto in striscia: `node tools/prove/mosse26.mjs CARTELLA chi mossa` (con `DI=2.4 MIRA=1.38 FOV=.27` è un primo piano).
 - **3D, eroi a pezzi** (`tools/arte/modelli/modello26.py` + `eroi26.py`): corpo, testa e coda scolpiti a parte e cuciti con una pelle sola. Passo passo in `docs/tecnica/07-3d-advance.md`. Gli eroi della 0.1.25 stanno in `tre/avanti/prima/` e si scelgono dalle opzioni.
-- **Libri**: `bash tools/guida/libri.sh CARTELLA` (foto in `$FOTO`, `VELOCE=1` per non rifare le immagini, `MAPPE=1` se sono cambiati i livelli). Il manuale ha un numero di pagine multiplo di quattro. **A ogni versione si aggiungono le novità** a manuale e guida.
+- **Libri**: `bash tools/guida/libri.sh CARTELLA` (foto in `$FOTO`, `VELOCE=1` per non rifare le immagini: **mai dopo aver cambiato dei disegni**, restano quelli vecchi; `MAPPE=1` se sono cambiati i livelli; «troppo piene» vuol dire che una pagina esce dal bordo e va accorciata). Il manuale ha un numero di pagine multiplo di quattro. **A ogni versione si aggiungono le novità** a manuale e guida.
 - **Home**: `FOTO=/tmp/foto python3 tools/guida/casa.py CARTELLA`. Quella di prima è `sito/home-prima.html`.
 - **Il sito serve solo file nella stessa cartella**, senza sottocartelle, e i caratteri devono stare dentro la pagina: tutti i file della home cominciano con `home-`.
 
@@ -241,7 +241,7 @@ Prove: `node tests/tre.mjs [nome]` (un pilota fa davvero i salti), `node tests/t
 - Con `#prova` nell'indirizzo c'è l'oggetto `DCW` con tutto quello che serve alle prove.
 
 ## Rilascio
-1. `VERSIONE` in `src/core.js`, `desktop/package.json`, testo in `sito/pagine/presentazione.html`; sezione `## x` in `CHANGELOG.md`; README.
+1. `VERSIONE` in `src/core.js`, `desktop/package.json` (il catalogo prende il numero da solo: `tools/guida/catalogo.py`); sezione `## x` in `CHANGELOG.md`; README.
 2. Museo: la versione che si lascia va in `SALE` di `tools/museo.py` (col suo commit), in `SALE` di `src/laboratorio.js` (più uno sfondo e due personaggi), in `PAGINE` di `desktop/main.js` e nell'elenco di `tests/laboratorio.mjs`; poi `python3 tools/museo.py`.
 3. `python3 tools/super.py && python3 tools/copertine.py` se sono cambiati i disegni; `python3 tools/build.py`; `python3 tools/tre.py` **sempre** (usa `audio.js` e il numero di versione); tutte le prove; foto e pagine del sito: `node tools/foto.mjs /tmp/foto && node tools/foto3d.mjs /tmp/foto && python3 tools/pagine.py /tmp/foto`; libri e home (`tools/guida/libri.sh`, `tools/guida/casa.py`); trailer se serve: `node tools/trailer.mjs /tmp/trailer`.
 4. Commit e `git push origin HEAD:main`. GitHub Actions compila e pubblica la Release (una decina di minuti): è completa con 11 file (APK, web, Windows, Linux, Mac), compresa `prova-linux.png`. Controllo: `gh api repos/Adonis4Uit/dante-comedy-world/releases/tags/v<x> --jq '.assets[].name'`.
