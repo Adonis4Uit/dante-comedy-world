@@ -4,6 +4,12 @@ Ultimo aggiornamento: 2 gennaio 2027. Ultima versione uscita: **0.1.32** (app, s
 
 **Piano con le caselle da spuntare** (quello che resta, 275 idee nuove 301–575, 100 idee 101–200, idee già approvate, idee da rivedere): https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6. Le idee nuove stanno anche in `docs/IDEE-101-200.md` e `docs/IDEE-201-300.md`.
 
+
+## Adesso (2 gennaio 2027, ore 13:30)
+- **0.1.33 finita e provata** (48 prove su 48): è il commit `d1b4dbb`, ramo `cartone`. Si pubblica spingendo **quel commit** su `main` (`git push origin d1b4dbb:main`), e solo dopo il sì di Adonis. Libri, catalogo, libretto e home rifatti stanno in `/tmp/u31`, `/tmp/u33`, `/tmp/u34`: se la macchina è nuova si rifanno con gli script di `tools/guida/`.
+- **Il 3D nuovo è nel ramo `tre34`** (e in `lavoro`): diventerà la 0.1.34. Fatto: tempo fluido, compagno, caduta con la bolla, comandi a sigilli, barra e scritte a cartone, gonfalone, cuori, vento, tutto in inglese. Manca: i tre modelli nuovi, le mosse, l'apertura, la pagina di avvio, gli ambienti. Elenco: `docs/PIANO-3D.md`.
+- I modelli aspettano una scelta di Adonis: 37,5 crediti, oppure li crea lui gratis dal telefono.
+
 ## Cosa c'è già
 Dieci cerchi in trenta tappe, tre grafiche (8 bit, 16 bit, super 2.5D), tutti i boss, sala giochi, laboratorio, museo, salvataggi col codice, app per tutto. Elenco completo nel `README.md`, storia in `CHANGELOG.md`.
 Con la 0.1.15: quindici pad, nove copertine del cabinato, barra in alto nuova, acqua rifatta, mira in alto e in diagonale, colpo caricato, cambio arma veloce, quattro difficoltà, consigli a fumetto, boss spiegati, cinque partite, intervista rifatta.
