@@ -39,6 +39,11 @@ for n, f in (('manuale', '{L}/dante-comedy-world-manuale.pdf'), ('manuale-en', '
     f = f.format(L=os.environ.get('LIBRI', '/tmp/libri/dcw-manual'), B=os.environ.get('LIBRETTO', '/tmp/catalogo'))
     if os.path.exists(f): os.system(f'pdftoppm -r 170 -f 1 -l 1 -singlefile -png "{f}" /tmp/cop9'); im = Image.open('/tmp/cop9.png').convert('RGB'); salva(im.resize((560, round(im.height * 560 / im.width)), Image.LANCZOS), 'cop-' + n, 86)
     else: print('manca', f)
+# i due teatrini (0.1.33): i manifesti della biblioteca a strati (assets/fumetto/strati), che si muovono mentre si scorre, e le pagine vere che si aprono a ventaglio
+for f in glob.glob(R + '/assets/fumetto/strati/*.webp'): shutil.copy(f, f'{U}/home-st-' + os.path.basename(f))
+for n, f, P in (('m', '{L}/dante-comedy-world-manuale.pdf', (4, 23, 35)), ('m-en', '{L}/dante-comedy-world-manual.pdf', (4, 23, 35)), ('g', '{L}/dante-comedy-world-guida-strategica.pdf', (10, 25, 50)), ('g-en', '{L}/dante-comedy-world-strategy-guide.pdf', (10, 25, 50)), ('l', '{B}/libretto.pdf', (3, 6, 12, 15, 20)), ('l-en', '{B}/libretto-en.pdf', (3, 6, 12, 15, 20))):
+    f = f.format(L=os.environ.get('LIBRI', '/tmp/libri/dcw-manual'), B=os.environ.get('LIBRETTO', '/tmp/catalogo')); b, e = (n.split('-') + [''])[:2]
+    for q in P: os.system(f'pdftoppm -r 110 -f {q} -l {q} -singlefile -png "{f}" /tmp/pg9'); im = Image.open('/tmp/pg9.png').convert('RGB'); salva(im.resize((420, round(im.height * 420 / im.width)), Image.LANCZOS), f'pg-{b}{q}' + (f'-{e}' if e else ''), 82)
 PZ = {'corre0': 'dante/corsa0', 'corre1': 'dante/corsa1', 'corre2': 'dante/corsa2', 'corre3': 'dante/corsa3', 'salta': 'dante/salto', 'giu': 'dante/svenuto', 'tronco0': 'nemici/tronco0', 'tronco1': 'nemici/tronco1', 'valigia0': 'nemici/valigia0', 'valigia1': 'nemici/valigia1', 'vola0': 'nemici/pipistrello0', 'vola1': 'nemici/pipistrello1', 'rima': 'icone/rima'}; SPR = []
 for e in range(3):
     T = {}; x = 0; h = 0; L = []
