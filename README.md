@@ -109,6 +109,8 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - **La pellicola fa i capricci** (0.1.33), solo in Rubber hose: macchie da pulire col dito, fotogrammi che bruciano e si inceppano, pezzi ancora a matita, colore da riportare, negativo, pellicola capovolta, buco della serratura
 - **Mosse da cartone** (0.1.33): sospesi sul vuoto, parata al volo sulle cose rosa, botte a fisarmonica, gambe che partono prima, assolo che fa ballare i nemici
 - **Gente nuova** (0.1.33): il sole che si addormenta, lo scarpone gigante, la nuvola che ce l'ha con Dante, la talpa giornalista, il cane d'inchiostro, il rumorista che sbaglia, e un critico che dà il voto a ogni tappa
+- **Dante senza cappuccio** (0.1.33): con un cuore solo l'alloro scappa, e sotto c'è lo stesso Dante coi capelli in disordine, disegnato posa per posa in 8 bit, 16 bit, 2.5D e Rubber hose
+- **Il vostro eroe in Rubber hose** (0.1.33): teste, cappelli e occhiali dell'editor ridisegnati a china
 - **Il gigante e le sue armi** (0.1.31): quando si diventa enormi il disegno resta nitido in ogni grafica, e crescono anche le armi
 - **Tre tipi di 16 bit e tre di lettere** (0.1.31): puliti, col filtro di prima, da cartuccia; lettere a due toni, nette o tonde
 - **Ogni grafica ha le sue cose** (0.1.31): storia d'inizio, pedane, terreno, schermate di caricamento. In Rubber hose anche il logo ha occhi, guanti e scarpe
@@ -204,6 +206,7 @@ Servono Node e Playwright.
 - `node tests/trovate.mjs` prova le novità della 0.1.23: statua, gabbiano, metronomo, virgola, meteo, fantasma, colori, Gran Mimo (un pilota lo batte), gara di svenimenti, pubblicità, sipari, giornale, impronte
 - `node tests/regia.mjs [cartella]` prova la Regia, la dashboard del sito, da cima a fondo; `android.mjs` controlla che l'app apra ogni file del gioco
 - `node tests/nuove33.mjs [cartella] [nomi]` prova le gag Rubber hose della 0.1.33, una per una, e le fotografa
+- `node tests/tagli.mjs [cartella]` controlla che Dante senza cappuccio e gli eroi coi vestiti rovinati non escano tagliati, in ogni grafica
 - `node tests/novita31.mjs` prova le novità della 0.1.31: gigante, tipi di 16 bit e di lettere, disegni fini, logo vivo, fiancate; `apertura.mjs` le schermate di caricamento
 - `node tests/nuove29.mjs [cartella] [8|16|32]` prova le sorprese della 0.1.29, gli arrivi e il gioco con un tasto solo; `pad29.mjs` i ventuno pad su sette schermi; `pillole.mjs` i pulsanti in basso in ogni schermata; `apertura.mjs` le aperture
 - `node tests/eroe.mjs` prova il personaggio su misura: ogni posa, ogni testa con ogni cappello, nessun blocco, e la pausa
