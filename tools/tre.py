@@ -1,10 +1,10 @@
 """Chiude il gioco in 3D: i sorgenti di tre/ in museo/tre.html; terre, cieli, ritratti e icone in museo/tre-dati.js; i modelli con lo scheletro in museo/tre-eroi.js, quelli della 0.1.25 in museo/tre-eroi-prima.js. Uso: python3 tools/tre.py [cartella]"""
-import base64, glob, json, os, re, sys
+import base64, glob, json, os, re, subprocess, sys
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); T = R + '/tre/'
 arg = [a for a in sys.argv[1:] if a[0] != '-']; OUT = arg[0] if arg else R + '/museo'
 ORDINE = ['base', 'scultore', 'forme', 'resa', 'avanti', 'movimenti', 'effetti', 'figure', 'arredi', 'verde', 'comandi', 'mondo', 'ui', 'eroi', 'mostri', 'gioco', 'abitanti', 'selva', 'acheronte', 'vento', 'corsa', 'titolo', 'vetrina', 'scalata', 'piazza', 'casa', 'foto', 'logo', 'apertura', 'main']
 def pulito(s): s = re.sub(r"^import .*?;\s*$", '', s, flags=re.M | re.S); return re.sub(r'\bexport (?=const |let |function|class |async )', '', s)
-js, visti = [], {}
+js, visti, mod9 = [], {}, {}
 for m in ORDINE + ['audio']:
     p = R + '/src/audio.js' if m == 'audio' else f'{T}{m}.js'
     if not os.path.exists(p): continue
@@ -13,7 +13,12 @@ for m in ORDINE + ['audio']:
     for n in re.findall(r'^(?:async )?(?:function\*?|class) (\w+)', s, flags=re.M) + [n for r in re.findall(r'^(?:const|let) ((?:.*?))(?:;|$)', s, flags=re.M) for n in re.findall(r'^(\w+)', r)]:
         if n in visti and visti[n] != m: print(f'nome doppio: {n} in {visti[n]} e {m}')
         visti[n] = m
-    js.append(f'// ==== {m}.js ====\n' + s)
+    mod9['tre/' + m] = s
+# Le lingue (0.1.34): le stesse del gioco. I testi si scrivono in italiano, l'inglese sta in lingue/en.json; quale si usa lo dice il salvataggio del gioco normale, oppure ?lang=en.
+L9 = json.loads(subprocess.run(['node', R + '/tools/lingue/lingue.mjs', 'applica'], input=json.dumps(mod9), capture_output=True, text=True, check=True).stdout)
+js.append('// ==== lingua.js (la stessa del gioco) ====\n' + pulito(open(R + '/src/lingua.js').read()).replace('/*EN9*/[]', json.dumps(L9['en'], ensure_ascii=False, separators=(',', ':'))))
+js += [f'// ==== {m[4:]}.js ====\n' + s for m, s in L9['moduli'].items()]
+print('3D in inglese:', 'completo' if not L9['senza'] else f"mancano {len(L9['senza'])} " + str([q[:70] for q in L9['senza'][:6]]))
 ver = re.search(r"VERSIONE = '([0-9.]+)'", open(R + '/src/core.js').read()).group(1)
 b = lambda p, t='image/webp': f'data:{t};base64,' + base64.b64encode(open(p, 'rb').read()).decode()
 gruppo = lambda l: {os.path.basename(p)[2:-5]: b(p) for p in sorted(glob.glob(T + f'dati/{l}_*.webp'))}
