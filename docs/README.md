@@ -29,6 +29,7 @@ Si parte da qui. Ogni documento sta in piedi da solo: si può aprire quello che 
 | [tecnica/12-sito-e-regia.md](tecnica/12-sito-e-regia.md) | le pagine del sito, come si fanno, e la Regia, la dashboard che le gestisce |
 | [installare/server.md](installare/server.md) | mettere il gioco su un sito, statico o Node.js |
 | [ARTE.md](ARTE.md) | come si fanno i disegni |
+| [PIANO-3D.md](PIANO-3D.md): tutto quello che c'è da rifare nel 3D, con le cause già trovate
 | [STORIA.md](STORIA.md) | tutto quello che è stato fatto, dal primo giorno |
 | [FUTURO.md](FUTURO.md) | idee approvate e possibili strade |
 | [IDEE-100.md](IDEE-100.md) | le cento idee nuove del 31 dicembre, tutte approvate, da fare a gruppi |
