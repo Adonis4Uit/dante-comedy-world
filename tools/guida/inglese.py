@@ -113,8 +113,6 @@ home-pg-l6.webp|home-pg-l6-en.webp
 home-pg-l12.webp|home-pg-l12-en.webp
 home-pg-l15.webp|home-pg-l15-en.webp
 home-pg-l20.webp|home-pg-l20-en.webp
-dantecomedyworld/<wbr><b>manual</b>|dantecomedyworld/<wbr><b>manual-en</b>
-dantecomedyworld/<wbr><b>libretto</b>|dantecomedyworld/<wbr><b>booklet</b>
 data-copia="manual"|data-copia="manual-en"
 data-copia="libretto"|data-copia="booklet"
 dante-comedy-world-manuale.pdf|dante-comedy-world-manual.pdf
