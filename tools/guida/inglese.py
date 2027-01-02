@@ -3,8 +3,8 @@ import re, os, sys
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 COPPIE = '''
 E poi si balla|And then everybody dances
-La quarta grafica si chiama Rubber hose, come i cartoni degli anni Trenta con le braccia di gomma. Inchiostro: metà è su Dante. Ogni cosa ha gli occhi e balla a tempo, anche il sole. Dal cielo cadono incudini e pianoforti, e quattro boss sono solo suoi.|The fourth graphics mode is called Rubber hose, after the Thirties cartoons with rubbery arms. Ink: half of it’s on Dante. Everything has eyes and dances to the beat, even the sun. Anvils and pianos fall from the sky, and four bosses live only here.
-Dante, Beatrice e Virgilio come in un cartone degli anni Trenta, davanti a un sole che ride|Dante, Beatrice and Virgil as in a Thirties cartoon, in front of a laughing sun
+La quarta grafica si chiama Rubber hose, come i cartoni degli anni Trenta con le braccia di gomma. Inchiostro: metà è su Dante. Ogni cosa ha gli occhi e balla a tempo, anche il sole. Dal cielo cadono incudini e pianoforti, e quattro boss sono solo suoi. Anche il titolo ha messo le scarpe.|The fourth graphics mode is called Rubber hose, after the Thirties cartoons with rubbery arms. Ink: half of it’s on Dante. Everything has eyes and dances to the beat, even the sun. Anvils and pianos fall from the sky, and four bosses live only here. Even the title has put its shoes on.
+Dante, Beatrice e Virgilio come in un cartone degli anni Trenta, con le lettere del titolo che ballano sulla collina|Dante, Beatrice and Virgil as in a Thirties cartoon, with the title letters dancing on the hill
 La Luna suona la tromba nella Selva|The Moon playing the trumpet in the Dark Wood
 L’Uomo Orchestra spalanca la bocca|The One-Man Band opening its mouth wide
 La Torta soffia le candeline accese|The Cake blowing its lit candles

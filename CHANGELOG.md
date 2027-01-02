@@ -22,12 +22,13 @@
 - **Foglie, petali e piume** nell'aria al posto dei puntini.
 
 ### Rubber hose
+- **Il logo è vivo**: le lettere hanno occhi, guanti e scarpe, e ballano nel titolo, nella sigla, sulle copertine e nelle schermate di caricamento.
 - **Virgilio ha sempre la lanterna in mano**, e quando colpisce ne esce una fiammella viva, con la faccia e i pugni chiusi.
 - **Copertina, cabinato, pad, tasti e fiancate** rifatti con i personaggi veri del gioco.
 - **Il televisore del meteo** ha gli occhi. E le previsioni continuano a essere sbagliate.
 
 ### Al computer
-- **Disegni fini dappertutto**: personaggi, sfondi, copertine e scene hanno il doppio dei punti, anche a schermo intero. Si caricano solo quando servono, e sul telefono non pesano niente.
+- **Disegni fini dappertutto**: personaggi, sfondi, copertine e scene hanno il doppio dei punti, anche a schermo intero. Si caricano solo quando servono, e sul telefono non pesano niente. Se il computer fatica, la qualità scende di un gradino alla volta.
 
 ### Aggiustato
 - Le lezioni in palestra non coprono più il gioco: stanno fuori, nella cornice. Ci sono altri tre modi di leggerle.

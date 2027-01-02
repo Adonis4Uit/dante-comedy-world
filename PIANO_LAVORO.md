@@ -1,6 +1,6 @@
 # Piano di lavoro
 
-Ultimo aggiornamento: 1 gennaio 2027. Versione: **0.1.30**. Adesso: le **cento idee 201–300** per la quarta grafica, **Rubber hose** (`docs/IDEE-201-300.md`, scelte tutte), a gruppi e **sempre in italiano e in inglese**. Il 3D è in pausa.
+Ultimo aggiornamento: 2 gennaio 2027. Versione: **0.1.31**. Adesso: le **cento idee 201–300** per la quarta grafica, **Rubber hose** (`docs/IDEE-201-300.md`, scelte tutte), a gruppi e **sempre in italiano e in inglese**. Il 3D è in pausa.
 
 **Piano con le caselle da spuntare** (quello che resta, 100 idee nuove 101–200, idee già approvate, idee da rivedere): https://claude.ai/artifact/77f8BS9JntgGLfp4JizBU6. Le idee nuove stanno anche in `docs/IDEE-101-200.md` e `docs/IDEE-201-300.md`.
 
@@ -37,6 +37,8 @@ Con la 0.1.28 (Forma fisica): al computer il cabinato dipinto non si stira più;
 Con la 0.1.29 (Signori, si va in scena): scala mobile viva, ciambella, zia di Dante col maglione, ombra staccabile, scarpe scambiate, otto arrivi da attore, tutto con un tasto solo; tasti del telefono ridistribuiti su tutti i pad, croce o levetta a scelta, pillole che funzionano dappertutto; sei aperture dipinte, foglio fra le schermate e palchetto di fine livello; eroe colorato sul disegno vero di ogni grafica, Armadio, i due film nel Mazzo di San Pietro; copertine del drago rifatte. Idee fatte: 13, 17, 49, 63, 64, 83, 95.
 
 Con la 0.1.30 (Inchiostro, metà è su Dante): quarta grafica **Rubber hose**, con 1151 disegni nuovi, terreni di tutti i cerchi, copertine dei capitoli e mosse speciali; quattro boss solo suoi, sette divi; gag (incudine, pianoforte, bocche, matita, gomma, gancio, salto a tempo); cabinato, pad, tasti, apertura e suoni che cambiano da soli. Corretti: blocco alla prima apertura, Beatrice che spariva o si sdoppiava. Idee fatte: 201, 212–218, 234.
+
+Con la 0.1.31 (Adesso si vede bene): gigante nitido in ogni grafica con armi giganti; 16 bit puliti di serie, più «filtro 2x» e «da cartuccia»; lettere a due toni, nette o tonde; storia d'inizio, pedane, terreno con gli spigoli tondi e sedici schermate di caricamento, ognuna nella sua grafica; logo vivo, copertina, cabinato, pad, tasti e fiancate Rubber hose coi personaggi veri; Virgilio con la lanterna e la fiammella; televisore del meteo; disegni fini sul computer anche a schermo intero.
 
 ## Il cartone (quarta grafica, chiesta da Adonis il 1 gennaio 2027) → cuore della 0.1.30
 Una modalità in più accanto a 8 bit, 16 bit e 2.5D, nello stile dei cartoni animati degli anni '20 e '30: arti di gomma, guanti bianchi, occhi a spicchio, inchiostro, acquerelli, pellicola. Lo stile è quello dell'epoca; **personaggi, boss e mondi sono i nostri**, niente di riconoscibile da altri giochi o cartoni.

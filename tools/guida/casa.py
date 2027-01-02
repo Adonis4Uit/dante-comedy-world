@@ -16,6 +16,7 @@ for a, b in (('g8', 'g8'), ('g16', 'g16'), ('g32', 'g32'), ('d2', 'd2'), ('d9', 
 # la seconda home (0.1.26): disegni a fumetti, primi piani, copertine a 8 bit sotto la lente, film, giochino nelle tre epoche
 import glob, json, shutil
 for f in glob.glob(R + '/assets/fumetto/*.webp'): shutil.copy(f, f'{U}/home-' + os.path.basename(f))
+os.replace(f'{U}/home-f-luci.webp', f'{U}/home-f-luci2.webp')  # il Lucifero giusto (0.1.31): nome nuovo, se no il browser tiene quello di prima
 for a, b in (('fumetto', 'i-dante'), ('beafumetto', 'i-bea'), ('virgfumetto', 'i-virg')): salva(Image.open(f'{R}/assets/appicone/{a}.webp').convert('RGB'), b, 78)
 for k in 'paradiso selva acheronte limbo lussuria gola avarizia dite malebolge cocito'.split(): p = f'{R}/assets/copertine/{k}.png'; im = Image.open(p).convert('RGB'); im = im.crop((0, 0, im.width, round(im.width * 298 / 640))); im.save(f'{U}/home-8-{k}.webp', lossless=True, method=6)
 salva(Image.open(f'{FT}/d12.png').convert('RGB').resize((1280, 720), Image.LANCZOS), 'd12', 82)

@@ -105,7 +105,11 @@ Ogni tre rime raccolte c'è una terzina pronta. Più a lungo tieni premuto **D**
 - **Ombra staccabile** e **scarpe scambiate** (0.1.29), da usare come oggetti
 - **Rubber hose** (0.1.30), lo stile dei cartoni animati degli anni Trenta: la quarta grafica, accanto a 8 bit, 16 bit e 2.5D. Tutto a inchiostro, occhi a spicchio, e ogni cosa balla a tempo. Quattro boss solo suoi, che cambiano forma tre volte: la Luna, il Grammofono, la Torta e la Sveglia
 - **Gag del cartone** (0.1.30): incudini e pianoforti dal cielo, bocche nel terreno che ti lanciano in alto, la mano del disegnatore, il gancio del teatro e il salto a tempo. Pad, tasti, cabinato e suoni cambiano da soli
-- **Gente dell'epoca** (0.1.30): sette divi inventati che ballano nenei livelli Rubber hose e fanno il loro numero
+- **Gente dell'epoca** (0.1.30): sette divi inventati che ballano nei livelli Rubber hose e fanno il loro numero
+- **Il gigante e le sue armi** (0.1.31): quando si diventa enormi il disegno resta nitido in ogni grafica, e crescono anche le armi
+- **Tre tipi di 16 bit e tre di lettere** (0.1.31): puliti, col filtro di prima, da cartuccia; lettere a due toni, nette o tonde
+- **Ogni grafica ha le sue cose** (0.1.31): storia d'inizio, pedane, terreno, schermate di caricamento. In Rubber hose anche il logo ha occhi, guanti e scarpe
+- **Disegni fini sul computer** (0.1.31): il doppio dei punti anche a schermo intero, senza pesare sul telefono
 - **Tutto con un tasto solo** (0.1.29): Opzioni, Gioco, Altri aiuti. Va bene qualunque tasto, o toccare dove capita
 - **Sei aperture dipinte** con la barra di carico, a caso o scelte dalle opzioni
 - **Assemblea dei nemici** che può finire in sciopero, scommesse e barzellette di Virgilio, compleanni, traduttore dei mostri, posta dei boss, pozzanghere, passeggiata zen
@@ -195,6 +199,7 @@ Servono Node e Playwright.
 - `node tests/amici.mjs` prova la gabbia, la band, le copertine, i compagni, il duetto e il finale doppio
 - `node tests/laboratorio.mjs` prova creatore, foto, voci (microfono finto), negozio, pacchetti, duello rapido e museo
 - `node tests/trovate.mjs` prova le novità della 0.1.23: statua, gabbiano, metronomo, virgola, meteo, fantasma, colori, Gran Mimo (un pilota lo batte), gara di svenimenti, pubblicità, sipari, giornale, impronte
+- `node tests/novita31.mjs` prova le novità della 0.1.31: gigante, tipi di 16 bit e di lettere, disegni fini, logo vivo, fiancate; `apertura.mjs` le schermate di caricamento
 - `node tests/nuove29.mjs [cartella] [8|16|32]` prova le sorprese della 0.1.29, gli arrivi e il gioco con un tasto solo; `pad29.mjs` i ventuno pad su sette schermi; `pillole.mjs` i pulsanti in basso in ogni schermata; `apertura.mjs` le aperture
 - `node tests/eroe.mjs` prova il personaggio su misura: ogni posa, ogni testa con ogni cappello, nessun blocco, e la pausa
 - `node tests/musica.mjs` prova che la musica si fermi e riparta pulita, senza note tenute, anche se il gioco si blocca un attimo
